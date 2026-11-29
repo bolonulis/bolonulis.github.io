@@ -468,6 +468,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Tes akhir</b> setelah semua indikator dilatih. Bandingkan dengan Nilai Awal untuk melihat perkembangan.</li>
     </ul>
     <h3>E. Kelas Premium</h3>
+    <p>📘 <a href="pdf/Panduan-Kelas-Premium-TKA.pdf?v=1" target="_blank" rel="noopener" download="Panduan-Kelas-Premium-TKA.pdf"><b>Unduh panduan Premium (PDF, 7 halaman)</b></a>: langkah 30 menit pertama, strategi 8 minggu, ritme mingguan, ujian serentak, rapor orang tua, dan laporan kepala sekolah.</p>
     <ul>
       <li>Ketuk <b>🎁 Coba Premium gratis 14 hari</b> di dasbor. Langsung aktif, tanpa pembayaran, dan berhenti otomatis setelah 14 hari. Coba gratis hanya sekali untuk setiap kelas.</li>
       <li>Siswa hanya melihat nilai. <b>Kunci dan pembahasan hanya untuk guru</b>, agar siswa belajar memahami, bukan menghafal jawaban.</li>
@@ -625,6 +626,8 @@ function gambarPremium() {
     : '<div><h2>Kelas Gratis</h2><p>Buka <b>kunci &amp; pembahasan setiap soal</b> di dasbor Anda dengan <b>Kelas Premium</b> (Rp50.000 per tahun ajaran).</p></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (p.cobaDipakai ? '' : '<button class="btn hijau" id="p-coba" type="button">🎁 Coba Premium gratis ' + (p.hariCoba || 14) + ' hari</button>') +
       '<a class="btn emas" target="_blank" rel="noopener" href="' + waAdmin + '">⭐ Aktifkan Premium</a></div>' + (p.cobaDipakai ? '<p style="flex-basis:100%;font-size:12.5px">Masa coba gratis kelas ini sudah selesai.</p>' : '');
+  el.innerHTML += '<p style="flex-basis:100%;font-size:13.5px;margin:0">📘 ' + (p.aktif ? '<b>Baru memakai Premium?</b> ' : '') +
+    '<a href="pdf/Panduan-Kelas-Premium-TKA.pdf?v=1" target="_blank" rel="noopener" download="Panduan-Kelas-Premium-TKA.pdf"><b>Unduh panduan Premium (PDF)</b></a>: mulai dari mana, strategi 8 minggu menuju TKA, dan cara memakai setiap fitur.</p>';
   if (!p.aktif || p.masaCoba) el.innerHTML += '<p style="flex-basis:100%;font-size:13px;margin:0">🏫 Kepala sekolah dapat mengaktifkan <b>beberapa kelas sekaligus</b> dengan harga yang sama, Rp50.000 per kelas per tahun ajaran. <a target="_blank" rel="noopener" href="' + waSekolah + '">Tanya Admin lewat WA</a></p>';
   if (!p.aktif || p.masaCoba) el.innerHTML += '<div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line);padding-top:10px">' +
     '<span style="font-size:13.5px">🔑 Sudah punya <b>kode akses Pembahasan</b>? Pakai untuk Premium kelas ini:</span>' +
