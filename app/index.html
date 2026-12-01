@@ -55,9 +55,9 @@ footer button.link{color:inherit;text-decoration:underline;font-size:inherit;fon
 .peran-kartu button span{display:block;font-size:13px;color:var(--muted)}
 .peran-kartu button[aria-pressed="true"]{border-color:var(--blue);background:#eaf2fb;box-shadow:0 0 0 3px rgba(18,49,79,.12)}
 .peran-kartu button[aria-pressed="true"] b::before{content:"✔ ";}
-.b-peran{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#eaf2fb;border:1px solid #c9dcef;border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.b-peran{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px;font-size:14px}
 .b-peran b{color:var(--blue)}
-.b-peran span{flex:1 1 220px}
+.b-peran .btn.small{padding:3px 10px;font-size:12.5px}
 body.peran-guru .op-saja{display:none!important}
 .gm-baris{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .gm-baris .gm-rombel{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
@@ -540,11 +540,11 @@ table.leger td.j{text-align:center;font-weight:800}
   <!-- BERANDA -->
   <section id="v-beranda" class="hidden">
     <div class="bar">
-      <div><h2 id="b-nama">Sekolah</h2><div class="sub" id="b-sub"></div></div>
+      <div><h2 id="b-nama">Sekolah</h2><div class="sub" id="b-sub"></div>
+        <div class="b-peran hidden" id="b-peran" role="status">👤 <b id="b-peran-teks"></b>
+          <button class="btn ghost small" type="button" id="b-ganti-peran">🔄 Ganti peran</button></div></div>
       <button class="btn ghost" id="b-keluar" type="button">Keluar</button>
     </div>
-    <div class="b-peran hidden" id="b-peran" role="status"><span>👤 Anda masuk sebagai <b id="b-peran-teks"></b></span>
-      <button class="btn ghost small" type="button" id="b-ganti-peran">🔄 Ganti peran</button></div>
     <div class="tp-baru b-tpbaru hidden" id="b-tpbaru" role="status"><span>🔔 <b>Ada pembaruan TP bawaan dari pengembang.</b> TP sekolah Anda tidak berubah sebelum Anda memilih. Klik untuk melihat:</span>
       <div class="b-tpbaru-daftar" id="b-tpbaru-daftar"></div></div>
     <div class="menu">
@@ -1278,7 +1278,7 @@ const LOKET_CADANGAN = [
   'https://script.google.com/macros/s/AKfycbyxrDv-EMmF_7eSTpjBA0vi32uGUfSCN-SPubN0ZBaE3g5WEE-j49aSqCGRNmbGxyYN/exec',  // Loket 4
   'https://script.google.com/macros/s/AKfycbxf4YMg6Ya_Q3J0684NwAl-MzzFLsvQtvLqju19xQrV5Ho9s8lUDUMXVSI7Tz1P7Keq/exec'   // Loket 5
 ].filter(Boolean);
-const VERSI_KODE_MIN = 1;
+const VERSI_KODE_MIN = 2; // 2 = peran guru: loket yang belum menjalankan kode server peran dilewati
 const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket)$/;
 const LOKET = {
   pilihan(){
@@ -1605,9 +1605,17 @@ async function masukBeranda(sekolah){
   const lgn = tampilLangganan(sekolah.langganan);
   $('#b-sub').textContent = 'NPSN ' + sekolah.npsn + ' · ' + sekolah.email + (lgn ? ' · ' + lgn : '');
   // Peran guru: perangkat yang belum memilih peran diarahkan ke layar "Mulai sebagai…".
-  const info = await muatPeran();
+  let info = await muatPeran();
   if (info.sesiHabis) return;
-  if (info.ok && !PERAN) return bukaPeran();
+  // Perangkat yang pernah memilih peran memakainya lagi setelah masuk ulang dengan kata sandi sekolah
+  // (server tetap memeriksa: rombel/guru yang sudah tidak ada ditolak, lalu guru memilih lagi).
+  const ingat = ls.get('peran-perangkat');
+  if (info.ok && !PERAN && ingat) {
+    let p = null; try { p = JSON.parse(ingat); } catch (e) { /* abaikan */ }
+    const res = p ? await api({ aksi:'pilihPeran', peran: p }) : { ok: false };
+    if (res.ok) info = await muatPeran(); else ls.del('peran-perangkat');
+  }
+  if (info.ok && !PERAN) return bukaPeran(false);
   terapkanPeran();
   tampil('beranda');
   // Pemeriksaan otomatis pembaruan TP bawaan dimatikan (keputusan pemilik 1 Des 2026): membebani server di jam ramai.
@@ -1643,6 +1651,7 @@ function kelasPeran(){
 }
 function terapkanPeran(){
   const op = !!(PERAN && PERAN.o), wali = !!(PERAN && PERAN.k && PERAN.k.length);
+  if (PERAN) ls.set('peran-perangkat', JSON.stringify(PERAN));
   document.body.classList.toggle('peran-guru', !!PERAN && !op);
   $('#b-peran').classList.toggle('hidden', !PERAN);
   $('#b-peran-teks').textContent = teksPeran(PERAN, PERAN_INFO);
@@ -1707,6 +1716,7 @@ $('#f-ganti-peran').addEventListener('submit', e => { e.preventDefault(); kirim(
   const res = await api({ aksi:'gantiPeran', sandi: $('#gp-sandi').value });
   if (res.sesiHabis) { $('#dlg-peran').close(); return; }
   if (!res.ok) return pesan('#gp-msg', res.pesan, false);
+  ls.del('peran-perangkat');
   $('#dlg-peran').close();
   location.reload();
 }); });
