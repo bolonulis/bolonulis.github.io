@@ -417,6 +417,10 @@ table.leger td.j{text-align:center;font-weight:800}
   <!-- DAFTAR -->
   <section id="v-daftar" class="card form hidden">
     <h2>Daftarkan sekolah</h2>
+    <div class="hidden" id="daftar-tutup" role="status" style="background:#fff3c0;border:1px solid #f0d77a;color:#5c4400;border-radius:14px;padding:12px 14px;margin:0 0 14px;line-height:1.5">
+      <b>🔒 Pendaftaran akun ditutup.</b>
+      <p style="margin:6px 0 0">Silakan menghubungi Admin untuk didaftarkan: <a href="https://wa.me/6281196939694?text=Halo%20Admin%2C%20sekolah%20kami%20ingin%20didaftarkan%20di%20Daftar%20Nilai%20Digital.%20NPSN%3A%20" target="_blank" rel="noopener">WhatsApp 0811-9693-9694</a>.</p>
+    </div>
     <p>Gratis untuk semua SD. Diisi sekali oleh operator sekolah. Setelah email diverifikasi, spreadsheet rapor sekolah dibuat otomatis untuk kelas 1–6.</p>
     <div class="satu-akun">
       <b>📌 Satu sekolah, satu akun</b>
@@ -1469,10 +1473,11 @@ async function muatInfo(){
   $('#t-prog-promo').textContent = res.promoKok ? '🎁 ' + res.promoKok : '';
   $('#t-prog-promo').classList.toggle('hidden', !res.promoKok);
   $('#t-prog').classList.toggle('ada-promo', !!res.promoKok);
-  // Pendaftaran ditutup: tab Daftar dan statistik disembunyikan.
-  $('#tab-daftar').classList.toggle('hidden', !res.daftarDibuka);
-  $('#tab-akun').style.gridTemplateColumns = res.daftarDibuka ? '' : '1fr';
-  if (!res.daftarDibuka) { $('#statistik').classList.add('hidden'); if (TAMPIL === 'daftar') tampil('masuk'); }
+  // Pendaftaran ditutup (keputusan pemilik 2 Des 2026): tab Daftar tetap tampil, tetapi isinya hanya pemberitahuan
+  // "Pendaftaran akun ditutup, silakan menghubungi Admin" dan formulirnya disembunyikan. Statistik disembunyikan.
+  $('#daftar-tutup').classList.toggle('hidden', !!res.daftarDibuka);
+  $('#f-daftar').classList.toggle('hidden', !res.daftarDibuka);
+  if (!res.daftarDibuka) $('#statistik').classList.add('hidden');
 }
 
 let STAT_DIMUAT = false;
@@ -1496,7 +1501,7 @@ function tampil(v){
   if (v === 'beranda' && typeof renderPembaruanTp === 'function') renderPembaruanTp();
   VIEWS.forEach(x => $('#v-' + x).classList.toggle('hidden', x !== v));
   if (v !== 'daftar' && !$('#d-ok').classList.contains('hidden')) { // selesai daftar: formulir siap dipakai lagi
-    $('#d-ok').classList.add('hidden'); $('#f-daftar').classList.remove('hidden'); $('#v-daftar .satu-akun').classList.remove('hidden');
+    $('#d-ok').classList.add('hidden'); if (INFO.daftarDibuka !== false) $('#f-daftar').classList.remove('hidden'); $('#v-daftar .satu-akun').classList.remove('hidden');
   }
   const akun = ['masuk','daftar','lupa'].includes(v);
   document.body.classList.toggle('di-dalam', !akun && v !== 'gerbang');
