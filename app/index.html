@@ -1543,7 +1543,8 @@ function masukBeranda(sekolah){
   const lgn = tampilLangganan(sekolah.langganan);
   $('#b-sub').textContent = 'NPSN ' + sekolah.npsn + ' · ' + sekolah.email + (lgn ? ' · ' + lgn : '');
   tampil('beranda');
-  cekPembaruanTp();
+  // Pemeriksaan otomatis pembaruan TP bawaan dimatikan (keputusan pemilik 1 Des 2026): membebani server di jam ramai.
+  // Guru tetap bisa memuat TP bawaan sendiri dari menu Tujuan Pembelajaran. Untuk menyalakan lagi: panggil cekPembaruanTp() di sini.
 }
 
 /* Pembaruan TP bawaan di Beranda: guru tahu tanpa harus membuka menu TP. Butir yang sudah dipakai atau
