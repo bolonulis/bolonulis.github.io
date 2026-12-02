@@ -124,6 +124,7 @@ function gaya(){
     '#ai-kabar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);max-width:min(560px,calc(100% - 32px));background:#12314f;color:#fff;font-weight:700;font-size:14.5px;line-height:1.45;' +
     'padding:12px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .25s;z-index:9999}' +
     '#ai-kabar.tampil{transform:translate(-50%,0)}#ai-kabar.buruk{background:#9e1117}' +
+    '.ai-cara{margin:0 0 12px;border:2px solid #f5c542;background:#fff8e1;border-radius:14px;padding:10px 14px}.ai-cara summary{cursor:pointer;font-weight:800;color:#12314f;font-size:15.5px}.ai-cara summary small{font-weight:600;color:#64748b}.ai-cara[open] summary{margin-bottom:6px}.ai-cara ol{margin:4px 0 2px;padding-left:22px;line-height:1.5}.ai-cara li{margin:3px 0}' +
     '.ai-tombol .ai-tanda{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;background:#eef3f8;color:#64748b}' +
     '.ai-tombol .ai-tanda.aktif{background:#1d7a37;color:#fff}' +
     '</style>');
@@ -153,10 +154,15 @@ function slotHtml(i){
 function render(){
   const isi = document.getElementById('ai-isi');
   if (!isi) return;
-  isi.innerHTML = slotHtml(0) + slotHtml(1) +
-    '<details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:700;color:#12314f">Belum punya kunci? Cara membuatnya (gratis, ±2 menit)</summary><ol style="margin:8px 0 0;padding-left:20px">' +
-    '<li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, masuk dengan akun Google.</li>' +
-    '<li>Klik <b>Create API key</b> (Buat kunci API), lalu salin kuncinya.</li><li>Tempel di kotak di atas, klik <b>Simpan &amp; uji</b>.</li></ol></details>' +
+  const cara = document.getElementById('ai-cara'), bukaCara = cara ? cara.open : !ada();
+  isi.innerHTML =
+    '<details id="ai-cara" class="ai-cara"' + (bukaCara ? ' open' : '') + '><summary>📖 Bila belum punya kunci, klik dan ikuti panduannya <small>(gratis, ±2 menit)</small></summary><ol>' +
+    '<li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a>, masuk dengan akun Gmail.</li>' +
+    '<li><b>Baru pertama kali?</b> Muncul halaman persetujuan: <b>centang kedua kotak</b>, klik <b>Continue</b>. Bila muncul tombol <b>Skip</b>, klik saja.</li>' +
+    '<li>Klik <b>Create API key</b>, lalu <b>salin</b> kuncinya (diawali <b>AQ.</b> atau <b>AIza</b>).</li>' +
+    '<li>Tempel di kotak <b>Kunci 1</b> di bawah, klik <b>Simpan &amp; uji</b> sampai muncul <b>✅ Aktif</b>.</li>' +
+    '<li>Kunci 2 (cadangan): ulangi langkah 1–3 dengan <b>email Gmail yang berbeda</b>.</li></ol></details>' +
+    slotHtml(0) + slotHtml(1) +
     '<p class="hint" style="margin:0 0 6px">Kunci hanya disimpan di perangkat ini dan dikirim langsung ke Google, tidak ke server aplikasi. Bila laptop dipakai bersama, klik <b>Hapus dari perangkat ini</b> setelah selesai. ' +
     'Jatah harian paket gratis diperbarui setiap hari pukul <b>' + jamReset() + '</b>. Nama siswa tidak dikirim ke Gemini.</p>';
   const sasaran = !kunci(0) || GANTI[0] ? 0 : (!kunci(1) || GANTI[1] ? 1 : -1);
@@ -189,7 +195,8 @@ async function klikIsi(e){
     });
   }
 }
-function buka(){ GANTI = [false, false]; render(); document.getElementById('ai-dialog').showModal(); }
+function buka(){ GANTI = [false, false]; render(); document.getElementById('ai-dialog').showModal();
+  const el = document.querySelector('#ai-isi .fokus input'); if (el) el.focus(); }
 
 /** Tombol pembuka di Beranda/Meja Guru, dengan tanda Aktif bila kunci ada. */
 function tandaTombol(){
@@ -198,6 +205,8 @@ function tandaTombol(){
     t.textContent = n ? '✅ Aktif' : ada() ? '⛔ Habis' : 'Belum';
     t.className = 'ai-tanda' + (n ? ' aktif' : '');
   });
+  const ajak = document.querySelector('.t-ai .t-ai-aksi em');
+  if (ajak) ajak.textContent = [0, 1].some(i => kunci(i) && !habisHariIni(i)) ? '⚙️ Atur kunci' : '🔑 Aktifkan';
 }
 document.addEventListener('kunci-ai-berubah', tandaTombol);
 document.addEventListener('click', e => { if (e.target.closest('.ai-tombol')) { e.preventDefault(); buka(); } });

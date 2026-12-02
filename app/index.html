@@ -78,6 +78,12 @@ body:not(.peran-guru) #t-data{order:-4}body:not(.peran-guru) #t-meja{order:-3}bo
 .btn-besar:hover{background:#eaf2fb}
 .menu .tile.t-meja{background:linear-gradient(135deg,#12314f,#1f5f8b)!important;border-color:#12314f!important;box-shadow:0 8px 20px rgba(18,49,79,.25)}
 .menu .tile.t-meja b{color:#fff!important;font-size:19px}.menu .tile.t-meja span{color:#dbe8f5!important}
+.menu .tile.t-ai{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 18px;min-height:0;background:linear-gradient(120deg,#6d28d9,#2563eb)!important;border-color:#5b21b6!important;box-shadow:0 6px 18px rgba(91,33,182,.25);text-align:left}
+.menu .tile.t-ai .ikon{font-size:28px;margin:0}.menu .tile.t-ai .t-ai-isi{flex:1;min-width:0}
+.menu .tile.t-ai .t-ai-isi>b{display:block;color:#fff!important;font-size:16.5px}.menu .tile.t-ai .t-ai-isi>span{display:block;color:#ede9fe!important;font-size:13.5px;margin-top:3px;line-height:1.4}.menu .tile.t-ai .t-ai-isi span b{color:#fff!important;font-size:inherit!important;display:inline!important;font-weight:800}
+.menu .tile.t-ai .t-ai-aksi{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}.menu .tile.t-ai .t-ai-aksi em{font-style:normal;background:#fff;color:#4c1d95;font-weight:800;font-size:15px;border-radius:999px;padding:8px 18px;white-space:nowrap}
+.menu .tile.t-ai .ai-tanda{margin:0!important}.menu .tile.t-ai .ai-tanda:not(.aktif){background:rgba(255,255,255,.22)!important;color:#fff!important}
+@media (max-width:640px){.menu .tile.t-ai{flex-wrap:wrap}.menu .tile.t-ai .t-ai-aksi{flex-direction:row;width:100%;justify-content:flex-end}}
 .meja-kepala{background:linear-gradient(135deg,#12314f,#1f5f8b);color:#fff;border-radius:18px;padding:14px 18px;margin:0 0 12px}
 .meja-kepala small{display:block;font-size:12px;letter-spacing:.08em;font-weight:800;color:#bcd3ea}
 .meja-kepala b{display:block;font-size:20px}.meja-kepala span{display:block;font-size:14px;color:#dbe8f5}
@@ -625,6 +631,11 @@ table.leger td.j{text-align:center;font-weight:800}
       <button class="tile" type="button" id="t-lulus" title="Kelas 6: nilai rata-rata kelas 5–6 dan praktik, nomor ijazah, cetak transkrip nilai dan Surat Keterangan Lulus."><i class="ikon" aria-hidden="true">🎓</i><b>Transkrip &amp; SKL</b><span>Khusus kelas 6</span></button>
       <button data-langkah="1" class="tile" type="button" id="t-data" title="Profil sekolah, rombel kelas 1–6, wali kelas, dan daftar siswa."><i class="ikon" aria-hidden="true">🏫</i><b>Data Sekolah &amp; Siswa</b><span>Profil, rombel, wali kelas, daftar siswa</span></button>
       <button data-langkah="2" class="tile t-meja" type="button" id="t-meja" title="Masuk sebagai Guru Kelas atau Guru Mapel: hanya kelas dan mapel milik Anda."><b>🍎 Meja Guru</b><span>Masuk sebagai Guru Kelas atau Guru Mapel: pilih nama Anda</span></button>
+      <button class="tile t-ai ai-tombol" type="button" id="t-ai" title="Pasang Kunci AI Gemini (gratis) agar Bantu tulis dan Program Kokurikuler disusun oleh AI.">
+        <i class="ikon" aria-hidden="true">✨</i>
+        <div class="t-ai-isi"><b>Fitur AI Gemini: bantu guru menulis lebih cepat</b>
+          <span>Usulan <b>catatan wali kelas</b> &amp; <b>keterangan ekskul</b>, serta menyusun <b>Program Kokurikuler</b>. Gratis, nama siswa tidak dikirim. Aktifkan sekali di perangkat setiap guru.</span></div>
+        <div class="t-ai-aksi"><span class="ai-tanda"></span><em>🔑 Aktifkan</em></div></button>
     </div>
 
     <div class="card akun">
@@ -1746,7 +1757,7 @@ function terapkanPeran(){
   // bila wali kelas 6); guru mapel = TP, Nilai, Kelengkapan.
   const wali6 = wali && PERAN_INFO && PERAN.k.some(id => (PERAN_INFO.rombel.find(r => r.id === id) || {}).kelas === 6);
   const tampilTile = { 't-data': !meja, 't-meja': !meja, 't-tp': meja, 't-nilai': meja, 't-kok': wali, 't-wk': wali,
-    't-cetak': !meja || wali, 't-lulus': !!wali6, 't-prog': wali, 't-lengkap': true };
+    't-cetak': !meja || wali, 't-lulus': !!wali6, 't-prog': wali, 't-lengkap': true, 't-ai': !meja };
   Object.entries(tampilTile).forEach(([id, v]) => $('#' + id).classList.toggle('hidden', !v));
   let no = 0;
   document.querySelectorAll('.menu .tile').forEach(t => { if (meja && !t.classList.contains('hidden')) t.dataset.langkahMeja = String(++no); else delete t.dataset.langkahMeja; });
@@ -4955,7 +4966,7 @@ async function mulai(){
 }
 mulai();
 </script>
-<script src="kunci-ai.js?v=1"></script>
+<script src="kunci-ai.js?v=2"></script>
 <script src="program.js?v=9"></script>
 <script src="bantu-tulis.js?v=5"></script>
 </body>
