@@ -1020,12 +1020,13 @@ table.leger td.j{text-align:center;font-weight:800}
     <div class="bar">
       <div><button class="link back" type="button" data-ke="beranda">← Beranda</button><h2>Tujuan Pembelajaran</h2><div class="sub" id="tp-sub"></div></div>
     </div>
+    <button class="btn-besar hidden" type="button" id="tp-unduh-semua" style="margin-bottom:12px;background:#12314f;color:#fff"
+      title="TP mapel Anda dari semua kelas yang Anda ajar (semester berjalan), digabung per mapel">📋 Salin semua TP ke e-Rapor</button>
     <div class="card">
       <div class="grid2">
         <div><label for="tp-kelas">Kelas</label><select id="tp-kelas"><option value="1">Kelas 1 (Fase A)</option><option value="2">Kelas 2 (Fase A)</option><option value="3">Kelas 3 (Fase B)</option><option value="4">Kelas 4 (Fase B)</option><option value="5">Kelas 5 (Fase C)</option><option value="6">Kelas 6 (Fase C)</option></select></div>
         <div><label for="tp-semester">Semester</label><select id="tp-semester"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
-        <div class="aksi"><button class="btn small btn-3d" type="button" id="tp-unduh" title="Salin TP per mapel untuk ditempel ke template impor TP yang diunduh dari e-Rapor">Salin TP ke template e-Rapor</button>
-          <button class="btn small btn-3d hidden" type="button" id="tp-unduh-semua" title="Guru mapel: TP mapel Anda dari semua kelas yang Anda ajar, digabung per mapel">📋 Salin TP semua kelas saya</button></div>
+        <div class="aksi"><button class="btn small btn-3d" type="button" id="tp-unduh" title="Salin TP per mapel untuk ditempel ke template impor TP yang diunduh dari e-Rapor">Salin TP ke template e-Rapor</button></div>
       </div>
       <div class="msg" id="tpu-msg"></div>
       <div class="tp-salin hidden" id="tp-salin">
@@ -1392,16 +1393,24 @@ async function kirimKeLoket(url, body){
   }
 }
 
-/* Tanda menunggu: cangkir kopi + kalimat sesuai menu, saat membuka menu/halaman yang butuh data dari server.
-   Muncul hanya bila proses lebih dari 0,4 detik (tanpa kedipan bila server cepat). Tidak dipakai saat menyimpan
-   (tombol sudah menampilkan "Memproses…") dan untuk permintaan latar belakang. */
+/* Tanda menunggu: cangkir kopi + kalimat sesuai menu, saat membuka menu/halaman dan saat menyimpan (2 Des 2026).
+   Muncul hanya bila proses lebih dari 0,4 detik (tanpa kedipan bila server cepat). Tidak untuk permintaan latar belakang. */
 const PESAN_MUAT = {
   sesi: 'Membuka aplikasi', masuk: 'Masuk ke akun sekolah', dataSekolah: 'Membuka data sekolah',
   siswaRombel: 'Memuat daftar siswa', mapelSekolah: 'Memuat daftar mata pelajaran', nilaiRombel: 'Menyiapkan daftar nilai',
   tpKelas: 'Memuat Tujuan Pembelajaran', tpBawaan: 'Mengambil TP bawaan', tpEkspor: 'Menyiapkan TP',
   kokRombel: 'Menyiapkan penilaian kokurikuler', waliRombel: 'Mengambil data wali kelas', rekapRombel: 'Menyusun rapor, sebentar ya',
   lulusData: 'Menyiapkan data kelulusan', taBaruPratinjau: 'Memeriksa data tahun ajaran baru', unduhExcel: 'Menyiapkan salinan Excel',
-  programInfo: 'Membuka Program Kokurikuler', programBuka: 'Membuka program'
+  programInfo: 'Membuka Program Kokurikuler', programBuka: 'Membuka program',
+  // Meja Guru & simpanan (2 Des 2026: cangkir kopi setiap guru menunggu, juga saat menyimpan)
+  peranInfo: 'Membuka Meja Guru', pilihPeran: 'Masuk Meja Guru', lepasPeran: 'Kembali ke Beranda Sekolah', kelengkapan: 'Menghitung kelengkapan rapor',
+  simpanNilai: 'Menyimpan nilai', simpanSiswa: 'Menyimpan daftar siswa', simpanTp: 'Menyimpan TP', simpanProfil: 'Menyimpan profil sekolah',
+  simpanRombel: 'Menyimpan rombel', hapusRombel: 'Menghapus rombel', simpanMapel: 'Menyimpan mata pelajaran', hapusMulok: 'Menghapus mulok',
+  simpanGuruMapel: 'Menyimpan guru mapel', simpanKok: 'Menyimpan kokurikuler', simpanDimensiKok: 'Menyimpan kokurikuler',
+  simpanKegiatanKok: 'Menyimpan kegiatan kokurikuler', simpanNarasi: 'Menyimpan narasi', simpanEkskul: 'Menyimpan ekstrakurikuler',
+  simpanEkskulSekolah: 'Menyimpan daftar ekstrakurikuler', simpanPresensi: 'Menyimpan ketidakhadiran & catatan', simpanKenaikan: 'Menyimpan kenaikan kelas',
+  simpanLulus: 'Menyimpan data kelulusan', simpanAturLulus: 'Menyimpan pengaturan kelulusan', kunciRapor: 'Mengunci rapor', bukaKunciRapor: 'Membuka kunci rapor',
+  programSimpan: 'Menyimpan program'
 };
 const SELINGAN = ['Sambil menunggu, minum dulu ☕', 'Terima kasih sudah sabar, Bapak/Ibu Guru 🙏', 'Data sekolah Anda aman.', ''];
 const TUNGGU = {
@@ -1427,7 +1436,7 @@ const TUNGGU = {
     if (!PESAN_MUAT[aksi]) return false;
     TUNGGU.pasang();
     TUNGGU.jalan++;
-    if (TUNGGU.jalan > 1) return true;
+    if (TUNGGU.jalan > 1) return true; // sudah ada proses yang menampilkan cangkir: teksnya tidak ditimpa
     const t = (ms, fn) => TUNGGU.waktu.push(setTimeout(fn, ms));
     t(400, () => {
       $('#tunggu-teks').textContent = PESAN_MUAT[aksi];
@@ -1444,6 +1453,13 @@ const TUNGGU = {
     });
     return true;
   },
+  /* Proses beberapa langkah (mis. salin TP semua kelas): cangkir langsung tampil dengan teks sendiri sampai selesai(). */
+  mulaiProses(teks, sub){
+    TUNGGU.pasang(); TUNGGU.jalan++;
+    $('#tunggu-teks').textContent = teks; $('#tunggu-sub').textContent = sub || 'Sambil menunggu, minum dulu ☕';
+    $('#tunggu-tutup').classList.add('hidden'); $('#tunggu').classList.add('on');
+  },
+  ubahProses(sub){ const el = $('#tunggu-sub'); if (el) el.textContent = sub; },
   selesai(){ TUNGGU.jalan = Math.max(0, TUNGGU.jalan - 1); if (!TUNGGU.jalan) TUNGGU.sembunyi(); },
   sembunyi(){ TUNGGU.waktu.forEach(clearTimeout); TUNGGU.waktu = []; const el = $('#tunggu'); if (el) el.classList.remove('on'); }
 };
@@ -1722,7 +1738,9 @@ function terapkanPeran(){
   // Tombol kembali di setiap layar: ke Meja Guru atau ke Beranda.
   document.querySelectorAll('.link.back[data-ke="beranda"]').forEach(b => { b.textContent = meja ? '← Kembali ke Meja Guru' : '← Kembali ke Beranda'; });
   const kelas = kelasPeran();
-  $('#tp-unduh-semua').classList.toggle('hidden', !(PERAN && PERAN.g && kelas && kelas.size > 1));
+  const gm = !!(PERAN && PERAN.g && kelas && kelas.size);
+  $('#tp-unduh-semua').classList.toggle('hidden', !gm);
+  $('#tp-unduh').textContent = gm ? 'Salin TP hanya kelas ini' : 'Salin TP ke template e-Rapor';
   document.querySelectorAll('#tp-kelas option').forEach(o => { o.hidden = o.disabled = !!kelas && !kelas.has(Number(o.value)); });
   if (kelas && kelas.size && !kelas.has(Number($('#tp-kelas').value))) $('#tp-kelas').value = String(Math.min(...kelas));
 }
@@ -4519,7 +4537,10 @@ $('#tp-unduh-semua').addEventListener('click', e => sibuk(e.target, async () => 
   if (TP_UBAH && !confirm('Ada TP yang belum disimpan dan tidak ikut tersalin. Lanjutkan?')) return;
   const kelas = [...(kelasPeran() || [])].sort((a, b) => a - b), gabung = new Map(), kosong = [];
   let semester = null;
-  for (const k of kelas) {
+  TUNGGU.mulaiProses('Mengumpulkan TP semua kelas', 'Sambil menunggu, minum dulu ☕');
+  try {
+  for (const [i, k] of kelas.entries()) {
+    TUNGGU.ubahProses('Kelas ' + k + ' (' + (i + 1) + ' dari ' + kelas.length + ') · sambil menunggu, minum dulu ☕');
     const res = await api({ aksi:'tpEkspor', kelas: k });
     if (res.sesiHabis) return;
     if (!res.ok) { kosong.push(k); continue; }
@@ -4531,6 +4552,7 @@ $('#tp-unduh-semua').addEventListener('click', e => sibuk(e.target, async () => 
       t.baris = t.baris.concat(b.baris); t.kelas.push(k);
     });
   }
+  } finally { TUNGGU.selesai(); }
   if (!gabung.size) { $('#tp-salin').classList.add('hidden'); return pesan('#tpu-msg', 'Belum ada TP tersimpan untuk mapel Anda di kelas ' + kelas.join(', ') + '.', false); }
   tampilSalinTp({ berkas: [...gabung.values()], semester }, 'Salin TP semua kelas saya' + (semester ? ' (semester ' + semester + ')' : '') + ' ke template e-Rapor');
   pesan('#tpu-msg', kosong.length ? 'Kelas ' + kosong.join(', ') + ' belum punya TP tersimpan untuk mapel Anda, jadi tidak ikut tersalin.' : 'TP dari kelas ' + kelas.join(', ') + ' sudah digabung per mapel.', !kosong.length);
