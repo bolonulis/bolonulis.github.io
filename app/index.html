@@ -1016,6 +1016,7 @@ table.leger td.j{text-align:center;font-weight:800}
         <div class="panduan">Pilih siswa, lalu klik <b>Cetak / Simpan PDF</b>. Di jendela cetak pilih printer, atau pilih <b>Simpan sebagai PDF</b> untuk menyimpan berkasnya. Ukuran kertas A4, tegak.</div>
         <div class="toolbar">
           <button class="btn" type="button" id="ct-cetak-btn" style="width:auto">Cetak / Simpan PDF</button>
+          <button class="btn ghost small" type="button" id="ct-rapor-word" title="Unduh rapor siswa terpilih sebagai berkas Word (isi sama dengan cetakan) untuk penyesuaian tata letak">📝 Unduh rapor (Word)</button>
           <button class="btn ghost small" type="button" id="ct-sampul-btn">Cetak sampul &amp; identitas</button>
           <button class="btn ghost small" type="button" id="ct-sampul-word" title="Unduh sampul &amp; identitas siswa terpilih sebagai berkas Word yang bisa diedit sekolah">Unduh sampul (Word)</button>
           <button class="btn ghost small" type="button" id="ct-semua">Pilih semua</button>
@@ -4352,6 +4353,113 @@ async function wordSampul(siswa){
     sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: mm(20), bottom: mm(15), left: mm(20), right: mm(20) } } }, children: anak }] });
   return D.Packer.toBlob(dok);
 }
+/* Rapor versi Word (.docx): isi sama dengan halamanRapor (cetak), dibuat di perangkat dengan pustaka docx,
+   supaya sekolah bisa menyesuaikan tata letak di Word/Google Docs. Satu siswa = mulai di halaman baru.
+   Ukuran mengikuti cetakan: A4 tegak, margin 12/14/12/16 mm, Arial 10 pt, garis 0,75 pt, judul kolom abu-abu. */
+async function wordRapor(siswa){
+  await muatPustaka('docx');
+  const D = docx, R = CT, S = R.sekolah, mm = v => Math.round(v * 56.7), pt = v => Math.round(v * 2), sp = v => Math.round(v * 20);
+  const LEBAR = mm(180);
+  const t = (teks, o = {}) => new D.TextRun({ text: String(teks ?? ''), font: 'Arial', size: pt(o.size || 10), bold: !!o.bold, underline: o.garis ? {} : undefined, break: o.br || 0 });
+  const par = (isi, o = {}) => new D.Paragraph({ alignment: o.align || D.AlignmentType.LEFT, keepNext: !!o.keepNext, keepLines: true, pageBreakBefore: !!o.halamanBaru,
+    spacing: { before: sp(o.before || 0), after: sp(o.after || 0), line: 240, lineRule: D.LineRuleType.AUTO }, children: Array.isArray(isi) ? isi : [isi] });
+  const tengah = D.AlignmentType.CENTER, kanan = D.AlignmentType.RIGHT;
+  const g = { style: D.BorderStyle.SINGLE, size: 6, color: '000000' }, n = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  const garis = { top: g, bottom: g, left: g, right: g }, kosong = { top: n, bottom: n, left: n, right: n };
+  const tanpa = { top: n, bottom: n, left: n, right: n, insideHorizontal: n, insideVertical: n };
+  const penuh = { top: g, bottom: g, left: g, right: g, insideHorizontal: g, insideVertical: g };
+  const sel = (isi, w, o = {}) => new D.TableCell({ width: { size: w, type: D.WidthType.DXA }, borders: o.tanpaGaris ? kosong : garis, columnSpan: o.span,
+    shading: o.kepala ? { type: D.ShadingType.CLEAR, color: 'auto', fill: 'E8E8E8' } : undefined, verticalAlign: o.kepala ? D.VerticalAlign.CENTER : D.VerticalAlign.TOP,
+    margins: { top: sp(o.pad ?? 3), bottom: sp(o.pad ?? 3), left: sp(o.kiri ?? 5), right: sp(5) }, children: Array.isArray(isi) ? isi : [isi] });
+  const tabel = (lebar, baris, o = {}) => new D.Table({ width: { size: lebar.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: lebar, alignment: o.align,
+    borders: o.tanpaGaris ? tanpa : penuh, layout: D.TableLayoutType.FIXED, rows: baris });
+  const brs = (sel2, o = {}) => new D.TableRow({ children: sel2, cantSplit: true, tableHeader: !!o.kepala, height: o.tinggi ? { value: o.tinggi, rule: D.HeightRule.ATLEAST } : undefined });
+  const judul = (teks, w) => sel(par(t(teks, { bold: true }), { align: tengah }), w, { kepala: true });
+  const hari = v => (v === '' || v === null || v === undefined ? '-' : v) + ' hari';
+  const anak = [];
+  siswa.forEach((s, ke) => {
+    const sem = R.semester === 1 ? '1 (Ganjil)' : '2 (Genap)';
+    const kelas = R.rombel.nama === String(R.rombel.kelas) ? R.rombel.romawi : R.rombel.nama;
+    anak.push(par([t('LAPORAN HASIL BELAJAR', { size: 13, bold: true }), t('(RAPOR)', { size: 13, bold: true, br: 1 })], { align: tengah, after: 10, halamanBaru: ke > 0 }));
+    // identitas
+    const wId = [mm(30), mm(3), mm(72), mm(25), mm(3), mm(47)];
+    const id = (a, b, c, d, tebal) => brs([[a], [':'], [b, tebal], [c], [':'], [d]].map(([x, tb], i) => sel(par(t(x, { bold: !!tb })), wId[i], { tanpaGaris: true, pad: 1.5, kiri: 3 })));
+    anak.push(tabel(wId, [id('Nama Murid', s.nama, 'Kelas', kelas, true), id('NISN / NIS', (s.nisn || '-') + ' / ' + (s.nis || '-'), 'Fase', R.rombel.fase),
+      id('Nama Sekolah', S.nama, 'Semester', sem), id('Alamat Sekolah', S.alamat, 'Tahun Ajaran', R.tahunAjaran)], { tanpaGaris: true }));
+    anak.push(par(t(''), { after: 8 }));
+    // nilai mapel
+    const wM = [mm(9), mm(49), mm(16), mm(106)];
+    const baris = [brs([judul('No', wM[0]), judul('Muatan Pelajaran', wM[1]), judul('Nilai Akhir', wM[2]), judul('Capaian Kompetensi', wM[3])], { kepala: true })];
+    const cap = m => m.deskripsi.length ? m.deskripsi.map((d, i) => par(t(d), { before: i ? 3 : 0 })) : [par(t(''))];
+    let no = 0, huruf = 0, adaMulok = false;
+    s.mapel.forEach(m => {
+      if (m.jenis === 'mulok') {
+        if (!adaMulok) { adaMulok = true; no++; baris.push(brs([sel(par(t(no), { align: tengah }), wM[0]), sel(par(t('Muatan Lokal', { bold: true })), wM[1] + wM[2] + wM[3], { span: 3 })])); }
+        baris.push(brs([sel(par(t('')), wM[0]), sel(par(t(String.fromCharCode(97 + huruf++) + '. ' + m.nama)), wM[1], { kiri: 16 }), sel(par(t(m.nilai ?? ''), { align: tengah }), wM[2]), sel(cap(m), wM[3])]));
+        return;
+      }
+      no++;
+      baris.push(brs([sel(par(t(no), { align: tengah }), wM[0]), sel(par(t(m.nama)), wM[1]), sel(par(t(m.nilai ?? ''), { align: tengah }), wM[2]), sel(cap(m), wM[3])]));
+    });
+    anak.push(tabel(wM, baris));
+    // kokurikuler
+    anak.push(par(t('KOKURIKULER', { size: 10.5, bold: true }), { before: 10, after: 4, keepNext: true }),
+      tabel([LEBAR], [brs([sel(par(t(s.kokurikuler || '-')), LEBAR, { pad: 5, kiri: 6 })], { tinggi: sp(28) })]));
+    // ekstrakurikuler
+    const wE = [mm(9), mm(58), mm(113)];
+    anak.push(par(t(''), { after: 10, keepNext: true }),
+      tabel(wE, [brs([judul('No', wE[0]), judul('Ekstrakurikuler', wE[1]), judul('Keterangan', wE[2])], { kepala: true })].concat(
+        (s.ekskul.length ? s.ekskul : [{ kegiatan: '-', keterangan: '-' }]).map((e, i) =>
+          brs([sel(par(t(i + 1), { align: tengah }), wE[0]), sel(par(t(e.kegiatan)), wE[1]), sel(par(t(e.keterangan)), wE[2])])))));
+    // ketidakhadiran + catatan wali kelas (berdampingan)
+    const wK = [mm(73), mm(4), mm(103)], wH = [mm(36), mm(37)];
+    const hadir = tabel(wH, [brs([sel(par(t('Ketidakhadiran', { bold: true }), { align: tengah }), wK[0], { kepala: true, span: 2 })], { kepala: true })].concat(
+      [['Sakit', s.presensi.sakit], ['Izin', s.presensi.izin], ['Tanpa Keterangan', s.presensi.alpa]].map(([k, v]) => brs([sel(par(t(k)), wH[0]), sel(par(t(hari(v))), wH[1])]))));
+    const catatan = tabel([wK[2]], [brs([judul('Catatan Wali Kelas', wK[2])], { kepala: true }), brs([sel(par(t(s.presensi.catatan || '')), wK[2])], { tinggi: sp(52) })]);
+    anak.push(par(t(''), { after: 10, keepNext: true }),
+      tabel(wK, [brs([sel([hadir, par(t(''))], wK[0], { tanpaGaris: true, pad: 0, kiri: 0 }), sel(par(t('')), wK[1], { tanpaGaris: true, pad: 0 }),
+        sel([catatan, par(t(''))], wK[2], { tanpaGaris: true, pad: 0, kiri: 0 })])], { tanpaGaris: true }));
+    // tanggapan orang tua
+    anak.push(par(t('Tanggapan Orang Tua/Wali Murid', { size: 10.5, bold: true }), { before: 6, after: 4, keepNext: true }),
+      tabel([LEBAR], [brs([sel(par(t('')), LEBAR)], { tinggi: sp(40) })]));
+    // keputusan (semester 2)
+    if (s.kenaikan.tampil) {
+      const wP = mm(112);
+      anak.push(par(t(''), { after: 10, keepNext: true }),
+        tabel([wP], [brs([sel([par(t('Keputusan:', { bold: true })), par(t('Berdasarkan pencapaian seluruh kompetensi, ananda ' + s.nama + ' dinyatakan:')),
+          par(t(s.kenaikan.teks || '..........................', { bold: true }))], wP, { pad: 6, kiri: 8 })])], { align: kanan }));
+    }
+    // tanda tangan
+    const wT = [mm(60), mm(60), mm(60)];
+    const ttd = (atas, nama, nip, garisNama) => sel([par(atas.map((x, i) => t(x, { br: i ? 1 : 0 })), { align: tengah }),
+      par(t(nama, { bold: true, garis: garisNama }), { align: tengah, before: 52 }), par(t(nip), { align: tengah })], wT[0], { tanpaGaris: true, pad: 0 });
+    anak.push(par(t(''), { after: 14, keepNext: true }),
+      tabel(wT, [brs([ttd(['Mengetahui,', 'Orang Tua/Wali'], '.'.repeat(30), '', false),
+        ttd(['Mengetahui,', 'Kepala Sekolah'], S.kepala || '', S.nipKepala ? 'NIP. ' + S.nipKepala : '', true),
+        ttd([(S.tempat || '') + (S.tanggal ? ', ' + S.tanggal : ''), 'Wali Kelas'], R.rombel.wali || '', R.rombel.nip ? 'NIP. ' + R.rombel.nip : '', true)])], { tanpaGaris: true }));
+  });
+  const dok = new D.Document({ creator: 'Daftar Nilai Digital', title: 'Rapor ' + R.rombel.label, styles: { default: { document: { run: { font: 'Arial', size: 20 } } } },
+    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: mm(12), bottom: mm(12), left: mm(16), right: mm(14) } } }, children: anak }] });
+  return D.Packer.toBlob(dok);
+}
+$('#ct-rapor-word').addEventListener('click', e => sibuk(e.target, async () => {
+  const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
+  const siswa = CT.siswa.filter(s => ids.has(s.id));
+  if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
+  try {
+    pesan('#ct-msg', 'Menyiapkan berkas Word…', true);
+    const blob = await wordRapor(siswa);
+    const nama = 'Rapor ' + CT.rombel.label + ' Semester ' + CT.semester + ' ' + CT.tahunAjaran.replace('/', '-') + '.docx';
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = nama; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    const belum = siswa.filter(s => s.masalah && s.masalah.length).length;
+    pesan('#ct-msg', nama + ' terunduh (' + siswa.length + ' siswa). Buka di Word atau Google Docs. Tata letak boleh diubah; bila ingin mengubah nilai atau deskripsi, ubah di aplikasi agar tetap sama dengan e-Rapor.' +
+      (belum ? ' Catatan: ' + belum + ' siswa belum lengkap.' : ''), true);
+  } catch (err) {
+    pesan('#ct-msg', 'Berkas Word gagal dibuat: ' + err.message, false);
+  }
+}));
 $('#ct-sampul-word').addEventListener('click', e => sibuk(e.target, async () => {
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
