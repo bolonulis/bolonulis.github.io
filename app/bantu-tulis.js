@@ -1,5 +1,5 @@
 /* ✨ Bantu tulis — usulan keterangan ekstrakurikuler dan catatan wali kelas (halaman Wali Kelas).
-   - Gemini dipanggil langsung dari browser dengan kunci milik guru yang sama dengan Program Kokurikuler (KUNCI_GEMINI).
+   - Gemini dipanggil langsung dari browser lewat KunciAI (kunci-ai.js): Kunci 1, lalu Kunci 2 bila jatah habis.
      Server aplikasi tidak pernah menerima kunci.
    - Privasi: ke Gemini hanya dikirim nomor urut sementara, nama ekskul + predikat, sifat yang dicentang, dan angka S/I/A.
      Nama, NISN, dan ID siswa TIDAK dikirim; hasil dipasangkan kembali di layar memakai nomor urut itu.
@@ -104,30 +104,29 @@ function btBank(b, pakai){
 
 /* ---------- Gemini ---------- */
 async function btGemini(sistem, perintah){
-  const kunci = ls.get(KUNCI_GEMINI);
-  if (!kunci) throw new Error('tanpa-kunci');
+  if (!KunciAI.ada()) throw new Error('tanpa-kunci');
   let akhir = 'gagal';
   for (const model of MODEL_GEMINI) {
     const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 60000);
-    let r;
+    let r, j;
     try {
-      r = await fetch(URL_GEMINI + encodeURIComponent(model) + ':generateContent', {
-        method: 'POST', signal: henti.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: sistem }] }, contents: [{ role: 'user', parts: [{ text: perintah }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.9, maxOutputTokens: 8192 } })
-      });
-    } catch (e) { throw new Error('jaringan'); } finally { clearTimeout(batas); }
-    const j = await r.json().catch(() => ({}));
+      // Kunci 1 dulu; bila jatahnya habis atau ditolak, KunciAI otomatis memakai Kunci 2.
+      ({ r, j } = await KunciAI.kirim(model, { systemInstruction: { parts: [{ text: sistem }] }, contents: [{ role: 'user', parts: [{ text: perintah }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.9, maxOutputTokens: 8192 } }, { signal: henti.signal }));
+    } catch (e) { throw new Error(e.tanpaKunci ? 'tanpa-kunci' : 'jaringan'); } finally { clearTimeout(batas); }
     if (r.ok) {
       const c = (j.candidates || [])[0] || {};
       return bacaJson(((c.content || {}).parts || []).map(p => p.text || '').join(''));
     }
-    akhir = String(r.status);
+    akhir = j.kunciAI && j.kunciAI.harian ? 'habis' : String(r.status);
     if (r.status === 404 || r.status >= 500) continue;   // model cadangan
     break;
   }
   throw new Error(akhir);
 }
+
+/** Label tombol: jelas apakah disusun AI atau kalimat bawaan. */
+const labelBT = () => KunciAI.ada() ? '✨ Bantu tulis (AI)' : '✨ Bantu tulis (tanpa AI)';
 
 const BT_SISTEM = 'Anda wali kelas Sekolah Dasar di Indonesia yang menulis deskripsi rapor. Tulis dalam bahasa Indonesia baku, santun, positif, ' +
   'membangun, dan mudah dipahami orang tua. Jangan pernah menulis nama siswa, nama orang, atau angka nomor urut di dalam kalimat. ' +
@@ -207,16 +206,14 @@ function bukaBantuTulis(jenis){
     $('#bt-buat').classList.add('hidden'); d.showModal(); return;
   }
   $('#bt-buat').classList.remove('hidden');
-  const adaKunci = !!ls.get(KUNCI_GEMINI), sudahDiisi = BT.baris.filter(btIsiLama).length;
+  const adaKunci = KunciAI.ada(), sudahDiisi = BT.baris.filter(btIsiLama).length;
   const opsiSifat = pilih => '<option value="">—</option>' + BT_SIFAT.map(x => '<option value="' + x.k + '"' + (x.k === pilih ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('');
   $('#bt-isi').innerHTML = btPanduan(jenis) +
     '<p class="hint" style="margin:0 0 8px">Pilih 1–2 sifat untuk siswa yang ingin ditonjolkan (boleh dikosongkan). Nama siswa <b>tidak</b> dikirim ke Gemini. ' +
     'Hasilnya berupa usulan di kotak isian; baca dan ubah bila perlu, lalu klik <b>Simpan</b>.</p>' +
     (sudahDiisi ? '<label class="check" style="margin:0 0 8px"><input type="checkbox" id="bt-timpa"> <span>Ganti juga ' + sudahDiisi + ' kotak yang sudah Anda ketik (bawaan: tidak diganti)</span></label>' : '') +
-    (adaKunci ? '<p class="sub" style="margin:0 0 8px">Memakai kunci Gemini yang tersimpan di perangkat ini.</p>'
-      : '<details class="bt-kunci" style="margin:0 0 8px"><summary class="sub">Kunci Gemini belum diisi, usulan memakai kalimat bawaan. <b>Isi kunci (opsional)</b></summary>' +
-        '<p class="hint" style="margin:6px 0">Buat kunci gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, lalu tempel di sini. Kunci yang sama dipakai Program Kokurikuler dan hanya tersimpan di perangkat ini.</p>' +
-        '<div style="display:flex;gap:6px"><input id="bt-kunci" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci API Gemini"><button class="btn small" type="button" id="bt-kunci-simpan" style="width:auto">Simpan</button></div></details>') +
+    (adaKunci ? '<p class="bt-mode ai">🤖 <b>Disusun AI Gemini</b> dengan Kunci AI di perangkat ini.</p>'
+      : '<p class="bt-mode">📝 <b>Tanpa AI</b>: usulan memakai kalimat bawaan. Agar disusun AI Gemini, <button type="button" class="link ai-tombol">🔑 pasang Kunci AI<span class="ai-tanda" hidden></span></button> (gratis, sekali saja).</p>') +
     '<div class="bt-daftar">' + BT.baris.map((b, i) => '<div class="bt-baris"><div class="bt-nama"><b>' + esc(b.s.no) + '.</b> ' + esc(b.s.nama) +
       (b.e ? ' <span class="sub">· ' + esc(b.e.kegiatan) + ' (' + esc(b.e.predikat) + ')</span>' : '') + '</div>' +
       '<select data-bt="' + i + '" data-n="0" aria-label="Sifat 1">' + opsiSifat(b.sifat[0]) + '</select>' +
@@ -241,7 +238,7 @@ async function buatUsulan(){
       if (k) { usul[id] = k; pakai.add(btNorm(k)); jadiAI++; }
     });
     sumber = 'ai';
-  } catch (e) { sumber = e.message === 'tanpa-kunci' ? 'tanpa-kunci' : 'gagal'; }
+  } catch (e) { sumber = e.message === 'tanpa-kunci' ? 'tanpa-kunci' : e.message === 'habis' ? 'habis' : 'gagal'; }
   finally { BT.baris = simpanBT; }
   sasaran.forEach(b => { if (!usul[b.id]) { usul[b.id] = btBank(b, pakai); pakai.add(btNorm(usul[b.id])); } });
   sasaran.forEach(b => { if (BT.jenis === 'eks') b.e.keterangan = usul[b.id]; else WK_HADIR[b.s.id].catatan = usul[b.id]; });
@@ -250,12 +247,14 @@ async function buatUsulan(){
   $('#bt-dialog').close();
   const tujuan = BT.jenis === 'eks' ? '#wk-eks-msg' : '#wk-hadir-msg', tombol = BT.jenis === 'eks' ? 'Simpan ekstrakurikuler' : 'Simpan ketidakhadiran & catatan';
   const asal = sumber === 'ai' ? (jadiAI === sasaran.length ? '' : ' Sebagian memakai kalimat bawaan.')
-    : sumber === 'tanpa-kunci' ? ' Disusun dengan kalimat bawaan.' : ' Gemini sedang tidak dapat dipakai, jadi usulan disusun dengan kalimat bawaan.';
+    : sumber === 'tanpa-kunci' ? ' Disusun dengan kalimat bawaan (tanpa AI).' : sumber === 'habis' ? ' ' + KunciAI.pesanHabis(true) + ' Sementara usulan disusun dengan kalimat bawaan.'
+    : ' Gemini sedang tidak dapat dipakai, jadi usulan disusun dengan kalimat bawaan.';
   pesan(tujuan, '✨ Usulan sudah diisi di ' + sasaran.length + ' kotak.' + asal + ' Baca dan ubah bila perlu, lalu klik ' + tombol + '.', true);
 }
 
 (function pasangBantuTulis(){
   document.head.insertAdjacentHTML('beforeend', '<style>' +
+    '.bt-mode{margin:0 0 8px;padding:8px 11px;border-radius:10px;font-size:13.5px;background:#fff8e1;border:1px solid #f0d77a;color:#5c4400}.bt-mode.ai{background:#ede7fb;border-color:#c9b8f2;color:#3b2378}.bt-mode .link{font-weight:800}' +
     '#bt-dialog{max-width:620px}#bt-dialog .isi{padding:14px 18px;max-height:62vh;overflow:auto}' +
     '.bt-baris{display:grid;grid-template-columns:1fr 130px 130px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}' +
     '.bt-baris select{font-size:13px;padding:6px}.bt-nama{font-size:13.5px;min-width:0}' +
@@ -277,10 +276,11 @@ async function buatUsulan(){
     '<button class="btn ghost" type="button" id="bt-tutup">Batal</button></div></dialog>');
   const tombol = (jenis, sesudah) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn small bt-neon'; b.style.width = 'auto'; b.id = 'bt-buka-' + jenis; b.textContent = '✨ Bantu tulis'; b.title = 'Usulan kalimat otomatis. Baca dan ubah bila perlu, lalu simpan.';
+    b.type = 'button'; b.className = 'btn small bt-neon'; b.style.width = 'auto'; b.id = 'bt-buka-' + jenis; b.textContent = labelBT(); b.title = 'Usulan kalimat otomatis. Baca dan ubah bila perlu, lalu simpan.';
     b.addEventListener('click', () => bukaBantuTulis(jenis));
     $(sesudah).insertAdjacentElement('afterend', b);
   };
+  document.addEventListener('kunci-ai-berubah', () => { document.querySelectorAll('[id^="bt-buka-"]').forEach(x => { x.textContent = labelBT(); }); const m = $('#bt-isi .bt-mode'); if (m && KunciAI.ada()) m.outerHTML = '<p class="bt-mode ai">🤖 <b>Disusun AI Gemini</b> dengan Kunci AI di perangkat ini.</p>'; });
   tombol('eks', '#wk-eks-simpan');
   tombol('hadir', '#wk-hadir-simpan');
   $('#bt-tutup').addEventListener('click', () => $('#bt-dialog').close());
@@ -291,13 +291,6 @@ async function buatUsulan(){
     const b = BT.baris[Number(t.dataset.bt)];
     b.sifat[Number(t.dataset.n)] = t.value;
     b.sifat = b.sifat.filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2);
-  });
-  $('#bt-isi').addEventListener('click', e => {
-    if (e.target.id !== 'bt-kunci-simpan') return;
-    const k = $('#bt-kunci').value.trim();
-    if (!/^[\w.-]{20,}$/.test(k)) return pesan('#bt-msg', 'Kunci belum lengkap atau memuat spasi. Salin ulang seluruh kunci.', false);
-    ls.set(KUNCI_GEMINI, k);
-    e.target.closest('details').outerHTML = '<p class="sub" style="margin:0 0 8px">Kunci tersimpan di perangkat ini. Usulan akan disusun dengan Gemini.</p>';
   });
 })();
 })();

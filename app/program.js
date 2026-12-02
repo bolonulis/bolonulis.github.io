@@ -155,26 +155,22 @@ function pesanGalatGemini(status, j){
   if (status === 400 && /api key/i.test(p)) return 'Kunci API Gemini tidak valid. Periksa kembali kunci yang Anda tempel.';
   if (status === 400) return 'Permintaan ditolak Gemini: ' + p.slice(0, 160);
   if (status === 403) return 'Kunci API ini tidak diizinkan memakai Gemini. Buat kunci baru di aistudio.google.com/apikey.';
-  if (status === 429) return 'Batas pemakaian Gemini (paket gratis) sedang tercapai. Tunggu sekitar 1 menit, lalu klik tombolnya lagi.';
+  if (status === 429) return KunciAI.pesanHabis(false);
   if (status === 404) return 'Model Gemini tidak tersedia untuk kunci ini.';
   if (status >= 500) return 'Server Gemini sedang sibuk. Coba lagi beberapa saat lagi.';
   return 'Gemini gagal (' + status + '): ' + p.slice(0, 160);
 }
 async function gemini(sistem, perintah, maks){
-  const kunci = ls.get(KUNCI_GEMINI);
-  if (!kunci) throw new Error('Isi dulu kunci API Gemini Anda di bagian "Kunci API Gemini" (halaman depan menu ini).');
+  if (!KunciAI.ada()) throw new Error('Isi dulu Kunci AI Gemini: klik tombol 🔑 Kunci AI.');
   let galat = 'Gemini tidak dapat dihubungi.';
   for (const model of MODEL_GEMINI) {
     for (let coba = 0; coba < 3; coba++) {
-      let r;
+      let r, j;
       try {
-        r = await fetch(URL_GEMINI + encodeURIComponent(model) + ':generateContent', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sistem }] }, contents: [{ role: 'user', parts: [{ text: perintah }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: maks || 16384 } })
-        });
-      } catch (e) { throw new Error('Tidak bisa menghubungi Gemini. Periksa koneksi internet lalu coba lagi.'); }
-      const j = await r.json().catch(() => ({}));
+        // Kunci 1 dulu; bila jatahnya habis atau ditolak, KunciAI otomatis memakai Kunci 2.
+        ({ r, j } = await KunciAI.kirim(model, { systemInstruction: { parts: [{ text: sistem }] }, contents: [{ role: 'user', parts: [{ text: perintah }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: maks || 16384 } }));
+      } catch (e) { throw new Error(e.tanpaKunci ? e.message : 'Tidak bisa menghubungi Gemini. Periksa koneksi internet lalu coba lagi.'); }
       if (r.ok) {
         const c = (j.candidates || [])[0] || {};
         const isi = ((c.content || {}).parts || []).map(p => p.text || '').join('');
@@ -184,7 +180,8 @@ async function gemini(sistem, perintah, maks){
           break;
         }
       }
-      galat = pesanGalatGemini(r.status, j);
+      galat = j.kunciAI ? j.kunciAI.pesan : pesanGalatGemini(r.status, j);
+      if (j.kunciAI && j.kunciAI.harian) throw new Error(galat);   // jatah harian semua kunci habis: tidak perlu diulang
       if (r.status === 429 || r.status >= 500) { await tunggu(2500 * (coba + 1)); continue; }
       if (r.status === 404) break;            // model belum tersedia: coba model cadangan
       throw new Error(galat);
@@ -393,17 +390,17 @@ function renderDepan(){
   $('#pg-promo').textContent = k.promo && !k.lisensiSampai ? '🎁 ' + k.promo : '';
   $('#pg-promo').classList.toggle('hidden', !k.promo || !!k.lisensiSampai);
   // Petunjuk memulai: selama kuota gratis/lisensi masih ada, kode aktivasi TIDAK diperlukan.
-  const adaKunci = !!ls.get(KUNCI_GEMINI);
+  const adaKunci = KunciAI.ada();
   $('#pg-aktivasi-buka').classList.toggle('hidden', k.bisaBaru);
   if (k.bisaBaru) {
     $('#pg-siap').innerHTML = '<b class="j">✅ ' + (k.lisensiSampai ? 'Lisensi Sekolah aktif.' : 'Tidak perlu kode aktivasi.') + '</b>' +
       (k.lisensiSampai ? 'Semua guru dapat langsung menyusun program.' : 'Sekolah Anda masih punya <b>' + k.sisaGratis + ' program gratis</b>. Kode aktivasi baru diperlukan setelah kuota gratis habis.') +
-      '<ol><li>Isi <b>Kunci API Gemini</b> di bawah (cukup sekali per perangkat): ' + (adaKunci ? '<span class="ok">✓ sudah tersimpan</span>' : '<span class="belum">belum diisi</span>') + '</li>' +
+      '<ol><li>Pasang <b>🔑 Kunci AI Gemini</b> (cukup sekali per perangkat, dipakai semua fitur AI): ' + (adaKunci ? '<span class="ok">✓ sudah tersimpan</span>' : '<span class="belum">belum diisi</span>') + '</li>' +
       '<li>Klik <b>Mulai program baru</b>, lalu ikuti tahapnya: Persiapan → Tahap 1 → 2 → 3 → Dokumen.</li></ol>' +
-      '<div class="toolbar" style="margin:0"><button class="btn small" type="button" id="pg-siap-mulai">' + (adaKunci ? '+ Mulai program baru' : '🔐 Isi kunci API Gemini dulu') + '</button></div>' +
+      '<div class="toolbar" style="margin:0"><button class="btn small" type="button" id="pg-siap-mulai">' + (adaKunci ? '+ Mulai program baru' : '🔑 Pasang Kunci AI dulu') + '</button></div>' +
       (k.lisensiSampai ? '' : '<button class="link-kode" type="button" id="pg-siap-kode">Sudah punya kode aktivasi Lisensi Sekolah? Masukkan di sini</button>');
     $('#pg-siap-mulai').addEventListener('click', () => {
-      if (!ls.get(KUNCI_GEMINI)) { $('#pg-kunci-box').open = true; $('#pg-kunci-box').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('#pg-kunci').focus(), 300); return; }
+      if (!KunciAI.ada()) return KunciAI.buka();
       $('#pg-baru').click();
     });
     if ($('#pg-siap-kode')) $('#pg-siap-kode').addEventListener('click', () => { $('#pg-aktivasi').classList.remove('hidden'); $('#pg-kode').focus(); });
@@ -417,24 +414,11 @@ function renderDepan(){
     '</tbody></table>' : '<p class="hint">Belum ada program. Klik <b>+ Program baru</b> untuk memulai.</p>';
 }
 function renderKunci(){
-  const ada = !!ls.get(KUNCI_GEMINI);
-  $('#pg-kunci-status').textContent = ada ? '— tersimpan di perangkat ini ✓' : '— belum diisi';
-  $('#pg-kunci').value = ada ? ls.get(KUNCI_GEMINI) : '';
-  $('#pg-kunci-box').open = !ada;
+  const n = [0, 1].filter(i => KunciAI.kunci(i)).length;
+  $('#pg-kunci-status').textContent = n ? '— ' + n + ' kunci terpasang di perangkat ini ✓' : '— belum dipasang';
+  $('#pg-kunci-box').open = !n;
 }
-$('#pg-kunci-uji').addEventListener('click', e => sibuk(e.target, async () => {
-  const k = $('#pg-kunci').value.trim();
-  // Google kini membuat kunci berawalan "AQ." (dulu "AIza"); keabsahan dipastikan oleh Google saat diuji
-  if (!/^[\w.-]{20,}$/.test(k)) return pesan('#pg-kunci-msg', 'Kunci API Gemini belum lengkap atau memuat spasi. Salin ulang seluruh kunci dari aistudio.google.com/apikey.', false);
-  ls.set(KUNCI_GEMINI, k);
-  try {
-    await gemini('Balas hanya dengan JSON.', 'Balas persis: {"ok":true}', 1024);
-    pesan('#pg-kunci-msg', 'Kunci berfungsi dan tersimpan di perangkat ini. Anda siap menyusun program.', true);
-  } catch (err) { pesan('#pg-kunci-msg', err.message, false); }
-  renderKunci(); $('#pg-kunci-box').open = true;
-  if (PG) renderDepan();    // status kunci di petunjuk memulai ikut diperbarui
-}));
-$('#pg-kunci-hapus').addEventListener('click', () => { ls.del(KUNCI_GEMINI); renderKunci(); if (PG) renderDepan(); pesan('#pg-kunci-msg', 'Kunci dihapus dari perangkat ini.', true); });
+document.addEventListener('kunci-ai-berubah', () => { if ($('#pg-kunci-box')) renderKunci(); if (PG) renderDepan(); });
 $('#pg-aktivasi-buka').addEventListener('click', () => { $('#pg-aktivasi').classList.toggle('hidden'); $('#pg-kode').focus(); });
 $('#pg-aktivasi').addEventListener('submit', e => { e.preventDefault(); kirim(e.target, async () => {
   const res = await api({ aksi: 'aktivasiKok', kode: $('#pg-kode').value });
@@ -461,14 +445,10 @@ $('#pg-daftar').addEventListener('click', async e => {
   });
 });
 $('#pg-baru').addEventListener('click', () => {
-  if (!ls.get(KUNCI_GEMINI)) {
-    // Kunci Gemini belum diisi: pesan di dekat tombol, lalu bagian 🔐 dibuka, digulir ke tengah layar, disorot, dan kotaknya siap diketik.
-    pesan('#pg-info', 'Isi dulu Kunci API Gemini (bagian 🔐 yang disorot), baru mulai program.', false);
-    const kotak = $('#pg-kunci-box'); kotak.open = true;
-    kotak.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    kotak.style.transition = 'box-shadow .3s'; kotak.style.boxShadow = '0 0 0 4px #f0b400, 0 10px 24px rgba(18,49,79,.15)';
-    setTimeout(() => { kotak.style.boxShadow = ''; }, 4000);
-    setTimeout(() => { const k = $('#pg-kunci'); if (k) k.focus({ preventScroll: true }); }, 600);
+  if (!KunciAI.ada()) {
+    // Kunci Gemini belum dipasang: pesan di dekat tombol, lalu jendela 🔑 Kunci AI langsung dibuka.
+    pesan('#pg-info', 'Pasang dulu Kunci AI Gemini, baru mulai program.', false);
+    KunciAI.buka();
     return;
   }
   PR = { id: '', ta: PG.tahunAjaran, data: { tahap: 0, versi: 2 } }; LIHAT = 0; bukaKerja();
@@ -528,7 +508,7 @@ function lamaSiapPakai(){
 function tampilSibuk(t){ const el = $('#pg-sibuk'); if (el) el.textContent = '⏳ ' + t; }
 /** Menjalankan satu tahap Gemini: tombol dikunci, hasil langsung disimpan agar tidak hilang. */
 async function jalankanAi(btn, fn, lanjut){
-  if (!ls.get(KUNCI_GEMINI)) return pesan('#pg-msg', 'Isi dulu kunci API Gemini di halaman depan menu ini (bagian 🔐 Kunci API Gemini).', false);
+  if (!KunciAI.ada()) { KunciAI.buka(); return pesan('#pg-msg', 'Pasang dulu Kunci AI Gemini (tombol 🔑 Kunci AI).', false); }
   await sibuk(btn, async () => {
     btn.insertAdjacentHTML('afterend', '<div class="pg-sibuk" id="pg-sibuk">⏳ Gemini sedang menyusun… biasanya 20–90 detik. Jangan tutup halaman ini.</div>');
     try {
