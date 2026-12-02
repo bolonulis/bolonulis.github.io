@@ -142,11 +142,14 @@ table.mapel .na{color:#c9bfa8}
 .mapel-pil button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:700;color:var(--blue);cursor:pointer}
 .mapel-pil button.on{background:var(--blue);border-color:var(--blue);color:#fff}.mapel-pil button .n{font-weight:800;margin-left:6px;opacity:.75}
 .t-bantu-tombol{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.t-bantu-tombol .btn{text-decoration:none;width:auto}
-.alur-er{margin:12px 0;border:2px solid #12314f;border-radius:16px;background:#fff;box-shadow:0 2px 0 rgba(18,49,79,.08)}
-.alur-er>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:800;font-size:16px;color:#12314f;display:flex;align-items:center;gap:10px}
+.alur-er{margin:12px 0}
+.alur-er>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--yellow);color:#12314f;border:2px solid #12314f;border-radius:12px;padding:9px 16px;font-weight:800;font-size:15px;letter-spacing:.02em;box-shadow:0 3px 0 #12314f}
+.alur-er>summary:hover{filter:brightness(1.05)}
 .alur-er>summary::-webkit-details-marker{display:none}
-.alur-er>summary .lipat{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted)}
-.alur-er[open]>summary{border-bottom:1px solid #dfe6ee}
+.alur-er>summary .ket{font-weight:700;font-size:13px;letter-spacing:0;color:#12314f;opacity:.85}
+.alur-er .tutup{display:none}.alur-er[open] .buka{display:none}.alur-er[open] .tutup{display:inline}
+.alur-er[open]{border:2px solid #12314f;border-radius:16px;background:#fff;padding:12px 0 4px}
+.alur-er[open]>summary{margin:0 16px;background:#12314f;color:#fff;box-shadow:none}.alur-er[open]>summary .ket{color:#fff}
 .alur-er ol{list-style:none;margin:0;padding:10px 16px 6px;counter-reset:a}
 .alur-er li{counter-increment:a;display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:15px;line-height:1.45;color:#24384d}
 .alur-er li::before{content:counter(a);flex:none;width:28px;height:28px;border-radius:50%;background:#12314f;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
@@ -675,11 +678,11 @@ table.leger td.j{text-align:center;font-weight:800}
         <button class="btn small btn-3d hidden" type="button" id="nl-erapor-buka" style="width:auto;margin-left:auto" title="Salin nilai dan T/R untuk ditempel ke format impor nilai e-Rapor">📋 Salin nilai untuk e-Rapor</button>
         <span class="sub" id="nl-erapor-tunggu" style="margin-left:auto"></span>
       </div>
-      <details class="alur-er" data-alur="nilai" open></details>
+      <details class="alur-er" data-alur="nilai"></details>
       <div class="tp-salin hidden" id="nl-erapor">
         <b id="nl-erapor-judul">Nilai tersalin</b>
         <div class="msg" id="nl-erapor-msg"></div>
-        <p class="sub" style="margin:6px 0 10px">Lanjutkan <b>langkah 5–8</b> pada kotak <b>🧭 Alur ke e-Rapor</b> di atas.</p>
+        <p class="sub" style="margin:6px 0 10px">Langkah lengkapnya: klik <b>📖 KLIK PETUNJUK</b> di atas.</p>
         <div class="panduan" style="margin:0 0 10px">Urutan siswa mengikuti <b>abjad nama</b>, sama seperti format e-Rapor. Cocokkan nama siswa pertama dan terakhir di Excel dengan daftar di bawah.
           <b>T</b> = TP paling dikuasai (nilai TP tertinggi), <b>R</b> = TP perlu peningkatan (nilai TP terendah), sama dengan deskripsi rapor di aplikasi.</div>
         <div id="nl-erapor-daftar"></div>
@@ -704,7 +707,7 @@ table.leger td.j{text-align:center;font-weight:800}
       <div class="panduan" style="margin-top:10px">Rekap ini mengikuti menu <b>Data Kokurikuler</b> di e-Rapor: <b>Daftar Tema</b>, lalu <b>Kegiatan Kokurikuler</b> (pilih tema dan fase, isi Nomor Urut,
         Nama Kegiatan, Tujuan Akhir, lalu Profil Lulusan), lalu <b>Kelompok Kokurikuler</b>. Klik 📋 di sebelah isian untuk menyalin, lalu tempel (Ctrl+V) di kotak yang sama di e-Rapor.
         Kegiatan yang sama di dua kelas satu fase cukup diisi sekali.</div>
-      <details class="alur-er" data-alur="rekap" open></details>
+      <details class="alur-er" data-alur="rekap"></details>
       <div class="grid2" style="margin-top:10px">
         <div><label for="kk-er-fase">Fase</label><select id="kk-er-fase"><option value="A">Fase A (Kelas I–II)</option><option value="B">Fase B (Kelas III–IV)</option><option value="C">Fase C (Kelas V–VI)</option></select></div>
         <div><label for="kk-er-sem">Semester</label><select id="kk-er-sem"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
@@ -740,7 +743,7 @@ table.leger td.j{text-align:center;font-weight:800}
         <div class="panduan" style="margin-top:10px">Isian <b>Tema</b>, <b>Nama Kegiatan Kokurikuler</b>, dan <b>Tujuan Akhir Kegiatan</b> untuk e-Rapor. Berlaku untuk semua rombel kelas ini.
           Pilih tema (atau ketik sendiri), beri nama kegiatan, centang subdimensi yang menjadi fokus, lalu klik <b>Susun tujuan otomatis</b>. Kalimatnya boleh diubah.
           Klik lagi untuk pola kalimat lain.</div>
-        <details class="alur-er" data-alur="kegiatan" open></details>
+        <details class="alur-er" data-alur="kegiatan"></details>
         <datalist id="dl-tema-kok"></datalist>
         <div id="kk-keg"></div>
         <div class="toolbar">
@@ -872,12 +875,12 @@ table.leger td.j{text-align:center;font-weight:800}
             <span class="sub" id="wk-eks-status"></span>
           </div>
           <div class="msg" id="wk-eks-msg"></div>
-          <details class="alur-er" data-alur="ekskul" open></details>
+          <details class="alur-er" data-alur="ekskul"></details>
           <div class="toolbar" id="wk-eks-erapor" style="flex-wrap:wrap"></div>
           <div class="tp-salin hidden" id="wk-erapor">
             <b id="wk-erapor-judul">Nilai ekstrakurikuler tersalin</b>
             <div class="msg" id="wk-erapor-msg"></div>
-            <p class="sub" style="margin:6px 0 10px">Lanjutkan <b>langkah 4–7</b> pada kotak <b>🧭 Alur ke e-Rapor</b> di atas.</p>
+            <p class="sub" style="margin:6px 0 10px">Langkah lengkapnya: klik <b>📖 KLIK PETUNJUK</b> di atas.</p>
             <div class="panduan" style="margin:0 0 10px">Kode nilai e-Rapor: <b>4</b> = Sangat Baik, <b>3</b> = Baik, <b>2</b> = Cukup, <b>1</b> = Kurang. Urutan siswa mengikuti <b>abjad nama</b>, sama seperti format e-Rapor. Cocokkan nama siswa pertama dan terakhir di Excel dengan daftar di bawah.</div>
             <div id="wk-erapor-daftar"></div>
           </div>
@@ -1032,7 +1035,7 @@ table.leger td.j{text-align:center;font-weight:800}
     </div>
     <button class="btn-besar hidden" type="button" id="tp-unduh-semua" style="margin-bottom:12px;background:#12314f;color:#fff"
       title="TP mapel Anda dari semua kelas yang Anda ajar (semester berjalan), digabung per mapel">📋 Salin semua TP ke e-Rapor</button>
-    <details class="alur-er" data-alur="tp" open></details>
+    <details class="alur-er" data-alur="tp"></details>
     <div class="card">
       <div class="grid2">
         <div><label for="tp-kelas">Kelas</label><select id="tp-kelas"><option value="1">Kelas 1 (Fase A)</option><option value="2">Kelas 2 (Fase A)</option><option value="3">Kelas 3 (Fase B)</option><option value="4">Kelas 4 (Fase B)</option><option value="5">Kelas 5 (Fase C)</option><option value="6">Kelas 6 (Fase C)</option></select></div>
@@ -1042,7 +1045,7 @@ table.leger td.j{text-align:center;font-weight:800}
       <div class="msg" id="tpu-msg"></div>
       <div class="tp-salin hidden" id="tp-salin">
         <b id="tp-salin-judul">Salin TP ke template e-Rapor</b>
-        <p class="sub" style="margin:6px 0 10px">Klik <b>📋 Salin</b> pada mapel yang sama dengan berkas dari e-Rapor, lalu lanjutkan <b>🧭 Alur ke e-Rapor</b> di atas.</p>
+        <p class="sub" style="margin:6px 0 10px">Klik <b>📋 Salin</b> pada mapel yang sama dengan berkas dari e-Rapor, lalu ikuti <b>📖 KLIK PETUNJUK</b> di atas.</p>
         <div id="tp-salin-daftar"></div>
       </div>
     </div>
@@ -2687,15 +2690,11 @@ function isiAlur(tempat, kunci){
   const a = ALUR_ER[kunci || tempat];
   if (!el || !a || el.dataset.isi === (kunci || tempat)) return;
   el.dataset.isi = kunci || tempat;
-  el.innerHTML = '<summary>🧭 Alur ke e-Rapor <span class="sub">' + a.judul + '</span><span class="lipat">ketuk untuk melipat/membuka</span></summary>' +
+  el.innerHTML = '<summary><span class="buka">📖 KLIK PETUNJUK</span><span class="tutup">✖ SEMBUNYIKAN PETUNJUK</span><span class="ket">Alur ke e-Rapor · ' + a.judul + '</span></summary>' +
     '<ol>' + a.langkah.map(t => '<li><span>' + t + '</span></li>').join('') + '</ol><div class="kini hidden"></div>' +
     (a.catat ? '<div class="catat">💡 ' + a.catat + '</div>' : '');
-  try { if (localStorage.getItem('alur-tutup-' + tempat) === '1') el.open = false; } catch (e) {}
 }
-document.querySelectorAll('.alur-er').forEach(el => {
-  isiAlur(el.dataset.alur);
-  el.addEventListener('toggle', () => { try { localStorage.setItem('alur-tutup-' + el.dataset.alur, el.open ? '0' : '1'); } catch (e) {} });
-});
+document.querySelectorAll('.alur-er').forEach(el => isiAlur(el.dataset.alur));
 /** Tandai langkah yang sedang ditunggu (nomor merah) dan tulis keterangannya. teks kosong = siap. */
 function kiniAlur(tempat, no, teks){
   const el = document.querySelector('.alur-er[data-alur="' + tempat + '"]');
