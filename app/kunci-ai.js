@@ -124,6 +124,7 @@ function gaya(){
     '#ai-kabar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);max-width:min(560px,calc(100% - 32px));background:#12314f;color:#fff;font-weight:700;font-size:14.5px;line-height:1.45;' +
     'padding:12px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .25s;z-index:9999}' +
     '#ai-kabar.tampil{transform:translate(-50%,0)}#ai-kabar.buruk{background:#9e1117}' +
+    '.ai-video{display:inline-flex;align-items:center;gap:6px;margin:6px 0 4px;background:#dc2626;color:#fff!important;font-weight:800;font-size:14.5px;text-decoration:none;border-radius:999px;padding:8px 16px}.ai-video:hover{background:#b91c1c}' +
     '.ai-cara{margin:0 0 12px;border:2px solid #f5c542;background:#fff8e1;border-radius:14px;padding:10px 14px}.ai-cara summary{cursor:pointer;font-weight:800;color:#12314f;font-size:15.5px}.ai-cara summary small{font-weight:600;color:#64748b}.ai-cara[open] summary{margin-bottom:6px}.ai-cara ol{margin:4px 0 2px;padding-left:22px;line-height:1.5}.ai-cara li{margin:3px 0}' +
     '.ai-tombol .ai-tanda{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;background:#eef3f8;color:#64748b}' +
     '.ai-tombol .ai-tanda.aktif{background:#1d7a37;color:#fff}' +
@@ -156,7 +157,8 @@ function render(){
   if (!isi) return;
   const cara = document.getElementById('ai-cara'), bukaCara = cara ? cara.open : !ada();
   isi.innerHTML =
-    '<details id="ai-cara" class="ai-cara"' + (bukaCara ? ' open' : '') + '><summary>📖 Bila belum punya kunci, klik dan ikuti panduannya <small>(gratis, ±2 menit)</small></summary><ol>' +
+    '<details id="ai-cara" class="ai-cara"' + (bukaCara ? ' open' : '') + '><summary>📖 Bila belum punya kunci, klik dan ikuti panduannya <small>(gratis, ±2 menit)</small></summary>' +
+    '<a class="ai-video" href="https://youtu.be/q50XPFJR72k" target="_blank" rel="noopener">▶️ Tonton video cara memasang (3 menit)</a><ol>' +
     '<li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a>, masuk dengan akun Gmail.</li>' +
     '<li><b>Baru pertama kali?</b> Muncul halaman persetujuan: <b>centang kedua kotak</b>, klik <b>Continue</b>. Bila muncul tombol <b>Skip</b>, klik saja.</li>' +
     '<li>Klik <b>Create API key</b>, lalu <b>salin</b> kuncinya (diawali <b>AQ.</b> atau <b>AIza</b>).</li>' +
