@@ -1520,7 +1520,8 @@ async function apiInti(body){
     ls.del(KUNCI_SESI); tampil('masuk');
     pesan('#m-msg', res.pesan + (adaKetikanBelumSimpan() ? ' Ketikan yang belum tersimpan sudah diamankan di perangkat ini: setelah masuk, buka layar yang sama untuk memulihkannya.' : ''), false);
   }
-  if (res.pemeliharaan) tampilUmum({ pemeliharaan: true, pesanPemeliharaan: res.pesan });
+  if (res.pemeliharaan) { tampilUmum({ pemeliharaan: true, pesanPemeliharaan: res.pesan }); ls.del(KUNCI_INFO); }
+  else if (res.ok && INFO && INFO.pemeliharaan && AKSI_UBAH.test(body.aksi || '')) { INFO.pemeliharaan = false; tampilUmum({ pemeliharaan: false }); ls.del(KUNCI_INFO); }
   if (res.langgananHabis) { $('#u-lgn-teks').textContent = res.pesan; $('#u-lgn').classList.remove('hidden'); }
   if (res.kodeSalah && body.aksi !== 'cekKode') { ls.del(KUNCI_KODE); tampil('gerbang'); pesan('#g-msg', res.pesan, false); }
   return res;
@@ -1579,10 +1580,28 @@ function tampilUmum(i){
     $('#u-info').classList.toggle('hidden', !i.pengumuman);
   }
 }
+/* Info (pengumuman, pemeliharaan, pendaftaran…) diingat di perangkat 10 menit (1 menit selama pemeliharaan), agar setiap
+   membuka aplikasi tidak selalu bertanya ke server (2 Des 2026: sumber "sibuk" terbesar). Saat pemeliharaan server tetap
+   menolak simpanan dan halaman langsung menampilkan pesannya, jadi ingatan yang sedikit lama tetap aman. */
+const KUNCI_INFO = 'info-ingat', DETIK_INFO = 600, DETIK_INFO_RAWAT = 60;
+function ingatanInfo(){
+  try {
+    const x = JSON.parse(ls.get(KUNCI_INFO) || 'null');
+    if (!x || !x.res || !x.res.ok) return null;
+    const umur = (Date.now() - x.t) / 1000;
+    return { res: x.res, segar: umur >= 0 && umur < (x.res.pemeliharaan ? DETIK_INFO_RAWAT : DETIK_INFO) };
+  } catch (e) { return null; }
+}
 async function muatInfo(){
   if (!API_URL) return;
+  const ingat = ingatanInfo();
+  if (ingat && ingat.segar) return terapkanInfo(ingat.res);
   const res = await api({ aksi:'info' });
-  if (!res.ok) return;
+  if (!res.ok) { if (ingat) terapkanInfo(ingat.res); return; }
+  ls.set(KUNCI_INFO, JSON.stringify({ t: Date.now(), res }));
+  terapkanInfo(res);
+}
+function terapkanInfo(res){
   INFO = res;
   tampilUmum(res);
   // Ajakan dukungan sukarela: tampil hanya bila pengelola mengisi "Info Dukungan".
