@@ -159,6 +159,7 @@ table.mapel .na{color:#c9bfa8}
 .alur-er .kini{margin:0 16px 12px;padding:9px 12px;border-radius:10px;font-weight:700;font-size:14.5px}
 .alur-er .kini.tunggu{background:#fdecec;color:#9e1117}.alur-er .kini.siap{background:#e6f4ea;color:#1d5a2f}
 .alur-er .catat{margin:0 16px 12px;font-size:13px;color:var(--muted)}
+.nihil-info{margin-top:14px;padding:11px 14px;border-radius:12px;background:#e6f4ea;border:2px solid #1d7a37;color:#14401f;font-size:15px;line-height:1.5}
 .tp-salin{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fffdf6}.tp-salin ol{margin:8px 0 12px;padding-left:20px;font-size:14px;line-height:1.6}.baris-salin{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.baris-salin em{color:var(--red);font-style:normal}.baris-salin .btn{width:auto;flex:none}
 .awas-email{background:#fff6d6;border:1.5px solid #f2c14e;border-radius:12px;padding:11px 13px;margin:0 0 10px;font-size:15px;line-height:1.5;color:#5c4400}.awas-email b{color:#3d2e00}
 .satu-akun{background:#eef5fb;border:1px solid #c9dcee;border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14px;color:var(--blue)}.satu-akun ul{margin:6px 0 0;padding-left:20px;line-height:1.55;color:var(--ink)}.satu-akun li{margin:3px 0}
@@ -889,10 +890,10 @@ table.leger td.j{text-align:center;font-weight:800}
       </div>
 
       <div id="wk-hadir" class="hidden">
-        <div class="panduan" style="margin-top:14px">Isi jumlah hari tidak hadir (0 jika selalu hadir). <b>Enter</b> pindah ke siswa berikutnya; satu blok angka Sakit/Izin/Tanpa keterangan bisa ditempel dari Excel.</div>
+        <div class="nihil-info">✅ Cukup isi siswa yang pernah <b>Sakit</b>, <b>Izin</b>, atau <b>Tanpa keterangan</b>. Kotak yang dikosongkan otomatis disimpan <b>0 (nihil)</b>.</div>
+        <div class="panduan" style="margin-top:8px"><b>Enter</b> pindah ke siswa berikutnya; satu blok angka Sakit/Izin/Tanpa keterangan bisa ditempel dari Excel.</div>
         <div class="toolbar">
           <button class="btn" type="button" id="wk-hadir-simpan" style="width:auto">Simpan ketidakhadiran &amp; catatan</button>
-          <button class="btn ghost small" type="button" id="wk-nol">Isi 0 pada kotak hari yang kosong</button>
           <span class="sub" id="wk-hadir-status"></span>
         </div>
         <div class="msg" id="wk-hadir-msg"></div>
@@ -3662,13 +3663,13 @@ function renderHadir(){
   $('#wk-hadir-body').innerHTML = WK.siswa.map((s, i) => {
     const p = WK_HADIR[s.id];
     return '<tr><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td>' +
-      WK_HARI.map((h, j) => '<td class="hari"><input inputmode="numeric" data-s="' + i + '" data-c="' + j + '" data-k="' + h.k + '" value="' + esc(p[h.k]) + '"' + (hariSah(p[h.k]) ? '' : ' class="salah"') + ' aria-label="' + h.k + ' ' + esc(s.nama) + '"></td>').join('') +
+      WK_HARI.map((h, j) => '<td class="hari"><input inputmode="numeric" data-s="' + i + '" data-c="' + j + '" data-k="' + h.k + '" value="' + esc(p[h.k]) + '" placeholder="0"' + (hariSah(p[h.k]) ? '' : ' class="salah"') + ' aria-label="' + h.k + ' ' + esc(s.nama) + '"></td>').join('') +
       '<td class="cat"><textarea data-s="' + i + '" data-k="catatan" maxlength="500" rows="2" aria-label="Catatan ' + esc(s.nama) + '">' + esc(p.catatan) + '</textarea></td></tr>';
   }).join('');
   statusHadir();
 }
 function statusHadir(){
-  const ada = WK.siswa.filter(s => { const p = WK_HADIR[s.id]; return WK_HARI.every(h => String(p[h.k]).trim() !== '') && p.catatan.trim(); }).length;
+  const ada = WK.siswa.filter(s => { const p = WK_HADIR[s.id]; return p.catatan.trim(); }).length; /* kotak hari kosong = 0 (nihil) */
   $('#wk-hadir-status').innerHTML = 'Lengkap ' + teksJumlah(ada, WK.siswa.length) + (WK_UBAH.hadir ? ' · <b>belum disimpan</b>' : '');
 }
 $('#wk-hadir-body').addEventListener('input', e => {
@@ -3697,16 +3698,20 @@ $('#wk-hadir-body').addEventListener('paste', e => {
   WK_UBAH.hadir = true; simpanDrafHadir(); renderHadir();
   pesan('#wk-hadir-msg', 'Angka ditempel. Periksa lalu klik Simpan.', true);
 });
-$('#wk-nol').addEventListener('click', () => {
-  WK.siswa.forEach(s => WK_HARI.forEach(h => { if (String(WK_HADIR[s.id][h.k]).trim() === '') { WK_HADIR[s.id][h.k] = '0'; WK_UBAH.hadir = true; } }));
-  simpanDrafHadir(); renderHadir();
-});
+/** Kotak hari yang kosong = 0 (nihil). Dipanggil saat Simpan; mengembalikan jumlah kotak yang diisi 0. */
+function isiNihil(){
+  let n = 0;
+  WK.siswa.forEach(s => WK_HARI.forEach(h => { if (String(WK_HADIR[s.id][h.k] ?? '').trim() === '') { WK_HADIR[s.id][h.k] = '0'; n++; } }));
+  return n;
+}
 $('#wk-hadir-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   const salah = document.querySelectorAll('#wk-hadir-body input.salah').length;
   if (salah) return pesan('#wk-hadir-msg', salah + ' kotak hari tidak valid (ditandai merah). Isi bilangan bulat 0–200.', false);
+  const nihil = isiNihil();
+  if (nihil) renderHadir();
   const res = await api({ aksi:'simpanPresensi', rombel: WK.rombel.id, semester: WK.semester, presensi: WK_HADIR });
   if (res.sesiHabis) return;
-  pesan('#wk-hadir-msg', res.pesan, res.ok, res.salah);
+  pesan('#wk-hadir-msg', res.pesan + (res.ok && nihil ? ' Kotak kosong disimpan 0 (nihil).' : ''), res.ok, res.salah);
   if (!res.ok) return;
   DRAF.hapus('hadir', kunciHadir());
   pakaiWali(res, ['hadir']); renderHadir();
