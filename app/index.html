@@ -60,6 +60,14 @@ footer button.link{color:inherit;text-decoration:underline;font-size:inherit;fon
 .b-peran .btn.small{padding:3px 10px;font-size:12.5px}
 body.peran-guru .op-saja{display:none!important}
 body:not(.peran-guru) .meja-saja{display:none!important}
+.panduan-awal{background:#fff;border:2px solid #c9dcef;border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.panduan-awal h3{margin:0 0 4px;font-size:17px;color:var(--blue)}
+.panduan-awal ol{list-style:none;margin:10px 0 8px;padding:0;display:grid;gap:8px}
+.panduan-awal li{display:flex;gap:10px;align-items:flex-start;background:#f6f9fd;border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.45}
+.panduan-awal li .no{flex:none;width:26px;height:26px;border-radius:999px;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+.panduan-awal li b{color:var(--blue)}
+.panduan-awal .catatan{font-size:13px;color:var(--muted);margin:6px 0 10px}
+body.peran-guru .menu .tile[data-langkah-meja]::after{content:attr(data-langkah-meja);position:absolute;top:10px;right:10px;min-width:24px;height:24px;border-radius:999px;background:rgba(18,49,79,.1);color:var(--blue);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .menu .tile{position:relative}
 body:not(.peran-guru) .menu .tile[data-langkah]::after{content:attr(data-langkah);position:absolute;top:10px;right:10px;min-width:24px;height:24px;border-radius:999px;background:rgba(18,49,79,.1);color:var(--blue);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
 body:not(.peran-guru) .menu .tile.t-meja::after{background:rgba(255,255,255,.2);color:#fff}
@@ -584,6 +592,7 @@ table.leger td.j{text-align:center;font-weight:800}
       <div class="meja-kepala" role="status"><small>🍎 MEJA GURU</small><b id="b-meja-nama"></b><span id="b-meja-tugas"></span></div>
       <button class="btn-besar" type="button" id="b-ke-beranda" style="margin-bottom:12px">🏠 Kembali ke Beranda Sekolah</button>
     </div>
+    <div class="panduan-awal hidden" id="panduan-awal" role="region" aria-label="Cara memakai"></div>
     <div class="tp-baru b-tpbaru hidden" id="b-tpbaru" role="status"><span>🔔 <b>Ada pembaruan TP bawaan dari pengembang.</b> TP sekolah Anda tidak berubah sebelum Anda memilih. Klik untuk melihat:</span>
       <div class="b-tpbaru-daftar" id="b-tpbaru-daftar"></div></div>
     <div class="menu">
@@ -604,6 +613,7 @@ table.leger td.j{text-align:center;font-weight:800}
       <div class="aksi">
         <a class="btn ghost small" href="panduan.html" target="_blank" rel="noopener">📘 Panduan</a>
         <button type="button" class="btn ghost small buka-profil">👤 Narahubung</button>
+        <button type="button" class="btn ghost small" id="buka-panduan-awal">❓ Cara memakai</button>
         <button type="button" class="btn ghost small" id="buka-testi">⭐ Testimoni</button>
         <a class="btn ghost small" href="https://whatsapp.com/channel/0029VbEAwBWBKfi7fUl1z731" target="_blank" rel="noopener">📢 Saluran WA</a>
         <a class="btn ghost small" href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">👥 Grup WA</a>
@@ -1697,6 +1707,9 @@ function terapkanPeran(){
   const tampilTile = { 't-data': !meja, 't-meja': !meja, 't-tp': meja, 't-nilai': meja, 't-kok': wali, 't-wk': wali,
     't-cetak': !meja || wali, 't-lulus': !!wali6, 't-prog': wali, 't-lengkap': true };
   Object.entries(tampilTile).forEach(([id, v]) => $('#' + id).classList.toggle('hidden', !v));
+  let no = 0;
+  document.querySelectorAll('.menu .tile').forEach(t => { if (meja && !t.classList.contains('hidden')) t.dataset.langkahMeja = String(++no); else delete t.dataset.langkahMeja; });
+  tampilkanPanduanAwal(false);
   $('#t-lengkap-ket').textContent = meja ? 'Siswa yang nilainya sudah lengkap di kelas/mapel Anda' : 'Pantau kelas & mapel yang belum lengkap';
   // Tombol kembali di setiap layar: ke Meja Guru atau ke Beranda.
   document.querySelectorAll('.link.back[data-ke="beranda"]').forEach(b => { b.textContent = meja ? '← Kembali ke Meja Guru' : '← Kembali ke Beranda'; });
@@ -1742,6 +1755,46 @@ $('#b-ke-beranda').addEventListener('click', e => sibuk(e.target, async () => {
   ls.del('peran-perangkat');
   location.reload();
 }));
+
+/* ---------- Panduan awal (2 Des 2026): tampil sendiri saat pertama kali di Beranda / Meja Guru, bisa dibuka lagi ---------- */
+function isiPanduanAwal(){
+  const meja = !!PERAN, wali = !!(PERAN && PERAN.k && PERAN.k.length);
+  const langkah = !meja ? [
+      ['🏫 Data Sekolah & Siswa', 'Operator mengisi profil sekolah, mapel, rombel, siswa, lalu tab <b>Guru &amp; Tugas</b>: nama wali kelas dan guru mapel.'],
+      ['🍎 Meja Guru', 'Setiap guru masuk dengan <b>memilih namanya</b> (tanpa kata sandi), lalu mengisi bagiannya saja.'],
+      ['📊 Kelengkapan Rapor', 'Lihat kelas/mapel yang belum lengkap, lalu <b>salin pengingat WA</b> untuk guru.'],
+      ['🖨️ Cek &amp; Cetak Rapor', 'Periksa dan cetak rapor <b>semua kelas</b>.']]
+    : wali ? [
+      ['🎯 Tujuan Pembelajaran', 'Susun TP tiap mapel kelas Anda (atau pakai TP bawaan).'],
+      ['✨ Program Kokurikuler', 'Rencanakan kegiatan kokurikuler kelas.'],
+      ['✏️ Input Nilai', 'Isi nilai TP dan akhir semester tiap mapel.'],
+      ['🌱 Kokurikuler', 'Isi capaian kokurikuler siswa.'],
+      ['🧑‍🏫 Catatan Wali Kelas', 'Ekstrakurikuler, ketidakhadiran, catatan, dan kenaikan kelas.'],
+      ['📊 Kelengkapan Rapor', 'Cek apa yang belum lengkap, termasuk mapel guru mapel.'],
+      ['🖨️ Cek &amp; Cetak Rapor', 'Periksa lalu cetak rapor kelas Anda.']]
+    : [
+      ['🎯 Tujuan Pembelajaran', 'Susun TP mapel Anda.'],
+      ['✏️ Input Nilai', 'Isi nilai mapel Anda di setiap kelas yang Anda ajar.'],
+      ['📊 Kelengkapan Rapor', 'Cek siswa yang nilainya belum lengkap.']];
+  $('#panduan-awal').innerHTML = '<h3>' + (meja ? '🍎 Urutan kerja di Meja Guru' : '👋 Cara memakai Daftar Nilai Digital') + '</h3>' +
+    '<div class="sub">' + (meja ? 'Kerjakan berurutan sesuai nomor di kartu.' : 'Mulai dari nomor 1, sesuai nomor di kartu.') + '</div>' +
+    '<ol>' + langkah.map((x, i) => '<li><span class="no">' + (i + 1) + '</span><span><b>' + x[0] + '</b><br>' + x[1] + '</span></li>').join('') + '</ol>' +
+    (meja ? '<div class="catatan">Selesai? Tekan <b>Kembali ke Beranda Sekolah</b>. Setiap simpanan dicatat atas nama Anda.</div>'
+          : '<div class="catatan">Data yang sudah tersimpan sebelumnya tetap aman. Guru mapel belum ada di daftar Meja Guru? Operator menambahkannya di <b>Data Sekolah &amp; Siswa → Guru &amp; Tugas</b>.</div>') +
+    '<button class="btn small" type="button" id="tutup-panduan-awal">Mengerti, tutup panduan</button>';
+}
+function kunciPanduan(){ return 'panduan-' + (PERAN ? 'meja' : 'beranda') + '-1'; }
+function tampilkanPanduanAwal(paksa){
+  if (!paksa && ls.get(kunciPanduan())) { $('#panduan-awal').classList.add('hidden'); return; }
+  isiPanduanAwal();
+  $('#panduan-awal').classList.remove('hidden');
+}
+$('#panduan-awal').addEventListener('click', e => {
+  if (!e.target.closest('#tutup-panduan-awal')) return;
+  ls.set(kunciPanduan(), '1');
+  $('#panduan-awal').classList.add('hidden');
+});
+$('#buka-panduan-awal').addEventListener('click', () => { tampilkanPanduanAwal(true); $('#panduan-awal').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
 /* ---------- Kelengkapan Rapor ---------- */
 let LK = null;
@@ -4430,7 +4483,7 @@ $('#tp-unduh').addEventListener('click', e => sibuk(e.target, async () => {
   if (!res.ok) { $('#tp-salin').classList.add('hidden'); return pesan('#tpu-msg', res.pesan, false); }
   $('#tpu-msg').className = 'msg';
   TP_SALIN = res;
-  $('#tp-salin-judul').textContent = 'Salin TP kelas ' + res.kelas + ' ke template e-Rapor';
+  $('#tp-salin-judul').textContent = 'Salin TP kelas ' + res.kelas + (res.semester ? ' semester ' + res.semester : '') + ' ke template e-Rapor';
   $('#tp-salin-daftar').innerHTML = res.berkas.map((b, i) => '<div class="baris-salin"><span><b>' + esc(b.nama) + '</b> · ' + b.baris.length + ' TP' +
     (b.baris.length > 100 ? ' <em>(lebih dari 100 baris template)</em>' : '') + '</span><button class="btn small btn-3d" type="button" data-salin="' + i + '">📋 Salin</button></div>').join('');
   $('#tp-salin').classList.remove('hidden');
