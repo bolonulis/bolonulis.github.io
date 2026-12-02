@@ -603,7 +603,7 @@ table.leger td.j{text-align:center;font-weight:800}
       <button class="tile" type="button" id="t-kok" title="Subdimensi profil lulusan per kelas, capaian Mahir/Cakap/Berkembang, dan deskripsi otomatis."><i class="ikon" aria-hidden="true">🌱</i><b>Kokurikuler</b><span>Capaian profil lulusan per siswa</span></button>
       <button class="tile" type="button" id="t-wk" title="Ekstrakurikuler, ketidakhadiran, catatan wali kelas, dan keputusan naik kelas/lulus."><i class="ikon" aria-hidden="true">🧑‍🏫</i><b>Catatan Wali Kelas</b><span>Ekskul, ketidakhadiran, catatan, kenaikan kelas</span></button>
       <button data-langkah="3" class="tile" type="button" id="t-lengkap" title="Berapa siswa yang nilainya sudah lengkap, per kelas dan mapel, beserta guru pemegangnya."><i class="ikon" aria-hidden="true">📊</i><b>Kelengkapan Rapor</b><span id="t-lengkap-ket">Pantau kelas &amp; mapel yang belum lengkap</span></button>
-      <button data-langkah="4" class="tile" type="button" id="t-cetak" title="Pemeriksaan kelengkapan, leger nilai, dan cetak rapor (bisa disimpan sebagai PDF)."><i class="ikon" aria-hidden="true">🖨️</i><b>Cek &amp; Cetak Rapor</b><span>Kelengkapan, leger, cetak/PDF</span></button>
+      <button data-langkah="4" class="tile" type="button" id="t-cetak" title="Pemeriksaan kelengkapan, leger nilai, dan cetak rapor (bisa disimpan sebagai PDF)."><i class="ikon" aria-hidden="true">🖨️</i><b>Cek &amp; Cetak Rapor</b><span>Periksa per siswa, leger, cetak/PDF</span></button>
       <button class="tile" type="button" id="t-lulus" title="Kelas 6: nilai rata-rata kelas 5–6 dan praktik, nomor ijazah, cetak transkrip nilai dan Surat Keterangan Lulus."><i class="ikon" aria-hidden="true">🎓</i><b>Transkrip &amp; SKL</b><span>Khusus kelas 6</span></button>
       <button data-langkah="1" class="tile" type="button" id="t-data" title="Profil sekolah, rombel kelas 1–6, wali kelas, dan daftar siswa."><i class="ikon" aria-hidden="true">🏫</i><b>Data Sekolah &amp; Siswa</b><span>Profil, rombel, wali kelas, daftar siswa</span></button>
       <button data-langkah="2" class="tile t-meja" type="button" id="t-meja" title="Masuk sebagai Guru Kelas atau Guru Mapel: hanya kelas dan mapel milik Anda."><b>🍎 Meja Guru</b><span>Masuk sebagai Guru Kelas atau Guru Mapel: pilih nama Anda</span></button>
@@ -1068,9 +1068,8 @@ table.leger td.j{text-align:center;font-weight:800}
     <div class="tabs" role="tablist">
       <button type="button" data-tab="profil" class="on op-saja">1 · Profil Sekolah</button>
       <button type="button" data-tab="mapel" class="op-saja">2 · Mata Pelajaran</button>
-      <button type="button" data-tab="rombel">3 · Rombel &amp; Wali Kelas</button>
+      <button type="button" data-tab="rombel">3 · Rombel, Guru Kelas &amp; Siswa</button>
       <button type="button" data-tab="gurumapel" class="op-saja">4 · Guru Mapel</button>
-      <button type="button" data-tab="datasiswa">5 · Data Siswa</button>
     </div>
 
     <div id="p-profil">
@@ -1133,18 +1132,14 @@ table.leger td.j{text-align:center;font-weight:800}
       <div class="msg" id="rb-msg"></div>
       <div id="daftar-rombel"></div>
       <div class="card" style="margin-top:14px">
-        <h3 style="margin-top:0">Isi cepat nama wali kelas</h3>
-        <p class="hint">Nama di sini tampil di rapor dan di daftar nama Meja Guru. Setelah ini, lanjut ke tab <b>4 · Guru Mapel</b>.</p>
+        <h3 style="margin-top:0">Ubah nama guru kelas sekaligus</h3>
+        <p class="hint">Ubah nama wali kelas (guru kelas) sekaligus. Nama di sini tampil di rapor dan di daftar nama Meja Guru. Setelah rombel, guru kelas, dan siswa lengkap, lanjut ke tab <b>4 · Guru Mapel</b>.</p>
         <div id="gw-daftar"></div>
         <button class="btn" type="button" id="gw-simpan">Simpan wali kelas</button>
         <div class="msg" id="gw-msg"></div>
       </div>
     </div>
 
-    <div id="p-datasiswa" class="hidden">
-      <p class="hint" style="margin-top:0">Pilih rombel, lalu isi atau tempel daftar siswanya dari Excel/Dapodik.</p>
-      <div id="daftar-siswa-rombel"></div>
-    </div>
 
     <div id="p-gurumapel" class="hidden">
       <div class="card">
@@ -1164,7 +1159,7 @@ table.leger td.j{text-align:center;font-weight:800}
   <!-- SISWA SATU ROMBEL -->
   <section id="v-siswa" class="hidden">
     <div class="bar">
-      <div><button class="link back" type="button" id="s-kembali">← Kembali ke Data Siswa</button><h2 id="s-judul">Siswa</h2><div class="sub" id="s-sub"></div></div>
+      <div><button class="link back" type="button" id="s-kembali">← Kembali ke Rombel &amp; Siswa</button><h2 id="s-judul">Siswa</h2><div class="sub" id="s-sub"></div></div>
     </div>
     <div class="panduan"><b>Bisa langsung tempel dari Excel atau Dapodik.</b> Susun kolom di Excel sesuai urutan tabel di bawah, blok datanya, salin (Ctrl+C), klik kotak <i>Nama Lengkap</i> di baris pertama, lalu tempel (Ctrl+V).
       Baris judul ikut tersalin? Tidak apa-apa, dilewati otomatis. Nama panggilan diisi dari kata pertama nama jika dikosongkan. Kolom bertanda * wajib.
@@ -1759,7 +1754,7 @@ function renderPeran(){
   $('#pr-isi').innerHTML = orang.length
     ? '<div class="peran-kartu">' + orang.map((o, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + (PILIH === i ? 'true' : 'false') + '"><b>' +
         esc(o.nama) + '</b><span>' + esc(o.tugas.join(' · ')) + (o.tanpaNama ? ' (nama wali kelas belum diisi)' : '') + '</span></button>').join('') + '</div>'
-    : '<p class="hint">Belum ada guru. Isi dulu di Beranda → Data Sekolah &amp; Siswa → tab 3 · Rombel &amp; Wali Kelas dan 4 · Guru Mapel.</p>';
+    : '<p class="hint">Belum ada guru. Isi dulu di Beranda → Data Sekolah &amp; Siswa → tab 3 · Rombel, Guru Kelas &amp; Siswa dan 4 · Guru Mapel.</p>';
   $('#pr-mulai').disabled = PILIH === null;
   $('#pr-mulai').textContent = PILIH === null ? 'Pilih nama dulu' : 'Masuk Meja Guru sebagai ' + orang[PILIH].nama;
 }
@@ -1787,7 +1782,7 @@ $('#b-ke-beranda').addEventListener('click', e => sibuk(e.target, async () => {
 function isiPanduanAwal(){
   const meja = !!PERAN, wali = !!(PERAN && PERAN.k && PERAN.k.length);
   const langkah = !meja ? [
-      ['🏫 Data Sekolah & Siswa', 'Operator mengisi tab berurutan: <b>1 Profil → 2 Mata Pelajaran → 3 Rombel &amp; Wali Kelas → 4 Guru Mapel → 5 Data Siswa</b>.'],
+      ['🏫 Data Sekolah & Siswa', 'Operator mengisi tab berurutan: <b>1 Profil → 2 Mata Pelajaran → 3 Rombel, Guru Kelas &amp; Siswa → 4 Guru Mapel</b>.'],
       ['🍎 Meja Guru', 'Setiap guru masuk dengan <b>memilih namanya</b> (tanpa kata sandi), lalu mengisi bagiannya saja.'],
       ['📊 Kelengkapan Rapor', 'Lihat kelas/mapel yang belum lengkap, lalu <b>salin pengingat WA</b> untuk guru.'],
       ['🖨️ Cek &amp; Cetak Rapor', 'Periksa dan cetak rapor <b>semua kelas</b>.']]
@@ -1844,33 +1839,41 @@ async function bukaLengkap(){
       '<div class="lk-chips">' + (r.mapel.length ? r.mapel.map(chip).join('') : '<span class="hint">Tidak ada mapel untuk Anda di kelas ini.</span>') + '</div></div>';
   }).join('') : '<p class="hint">Belum ada kelas untuk ditampilkan.</p>';
 }
-$('#t-lengkap').addEventListener('click', bukaLengkap);
+$('#t-lengkap').addEventListener('click', () => {
+  // Pengingat WA: Beranda (KS/operator → semua guru) dan Meja Guru Kelas (wali → guru mapel kelasnya). Guru mapel tidak perlu.
+  const gmSaja = !!(PERAN && PERAN.g && !(PERAN.k && PERAN.k.length));
+  $('#lk-wa').classList.toggle('hidden', gmSaja);
+  $('#lk-wa').textContent = PERAN ? '📋 Salin pengingat WA untuk guru mapel' : '📋 Salin pengingat WA';
+  bukaLengkap();
+});
 $('#lk-semester').addEventListener('change', bukaLengkap);
 $('#lk-wa').addEventListener('click', async () => {
   if (!LK) return;
-  const per = {};
+  const per = {}, wali = !!(PERAN && PERAN.k && PERAN.k.length);
   LK.rombel.forEach(r => r.mapel.forEach(m => {
     if (!m.total || m.lengkap >= m.total) return;
+    if (wali && m.milik) return; // wali kelas mengingatkan guru mapel di kelasnya, bukan dirinya sendiri
     const nama = m.pemegang || ('Wali kelas ' + r.label);
     (per[nama] = per[nama] || []).push('• ' + m.nama + ' ' + singkatRombel(r.label) + ': ' + (m.total - m.lengkap) + ' siswa belum lengkap');
   }));
   const nama = Object.keys(per);
   const teks = nama.length
-    ? 'Assalamu\'alaikum Bapak/Ibu Guru 🙏\nPengingat kelengkapan nilai rapor semester ' + LK.semester + ' (Daftar Nilai Digital):\n\n' +
+    ? 'Assalamu\'alaikum Bapak/Ibu Guru 🙏\nPengingat kelengkapan nilai rapor semester ' + LK.semester +
+      (wali ? ' kelas ' + LK.rombel.filter(r => PERAN.k.includes(r.id)).map(r => singkatRombel(r.label)).join(', ') : '') + ' (Daftar Nilai Digital):\n\n' +
       nama.map(n => n + ':\n' + per[n].join('\n')).join('\n\n') + '\n\nMohon dilengkapi di Meja Guru. Terima kasih.'
-    : 'Semua nilai sudah lengkap. Terima kasih, Bapak/Ibu Guru 🙏';
+    : (wali ? 'Nilai dari semua guru mapel di kelas Anda sudah lengkap. 🙏' : 'Semua nilai sudah lengkap. Terima kasih, Bapak/Ibu Guru 🙏');
   try { await navigator.clipboard.writeText(teks); pesan('#lk-msg', 'Pesan pengingat tersalin. Tempel di WhatsApp grup guru.', true); }
   catch (e) { prompt('Salin pesan ini:', teks); }
 });
 
-/* Wali kelas (Beranda → Data Sekolah & Siswa → tab 3 · Rombel & Wali Kelas): disimpan ke data rombel. */
+/* Wali kelas (Beranda → Data Sekolah & Siswa → tab 3 · Rombel, Guru Kelas & Siswa): disimpan ke data rombel. */
 function renderWaliTugas(){
   const rombel = (DATA && DATA.rombel) || [];
   $('#gw-daftar').innerHTML = rombel.length ? rombel.map(r => '<div class="gm-baris" data-r="' + esc(r.id) + '" style="grid-template-columns:110px 1.4fr 1fr">' +
       '<div><label>Rombel</label><b style="display:block;padding-top:10px">' + esc(singkatRombel(labelRombel(r))) + '</b></div>' +
       '<div><label>Nama wali kelas</label><input type="text" data-f="wali" maxlength="60" value="' + esc(r.wali || '') + '" placeholder="Nama lengkap dengan gelar"></div>' +
       '<div><label>NIP</label><input type="text" data-f="nip" maxlength="30" inputmode="numeric" value="' + esc(r.nip || '') + '" placeholder="Kosongkan jika tidak ada"></div></div>').join('')
-    : '<p class="hint">Belum ada rombel. Tambahkan di tab Rombel &amp; Siswa.</p>';
+    : '<p class="hint">Belum ada rombel. Tambahkan di atas.</p>';
 }
 $('#gw-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   const ubah = [];
@@ -1913,7 +1916,7 @@ function mapelSekolahPeran(){
 }
 function renderGuruMapel(){
   const mp = mapelSekolahPeran(), rombel = PERAN_INFO.rombel;
-  if (!rombel.length) { $('#gm-daftar').innerHTML = '<p class="hint">Isi rombel dulu di tab Rombel &amp; Siswa.</p>'; return; }
+  if (!rombel.length) { $('#gm-daftar').innerHTML = '<p class="hint">Isi rombel dulu di tab 3 · Rombel, Guru Kelas &amp; Siswa.</p>'; return; }
   $('#gm-daftar').innerHTML = GM.length ? GM.map((b, i) => {
     const bisa = rombel.filter(r => (PERAN_INFO.mapelKelas[r.kelas] || []).some(m => m.kode === b.mapel));
     return '<div class="gm-baris" data-i="' + i + '">' +
@@ -2127,11 +2130,10 @@ $('#g-batal').addEventListener('click', () => { $('#f-ganti').reset(); bukaGanti
 /* ---------- data sekolah ---------- */
 function pilihTab(tab){
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  ['profil','mapel','rombel','gurumapel','datasiswa'].forEach(t => $('#p-' + t).classList.toggle('hidden', t !== tab));
+  ['profil','mapel','rombel','gurumapel'].forEach(t => $('#p-' + t).classList.toggle('hidden', t !== tab));
   if (tab === 'mapel' && !MAPEL) muatMapel();
   if (tab === 'rombel' && DATA) { $('#gw-msg').textContent = ''; renderWaliTugas(); }
   if (tab === 'gurumapel') bukaGuruMapel();
-  if (tab === 'datasiswa' && DATA) renderDataSiswa();
 }
 
 /* ---------- mata pelajaran per kelas ---------- */
@@ -2292,7 +2294,7 @@ function renderRombel(){
     html += '<div class="kelas"><h3>Kelas ' + k + '</h3><div class="rombels">' +
       isi.map(r => '<div class="rombel"><b>' + esc(labelRombel(r)) + '</b><div class="sub">' +
         (r.wali ? 'Wali kelas: ' + esc(r.wali) : '<i>Wali kelas belum diisi</i>') + '<br>' + teksJumlah(r.jumlah, r.target) + '</div>' +
-        '<div class="aksi">' +
+        '<div class="aksi"><button class="btn small" type="button" data-siswa="' + esc(r.id) + '">Data siswa</button>' +
         '<button class="btn ghost small op-saja" type="button" data-ubah="' + esc(r.id) + '">Ubah</button>' +
         (r.jumlah ? '' : '<button class="btn danger small op-saja" type="button" data-hapus="' + esc(r.id) + '">Hapus</button>') + '</div></div>').join('') +
       '<div><button class="btn add small op-saja" type="button" data-tambah="' + k + '">+ Tambah rombel kelas ' + k + '</button></div>' +
@@ -2300,16 +2302,6 @@ function renderRombel(){
   }
   $('#daftar-rombel').innerHTML = html;
 }
-
-/* Tab 5 · Data Siswa: rombel per kelas dengan jumlah siswa, tombol membuka daftar siswa rombel itu. */
-function renderDataSiswa(){
-  const rombel = (DATA && DATA.rombel) || [];
-  $('#daftar-siswa-rombel').innerHTML = rombel.length ? '<div class="rombels">' + rombel.map(r => '<div class="rombel"><b>' + esc(labelRombel(r)) + '</b><div class="sub">' +
-      (r.wali ? 'Wali kelas: ' + esc(r.wali) : '<i>Wali kelas belum diisi</i>') + '<br>' + teksJumlah(r.jumlah, r.target) + '</div>' +
-      '<div class="aksi"><button class="btn small" type="button" data-siswa="' + esc(r.id) + '">Isi data siswa</button></div></div>').join('') + '</div>'
-    : '<p class="hint">Belum ada rombel. Buat dulu di tab <b>3 · Rombel &amp; Wali Kelas</b>.</p>';
-}
-$('#daftar-siswa-rombel').addEventListener('click', e => { const b = e.target.closest('[data-siswa]'); if (b) bukaSiswa(b.dataset.siswa); });
 
 function formRombel(r, kelas){
   $('#rf-wrap').classList.remove('hidden');
@@ -2506,7 +2498,7 @@ $('#s-simpan').addEventListener('click', e => sibuk(e.target, async () => {
 $('#s-kembali').addEventListener('click', () => {
   if (UBAH && !confirm('Perubahan daftar siswa belum disimpan. Tinggalkan halaman ini?')) return;
   UBAH = false;
-  tampil('data'); pilihTab('datasiswa'); renderRombel();
+  tampil('data'); pilihTab('rombel'); renderRombel();
 });
 window.addEventListener('beforeunload', e => { if (UBAH || TP_UBAH || NL_UBAH) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -2561,7 +2553,7 @@ async function bukaNilai(){
   }
   if (!DATA.rombel.length) {
     $('#nl-rombel').innerHTML = ''; $('#nl-editor').classList.add('hidden'); $('#nl-mapel').innerHTML = '';
-    return pesan('#nl-info', 'Belum ada rombel. Buat dulu di Data Sekolah & Siswa → Rombel & Siswa.', false);
+    return pesan('#nl-info', 'Belum ada rombel. Buat dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   }
   const pilih = $('#nl-rombel').value;
   $('#nl-rombel').innerHTML = DATA.rombel.map(r => '<option value="' + esc(r.id) + '">' + esc(labelRombel(r)) + (r.wali ? ' — ' + esc(r.wali) : '') + '</option>').join('');
@@ -2589,8 +2581,8 @@ async function muatNilai(opsi){
   $('#nl-varian').value = res.varian;
   if (!res.siswa.length) {
     $('#nl-editor').classList.add('hidden');
-    return pesan('#nl-info', !res.jumlahRombel ? 'Rombel ini belum punya siswa. Isi dulu di Data Sekolah & Siswa → Rombel & Siswa.'
-      : 'Belum ada siswa rombel ini yang ' + (res.mapel.jenis === 'agama' ? 'agamanya diisi' : 'memilih seni') + '. Lengkapi di Data Sekolah & Siswa.', false);
+    return pesan('#nl-info', !res.jumlahRombel ? 'Rombel ini belum punya siswa. Isi dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.'
+      : 'Belum ada siswa rombel ini yang ' + (res.mapel.jenis === 'agama' ? 'agamanya diisi' : 'memilih seni') + '. Lengkapi di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   }
   if (!res.tp.length) {
     $('#nl-editor').classList.add('hidden');
@@ -2875,7 +2867,7 @@ async function bukaKok(){
   }
   if (!DATA.rombel.length) {
     $('#kk-rombel').innerHTML = ''; $('#kk-isi').classList.add('hidden');
-    return pesan('#kk-info', 'Belum ada rombel. Buat dulu di Data Sekolah & Siswa → Rombel & Siswa.', false);
+    return pesan('#kk-info', 'Belum ada rombel. Buat dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   }
   const pilih = $('#kk-rombel').value;
   $('#kk-rombel').innerHTML = DATA.rombel.map(r => '<option value="' + esc(r.id) + '">' + esc(labelRombel(r)) + (r.wali ? ' — ' + esc(r.wali) : '') + '</option>').join('');
@@ -2915,7 +2907,7 @@ function renderKok(){
   $('#kk-editor').classList.toggle('hidden', !ada || !KK.siswa.length);
   kunciLayar('#kk-isi', KK.terkunci);
   if (!ada) return pesan('#kk-info', 'Pilih dulu subdimensi yang dinilai di kelas ' + KK.rombel.kelas + ' semester ' + KK.semester + ', lalu klik Simpan subdimensi.', false);
-  if (!KK.siswa.length) return pesan('#kk-info', 'Rombel ini belum punya siswa. Isi dulu di Data Sekolah & Siswa → Rombel & Siswa.', false);
+  if (!KK.siswa.length) return pesan('#kk-info', 'Rombel ini belum punya siswa. Isi dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   $('#kk-info').textContent = '';
   renderTabelKok();
   renderAcuanKok();
@@ -3380,7 +3372,7 @@ async function bukaWali(){
   }
   if (!DATA.rombel.length) {
     $('#wk-rombel').innerHTML = ''; $('#wk-isi').classList.add('hidden');
-    return pesan('#wk-info', 'Belum ada rombel. Buat dulu di Data Sekolah & Siswa → Rombel & Siswa.', false);
+    return pesan('#wk-info', 'Belum ada rombel. Buat dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   }
   const pilih = $('#wk-rombel').value;
   $('#wk-rombel').innerHTML = DATA.rombel.map(r => '<option value="' + esc(r.id) + '">' + esc(labelRombel(r)) + (r.wali ? ' — ' + esc(r.wali) : '') + '</option>').join('');
@@ -3409,7 +3401,7 @@ async function muatWali(){
   if (!res.ok) { $('#wk-isi').classList.add('hidden'); return pesan('#wk-info', res.pesan, false); }
   WK = null; pakaiWali(res, ['eks', 'hadir', 'naik']);
   $('#wk-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + labelRombel(res.rombel) + ' · Semester ' + res.semester;
-  if (!res.siswa.length) { $('#wk-isi').classList.add('hidden'); return pesan('#wk-info', 'Rombel ini belum punya siswa. Isi dulu di Data Sekolah & Siswa → Rombel & Siswa.', false); }
+  if (!res.siswa.length) { $('#wk-isi').classList.add('hidden'); return pesan('#wk-info', 'Rombel ini belum punya siswa. Isi dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false); }
   $('#wk-isi').classList.remove('hidden');
   WK_DAFTAR = res.ekskulSekolah.slice(); renderDaftarEkskul();
   $('#wk-daftar-box').open = !res.ekskulSekolah.length;
@@ -3675,6 +3667,9 @@ function renderKunciCetak(){
     : '🔓 <b>Belum dikunci.</b> Kunci setelah rapor final, agar tidak berubah karena salah ubah oleh pengguna akun sekolah.';
   $('#ct-kunci-btn').textContent = t ? 'Buka kunci' : 'Kunci rapor';
   $('#ct-kunci-btn').classList.toggle('ghost', !!t);
+  // Meja Guru: membuka kunci hanya dari Beranda Sekolah (operator/KS).
+  $('#ct-kunci-btn').classList.toggle('hidden', !!(t && PERAN));
+  if (t && PERAN) $('#ct-kunci-status').innerHTML += ' <b>Untuk membuka kunci, minta operator/Kepala Sekolah dari Beranda Sekolah.</b>';
 }
 /* Tidak memakai sibuk(): label tombol berubah (Kunci ↔ Buka kunci) setelah selesai. */
 $('#ct-kunci-btn').addEventListener('click', async e => {
@@ -3988,7 +3983,7 @@ async function bukaCetak(){
   }
   if (!DATA.rombel.length) {
     $('#ct-rombel').innerHTML = ''; $('#ct-isi').classList.add('hidden');
-    return pesan('#ct-info', 'Belum ada rombel. Buat dulu di Data Sekolah & Siswa → Rombel & Siswa.', false);
+    return pesan('#ct-info', 'Belum ada rombel. Buat dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   }
   const pilih = $('#ct-rombel').value;
   $('#ct-rombel').innerHTML = DATA.rombel.map(r => '<option value="' + esc(r.id) + '">' + esc(labelRombel(r)) + (r.wali ? ' — ' + esc(r.wali) : '') + '</option>').join('');
@@ -4308,7 +4303,7 @@ $('#ct-cetak-leger').addEventListener('click', () => {
 });
 
 /* ---------- tujuan pembelajaran ---------- */
-let TPD = null, TP_MAPEL = '', TP_VARIAN = '', TP_LIST = [], TP_UBAH = false;
+let TPD = null, TP_MAPEL = '', TP_VARIAN = '', TP_LIST = [], TP_UBAH = false, TP_SEM_BERJALAN = 0;
 const kunciTp = () => TP_MAPEL + '|' + TP_VARIAN;
 const tpKosong = t => !String(t.tp || '').trim() && !String(t.materi || '').trim();
 function tinggalkanTp(){ return !TP_UBAH || confirm('Perubahan TP belum disimpan. Tinggalkan?'); }
@@ -4332,6 +4327,10 @@ async function muatTp(semester, semesterSekolah){
   if (res.sesiHabis) return;
   if (!res.ok) { $('#tp-mapel').innerHTML = ''; return pesan('#tpu-msg', res.pesan, false); }
   TPD = res; TP_UBAH = false;
+  if (semesterSekolah) TP_SEM_BERJALAN = res.semester;
+  const lain = TP_SEM_BERJALAN && res.semester !== TP_SEM_BERJALAN;
+  $('#tp-unduh').textContent = ($('#tp-unduh-semua').classList.contains('hidden') ? 'Salin TP ke template e-Rapor' : 'Salin TP hanya kelas ini') +
+    (lain ? ' (semester berjalan: ' + TP_SEM_BERJALAN + ')' : '');
   $('#tp-semester').value = String(res.semester);
   $('#tp-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · Kelas ' + res.kelas + ' (Fase ' + res.fase + ') · Semester ' + res.semester;
   if (!res.mapel.some(m => m.kode === TP_MAPEL)) TP_MAPEL = res.mapel.length ? res.mapel[0].kode : '';
