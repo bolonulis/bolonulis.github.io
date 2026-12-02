@@ -1024,7 +1024,8 @@ table.leger td.j{text-align:center;font-weight:800}
       <div class="grid2">
         <div><label for="tp-kelas">Kelas</label><select id="tp-kelas"><option value="1">Kelas 1 (Fase A)</option><option value="2">Kelas 2 (Fase A)</option><option value="3">Kelas 3 (Fase B)</option><option value="4">Kelas 4 (Fase B)</option><option value="5">Kelas 5 (Fase C)</option><option value="6">Kelas 6 (Fase C)</option></select></div>
         <div><label for="tp-semester">Semester</label><select id="tp-semester"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
-        <div class="aksi"><button class="btn small btn-3d" type="button" id="tp-unduh" title="Salin TP per mapel untuk ditempel ke template impor TP yang diunduh dari e-Rapor">Salin TP ke template e-Rapor</button></div>
+        <div class="aksi"><button class="btn small btn-3d" type="button" id="tp-unduh" title="Salin TP per mapel untuk ditempel ke template impor TP yang diunduh dari e-Rapor">Salin TP ke template e-Rapor</button>
+          <button class="btn small btn-3d hidden" type="button" id="tp-unduh-semua" title="Guru mapel: TP mapel Anda dari semua kelas yang Anda ajar, digabung per mapel">📋 Salin TP semua kelas saya</button></div>
       </div>
       <div class="msg" id="tpu-msg"></div>
       <div class="tp-salin hidden" id="tp-salin">
@@ -1715,6 +1716,7 @@ function terapkanPeran(){
   // Tombol kembali di setiap layar: ke Meja Guru atau ke Beranda.
   document.querySelectorAll('.link.back[data-ke="beranda"]').forEach(b => { b.textContent = meja ? '← Kembali ke Meja Guru' : '← Kembali ke Beranda'; });
   const kelas = kelasPeran();
+  $('#tp-unduh-semua').classList.toggle('hidden', !(PERAN && PERAN.g && kelas && kelas.size > 1));
   document.querySelectorAll('#tp-kelas option').forEach(o => { o.hidden = o.disabled = !!kelas && !kelas.has(Number(o.value)); });
   if (kelas && kelas.size && !kelas.has(Number($('#tp-kelas').value))) $('#tp-kelas').value = String(Math.min(...kelas));
 }
@@ -4483,12 +4485,38 @@ $('#tp-unduh').addEventListener('click', e => sibuk(e.target, async () => {
   if (res.sesiHabis) return;
   if (!res.ok) { $('#tp-salin').classList.add('hidden'); return pesan('#tpu-msg', res.pesan, false); }
   $('#tpu-msg').className = 'msg';
+  tampilSalinTp(res, 'Salin TP kelas ' + res.kelas + (res.semester ? ' semester ' + res.semester : '') + ' ke template e-Rapor');
+}));
+function tampilSalinTp(res, judul){
   TP_SALIN = res;
-  $('#tp-salin-judul').textContent = 'Salin TP kelas ' + res.kelas + (res.semester ? ' semester ' + res.semester : '') + ' ke template e-Rapor';
+  $('#tp-salin-judul').textContent = judul;
   $('#tp-salin-daftar').innerHTML = res.berkas.map((b, i) => '<div class="baris-salin"><span><b>' + esc(b.nama) + '</b> · ' + b.baris.length + ' TP' +
+    (b.kelas ? ' · kelas ' + b.kelas.join(', ') : '') +
     (b.baris.length > 100 ? ' <em>(lebih dari 100 baris template)</em>' : '') + '</span><button class="btn small btn-3d" type="button" data-salin="' + i + '">📋 Salin</button></div>').join('');
   $('#tp-salin').classList.remove('hidden');
   $('#tp-salin').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+/* Guru mapel (2 Des 2026): TP mapelnya dari SEMUA kelas yang diajar (semester berjalan), digabung per mapel/berkas,
+   urut menurut tingkat; kolom TINGKAT di template e-Rapor membedakan kelasnya. */
+$('#tp-unduh-semua').addEventListener('click', e => sibuk(e.target, async () => {
+  if (TP_UBAH && !confirm('Ada TP yang belum disimpan dan tidak ikut tersalin. Lanjutkan?')) return;
+  const kelas = [...(kelasPeran() || [])].sort((a, b) => a - b), gabung = new Map(), kosong = [];
+  let semester = null;
+  for (const k of kelas) {
+    const res = await api({ aksi:'tpEkspor', kelas: k });
+    if (res.sesiHabis) return;
+    if (!res.ok) { kosong.push(k); continue; }
+    semester = res.semester;
+    res.berkas.forEach(b => {
+      const kunci = b.namaBerkas;
+      if (!gabung.has(kunci)) gabung.set(kunci, { ...b, baris: [], kelas: [] });
+      const t = gabung.get(kunci);
+      t.baris = t.baris.concat(b.baris); t.kelas.push(k);
+    });
+  }
+  if (!gabung.size) { $('#tp-salin').classList.add('hidden'); return pesan('#tpu-msg', 'Belum ada TP tersimpan untuk mapel Anda di kelas ' + kelas.join(', ') + '.', false); }
+  tampilSalinTp({ berkas: [...gabung.values()], semester }, 'Salin TP semua kelas saya' + (semester ? ' (semester ' + semester + ')' : '') + ' ke template e-Rapor');
+  pesan('#tpu-msg', kosong.length ? 'Kelas ' + kosong.join(', ') + ' belum punya TP tersimpan untuk mapel Anda, jadi tidak ikut tersalin.' : 'TP dari kelas ' + kelas.join(', ') + ' sudah digabung per mapel.', !kosong.length);
 }));
 $('#tp-salin-daftar').addEventListener('click', async e => {
   const t = e.target.closest('[data-salin]');
