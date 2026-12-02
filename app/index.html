@@ -669,7 +669,7 @@ table.leger td.j{text-align:center;font-weight:800}
     <div class="msg" id="nl-info"></div>
     <div id="nl-editor" class="hidden">
       <details class="panduan" id="nl-tp-daftar"><summary><b>Daftar TP</b> (klik untuk melihat)</summary><ol id="nl-tp-ol" style="margin:8px 0 0;padding-left:20px"></ol></details>
-      <div class="panduan" style="margin-top:10px">Isi angka 0–100 (koma desimal boleh, misalnya 85,5). Kosongkan jika belum dinilai. <b>Enter</b> pindah ke siswa berikutnya.
+      <div class="panduan" style="margin-top:10px">Isi angka 0–100 (koma desimal boleh, misalnya 85,5). Kosongkan jika belum dinilai. <b>Enter</b> atau tombol panah <b>⬆️⬇️⬅️➡️</b> untuk pindah kotak.
         Bisa tempel satu blok angka dari Excel mulai dari kotak yang dipilih. Sumatif akhir semester: isi <b>Tes</b> dan/atau <b>Praktik</b> (keduanya dirata-rata).</div>
       <div class="toolbar">
         <button class="btn" type="button" id="nl-simpan" style="width:auto">Simpan nilai</button>
@@ -889,7 +889,7 @@ table.leger td.j{text-align:center;font-weight:800}
       </div>
 
       <div id="wk-hadir" class="hidden">
-        <div class="panduan" style="margin-top:14px">Isi jumlah hari tidak hadir (0 jika selalu hadir). <b>Enter</b> pindah ke siswa berikutnya; satu blok angka Sakit/Izin/Tanpa keterangan bisa ditempel dari Excel.</div>
+        <div class="panduan" style="margin-top:14px">Isi jumlah hari tidak hadir (0 jika selalu hadir). <b>Enter</b> atau tombol panah <b>⬆️⬇️⬅️➡️</b> untuk pindah kotak; satu blok angka Sakit/Izin/Tanpa keterangan bisa ditempel dari Excel.</div>
         <div class="toolbar">
           <button class="btn" type="button" id="wk-hadir-simpan" style="width:auto">Simpan ketidakhadiran &amp; catatan</button>
           <button class="btn ghost small" type="button" id="wk-nol">Isi 0 pada kotak hari yang kosong</button>
@@ -2754,6 +2754,37 @@ $('#nl-body').addEventListener('keydown', e => {
   e.preventDefault();
   const bawah = document.querySelector('#nl-body input[data-s="' + (Number(t.dataset.s) + 1) + '"][data-c="' + t.dataset.c + '"]');
   if (bawah) { bawah.focus(); bawah.select(); }
+});
+/* Tombol panah di tabel isian (nilai, ketidakhadiran, data siswa, nilai transkrip): tangan tetap di keyboard.
+   Atas/bawah: siswa sebelum/sesudahnya pada kolom yang sama. Kiri/kanan: kotak sebelah, hanya bila kursor sudah di
+   awal/akhir angka (atau isinya terpilih semua), supaya salah ketik tetap bisa dibetulkan. Kotak pilihan dan catatan
+   (textarea) tidak ikut, karena panah di sana dipakai untuk memilih/pindah baris. */
+const TABEL_PANAH = '#nl-body, #wk-hadir-body, #ls-body, #s-body';
+const kotakPanah = el => el && el.tagName === 'INPUT' && !/^(checkbox|radio|file|button|submit)$/.test(el.type) && !el.disabled && !el.readOnly;
+function kotakDiSel(td){ return td ? [...td.querySelectorAll('input')].find(kotakPanah) : null; }
+document.addEventListener('keydown', e => {
+  if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const t = e.target;
+  if (!kotakPanah(t) || !t.closest(TABEL_PANAH)) return;
+  const td = t.closest('td'), tr = td && td.parentElement;
+  if (!tr) return;
+  let tuju = null;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    const ke = cel => cel ? kotakDiSel(cel.cells[td.cellIndex]) : null;
+    let baris = tr;
+    do { baris = e.key === 'ArrowUp' ? baris.previousElementSibling : baris.nextElementSibling; tuju = ke(baris); } while (baris && !tuju);
+  } else {
+    let awal = true, akhir = true;
+    try { if (t.selectionStart !== null) { const semua = t.selectionStart === 0 && t.selectionEnd === t.value.length;
+      awal = semua || (t.selectionStart === 0 && t.selectionEnd === 0); akhir = semua || t.selectionStart === t.value.length; } } catch (er) {}
+    if (e.key === 'ArrowLeft' ? !awal : !akhir) return;
+    const isian = [...tr.querySelectorAll('input')].filter(kotakPanah);
+    tuju = isian[isian.indexOf(t) + (e.key === 'ArrowLeft' ? -1 : 1)] || null;
+  }
+  if (!tuju) return;
+  e.preventDefault();
+  tuju.focus();
+  try { tuju.select(); } catch (er) {}
 });
 /* Tempel blok angka dari Excel mulai dari kotak yang dipilih (ke kanan = TP berikutnya, ke bawah = siswa berikutnya). */
 $('#nl-body').addEventListener('paste', e => {
