@@ -630,6 +630,7 @@ table.leger td.j{text-align:center;font-weight:800}
     <div class="card akun">
       <div class="aksi">
         <a class="btn ghost small" href="panduan.html" target="_blank" rel="noopener">📘 Panduan</a>
+        <button type="button" class="btn ghost small ai-tombol" title="Kunci AI Gemini untuk Program Kokurikuler dan Bantu tulis (2 slot)">🔑 Kunci AI<span class="ai-tanda"></span></button>
         <button type="button" class="btn ghost small buka-profil">👤 Narahubung</button>
         <button type="button" class="btn ghost small" id="buka-panduan-awal">❓ Cara memakai</button>
         <button type="button" class="btn ghost small" id="buka-testi">⭐ Testimoni</button>
@@ -804,20 +805,11 @@ table.leger td.j{text-align:center;font-weight:800}
       </div>
 
       <details class="card" id="pg-kunci-box" style="margin-top:14px">
-        <summary><b>🔐 Kunci API Gemini</b> <span class="sub" id="pg-kunci-status">— belum diisi</span></summary>
-        <p class="hint">Program disusun oleh Gemini memakai <b>kunci API milik Anda sendiri</b> (gratis dari Google). Kunci hanya disimpan di browser perangkat ini dan dikirim langsung ke Google, <b>tidak pernah ke server aplikasi</b>.</p>
-        <div class="toolbar" style="margin:8px 0"><input id="pg-kunci" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci API Gemini (AQ.… atau AIza…)" style="flex:1;min-width:220px;padding:10px;border:1px solid #d9cfb8;border-radius:10px;font:inherit">
-          <button class="btn small" type="button" id="pg-kunci-uji">Simpan &amp; uji</button>
-          <button class="btn ghost small" type="button" id="pg-kunci-hapus">Hapus dari perangkat ini</button></div>
+        <summary><b>🔑 Kunci AI Gemini</b> <span class="sub" id="pg-kunci-status">— belum dipasang</span></summary>
+        <p class="hint">Program disusun oleh Gemini memakai <b>kunci API milik Anda sendiri</b> (gratis dari Google). Kunci dipasang sekali di <b>🔑 Kunci AI</b> dan dipakai semua fitur AI. Ada 2 slot: bila jatah Kunci 1 habis, otomatis memakai Kunci 2.</p>
+        <div class="toolbar" style="margin:8px 0"><button class="btn small ai-tombol" type="button">🔑 Atur Kunci AI (Kunci 1 &amp; 2)<span class="ai-tanda"></span></button></div>
         <div class="msg" id="pg-kunci-msg"></div>
-        <details style="margin-top:8px"><summary>Belum punya kunci? Begini cara mendapatkannya (gratis, ±2 menit)</summary>
-          <ol class="hint" style="line-height:1.7">
-            <li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> dan masuk dengan akun Google (boleh akun pribadi).</li>
-            <li>Setujui ketentuan bila diminta, lalu klik <b>Create API key</b> (Buat kunci API).</li>
-            <li>Salin kunci yang muncul (diawali <b>AQ.</b>; kunci lama diawali <b>AIza</b>), tempel di kolom di atas, lalu klik <b>Simpan &amp; uji</b>.</li>
-            <li>Paket gratis punya batas permintaan per menit dan per hari. Satu program memakai sekitar 3–7 permintaan. Bila muncul pesan batas tercapai, tunggu sebentar lalu coba lagi.</li>
-            <li>Pada paket gratis, Google dapat memakai isian untuk meningkatkan layanannya. Jangan menulis data pribadi murid di isian program.</li>
-          </ol></details>
+        <p class="hint">Pada paket gratis, Google dapat memakai isian untuk meningkatkan layanannya. Jangan menulis data pribadi murid di isian program.</p>
       </details>
 
       <div class="card" style="margin-top:14px">
@@ -4855,7 +4847,8 @@ async function mulai(){
 }
 mulai();
 </script>
-<script src="program.js?v=8"></script>
-<script src="bantu-tulis.js?v=4"></script>
+<script src="kunci-ai.js?v=1"></script>
+<script src="program.js?v=9"></script>
+<script src="bantu-tulis.js?v=5"></script>
 </body>
 </html>
