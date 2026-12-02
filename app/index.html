@@ -59,6 +59,22 @@ footer button.link{color:inherit;text-decoration:underline;font-size:inherit;fon
 .b-peran b{color:var(--blue)}
 .b-peran .btn.small{padding:3px 10px;font-size:12.5px}
 body.peran-guru .op-saja{display:none!important}
+body:not(.peran-guru) .meja-saja{display:none!important}
+.link.back{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:800;padding:10px 16px;border:2px solid var(--blue);border-radius:12px;background:#fff;color:var(--blue);margin-bottom:10px}
+.link.back:hover{background:#eaf2fb;color:var(--blue)}
+.btn-besar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:17px;font-weight:800;padding:14px 18px;border-radius:14px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;font-family:inherit}
+.btn-besar:hover{background:#eaf2fb}
+.tile.t-meja{background:linear-gradient(135deg,#12314f,#1f5f8b);border-color:#12314f;padding:14px 18px}
+.tile.t-meja b{color:#fff;font-size:18px}.tile.t-meja span{color:#dbe8f5}
+.meja-kepala{background:linear-gradient(135deg,#12314f,#1f5f8b);color:#fff;border-radius:18px;padding:14px 18px;margin:0 0 12px}
+.meja-kepala small{display:block;font-size:12px;letter-spacing:.08em;font-weight:800;color:#bcd3ea}
+.meja-kepala b{display:block;font-size:20px}.meja-kepala span{display:block;font-size:14px;color:#dbe8f5}
+.lk-rombel{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:#fff}
+.lk-rombel h3{margin:0 0 4px;font-size:17px}
+.lk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lk-chip{border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;border:1px solid}
+.lk-chip.hijau{background:#e7f6ec;border-color:#9fd6b2;color:#1d6b3a}.lk-chip.kuning{background:#fff6d6;border-color:#f0d77a;color:#6b5200}.lk-chip.merah{background:#fde8e8;border-color:#f1a9a9;color:#9b1c1c}
+.lk-chip small{font-weight:600;opacity:.85}
 .gm-baris{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .gm-baris .gm-rombel{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .gm-baris .gm-rombel label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;margin:0}
@@ -524,30 +540,51 @@ table.leger td.j{text-align:center;font-weight:800}
     <div class="links"><a href="#masuk" id="v-lanjut" class="hidden">Lanjut ke Masuk →</a></div>
   </section>
 
-  <!-- PILIH PERAN (2 Des 2026): sekali per perangkat, tanpa kata sandi -->
-  <section id="v-peran" class="card hidden">
-    <h2 style="margin-top:0">Mulai sebagai…</h2>
-    <p>Pilih peran Anda di perangkat ini. Anda hanya bisa mengisi kelas dan mapel milik peran itu, jadi tidak akan salah isi kelas lain.
-      Pilihan ini <b>tersimpan di perangkat ini</b>; untuk menggantinya nanti diperlukan <b>kata sandi sekolah</b>.</p>
-    <div id="pr-isi"><div class="sub">Memuat…</div></div>
-    <div class="msg" id="pr-msg"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-      <button class="btn" type="button" id="pr-mulai" disabled>Mulai</button>
-      <button class="btn ghost" type="button" id="pr-keluar">Keluar</button>
+  <!-- MEJA GURU: pilih nama (2 Des 2026), tanpa kata sandi -->
+  <section id="v-peran" class="hidden">
+    <button class="link back" type="button" id="pr-kembali">← Kembali ke Beranda</button>
+    <div class="card">
+      <h2 style="margin-top:0">🍎 Meja Guru</h2>
+      <p>Pilih <b>nama Anda</b>. Di Meja Guru, Anda hanya melihat dan mengisi kelas serta mapel tugas Anda, jadi tidak akan salah isi.
+        Setiap simpanan dicatat atas nama Anda. Perangkat ini akan mengingat nama Anda.</p>
+      <div id="pr-isi"><div class="sub">Memuat…</div></div>
+      <div class="msg" id="pr-msg"></div>
+      <button class="btn" type="button" id="pr-mulai" disabled style="margin-top:14px;width:100%">Pilih nama dulu</button>
     </div>
+  </section>
+
+  <!-- KELENGKAPAN RAPOR (2 Des 2026) -->
+  <section id="v-lengkap" class="hidden">
+    <div class="bar">
+      <div><button class="link back" type="button" data-ke="beranda">← Kembali ke Beranda</button><h2>📊 Kelengkapan Rapor</h2><div class="sub" id="lk-sub"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <div><label for="lk-semester">Semester</label><select id="lk-semester"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
+        <button class="btn ghost" type="button" id="lk-wa">📋 Salin pengingat WA</button>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Angka = siswa yang nilainya sudah lengkap / jumlah siswa (sama dengan Cek &amp; Cetak Rapor).
+        Hijau = lengkap · kuning = sebagian · merah = belum diisi. Nama di dalam kurung = guru pemegang mapel.</p>
+      <div class="msg" id="lk-msg"></div>
+    </div>
+    <div id="lk-isi"><div class="sub">Memuat…</div></div>
   </section>
 
   <!-- BERANDA -->
   <section id="v-beranda" class="hidden">
     <div class="bar">
-      <div><h2 id="b-nama">Sekolah</h2><div class="sub" id="b-sub"></div>
-        <div class="b-peran hidden" id="b-peran" role="status">👤 <b id="b-peran-teks"></b>
-          <button class="btn ghost small" type="button" id="b-ganti-peran">🔄 Ganti peran</button></div></div>
+      <div><h2 id="b-nama">Sekolah</h2><div class="sub" id="b-sub"></div></div>
       <button class="btn ghost" id="b-keluar" type="button">Keluar</button>
+    </div>
+    <div class="meja-saja" id="b-meja">
+      <div class="meja-kepala" role="status"><small>🍎 MEJA GURU</small><b id="b-meja-nama"></b><span id="b-meja-tugas"></span></div>
+      <button class="btn-besar" type="button" id="b-ke-beranda" style="margin-bottom:12px">🏠 Kembali ke Beranda Sekolah</button>
     </div>
     <div class="tp-baru b-tpbaru hidden" id="b-tpbaru" role="status"><span>🔔 <b>Ada pembaruan TP bawaan dari pengembang.</b> TP sekolah Anda tidak berubah sebelum Anda memilih. Klik untuk melihat:</span>
       <div class="b-tpbaru-daftar" id="b-tpbaru-daftar"></div></div>
     <div class="menu">
+      <button class="tile t-meja op-saja" type="button" id="t-meja" title="Masuk sebagai Guru Kelas atau Guru Mapel: hanya kelas dan mapel milik Anda."><b>🍎 Meja Guru</b><span>Masuk sebagai Guru Kelas atau Guru Mapel: pilih nama Anda</span></button>
+      <button class="tile" type="button" id="t-lengkap" title="Berapa siswa yang nilainya sudah lengkap, per kelas dan mapel, beserta guru pemegangnya."><i class="ikon" aria-hidden="true">📊</i><b>Kelengkapan Rapor</b><span id="t-lengkap-ket">Pantau kelas &amp; mapel yang belum lengkap</span></button>
       <button class="tile" type="button" id="t-data" title="Profil sekolah, rombel kelas 1–6, wali kelas, dan daftar siswa."><i class="ikon" aria-hidden="true">🏫</i><b>Data Sekolah &amp; Siswa</b><span>Profil, rombel, wali kelas, daftar siswa</span></button>
       <button class="tile" type="button" id="t-tp" title="Daftar TP per kelas, mapel, dan semester. Bisa disalin ke template impor TP e-Rapor."><i class="ikon" aria-hidden="true">🎯</i><b>Tujuan Pembelajaran</b><span>TP per kelas &amp; mapel, salin ke e-Rapor</span><div class="tag baru hidden" id="t-tp-baru"></div></button>
       <button class="tile" type="button" id="t-nilai" title="Sumatif lingkup materi dan sumatif akhir semester per rombel dan mapel, lengkap dengan nilai rapor dan deskripsinya."><i class="ikon" aria-hidden="true">✏️</i><b>Input Nilai</b><span>Sumatif, nilai rapor &amp; deskripsi</span></button>
@@ -1016,7 +1053,7 @@ table.leger td.j{text-align:center;font-weight:800}
       <button type="button" data-tab="profil" class="on op-saja">Profil Sekolah</button>
       <button type="button" data-tab="mapel" class="op-saja">Mata Pelajaran</button>
       <button type="button" data-tab="rombel">Rombel &amp; Siswa</button>
-      <button type="button" data-tab="gurumapel" class="op-saja">Guru Mapel</button>
+      <button type="button" data-tab="gurumapel" class="op-saja">Guru &amp; Tugas</button>
     </div>
 
     <div id="p-profil">
@@ -1082,7 +1119,14 @@ table.leger td.j{text-align:center;font-weight:800}
 
     <div id="p-gurumapel" class="hidden">
       <div class="card">
-        <h3 style="margin-top:0">Pembagian tugas guru mapel</h3>
+        <h3 style="margin-top:0">Wali kelas (Guru Kelas)</h3>
+        <p class="hint">Nama di sini tampil di rapor dan di daftar nama Meja Guru.</p>
+        <div id="gw-daftar"></div>
+        <button class="btn" type="button" id="gw-simpan">Simpan wali kelas</button>
+        <div class="msg" id="gw-msg"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin-top:0">Guru mapel</h3>
         <p class="hint">Isi guru yang mengajar mapel tertentu (misalnya PAI, PJOK, Bahasa Inggris, Bahasa Jawa). Mapel yang tidak dibagikan di sini
           otomatis diisi oleh <b>guru kelas</b> (wali kelas). Satu guru boleh mengajar beberapa mapel: tambahkan baris lagi dengan nama yang sama.</p>
         <div id="gm-daftar"></div>
@@ -1128,17 +1172,6 @@ table.leger td.j{text-align:center;font-weight:800}
 
   <footer>Daftar Nilai Digital · <a href="panduan.html" target="_blank" rel="noopener" style="color:inherit">Panduan guru</a> · <button type="button" class="link buka-profil">Kontak Admin</button> · <span class="buka-kopi kaki-kopi"><button type="button" class="link">☕ Dukung pengembang</button></span> · <a href="../syarat.html" target="_blank" rel="noopener" style="color:inherit">Syarat</a> · <a href="../privasi.html" target="_blank" rel="noopener" style="color:inherit">Privasi</a> · <a href="../rapor/" style="color:inherit">Tentang aplikasi</a> · <a href="../" style="color:inherit">Karya lain</a></footer>
 
-  <dialog id="dlg-peran" class="profil" aria-labelledby="gp-judul">
-    <form id="f-ganti-peran" style="padding:22px">
-      <h3 id="gp-judul" style="margin:0 0 8px">Ganti peran</h3>
-      <p class="hint" style="margin:0 0 12px">Masukkan <b>kata sandi sekolah</b> (yang dipakai untuk masuk). Setelah itu Anda bisa memilih peran lagi.</p>
-      <label for="gp-sandi">Kata sandi sekolah</label>
-      <input id="gp-sandi" type="password" autocomplete="current-password" required>
-      <div class="msg" id="gp-msg"></div>
-      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="submit">Ganti peran</button>
-        <button class="btn ghost" type="button" id="gp-batal">Batal</button></div>
-    </form>
-  </dialog>
   <dialog id="profil" class="profil" aria-labelledby="pf-nama">
     <div class="kepala"><small>KONTAK</small><h3 id="pf-nama">Admin Daftar Nilai Digital</h3><p>Bantuan penggunaan, masukan, dan kode aktivasi</p></div>
     <dl>
@@ -1204,7 +1237,7 @@ const DRAF = {
 const jamDraf = t => { const d = new Date(t); return d.toLocaleDateString('id-ID', { day:'numeric', month:'long' }) + ' pukul ' + d.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }); };
 const KUNCI_KODE = 'rapor-kode';
 let INFO = { kodeAkses: false, daftarDibuka: true };
-const VIEWS = ['gerbang','masuk','daftar','lupa','reset','verifikasi','peran','beranda','data','siswa','tp','nilai','kok','prog','wk','cetak','lulus'];
+const VIEWS = ['gerbang','masuk','daftar','lupa','reset','verifikasi','peran','lengkap','beranda','data','siswa','tp','nilai','kok','prog','wk','cetak','lulus'];
 let TOKEN_RESET = '';
 let DATA = null, ROMBEL = null, SISWA = [], UBAH = false, SENI_SEKOLAH = [], TARGET = 0;
 const SEMUA_SENI = ['Seni Musik', 'Seni Rupa', 'Seni Tari', 'Seni Teater'];
@@ -1454,7 +1487,6 @@ async function apiInti(body){
     ls.del(KUNCI_SESI); tampil('masuk');
     pesan('#m-msg', res.pesan + (adaKetikanBelumSimpan() ? ' Ketikan yang belum tersimpan sudah diamankan di perangkat ini: setelah masuk, buka layar yang sama untuk memulihkannya.' : ''), false);
   }
-  if (res.perluPeran && !['peranInfo','pilihPeran'].includes(body.aksi)) { PERAN = null; bukaPeran(); }
   if (res.pemeliharaan) tampilUmum({ pemeliharaan: true, pesanPemeliharaan: res.pesan });
   if (res.langgananHabis) { $('#u-lgn-teks').textContent = res.pesan; $('#u-lgn').classList.remove('hidden'); }
   if (res.kodeSalah && body.aksi !== 'cekKode') { ls.del(KUNCI_KODE); tampil('gerbang'); pesan('#g-msg', res.pesan, false); }
@@ -1604,127 +1636,177 @@ async function masukBeranda(sekolah){
   $('#b-nama').textContent = sekolah.nama;
   const lgn = tampilLangganan(sekolah.langganan);
   $('#b-sub').textContent = 'NPSN ' + sekolah.npsn + ' · ' + sekolah.email + (lgn ? ' · ' + lgn : '');
-  // Peran guru: perangkat yang belum memilih peran diarahkan ke layar "Mulai sebagai…".
+  // Meja Guru: perangkat yang terakhir dipakai di Meja Guru langsung membuka Meja Guru guru itu lagi
+  // (server tetap memeriksa: kelas/guru yang sudah tidak ada ditolak, lalu kembali ke Beranda).
   let info = await muatPeran();
   if (info.sesiHabis) return;
-  // Perangkat yang pernah memilih peran memakainya lagi setelah masuk ulang dengan kata sandi sekolah
-  // (server tetap memeriksa: rombel/guru yang sudah tidak ada ditolak, lalu guru memilih lagi).
   const ingat = ls.get('peran-perangkat');
   if (info.ok && !PERAN && ingat) {
     let p = null; try { p = JSON.parse(ingat); } catch (e) { /* abaikan */ }
     const res = p ? await api({ aksi:'pilihPeran', peran: p }) : { ok: false };
     if (res.ok) info = await muatPeran(); else ls.del('peran-perangkat');
   }
-  if (info.ok && !PERAN) return bukaPeran(false);
   terapkanPeran();
   tampil('beranda');
   // Pemeriksaan otomatis pembaruan TP bawaan dimatikan (keputusan pemilik 1 Des 2026): membebani server di jam ramai.
   // Guru tetap bisa memuat TP bawaan sendiri dari menu Tujuan Pembelajaran. Untuk menyalakan lagi: panggil cekPembaruanTp() di sini.
 }
 
-/* ---------- peran guru (keputusan pemilik 2 Des 2026) ----------
-   Setiap perangkat memilih peran SEKALI tanpa kata sandi: Operator / Kepala Sekolah, Guru Kelas (rombel), atau Guru Mapel.
-   Mengganti peran memerlukan kata sandi sekolah. Server memeriksa peran di setiap permintaan (Peran.gs) dan menyaring
-   daftar rombel/mapel; halaman ini hanya menyembunyikan menu yang bukan bagian peran agar guru tidak bingung. */
-let PERAN = null, PERAN_INFO = null, PILIH = { o: false, k: [], g: '' };
+/* ---------- Meja Guru (keputusan pemilik 2 Des 2026) ----------
+   Beranda Sekolah dipakai bersama semua guru (akses penuh). Dari kartu "Meja Guru", guru memilih NAMANYA (tanpa
+   kata sandi) dan hanya melihat/mengisi kelas & mapel tugasnya. Kembali ke Beranda tanpa kata sandi. Server memeriksa
+   tugas guru di setiap permintaan (Peran.gs) dan mencatat setiap simpanan atas nama guru. */
+let PERAN = null, PERAN_INFO = null, PILIH = null;
 async function muatPeran(){
   const r = await api({ aksi:'peranInfo' });
   if (r.ok) { PERAN_INFO = r; PERAN = r.peran || null; }
   return r;
 }
 const singkatRombel = label => String(label || '').replace(/^Kelas /, '');
-function teksPeran(p, info){
-  if (!p) return '';
-  if (p.o) return 'Operator / Kepala Sekolah';
-  const bagian = [], rombel = (info && info.rombel) || [];
-  (p.k || []).forEach(id => { const r = rombel.find(x => x.id === id); if (r) bagian.push('Guru Kelas ' + singkatRombel(r.label) + (r.wali ? ' (' + r.wali + ')' : '')); });
-  if (p.g) bagian.push('Guru Mapel ' + p.g);
-  return bagian.join(' · ') || 'Guru';
+/* Orang (dari daftar peranInfo) yang cocok dengan peran yang sedang dipakai. */
+function orangPeran(){
+  if (!PERAN || !PERAN_INFO) return null;
+  return (PERAN_INFO.orang || []).find(o => (PERAN.g && o.g === PERAN.g) || (PERAN.k || []).some(id => o.k.includes(id))) || null;
 }
-/* Kelas (1–6) milik peran guru; null untuk operator. */
+/* Kelas (1–6) milik guru di Meja Guru; null di Beranda. */
 function kelasPeran(){
-  if (!PERAN || PERAN.o || !PERAN_INFO) return null;
+  if (!PERAN || !PERAN_INFO) return null;
   const set = new Set();
   (PERAN.k || []).forEach(id => { const r = PERAN_INFO.rombel.find(x => x.id === id); if (r) set.add(r.kelas); });
   if (PERAN.g) (PERAN_INFO.guruMapel.find(x => x.nama === PERAN.g) || { tugas: [] }).tugas.forEach(t => set.add(t.kelas));
   return set;
 }
 function terapkanPeran(){
-  const op = !!(PERAN && PERAN.o), wali = !!(PERAN && PERAN.k && PERAN.k.length);
-  if (PERAN) ls.set('peran-perangkat', JSON.stringify(PERAN));
-  document.body.classList.toggle('peran-guru', !!PERAN && !op);
-  $('#b-peran').classList.toggle('hidden', !PERAN);
-  $('#b-peran-teks').textContent = teksPeran(PERAN, PERAN_INFO);
-  const tampilTile = { 't-data': op || wali, 't-tp': true, 't-nilai': true, 't-kok': op || wali, 't-wk': op || wali,
-    't-cetak': op || wali, 't-lulus': op, 't-prog': op || wali };
+  const meja = !!PERAN, wali = !!(PERAN && PERAN.k && PERAN.k.length);
+  document.body.classList.toggle('peran-guru', meja);
+  if (meja) {
+    ls.set('peran-perangkat', JSON.stringify({ k: PERAN.k || [], g: PERAN.g || '' }));
+    const o = orangPeran();
+    $('#b-meja-nama').textContent = PERAN.n || (o && o.nama) || 'Guru';
+    $('#b-meja-tugas').textContent = o ? o.tugas.join(' · ') : '';
+  }
+  // Beranda: semua menu. Meja Guru: guru kelas = menu isian kelasnya; guru mapel = TP & Input Nilai.
+  const tampilTile = { 't-data': !meja, 't-tp': true, 't-nilai': true, 't-kok': !meja || wali, 't-wk': !meja || wali,
+    't-cetak': !meja || wali, 't-lulus': !meja, 't-prog': !meja || wali, 't-lengkap': true };
   Object.entries(tampilTile).forEach(([id, v]) => $('#' + id).classList.toggle('hidden', !v));
+  $('#t-lengkap-ket').textContent = meja ? 'Siswa yang nilainya sudah lengkap di kelas/mapel Anda' : 'Pantau kelas & mapel yang belum lengkap';
+  // Tombol kembali di setiap layar: ke Meja Guru atau ke Beranda.
+  document.querySelectorAll('.link.back[data-ke="beranda"]').forEach(b => { b.textContent = meja ? '← Kembali ke Meja Guru' : '← Kembali ke Beranda'; });
   const kelas = kelasPeran();
   document.querySelectorAll('#tp-kelas option').forEach(o => { o.hidden = o.disabled = !!kelas && !kelas.has(Number(o.value)); });
   if (kelas && kelas.size && !kelas.has(Number($('#tp-kelas').value))) $('#tp-kelas').value = String(Math.min(...kelas));
 }
-function ringkasTugas(tugas){
-  const per = {};
-  tugas.forEach(t => (per[t.namaMapel] = per[t.namaMapel] || []).push(singkatRombel(t.label)));
-  return Object.entries(per).map(([m, r]) => m + ': ' + r.join(', ')).join(' · ') || 'Belum ada tugas';
-}
-async function bukaPeran(muatUlang = true){
+async function bukaPeran(){
   tampil('peran');
   $('#pr-msg').textContent = '';
-  PILIH = { o: false, k: [], g: '' };
-  if (muatUlang || !PERAN_INFO) {
-    $('#pr-isi').innerHTML = '<div class="sub">Memuat…</div>';
-    const r = await muatPeran();
-    if (!r.ok) { $('#pr-isi').innerHTML = ''; return pesan('#pr-msg', r.pesan, false); }
-  }
+  PILIH = null;
+  $('#pr-isi').innerHTML = '<div class="sub">Memuat…</div>';
+  const r = await muatPeran();
+  if (r.sesiHabis) return;
+  if (!r.ok) { $('#pr-isi').innerHTML = ''; return pesan('#pr-msg', r.pesan, false); }
   renderPeran();
 }
 function renderPeran(){
-  const i = PERAN_INFO || { rombel: [], guruMapel: [] };
-  const kartu = (attr, judul, ket, on) => '<button type="button" ' + attr + ' aria-pressed="' + (on ? 'true' : 'false') + '"><b>' + esc(judul) + '</b><span>' + esc(ket) + '</span></button>';
-  let h = '<div class="peran-grup">Guru Kelas (wali kelas)</div>';
-  h += i.rombel.length ? '<div class="peran-kartu">' + i.rombel.map(r => kartu('data-pk="' + esc(r.id) + '"', 'Guru Kelas ' + singkatRombel(r.label),
-      r.wali ? 'Wali kelas: ' + r.wali : 'Wali kelas belum diisi', PILIH.k.includes(r.id))).join('') + '</div>'
-    : '<p class="hint">Belum ada rombel. Operator / Kepala Sekolah perlu mengisi Data Sekolah &amp; Siswa dulu (pilih Operator di bawah).</p>';
-  h += '<div class="peran-grup">Guru Mapel</div>';
-  h += i.guruMapel.length ? '<div class="peran-kartu">' + i.guruMapel.map(g => kartu('data-pg="' + esc(g.nama) + '"', g.nama, ringkasTugas(g.tugas), PILIH.g === g.nama)).join('') + '</div>'
-    : '<p class="hint">Belum ada guru mapel: semua mapel diisi guru kelas. Operator bisa membagi tugas guru mapel di Data Sekolah → Guru Mapel.</p>';
-  h += '<div class="peran-grup">Operator / Kepala Sekolah</div><div class="peran-kartu">' + kartu('data-po="1"', 'Operator / Kepala Sekolah',
-    'Semua menu: data sekolah, rombel, mapel, guru mapel, kunci rapor, kelulusan', PILIH.o) + '</div>';
-  $('#pr-isi').innerHTML = h;
-  $('#pr-mulai').disabled = !(PILIH.o || PILIH.k.length || PILIH.g);
-  $('#pr-mulai').textContent = PILIH.o || PILIH.k.length || PILIH.g ? 'Mulai sebagai ' + teksPeran(PILIH.o ? { o: true } : PILIH, PERAN_INFO) : 'Pilih peran dulu';
+  const orang = (PERAN_INFO && PERAN_INFO.orang) || [];
+  $('#pr-isi').innerHTML = orang.length
+    ? '<div class="peran-kartu">' + orang.map((o, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + (PILIH === i ? 'true' : 'false') + '"><b>' +
+        esc(o.nama) + '</b><span>' + esc(o.tugas.join(' · ')) + (o.tanpaNama ? ' (nama wali kelas belum diisi)' : '') + '</span></button>').join('') + '</div>'
+    : '<p class="hint">Belum ada guru. Isi dulu rombel, wali kelas, dan guru mapel di Beranda → Data Sekolah &amp; Siswa → Guru &amp; Tugas.</p>';
+  $('#pr-mulai').disabled = PILIH === null;
+  $('#pr-mulai').textContent = PILIH === null ? 'Pilih nama dulu' : 'Masuk Meja Guru sebagai ' + orang[PILIH].nama;
 }
 $('#pr-isi').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.po) PILIH = { o: !PILIH.o, k: [], g: '' };
-  else if (b.dataset.pk) { PILIH.o = false; PILIH.k = PILIH.k.includes(b.dataset.pk) ? PILIH.k.filter(x => x !== b.dataset.pk) : PILIH.k.concat(b.dataset.pk); }
-  else if (b.dataset.pg) { PILIH.o = false; PILIH.g = PILIH.g === b.dataset.pg ? '' : b.dataset.pg; }
-  renderPeran();
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  PILIH = Number(b.dataset.i); renderPeran();
 });
 $('#pr-mulai').addEventListener('click', e => sibuk(e.target, async () => {
-  const peran = PILIH.o ? { o: true } : { k: PILIH.k, g: PILIH.g };
-  if (!confirm('Mulai sebagai: ' + teksPeran(peran, PERAN_INFO) + '?\n\nPeran ini tersimpan di perangkat ini. Untuk menggantinya nanti diperlukan kata sandi sekolah.')) return;
-  const res = await api({ aksi:'pilihPeran', peran });
+  const o = PERAN_INFO.orang[PILIH]; if (!o) return;
+  const res = await api({ aksi:'pilihPeran', peran: { k: o.k, g: o.g } });
   if (res.sesiHabis) return;
-  if (!res.ok && !/sudah memakai peran/.test(res.pesan || '')) return pesan('#pr-msg', res.pesan, false);
-  location.reload(); // muat ulang: semua data yang tampil langsung sesuai peran
+  if (!res.ok) return pesan('#pr-msg', res.pesan, false);
+  location.reload(); // muat ulang: semua data yang tampil langsung sesuai tugas guru
 }));
-$('#pr-keluar').addEventListener('click', () => $('#b-keluar').click());
-$('#b-ganti-peran').addEventListener('click', () => { $('#gp-sandi').value = ''; $('#gp-msg').textContent = ''; $('#dlg-peran').showModal(); $('#gp-sandi').focus(); });
-$('#gp-batal').addEventListener('click', () => $('#dlg-peran').close());
-$('#f-ganti-peran').addEventListener('submit', e => { e.preventDefault(); kirim(e.target, async () => {
-  const res = await api({ aksi:'gantiPeran', sandi: $('#gp-sandi').value });
-  if (res.sesiHabis) { $('#dlg-peran').close(); return; }
-  if (!res.ok) return pesan('#gp-msg', res.pesan, false);
+$('#pr-kembali').addEventListener('click', () => tampil('beranda'));
+$('#t-meja').addEventListener('click', () => bukaPeran());
+$('#b-ke-beranda').addEventListener('click', e => sibuk(e.target, async () => {
+  const res = await api({ aksi:'lepasPeran' });
+  if (res.sesiHabis) return;
   ls.del('peran-perangkat');
-  $('#dlg-peran').close();
   location.reload();
-}); });
+}));
+
+/* ---------- Kelengkapan Rapor ---------- */
+let LK = null;
+async function bukaLengkap(){
+  tampil('lengkap');
+  $('#lk-msg').textContent = '';
+  if (!$('#lk-semester').dataset.siap) { $('#lk-semester').value = String((DATA && DATA.semester) || 1); $('#lk-semester').dataset.siap = '1'; }
+  $('#lk-isi').innerHTML = '<div class="sub">Menghitung kelengkapan…</div>';
+  const res = await api({ aksi:'kelengkapan', semester: Number($('#lk-semester').value) });
+  if (res.sesiHabis) return;
+  if (!res.ok) { $('#lk-isi').innerHTML = ''; return pesan('#lk-msg', res.pesan, false); }
+  LK = res;
+  $('#lk-semester').value = String(res.semester);
+  $('#lk-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · Semester ' + res.semester + (PERAN ? ' · Meja Guru ' + (PERAN.n || '') : ' · Semua kelas');
+  $('#lk-isi').innerHTML = res.rombel.length ? res.rombel.map(r => {
+    const chip = m => '<span class="lk-chip ' + (!m.total ? 'kuning' : m.lengkap >= m.total ? 'hijau' : m.lengkap ? 'kuning' : 'merah') + '">' + esc(m.nama) + ' ' + m.lengkap + '/' + m.total +
+      (m.pemegang ? ' <small>(' + esc(m.pemegang) + ')</small>' : '') + '</span>';
+    return '<div class="lk-rombel"><h3>' + esc(r.label) + (r.terkunci ? ' 🔒' : '') + '</h3><div class="sub">' + (r.wali ? 'Wali kelas: ' + esc(r.wali) + ' · ' : '') + r.total + ' siswa' +
+      (r.siap !== null ? ' · <b>Rapor siap cetak: ' + r.siap + ' dari ' + r.total + ' siswa</b>' : '') + '</div>' +
+      '<div class="lk-chips">' + (r.mapel.length ? r.mapel.map(chip).join('') : '<span class="hint">Tidak ada mapel untuk Anda di kelas ini.</span>') + '</div></div>';
+  }).join('') : '<p class="hint">Belum ada kelas untuk ditampilkan.</p>';
+}
+$('#t-lengkap').addEventListener('click', bukaLengkap);
+$('#lk-semester').addEventListener('change', bukaLengkap);
+$('#lk-wa').addEventListener('click', async () => {
+  if (!LK) return;
+  const per = {};
+  LK.rombel.forEach(r => r.mapel.forEach(m => {
+    if (!m.total || m.lengkap >= m.total) return;
+    const nama = m.pemegang || ('Wali kelas ' + r.label);
+    (per[nama] = per[nama] || []).push('• ' + m.nama + ' ' + singkatRombel(r.label) + ': ' + (m.total - m.lengkap) + ' siswa belum lengkap');
+  }));
+  const nama = Object.keys(per);
+  const teks = nama.length
+    ? 'Assalamu\'alaikum Bapak/Ibu Guru 🙏\nPengingat kelengkapan nilai rapor semester ' + LK.semester + ' (Daftar Nilai Digital):\n\n' +
+      nama.map(n => n + ':\n' + per[n].join('\n')).join('\n\n') + '\n\nMohon dilengkapi di Meja Guru. Terima kasih.'
+    : 'Semua nilai sudah lengkap. Terima kasih, Bapak/Ibu Guru 🙏';
+  try { await navigator.clipboard.writeText(teks); pesan('#lk-msg', 'Pesan pengingat tersalin. Tempel di WhatsApp grup guru.', true); }
+  catch (e) { prompt('Salin pesan ini:', teks); }
+});
+
+/* Wali kelas (Beranda → Data Sekolah & Siswa → Guru & Tugas): disimpan ke data rombel. */
+function renderWaliTugas(){
+  const rombel = (DATA && DATA.rombel) || [];
+  $('#gw-daftar').innerHTML = rombel.length ? rombel.map(r => '<div class="gm-baris" data-r="' + esc(r.id) + '" style="grid-template-columns:110px 1.4fr 1fr">' +
+      '<div><label>Rombel</label><b style="display:block;padding-top:10px">' + esc(singkatRombel(labelRombel(r))) + '</b></div>' +
+      '<div><label>Nama wali kelas</label><input type="text" data-f="wali" maxlength="60" value="' + esc(r.wali || '') + '" placeholder="Nama lengkap dengan gelar"></div>' +
+      '<div><label>NIP</label><input type="text" data-f="nip" maxlength="30" inputmode="numeric" value="' + esc(r.nip || '') + '" placeholder="Kosongkan jika tidak ada"></div></div>').join('')
+    : '<p class="hint">Belum ada rombel. Tambahkan di tab Rombel &amp; Siswa.</p>';
+}
+$('#gw-simpan').addEventListener('click', e => sibuk(e.target, async () => {
+  const ubah = [];
+  document.querySelectorAll('#gw-daftar [data-r]').forEach(el => {
+    const r = DATA.rombel.find(x => x.id === el.dataset.r); if (!r) return;
+    const wali = el.querySelector('[data-f=wali]').value.trim(), nip = el.querySelector('[data-f=nip]').value.trim();
+    if (wali !== (r.wali || '') || nip !== (r.nip || '')) ubah.push({ r, wali, nip });
+  });
+  if (!ubah.length) return pesan('#gw-msg', 'Tidak ada perubahan.', true);
+  for (const u of ubah) {
+    const res = await api({ aksi:'simpanRombel', rombel: { id: u.r.id, kelas: u.r.kelas, nama: u.r.nama === String(u.r.kelas) ? '' : u.r.nama, wali: u.wali, nip: u.nip, target: u.r.target || '' } });
+    if (res.sesiHabis) return;
+    if (!res.ok) return pesan('#gw-msg', singkatRombel(labelRombel(u.r)) + ': ' + res.pesan, false, res.salah);
+    Object.assign(u.r, { wali: u.wali, nip: u.nip });
+  }
+  pesan('#gw-msg', ubah.length + ' wali kelas tersimpan.', true);
+  renderRombel();
+}));
 
 /* Pembagian tugas guru mapel (khusus operator): satu baris = satu guru + satu mapel + rombel yang diajar. */
 let GM = [];
 async function bukaGuruMapel(){
-  $('#gm-msg').textContent = '';
+  $('#gm-msg').textContent = ''; $('#gw-msg').textContent = '';
+  renderWaliTugas();
   $('#gm-daftar').innerHTML = '<div class="sub">Memuat…</div>';
   const r = await muatPeran();
   if (r.sesiHabis) return;
