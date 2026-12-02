@@ -461,7 +461,16 @@ $('#pg-daftar').addEventListener('click', async e => {
   });
 });
 $('#pg-baru').addEventListener('click', () => {
-  if (!ls.get(KUNCI_GEMINI)) { pesan('#pg-info', 'Isi dulu Kunci API Gemini (bagian 🔐 di bawah), baru mulai program.', false); $('#pg-kunci-box').open = true; $('#pg-kunci-box').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (!ls.get(KUNCI_GEMINI)) {
+    // Kunci Gemini belum diisi: pesan di dekat tombol, lalu bagian 🔐 dibuka, digulir ke tengah layar, disorot, dan kotaknya siap diketik.
+    pesan('#pg-info', 'Isi dulu Kunci API Gemini (bagian 🔐 yang disorot), baru mulai program.', false);
+    const kotak = $('#pg-kunci-box'); kotak.open = true;
+    kotak.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    kotak.style.transition = 'box-shadow .3s'; kotak.style.boxShadow = '0 0 0 4px #f0b400, 0 10px 24px rgba(18,49,79,.15)';
+    setTimeout(() => { kotak.style.boxShadow = ''; }, 4000);
+    setTimeout(() => { const k = $('#pg-kunci'); if (k) k.focus({ preventScroll: true }); }, 600);
+    return;
+  }
   PR = { id: '', ta: PG.tahunAjaran, data: { tahap: 0, versi: 2 } }; LIHAT = 0; bukaKerja();
 });
 $('#pg-kembali').addEventListener('click', async () => {
