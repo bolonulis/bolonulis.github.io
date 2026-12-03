@@ -27,6 +27,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;paddi
 .hero h1{margin:8px 0 12px;font-size:clamp(1.9rem,4.6vw,3rem);line-height:1.12;letter-spacing:-.03em;max-width:760px}
 .hero p{margin:0 0 22px;color:#d6e2ee;font-size:16.5px;max-width:700px}
 .hero .aksi{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.hero .aksi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hero .aksi .btn{min-width:0;white-space:normal;line-height:1.25;padding:11px 8px;font-size:14px;text-align:center;justify-content:center;display:flex;align-items:center}.hero .aksi .btn:first-child,.hero .aksi .btn:last-child{grid-column:1/-1}}
 .hero .btn{background:var(--yellow);color:var(--blue)}
 .hero .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
 section{margin-top:46px}
@@ -103,7 +104,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
     <small>APLIKASI UNTUK GURU SD · KURIKULUM MERDEKA</small>
     <h1>Dibuat oleh guru, untuk meringankan pekerjaan guru.</h1>
     <p>Kumpulan aplikasi untuk administrasi pembelajaran SD: dari menyusun RPP sampai mencetak rapor. Tanpa instal, cukup dibuka dari laptop atau HP.</p>
-    <div class="aksi"><a class="btn" href="#karya">Lihat aplikasi</a><a class="btn ghost" href="ebook/">E-book gratis</a><a class="btn ghost" href="poster/">Poster IPAS</a><a class="btn ghost" href="tka/">Simulasi TKA</a><a class="btn ghost" href="tka/guru.html">👩‍🏫 Kelas Intensif TKA</a><a class="btn ghost" href="#pengembang">Hubungi Admin</a></div>
+    <div class="aksi"><a class="btn" href="#karya">Lihat aplikasi</a><a class="btn ghost" href="tka/guru.html">👩‍🏫 Kelas Intensif TKA</a><a class="btn ghost" href="app/">📒 Daftar Nilai Digital</a><a class="btn ghost" href="rpp-flash/app/" target="_blank" rel="noopener">⚡ RPP Flash</a><a class="btn ghost" href="poster/">🖼️ Poster IPAS</a><a class="btn ghost" href="tka/">✏️ Simulasi TKA</a><a class="btn ghost" href="ebook/">📚 E-book gratis</a><a class="btn ghost" href="#pengembang">💬 Hubungi Admin</a></div>
     <a class="grup-wa saluran-wa" href="https://whatsapp.com/channel/0029VbEAwBWBKfi7fUl1z731" target="_blank" rel="noopener"><span class="ikon">📢</span><span><b>Ikuti Saluran WhatsApp Admin</b>Pengumuman resmi yang tidak tenggelam: pembaruan aplikasi, panduan, dan karya baru. Nomor Anda tidak terlihat pengikut lain.</span><span class="ajak">Ikuti →</span></a>
     <a class="grup-wa" href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener"><span class="ikon">👥</span><span><b>Gabung Grup WhatsApp Guru</b>Kabar terbaru Daftar Nilai Digital, RPP Flash, e-book, dan masa promo, langsung ke WhatsApp Anda.</span><span class="ajak">Gabung →</span></a>
   </header>
