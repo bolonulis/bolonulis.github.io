@@ -215,8 +215,8 @@
       });
       h += '<p class="catatan">Kendali: <b>Lanjut ▶</b> / tombol panah kanan / spasi, <b>◀ Kembali</b> / panah kiri, <b>F</b> = layar penuh.</p>';
     }
-    if (PREMIUM) h += '<div class="bawah"><span class="gratis">✨ Si Raja Premium · ' + esc(PREMIUM) + ' · 18 minggu</span><a class="intip" href="premium.html" style="text-decoration:none">👩‍🏫 Kelas &amp; nilai siswa</a><button type="button" data-buka="cara">📖 Cara memakai</button></div>';
-    else h += '<div class="bawah"><span class="gratis">🎁 Gratis 4 minggu · tanpa daftar, tanpa akun</span><button type="button" data-buka="cara">📖 Cara memakai</button><button type="button" class="intip" data-buka="premium">✨ Intip keuntungan Si Raja Premium</button></div>';
+    if (PREMIUM) h += '<div class="bawah"><span class="gratis">✨ Si Raja Premium · ' + esc(PREMIUM) + ' · 18 minggu</span><a class="intip" href="premium.html" style="text-decoration:none">👩‍🏫 Kelas &amp; nilai siswa</a>' + (st.kelas ? '<button type="button" data-buka="cara">📖 Cara memakai</button>' : '') + '</div>';
+    else h += '<div class="bawah"><span class="gratis">🎁 Gratis 4 minggu · tanpa daftar, tanpa akun</span>' + (st.kelas ? '<button type="button" data-buka="cara">📖 Cara memakai</button>' : '') + '<button type="button" class="intip" data-buka="premium">✨ Intip keuntungan Si Raja Premium</button></div>';
     $('layar').innerHTML = '<div id="isi">' + h + '</div>';
     $('layar').classList.add('tayang');
     pas();
