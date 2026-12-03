@@ -69,12 +69,25 @@
   .jawab small{display:block;margin-top:.3em;font-size:clamp(14px,.8em,34px);color:#5b4a00}
   .hitung{display:none;font-weight:800;color:var(--biru);font-size:16px;white-space:nowrap}
   .putar{display:none}
-  .premium{margin:18px 0 6px;padding:16px 18px;border-radius:16px;background:#fff8e1;border:2px solid #f5d27a;font-size:17px;line-height:1.5;color:#3d2e00}
-  .premium b.judul{display:block;font-size:20px;color:#7a5200;margin-bottom:4px}
-  .premium ul{margin:6px 0 10px 1.2em;padding:0}
-  .premium a{display:inline-block;margin:4px 8px 0 0;padding:10px 16px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800;text-decoration:none}
-  .premium a.ghost{background:#fff;color:#12314f;border:2px solid #12314f}
-  .premium small{display:block;margin-top:8px;color:#6b5a2a;font-size:14px}
+  .pengantar{margin:0 0 16px;padding:16px 20px;border-radius:16px;background:#fff;border:2px solid var(--garis);font-size:17px;line-height:1.5}
+  .pengantar h2{margin:0 0 6px;font-size:clamp(20px,2.2vw,26px);color:var(--biru)}
+  .pengantar .tiga{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .pengantar .tiga div{background:#f4f8fb;border-radius:12px;padding:10px 12px;font-size:15px}
+  .pengantar .tiga b{display:block;color:var(--biru);font-size:16px;margin-bottom:2px}
+  .gratis{display:inline-block;background:#dcfce7;color:#166534;font-weight:800;border-radius:999px;padding:3px 12px;font-size:14px;margin-bottom:6px}
+  .bawah{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+  .bawah button{font:inherit;font-size:16px;font-weight:800;border-radius:12px;padding:10px 16px;cursor:pointer;border:2px solid var(--biru);background:#fff;color:var(--biru)}
+  .bawah button.intip{border-color:#7c3aed;color:#fff;background:linear-gradient(90deg,#7c3aed,#2563eb)}
+  dialog.jendela{max-width:560px;width:calc(100% - 28px);border:0;border-radius:18px;padding:22px 22px 18px;font-size:17px;line-height:1.5;color:#16202a}
+  dialog.jendela::backdrop{background:rgba(18,49,79,.55)}
+  dialog.jendela h2{margin:0 0 8px;color:var(--biru);font-size:22px}
+  dialog.jendela ol,dialog.jendela ul{margin:6px 0 10px 1.2em;padding:0}
+  dialog.jendela li{margin:4px 0}
+  dialog.jendela .tutup{float:right;font-size:22px;border:0;background:none;cursor:pointer;color:var(--abu)}
+  dialog.jendela .wa{display:inline-block;margin:8px 0 4px;padding:11px 18px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800;text-decoration:none}
+  dialog.jendela .harga{background:#fff8e1;border:2px solid #f5d27a;border-radius:12px;padding:10px 14px;margin:10px 0}
+  dialog.jendela small{display:block;color:var(--abu);font-size:14px}
+  @media (max-width:700px){.pengantar .tiga{grid-template-columns:1fr}.pengantar{padding:14px 16px}}
   footer button{white-space:nowrap}
   /* HP tegak: tombol tetap muat satu baris, isi boleh digulir, tombol Lanjut selalu terlihat di bawah */
   @media (max-width:700px){header{padding:8px 12px;gap:10px}header small{display:none}header h1{font-size:18px}header .kanan{font-size:13px;text-align:right}
@@ -114,6 +127,23 @@
   <button type="button" class="kembali" id="b-kembali" title="Tombol panah kiri">◀<span class="tx"> Kembali</span></button>
   <button type="button" class="lanjut" id="b-lanjut" title="Tombol panah kanan atau spasi">Lanjut ▶</button>
 </footer>
+<dialog class="jendela" id="dlg-cara"><button type="button" class="tutup" data-tutup aria-label="Tutup">✖</button><h2>📖 Cara memakai Si Raja</h2><div id="isi-cara"></div><small>Bisa dipakai di PID/proyektor kelas, laptop guru, atau HP di rumah (putar HP mendatar).</small></dialog>
+<dialog class="jendela" id="dlg-premium"><button type="button" class="tutup" data-tutup aria-label="Tutup">✖</button>
+  <h2>✨ Si Raja Premium</h2>
+  <p>Satu langkah lebih jauh: murid berlatih sendiri, nilai keluar otomatis, guru tinggal melihat rekap.</p>
+  <ul>
+    <li>📚 <b>108 bacaan, 18 minggu</b>: cukup untuk satu semester penuh, kelas I–VI</li>
+    <li>📱 <b>Mode siswa di HP</b>: masuk dengan <b>kode kelas</b>, tanpa membuat akun</li>
+    <li>✅ <b>Soal model TKA</b> (pilihan ganda, pilihan ganda kompleks, benar/salah), sekaligus latihan menuju TKA</li>
+    <li>⚡ <b>Nilai otomatis</b>: guru tidak perlu mengoreksi satu per satu</li>
+    <li>📊 <b>Rekap untuk guru</b>: siapa sudah berlatih, siapa perlu didampingi</li>
+    <li>🖥️ Semua bacaan Premium tetap bisa ditayangkan di kelas</li>
+  </ul>
+  <div class="harga">Dukungan <b>Rp60.000 sekali</b> untuk <b>satu sekolah</b>: semua guru, semua kelas, <b>selamanya</b>.</div>
+  <b>Segera hadir.</b> Ingin dikabari lebih dulu?<br>
+  <a class="wa" id="wa-premium" target="_blank" rel="noopener">💬 Kabari saya lewat WhatsApp</a>
+  <small>Versi Gratis tetap gratis selamanya. Dukungan bersifat pribadi, bukan dana BOS/sekolah.</small>
+</dialog>
 <script src="bacaan.js?v=3"></script>
 <script>
 (function () {
@@ -159,7 +189,14 @@
     st.bacaan = null;
     $('bilah').classList.add('tersembunyi');
     $('info').textContent = '';
-    var h = '<div class="putar">📱 Memakai HP? <b>Putar HP mendatar</b> agar bacaan dan soal tampil berdampingan dan lebih besar.</div><div class="judul-pilih">1. Pilih kelas</div><div class="kelas">';
+    var h = st.kelas ? '' : '<div class="pengantar"><span class="gratis">🎁 GRATIS · tanpa daftar</span><h2>Si Raja: Simak, Rangkum, Jawab</h2>' +
+      'Permainan literasi untuk kelas I–VI. Murid <b>menyimak</b> bacaan, <b>merangkum</b> hal penting, lalu <b>menjawab</b> pertanyaan Siapa, Apa, Di mana, Kapan (kelas V–VI juga Mengapa dan Bagaimana). Setiap jawaban ditunjukkan di bacaan, sehingga murid terbiasa <b>mencari jawaban di teks</b>, bukan menebak.' +
+      '<div class="tiga"><div><b>🖥️ Di kelas</b>Tayangkan di PID atau proyektor. Tekan F untuk layar penuh.</div><div><b>💻 Laptop guru</b>Guru memandu, murid menjawab di buku.</div><div><b>📱 HP di rumah</b>Belajar bersama orang tua. Putar HP mendatar.</div></div>' +
+      '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;color:var(--biru)">📖 Cara memakai (4 langkah)</summary>' + '<ol><li><b>Pilih kelas</b>, lalu pilih bacaan minggu ini.</li>' +
+      '<li><b>Simak:</b> guru membacakan bacaan, murid menyimak. Kelas V–VI <b>mencatat hal penting</b> di buku, karena bacaan tidak tampil lagi saat soal muncul.</li>' +
+      '<li><b>Jawab:</b> soal tampil satu per satu. Murid menulis <b>nomor soal dan jawabannya</b> di buku.</li>' +
+      '<li><b>Pembahasan:</b> tekan <b>Lihat jawaban</b>. Jawaban ditunjukkan di bacaan dengan <mark>tulisan berwarna kuning</mark>, lalu murid menghitung jawaban yang benar.</li></ol>' + '</details></div>';
+    h += '<div class="putar">📱 Memakai HP? <b>Putar HP mendatar</b> agar bacaan dan soal tampil berdampingan dan lebih besar.</div><div class="judul-pilih">1. Pilih kelas</div><div class="kelas">';
     for (var k = 1; k <= 6; k++) h += '<button type="button" data-kelas="' + k + '"' + (st.kelas === k ? ' class="pilih"' : '') + '>Kelas ' + ROMAWI[k] + '<small>Fase ' + faseKelas(k) + '</small></button>';
     h += '</div>';
     if (st.kelas) {
@@ -174,12 +211,7 @@
       });
       h += '<p class="catatan">Kendali: <b>Lanjut ▶</b> / tombol panah kanan / spasi, <b>◀ Kembali</b> / panah kiri, <b>F</b> = layar penuh.</p>';
     }
-    h += '<div class="premium"><b class="judul">🎁 Gratis: bacaan minggu 1–4 untuk semua kelas</b>' +
-      '⭐ <b>Si Raja Premium segera hadir:</b><ul><li>18 minggu bacaan (108 bacaan, kelas I–VI)</li><li>Mode siswa di HP dengan <b>kode kelas</b>, tanpa akun siswa</li><li>Soal model TKA, <b>nilai otomatis</b>, dan <b>rekap untuk guru</b></li></ul>' +
-      'Dukungan <b>Rp60.000 sekali</b> untuk <b>satu sekolah</b>: semua guru, semua kelas, selamanya.' +
-      '<br><a href="https://wa.me/6281196939694?text=' + encodeURIComponent('Halo Admin Bolo Nulis, saya ingin mendapat kabar saat Si Raja Premium sudah tersedia.\nNama: \nSekolah: \nKabupaten/Kota: ') + '" target="_blank" rel="noopener">💬 Kabari saya lewat WhatsApp</a>' +
-      '<a class="ghost" href="../">← Beranda Bolo Nulis</a>' +
-      '<small>Versi Gratis tetap gratis selamanya. Dukungan bersifat pribadi, bukan dana BOS/sekolah.</small></div>';
+    h += '<div class="bawah"><span class="gratis">🎁 Gratis 4 minggu · tanpa daftar, tanpa akun</span><button type="button" data-buka="cara">📖 Cara memakai</button><button type="button" class="intip" data-buka="premium">✨ Intip keuntungan Si Raja Premium</button></div>';
     $('layar').innerHTML = '<div id="isi">' + h + '</div>';
     $('layar').classList.add('tayang');
     pas();
@@ -255,6 +287,15 @@
     var k = e.target.closest('[data-kelas]'), b = e.target.closest('[data-bacaan]');
     if (k) { st.kelas = Number(k.getAttribute('data-kelas')); localStorage.setItem('siraja-kelas', String(st.kelas)); tampilPilih(); }
     if (b) mulai(b.getAttribute('data-bacaan'));
+  });
+  $('isi-cara').innerHTML = '<ol><li><b>Pilih kelas</b>, lalu pilih bacaan minggu ini.</li>' +
+      '<li><b>Simak:</b> guru membacakan bacaan, murid menyimak. Kelas V–VI <b>mencatat hal penting</b> di buku, karena bacaan tidak tampil lagi saat soal muncul.</li>' +
+      '<li><b>Jawab:</b> soal tampil satu per satu. Murid menulis <b>nomor soal dan jawabannya</b> di buku.</li>' +
+      '<li><b>Pembahasan:</b> tekan <b>Lihat jawaban</b>. Jawaban ditunjukkan di bacaan dengan <mark>tulisan berwarna kuning</mark>, lalu murid menghitung jawaban yang benar.</li></ol>';
+  $('wa-premium').href = 'https://wa.me/6281196939694?text=' + encodeURIComponent('Halo Admin Bolo Nulis, saya ingin mendapat kabar saat Si Raja Premium sudah tersedia.\nNama: \nSekolah: \nKabupaten/Kota: ');
+  document.addEventListener('click', function (e) {
+    var bk = e.target.closest('[data-buka]'); if (bk) $('dlg-' + bk.getAttribute('data-buka')).showModal();
+    var tt = e.target.closest('[data-tutup]'); if (tt) tt.closest('dialog').close();
   });
   $('b-lanjut').onclick = lanjut; $('b-kembali').onclick = kembali; $('b-pilih').onclick = tampilPilih; $('b-penuh').onclick = penuh;
   document.addEventListener('keydown', function (e) {
