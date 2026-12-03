@@ -140,10 +140,12 @@
     <li>🖥️ Semua bacaan Premium tetap bisa ditayangkan di kelas</li>
   </ul>
   <div class="harga">Dukungan <b>Rp60.000 sekali</b> untuk <b>satu sekolah</b>: semua guru, semua kelas, <b>selamanya</b>.</div>
-  <b>Segera hadir.</b> Ingin dikabari lebih dulu?<br>
-  <a class="wa" id="wa-premium" target="_blank" rel="noopener">💬 Kabari saya lewat WhatsApp</a>
+  <div id="premium-segera"><b>Segera hadir.</b> Ingin dikabari lebih dulu?<br>
+  <a class="wa" id="wa-premium" target="_blank" rel="noopener">💬 Kabari saya lewat WhatsApp</a></div>
+  <div id="premium-buka" hidden><a class="wa" href="premium.html#dukung">💚 Dukung sekarang (QRIS)</a> <a class="wa" href="premium.html" style="background:#12314f">🔑 Saya sudah punya kode</a> <a class="wa" href="siswa.html" style="background:#0f766e">📱 Masuk sebagai siswa</a></div>
   <small>Versi Gratis tetap gratis selamanya. Dukungan bersifat pribadi, bukan dana BOS/sekolah.</small>
 </dialog>
+<script src="konfigurasi.js?v=1"></script>
 <script src="bacaan.js?v=3"></script>
 <script>
 (function () {
@@ -292,6 +294,7 @@
       '<li><b>Simak:</b> guru membacakan bacaan, murid menyimak. Kelas V–VI <b>mencatat hal penting</b> di buku, karena bacaan tidak tampil lagi saat soal muncul.</li>' +
       '<li><b>Jawab:</b> soal tampil satu per satu. Murid menulis <b>nomor soal dan jawabannya</b> di buku.</li>' +
       '<li><b>Pembahasan:</b> tekan <b>Lihat jawaban</b>. Jawaban ditunjukkan di bacaan dengan <mark>tulisan berwarna kuning</mark>, lalu murid menghitung jawaban yang benar.</li></ol>';
+  if (window.SIRAJA_API) { $('premium-segera').hidden = true; $('premium-buka').hidden = false; }
   $('wa-premium').href = 'https://wa.me/6281196939694?text=' + encodeURIComponent('Halo Admin Bolo Nulis, saya ingin mendapat kabar saat Si Raja Premium sudah tersedia.\nNama: \nSekolah: \nKabupaten/Kota: ');
   document.addEventListener('click', function (e) {
     var bk = e.target.closest('[data-buka]'); if (bk) $('dlg-' + bk.getAttribute('data-buka')).showModal();

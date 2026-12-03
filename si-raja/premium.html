@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Si Raja Premium · Bolo Nulis</title>
+<meta name="description" content="Si Raja Premium: 108 bacaan model TKA, mode siswa dengan kode kelas, nilai otomatis, dan rekap guru.">
+<link rel="icon" href="../karya.svg">
+<style>
+  :root{--biru:#12314f;--hijau:#0f766e;--stabilo:#fde047;--latar:#fffdf7;--garis:#e5e1d3;--abu:#5b6472;--merah:#b91c1c}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--latar);color:#1f2937;display:flex;flex-direction:column;font-size:18px;line-height:1.5}
+  button,input,select{font:inherit}
+  header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--biru);color:#fff}
+  header img{width:38px;height:38px;border-radius:8px;background:#fff}
+  header h1{font-size:21px;margin:0;line-height:1.2}
+  header small{display:block;font-weight:400;opacity:.85;font-size:13px}
+  header .kanan{margin-left:auto;font-size:16px;font-weight:700;text-align:right}
+  main{flex:1;overflow:auto;padding:18px 4vw 10px}
+  .lebar{max-width:860px;margin:0 auto}
+  .kartu{background:#fff;border:2px solid var(--garis);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  h2{color:var(--biru);margin:0 0 6px;font-size:23px}
+  label{display:block;font-weight:700;margin:10px 0 4px}
+  input,select{width:100%;padding:11px 13px;border:2px solid var(--garis);border-radius:12px;font-size:19px;background:#fff}
+  .btn{display:inline-block;border:0;border-radius:14px;padding:12px 20px;font-weight:800;background:var(--hijau);color:#fff;cursor:pointer;font-size:18px;text-decoration:none}
+  .btn.ghost{background:#eef2f7;color:var(--biru)}.btn.wa{background:#16a34a}
+  .btn:disabled{opacity:.4}
+  .msg{margin-top:8px;font-weight:700}.msg.err{color:var(--merah)}.msg.ok{color:var(--hijau)}
+  .hint{color:var(--abu);font-size:15px}
+  .dua-kolom{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .qris{width:100%;max-width:260px;border-radius:12px;border:2px solid var(--garis);display:block;margin:6px auto}
+  .tab{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.tab button{border:2px solid var(--garis);background:#fff;border-radius:12px;padding:9px 14px;font-weight:800;color:var(--biru);cursor:pointer}
+  .tab button.on{border-color:var(--hijau);background:#ecfdf5}
+  .kelas{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+  .kelas button{padding:14px 4px;border-radius:14px;border:3px solid var(--garis);background:#fff;font-size:22px;font-weight:800;color:var(--biru);cursor:pointer}
+  .kelas button small{display:block;font-size:13px;color:var(--abu)}.kelas button.pilih{border-color:var(--hijau);background:#ecfdf5}
+  .minggu{display:grid;grid-template-columns:100px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}.minggu>span{font-weight:800;color:var(--hijau)}
+  .minggu button{text-align:left;padding:9px 12px;border-radius:12px;border:2px solid var(--garis);background:#fff;font-size:17px;cursor:pointer}
+  .minggu button b{display:block;color:var(--biru)}
+  table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}td,th{border:1px solid var(--garis);padding:5px 6px;text-align:center}th{background:#f8fafc}td:nth-child(2){text-align:left}
+  .kodebesar{font-size:42px;font-weight:900;letter-spacing:.12em;color:var(--biru)}
+  /* tayang PID */
+  .label{display:inline-block;font-weight:800;font-size:clamp(15px,1.5vw,21px);padding:3px 14px;border-radius:999px;background:#e0f2fe;color:#075985;margin-bottom:10px}
+  .label.bahas{background:#fef9c3;color:#854d0e}
+  .bacaan{background:#fff;border:3px solid var(--garis);border-radius:20px;padding:20px 26px;font-size:clamp(26px,3.1vw,48px);line-height:1.45}
+  .bacaan.panjang{font-size:clamp(18px,1.9vw,30px);line-height:1.5}.bacaan p{margin:0 0 .5em}.bacaan p:last-child{margin:0}.bacaan.panjang p{text-indent:1.5em}
+  mark{background:var(--stabilo);padding:0 .08em;border-radius:4px;box-shadow:0 0 0 3px var(--stabilo);color:inherit}
+  .soal{background:#ecfdf5;border:3px solid #6ee7b7;border-radius:20px;padding:18px 24px;font-size:clamp(22px,2.4vw,38px);line-height:1.35}
+  .soal .no{display:block;font-size:.5em;font-weight:800;color:var(--hijau);letter-spacing:.04em}
+  .soal .tanya{font-weight:800;margin-bottom:.3em}
+  .soal ol{margin:.2em 0 0;padding-left:0;list-style:none}.soal li{margin:.15em 0}.soal li b{display:inline-block;width:1.6em;color:var(--biru)}
+  .soal li.benar{background:#fef9c3;border-radius:10px;font-weight:800}
+  .jawab{margin-top:12px;background:#fefce8;border:3px dashed #facc15;border-radius:16px;padding:12px 20px;font-size:clamp(18px,2vw,30px)}
+  .duaan{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+  .pesan{text-align:center;padding:5vh 2vw}.pesan .ikon{font-size:clamp(56px,7vw,100px)}.pesan h2{font-size:clamp(28px,3.4vw,52px)}.pesan p{font-size:clamp(18px,2vw,30px)}
+  footer{display:flex;gap:10px;align-items:center;padding:10px 20px;border-top:2px solid var(--garis);background:#fff}
+  footer button{border:0;border-radius:14px;padding:12px 20px;font-size:19px;font-weight:700;background:#eef2f7;color:var(--biru);white-space:nowrap;cursor:pointer}
+  footer .lanjut{margin-left:auto;background:var(--hijau);color:#fff;font-size:22px;padding:14px 30px}
+  footer .lanjut:disabled,footer .kembali:disabled{opacity:.35}
+  .hitung{font-weight:800;color:var(--biru)}
+  .tersembunyi{display:none!important}
+  main.tayang{overflow:hidden}
+  @media (max-width:760px){header small{display:none}header h1{font-size:17px}.dua-kolom,.duaan{grid-template-columns:1fr}.kelas{grid-template-columns:repeat(3,1fr)}
+    .minggu{grid-template-columns:1fr}.minggu>span{margin-top:6px}footer{gap:6px;padding:8px 10px}footer .tx{display:none}footer button{padding:11px 12px;font-size:16px}footer .lanjut{font-size:18px;padding:12px 16px}
+    main{padding:12px 12px 8px}.bacaan,.soal{padding:12px 14px;border-radius:14px}}
+</style>
+</head>
+<body>
+<header>
+  <a href="./" title="Si Raja Gratis"><img src="../karya.svg" alt="Bolo Nulis"></a>
+  <h1>✨ Si Raja Premium <small>Simak · Rangkum · Jawab — Bolo Nulis</small></h1>
+  <div class="kanan" id="info"></div>
+</header>
+<main id="layar"></main>
+<footer id="bilah" class="tersembunyi">
+  <button type="button" id="b-pilih">🏠<span class="tx"> Pilih bacaan</span></button>
+  <button type="button" id="b-penuh">⛶<span class="tx"> Layar penuh</span></button>
+  <span class="hitung" id="hitung"></span>
+  <button type="button" class="kembali" id="b-kembali">◀<span class="tx"> Kembali</span></button>
+  <button type="button" class="lanjut" id="b-lanjut">Lanjut ▶</button>
+</footer>
+<script src="konfigurasi.js?v=1"></script>
+<script src="premium.js?v=1"></script>
+<script src="premium-app.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.SIRAJA, $ = function (id) { return document.getElementById(id); }, esc = R.esc;
+  var st = { guru: R.ambil('siraja-guru'), bank: null, tab: 'tayang', kelas: Number(R.ambil('siraja-kelas')) || 0, bacaan: null, langkah: [], i: 0, kelasDaftar: null };
+
+  function layar(h, tayang) {
+    $('layar').innerHTML = '<div id="isi"' + (tayang ? '' : ' class="lebar"') + '>' + h + '</div>';
+    $('layar').scrollTop = 0;
+    $('layar').classList.toggle('tayang', !!tayang);
+    $('bilah').classList.toggle('tersembunyi', !tayang);
+    if (tayang) pas();
+  }
+  function pesan(id, t, ok) { var el = $(id); if (el) { el.textContent = t || ''; el.className = 'msg ' + (ok ? 'ok' : 'err'); } }
+
+  /* ---------- aktivasi dan dukungan ---------- */
+  function tampilAktivasi(galat) {
+    $('info').textContent = '';
+    var belum = !window.SIRAJA_API;
+    layar('<div class="kartu"><h2>🔑 Masukkan kode sekolah</h2>' +
+      '<p class="hint" style="margin:0">Satu kode untuk <b>semua guru dan semua kelas</b> di sekolah Anda, selamanya.</p>' +
+      '<label for="a-kode">Kode sekolah</label><input id="a-kode" autocapitalize="characters" autocomplete="off" placeholder="SR-XXXX-XXXX">' +
+      '<button class="btn" id="a-masuk" style="margin-top:12px"' + (belum ? ' disabled' : '') + '>Buka Si Raja Premium</button>' +
+      '<div class="msg err" id="a-msg">' + esc(belum ? 'Si Raja Premium sedang disiapkan. Kode dapat dipakai segera setelah layanan dibuka.' : (galat || '')) + '</div></div>' +
+      '<div class="kartu" id="dukung"><h2>💚 Belum punya kode? Dukung Si Raja</h2>' +
+      '<p style="margin:0 0 8px">Dukungan <b>Rp60.000 sekali</b> untuk <b>satu sekolah</b>: semua guru, semua kelas, selamanya. Dukungan bersifat pribadi, <b>bukan dana BOS/sekolah</b>. Versi Gratis tetap gratis.</p>' +
+      '<div class="dua-kolom"><div><b>1. Pindai QRIS Bolo Nulis</b><img class="qris" src="../dukung/qris-bolonulis.jpg" alt="QRIS Bolo Nulis" loading="lazy">' +
+      '<p class="hint" style="text-align:center;margin:0">Isi nominal <b>Rp60.000</b>, lalu simpan tangkapan layar bukti.</p></div>' +
+      '<div><b>2. Kirim pesan ke Admin</b>' +
+      '<label for="d-nama">Nama Bapak/Ibu</label><input id="d-nama" maxlength="60">' +
+      '<label for="d-sekolah">Nama sekolah</label><input id="d-sekolah" maxlength="100">' +
+      '<label for="d-kab">Kabupaten/Kota</label><input id="d-kab" maxlength="60">' +
+      '<a class="btn wa" id="d-wa" target="_blank" rel="noopener" style="margin-top:12px;display:block;text-align:center">💬 Kirim lewat WhatsApp</a>' +
+      '<p class="hint">Lampirkan tangkapan layar bukti dukungan. Admin (0811-9693-9694) membalas dengan kode sekolah.</p></div></div></div>' +
+      '<p><a class="btn ghost" href="./">← Si Raja Gratis</a> <a class="btn ghost" href="siswa.html">📱 Mode siswa</a></p>');
+    var perbarui = function () { $('d-wa').href = R.waDukung($('d-nama').value.trim(), $('d-sekolah').value.trim(), $('d-kab').value.trim()); };
+    ['d-nama', 'd-sekolah', 'd-kab'].forEach(function (x) { $(x).oninput = perbarui; }); perbarui();
+    $('a-masuk').onclick = aktifkan;
+    if (location.hash === '#dukung') setTimeout(function () { $('dukung').scrollIntoView(); }, 50);
+  }
+
+  function aktifkan() {
+    var kode = $('a-kode').value.trim();
+    if (!kode) return pesan('a-msg', 'Isi kode sekolah.');
+    var b = $('a-masuk'); b.disabled = true; b.textContent = 'Memeriksa…';
+    R.api({ aksi: 'cekKode', kode: kode }).then(function (r) {
+      b.disabled = false; b.textContent = 'Buka Si Raja Premium';
+      if (!r.ok) return pesan('a-msg', r.pesan);
+      st.guru = { kode: kode.toUpperCase().replace(/[^A-Z0-9]/g, ''), kunci: r.kunci, sekolah: r.sekolah.nama };
+      R.simpan('siraja-guru', st.guru);
+      siapBank();
+    });
+  }
+
+  function siapBank() {
+    layar('<p class="hint">Membuka bacaan Premium…</p>');
+    R.bukaBank(st.guru.kunci).then(function (bank) { st.bank = bank; tampilUtama(); })
+      .catch(function (e) { R.simpan('siraja-guru', null); st.guru = null; tampilAktivasi(e.message); });
+  }
+
+  /* ---------- halaman utama guru ---------- */
+  function tampilUtama() {
+    st.bacaan = null;
+    $('info').innerHTML = esc(st.guru.sekolah);
+    var h = '<div class="tab"><button data-tab="tayang"' + (st.tab === 'tayang' ? ' class="on"' : '') + '>🖥️ Tayang di kelas</button>' +
+      '<button data-tab="kelas"' + (st.tab === 'kelas' ? ' class="on"' : '') + '>📊 Kode kelas &amp; nilai siswa</button></div><div id="isi-tab"></div>';
+    layar(h);
+    $('layar').querySelectorAll('[data-tab]').forEach(function (x) { x.onclick = function () { st.tab = x.getAttribute('data-tab'); tampilUtama(); }; });
+    if (st.tab === 'tayang') tabTayang(); else tabKelas();
+  }
+
+  function tabTayang() {
+    var h = '<h2>1. Pilih kelas</h2><div class="kelas">';
+    for (var k = 1; k <= 6; k++) h += '<button data-kelas="' + k + '"' + (st.kelas === k ? ' class="pilih"' : '') + '>' + R.ROMAWI[k] + '<small>Fase ' + R.faseKelas(k) + '</small></button>';
+    h += '</div>';
+    if (st.kelas) {
+      var f = R.faseKelas(st.kelas), daftar = st.bank.filter(function (b) { return b.fase === f; });
+      h += '<h2>2. Pilih bacaan (Fase ' + f + ', 18 minggu)</h2>';
+      for (var m = 1; m <= 18; m++) {
+        var isi = daftar.filter(function (b) { return b.minggu === m; });
+        h += '<div class="minggu"><span>Minggu ' + m + '</span>' + isi.map(function (b) { return '<button data-bacaan="' + b.id + '"><b>' + esc(b.judul) + '</b><span class="hint">' + b.soal.length + ' soal model TKA</span></button>'; }).join('') + '</div>';
+      }
+      h += '<p class="hint">Kendali: <b>Lanjut ▶</b> / panah kanan / spasi · <b>◀ Kembali</b> / panah kiri · <b>F</b> layar penuh.</p>';
+    }
+    $('isi-tab').innerHTML = h;
+    $('isi-tab').querySelectorAll('[data-kelas]').forEach(function (x) { x.onclick = function () { st.kelas = Number(x.getAttribute('data-kelas')); R.simpan('siraja-kelas', st.kelas); tabTayang(); }; });
+    $('isi-tab').querySelectorAll('[data-bacaan]').forEach(function (x) { x.onclick = function () { mulai(x.getAttribute('data-bacaan')); }; });
+  }
+
+  /* ---------- tayang PID ---------- */
+  function mulai(id) {
+    var b = st.bacaan = st.bank.filter(function (x) { return x.id === id; })[0], L = [];
+    if (b.fase === 'C') L.push({ jenis: 'baca' });
+    b.soal.forEach(function (s, i) { L.push({ jenis: 'soal', i: i }); });
+    L.push({ jenis: 'jeda' });
+    b.soal.forEach(function (s, i) { L.push({ jenis: 'bahas', i: i, jawab: false }); L.push({ jenis: 'bahas', i: i, jawab: true }); });
+    L.push({ jenis: 'selesai' });
+    st.langkah = L; st.i = 0; gambar();
+  }
+  function kotakBacaan(b, kutip) { return '<div class="bacaan' + (b.fase === 'C' ? ' panjang' : '') + '">' + R.teksBertanda(b, kutip) + '</div>'; }
+  function kotakSoal(s, i, n, buka) {
+    var h = '<div class="soal"><span class="no">SOAL ' + (i + 1) + (n ? ' DARI ' + n : '') + ' · ' + esc(R.namaTipe[s.tipe]).toUpperCase() + '</span><div class="tanya">' + esc(s.tanya) + '</div>';
+    if (s.tipe === 'BS') h += '<ol>' + s.pernyataan.map(function (p, k) { return '<li' + (buka ? ' class="benar"' : '') + '><b>' + (k + 1) + '.</b>' + esc(p.teks) + (buka ? ' → <u>' + (p.benar ? 'Benar' : 'Salah') + '</u>' : ' (B/S)') + '</li>'; }).join('') + '</ol>';
+    else h += '<ol>' + s.pilihan.map(function (p, k) { var benar = buka && (s.tipe === 'PG' ? s.kunci === k : s.kunci.indexOf(k) >= 0); return '<li' + (benar ? ' class="benar"' : '') + '><b>' + R.HURUF[k] + '.</b>' + esc(p) + '</li>'; }).join('') + '</ol>';
+    return h + '</div>';
+  }
+  function gambar() {
+    var b = st.bacaan, L = st.langkah[st.i], n = b.soal.length, h = '', label = 'Kelas ' + R.ROMAWI[st.kelas] + ' · Fase ' + b.fase;
+    if (L.jenis === 'baca') {
+      $('info').textContent = label + ' · Simak';
+      h = '<span class="label">📖 Simak dan catat</span>' + kotakBacaan(b) + '<div class="jawab">Guru membacakan bacaan. Murid <b>mencatat hal-hal penting</b>. Setelah ini, bacaan tidak tampil lagi.</div>';
+    } else if (L.jenis === 'soal') {
+      $('info').textContent = label + ' · Soal ' + (L.i + 1) + '/' + n;
+      var ks = kotakSoal(b.soal[L.i], L.i, n, false);
+      h = '<span class="label">✍️ Tulis nomor soal dan jawabanmu di buku</span>' + (b.fase === 'C' ? ks : '<div class="duaan">' + kotakBacaan(b) + ks + '</div>');
+    } else if (L.jenis === 'jeda') {
+      $('info').textContent = label;
+      h = '<div class="pesan"><div class="ikon">🔍</div><h2>Saatnya pembahasan</h2><p>Jawaban yang benar selalu ada di bacaan.</p></div>';
+    } else if (L.jenis === 'bahas') {
+      var s = b.soal[L.i];
+      $('info').textContent = label + ' · Pembahasan ' + (L.i + 1) + '/' + n;
+      h = '<span class="label bahas">🔍 Pembahasan soal ' + (L.i + 1) + '</span><div class="duaan">' + kotakBacaan(b, L.jawab ? R.kutipSoal(s) : null) + '<div>' + kotakSoal(s, L.i, 0, L.jawab) +
+        (L.jawab ? '<div class="jawab">Jawaban: <b>' + esc(R.kunciTeks(s)) + '</b><br><small>👉 Buktinya ada di bacaan, pada tulisan yang <mark>berwarna kuning</mark>.</small></div>' : '<div class="jawab">Cari dulu di bacaan, lalu tekan <b>Lihat jawaban ▶</b>.</div>') + '</div></div>';
+    } else {
+      $('info').textContent = label;
+      h = '<div class="pesan"><div class="ikon">👑</div><h2>Hebat, Si Raja!</h2><p>Hitung jawaban yang benar di buku masing-masing.</p></div>';
+    }
+    layar(h, true);
+    $('b-kembali').disabled = st.i === 0;
+    $('b-lanjut').textContent = L.jenis === 'selesai' ? 'Pilih bacaan lain' : (L.jenis === 'bahas' && !L.jawab ? 'Lihat jawaban ▶' : 'Lanjut ▶');
+    $('hitung').textContent = (st.i + 1) + '/' + st.langkah.length;
+  }
+  function pas() {
+    var m = $('layar'), isi = $('isi'), z = 1;
+    if (!isi) return;
+    isi.style.zoom = 1;
+    while (m.scrollHeight > m.clientHeight + 1 && z > 0.52) { z -= 0.04; isi.style.zoom = z; }
+    if (m.scrollHeight > m.clientHeight + 1) { isi.style.zoom = 1; m.classList.remove('tayang'); }
+  }
+  function lanjut() { if (!st.bacaan) return; if (st.i >= st.langkah.length - 1) return tampilUtama(); st.i++; gambar(); }
+  function kembali() { if (st.bacaan && st.i > 0) { st.i--; gambar(); } }
+  function penuh() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+  $('b-lanjut').onclick = lanjut; $('b-kembali').onclick = kembali; $('b-pilih').onclick = tampilUtama; $('b-penuh').onclick = penuh;
+  window.addEventListener('resize', function () { if (st.bacaan) pas(); });
+  document.addEventListener('keydown', function (e) {
+    if (!st.bacaan || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); lanjut(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); kembali(); }
+    else if (e.key === 'f' || e.key === 'F') penuh();
+  });
+
+  /* ---------- kode kelas dan rekap ---------- */
+  function tabKelas() {
+    var h = '<div class="kartu"><h2>Buat kode kelas</h2><p class="hint" style="margin:0">Murid masuk di <b>bolonulis.github.io/si-raja/siswa.html</b> dengan kode kelas, nomor absen, dan nama panggilan.</p>' +
+      '<div class="dua-kolom"><div><label for="k-kelas">Kelas</label><select id="k-kelas">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<option value="' + k + '"' + (st.kelas === k ? ' selected' : '') + '>Kelas ' + R.ROMAWI[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div><label for="k-nama">Nama rombel</label><input id="k-nama" maxlength="20" placeholder="Contoh: 4A"></div></div>' +
+      '<button class="btn" id="k-buat" style="margin-top:12px">Buat kode kelas</button><div class="msg" id="k-msg"></div><div id="k-hasil"></div></div>' +
+      '<div class="kartu"><h2>Kelas sekolah ini</h2><div id="k-daftar"><p class="hint">Memuat…</p></div></div><div id="rekap"></div>' +
+      '<p><button class="btn ghost" id="b-ganti">Ganti kode sekolah</button></p>';
+    $('isi-tab').innerHTML = h;
+    $('k-buat').onclick = buatKelas;
+    $('b-ganti').onclick = function () { R.simpan('siraja-guru', null); st.guru = null; st.bank = null; tampilAktivasi(); };
+    muatKelas();
+  }
+  function buatKelas() {
+    var b = $('k-buat'); b.disabled = true;
+    R.api({ aksi: 'buatKelas', kode: st.guru.kode, kelas: Number($('k-kelas').value), nama: $('k-nama').value.trim() }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) return pesan('k-msg', r.pesan);
+      pesan('k-msg', r.sudahAda ? 'Kelas ini sudah ada, kodenya:' : 'Kode kelas dibuat:', true);
+      $('k-hasil').innerHTML = '<div class="kodebesar">' + esc(r.kodeKelas) + '</div><p class="hint">Tuliskan di papan tulis atau bagikan ke grup orang tua. Kode ini hanya untuk kelas ' + esc(r.nama) + '.</p>';
+      muatKelas();
+    });
+  }
+  function muatKelas() {
+    R.api({ aksi: 'daftarKelas', kode: st.guru.kode }).then(function (r) {
+      var el = $('k-daftar'); if (!el) return;
+      if (!r.ok) { el.innerHTML = '<div class="msg err">' + esc(r.pesan) + '</div>'; return; }
+      el.innerHTML = r.kelas.length ? r.kelas.map(function (k) {
+        return '<p style="margin:6px 0">Kelas <b>' + esc(k.nama) + '</b> (' + R.ROMAWI[k.kelas] + ') · kode <b style="letter-spacing:.08em">' + esc(k.kodeKelas) + '</b> <button class="btn ghost" style="padding:6px 12px;font-size:15px" data-rekap="' + esc(k.kodeKelas) + '">📊 Lihat nilai</button></p>';
+      }).join('') : '<p class="hint">Belum ada kelas. Buat kode kelas di atas.</p>';
+      el.querySelectorAll('[data-rekap]').forEach(function (x) { x.onclick = function () { rekap(x.getAttribute('data-rekap')); }; });
+    });
+  }
+  function rekap(kodeKelas) {
+    $('rekap').innerHTML = '<div class="kartu"><p class="hint">Memuat nilai…</p></div>';
+    R.api({ aksi: 'rekap', kode: st.guru.kode, kodeKelas: kodeKelas }).then(function (r) {
+      if (!r.ok) { $('rekap').innerHTML = '<div class="kartu msg err">' + esc(r.pesan) + '</div>'; return; }
+      var judul = {}; st.bank.forEach(function (b) { judul[b.id] = 'M' + b.minggu + '-' + b.id.slice(-1); });
+      var bacaan = r.nilai.map(function (x) { return x.bacaan; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
+      var anak = {}; r.nilai.forEach(function (x) { (anak[x.absen] = anak[x.absen] || { panggilan: x.panggilan, nilai: {} }).nilai[x.bacaan] = x; anak[x.absen].panggilan = x.panggilan; });
+      var absen = Object.keys(anak).map(Number).sort(function (a, b) { return a - b; });
+      var h = '<div class="kartu"><h2>Nilai kelas ' + esc(r.kelas.nama) + '</h2>';
+      if (!absen.length) h += '<p class="hint">Belum ada siswa yang mengerjakan.</p>';
+      else {
+        h += '<div style="overflow:auto"><table><tr><th>Absen</th><th>Panggilan</th>' + bacaan.map(function (x) { return '<th title="' + esc(x) + '">' + esc(judul[x] || x) + '</th>'; }).join('') + '<th>Rata-rata</th></tr>' +
+          absen.map(function (a) {
+            var s = anak[a], tot = 0, n = 0;
+            return '<tr><td>' + a + '</td><td>' + esc(s.panggilan) + '</td>' + bacaan.map(function (x) { var v = s.nilai[x]; if (!v) return '<td>–</td>'; tot += v.benar / v.jumlah; n++; return '<td>' + v.benar + '/' + v.jumlah + '</td>'; }).join('') +
+              '<td><b>' + (n ? Math.round(tot / n * 100) : '–') + '</b></td></tr>';
+          }).join('') + '</table></div><p class="hint">Kolom M1-1 = minggu 1 bacaan 1. Rata-rata dalam skala 100. Nilai yang tampil adalah percobaan terakhir siswa.</p>';
+      }
+      $('rekap').innerHTML = h + '</div>';
+      $('rekap').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  if (st.guru && st.guru.kunci) siapBank(); else tampilAktivasi();
+  window.SIRAJA_GURU = { st: st, mulai: mulai, lanjut: lanjut };
+})();
+</script>
+</body>
+</html>
