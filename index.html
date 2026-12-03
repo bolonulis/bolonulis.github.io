@@ -45,16 +45,30 @@ h2{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--blue);margin:0 0 6px;letter-sp
 .app .pid.kok{background:#f3ecff;border-color:#cdb8f2;color:#4b2a8c}
 .pid{background:#e8f5ed;border:1px solid #a8d5b8;border-radius:12px;padding:9px 12px;color:var(--hijau-tua);font-size:14px}.app .pid b{color:var(--hijau-tua)}
 .app .aksi{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
-.app>p{min-height:0}
-.uraian{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
-.uraian>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;color:var(--ink)}
-.uraian>summary::-webkit-details-marker{display:none}
-.uraian .ur-tombol{background:#fff6cc;color:#12314f;border:2px solid #12314f;border-radius:999px;padding:5px 12px;font-size:12.5px;white-space:nowrap}
-.uraian .ur-tombol::after{content:"📖 Lihat uraian"}
-.uraian[open] .ur-tombol{background:#12314f;color:#fff}.uraian[open] .ur-tombol::after{content:"✖ Sembunyikan"}
-.uraian>summary:focus-visible{outline:3px solid var(--warna,#1f6fb2);outline-offset:3px;border-radius:8px}
-.uraian .ur-isi{padding-top:10px}.uraian .ur-isi ul{margin-bottom:8px}
+
 .app .aksi .btn{flex:1}
+/* beranda: aplikasi sebagai lajur mendatar; uraian dibuka dengan tombol di kanan */
+.karya.lajur{grid-template-columns:1fr;gap:12px}
+.app.baris{padding:0;border-top-width:1px;border-left:7px solid var(--warna,var(--blue));overflow:visible}
+.app.baris.sorot{border-top-width:2px;border-left-width:7px}
+.app.baris .uraian>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(230px,290px) 1fr auto;gap:8px 18px;align-items:center;padding:16px 18px}
+.app.baris .uraian>summary::-webkit-details-marker{display:none}
+.app.baris .uraian>summary:focus-visible{outline:3px solid var(--warna,#1f6fb2);outline-offset:-3px;border-radius:16px}
+.app.baris .kepala{margin:0}.app.baris .kepala img{width:46px;height:46px}.app.baris h3{font-size:19px}
+.app.baris .ringkas p{margin:0;font-size:14px}.app.baris .ringkas .lencana{margin:0 0 4px}.app.baris .ringkas .pemakai{margin:4px 0 0}
+.app.baris .aksi{margin:0;flex-wrap:nowrap;align-items:center}.app.baris .aksi .btn{flex:none;white-space:nowrap}
+.ur-tombol{display:inline-block;background:#fff6cc;color:#12314f;border:2px solid #12314f;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.ur-tombol::after{content:"📖 Lihat uraian"}
+.uraian[open] .ur-tombol{background:#12314f;color:#fff}.uraian[open] .ur-tombol::after{content:"✖ Sembunyikan"}
+.app.baris .ur-isi{border-top:1px dashed var(--line);padding:12px 18px 14px;margin:0 0 0}.app.baris .ur-isi ul{margin-bottom:8px}
+.app.baris .ur-isi>.lencana,.app.baris .ur-isi>div>.lencana{margin-bottom:6px}
+.aksi-lain{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.aksi-lain .btn{flex:none}
+.hanya-hp{display:none}@media(max-width:600px){.app.baris .ur-isi .hanya-hp{display:block}}
+.app.segera.kecil{min-height:0;flex-direction:row;gap:10px;padding:12px 18px;text-align:left;justify-content:flex-start}
+.app.segera.kecil b{display:inline;margin:0 6px 0 0}
+@media(max-width:860px){.app.baris .uraian>summary{grid-template-columns:1fr auto}.app.baris .ringkas{grid-column:1/-1;grid-row:2}.app.baris .aksi{grid-column:1/-1;grid-row:3;flex-wrap:wrap}}
+@media(max-width:600px){.app.baris .uraian>summary{grid-template-columns:1fr;padding:14px}.app.baris .ringkas,.app.baris .aksi{grid-column:auto;grid-row:auto}.app.baris .aksi .btn{flex:1}.app.baris .aksi{flex-wrap:nowrap}.app.baris .ur-tombol{flex:none;text-align:center}.app.baris .ringkas>p:not(.pemakai){display:none}.app.baris .kepala .jenis{font-size:11.5px}.app.segera.kecil{flex-wrap:wrap}}
+
 .app.segera{background:transparent;border:2px dashed var(--line);box-shadow:none;border-top-width:2px;align-items:center;justify-content:center;text-align:center;color:var(--muted);min-height:220px}
 .app.segera b{display:block;font-size:17px;color:var(--blue);margin:6px 0 4px}
 .app.sorot{position:relative;border:2px solid #0f766e;border-top-width:6px;background:linear-gradient(160deg,#ecfdf5,#fff 55%);box-shadow:0 16px 34px rgba(15,118,110,.18)}
@@ -98,63 +112,86 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
   <section id="karya">
     <h2>Aplikasi</h2>
     <p class="sub">Pilih aplikasi yang Bapak/Ibu butuhkan.</p>
-    <div class="karya">
-      <article class="app sorot" style="--warna:#0f766e" data-sorot-sampai="2026-11-11">
+    <div class="karya lajur">
+      <article class="app baris sorot" style="--warna:#0f766e" data-sorot-sampai="2026-11-11">
         <span class="pita" data-tampil-sampai="2026-11-11">BARU · GRATIS</span>
-        <div class="kepala"><img src="tka/guru.svg" alt=""><div><div class="jenis">UNTUK GURU · DASBOR PEMANTAUAN</div><h3>Kelas Intensif TKA</h3></div></div>
-        <div><span class="lencana">Buat kelas gratis, langsung dapat Kode&nbsp;Kelas&nbsp;&amp;&nbsp;PIN</span></div>
-        <p>Belajar TKA bertahap yang <b>dikendalikan guru</b>: rilis latihan per indikator, siswa belajar terarah lewat <b>Peta Belajar</b>, hasilnya masuk ke <b>dasbor analisis guru</b>.</p>
-        <p class="pemakai" id="st-kelas" hidden style="--aksen:#0f766e"></p>
-        <div class="aksi"><a class="btn" style="background:#0f766e" href="tka/guru.html">Buka Kelas Intensif</a><a class="btn ghost" href="tka/guru.html#banding">Gratis &amp; Premium</a></div>
-        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+        <details class="uraian">
+          <summary>
+            <div class="kepala"><img src="tka/guru.svg" alt=""><div><div class="jenis">UNTUK GURU · DASBOR PEMANTAUAN</div><h3>Kelas Intensif TKA</h3></div></div>
+            <div class="ringkas"><div><span class="lencana">Buat kelas gratis, langsung dapat Kode&nbsp;Kelas&nbsp;&amp;&nbsp;PIN</span></div><p>Belajar TKA bertahap yang <b>dikendalikan guru</b>: rilis latihan per indikator, siswa belajar terarah lewat <b>Peta Belajar</b>, hasilnya masuk ke <b>dasbor analisis guru</b>.</p><p class="pemakai" id="st-kelas" hidden style="--aksen:#0f766e"></p></div>
+            <div class="aksi"><a class="btn" style="background:#0f766e" href="tka/guru.html">Buka Kelas Intensif</a><span class="ur-tombol" aria-hidden="true"></span></div>
+          </summary>
+          <div class="ur-isi">
+          <p class="hanya-hp">Belajar TKA bertahap yang <b>dikendalikan guru</b>: rilis latihan per indikator, siswa belajar terarah lewat <b>Peta Belajar</b>, hasilnya masuk ke <b>dasbor analisis guru</b>.</p>
+          <div class="aksi-lain"><a class="btn ghost" href="tka/guru.html#banding">Gratis &amp; Premium</a></div>
           <div><span class="lencana" style="background:#fff6cc;color:#7a5200">⭐ Premium: coba gratis 14 hari</span></div>
           <ul><li>Soal baru berjenjang: V1 Pemahaman → V2 Model TKA → V3 Prediksi TKA</li><li>Guru merilis &amp; menutup soal; V2, V3, dan tes akhir sekali kesempatan</li><li>Tabel analisis per indikator: siapa sudah menguasai, materi yang perlu pendalaman</li><li>Tes akhir edisi kelas dan perkembangan Nilai Awal → Tes Akhir</li></ul>
-        </div></details>
+        
+          </div>
+        </details>
       </article>
-      <article class="app" style="--warna:var(--red)">
-        <div class="kepala"><img src="logo.svg" alt=""><div><div class="jenis">OLAH NILAI & CETAK RAPOR SD · KELAS 1–6</div><h3>Daftar Nilai Digital</h3></div></div>
-        <div><span class="lencana">Gratis untuk semua SD</span></div>
-        <p>Guru cukup mengisi angka. Nilai rapor, deskripsi capaian, kokurikuler, dan leger dihitung otomatis.</p>
-        <p class="pemakai" id="st-rapor" hidden></p>
-        <div class="aksi"><a class="btn merah" href="app/">Buka aplikasi</a><a class="btn ghost" href="rapor/">Pelajari</a></div>
-        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+      <article class="app baris" style="--warna:var(--red)">
+        <details class="uraian">
+          <summary>
+            <div class="kepala"><img src="logo.svg" alt=""><div><div class="jenis">OLAH NILAI & CETAK RAPOR SD · KELAS 1–6</div><h3>Daftar Nilai Digital</h3></div></div>
+            <div class="ringkas"><div><span class="lencana">Gratis untuk semua SD</span></div><p>Guru cukup mengisi angka. Nilai rapor, deskripsi capaian, kokurikuler, dan leger dihitung otomatis.</p><p class="pemakai" id="st-rapor" hidden></p></div>
+            <div class="aksi"><a class="btn merah" href="app/">Buka aplikasi</a><span class="ur-tombol" aria-hidden="true"></span></div>
+          </summary>
+          <div class="ur-isi">
+          <p class="hanya-hp">Guru cukup mengisi angka. Nilai rapor, deskripsi capaian, kokurikuler, dan leger dihitung otomatis.</p>
+          <div class="aksi-lain"><a class="btn ghost" href="rapor/">Pelajari</a></div>
           <p class="pid kok">✨ <b>Gratis menyusun Program Kokurikuler</b> bersama AI Gemini: rancangan, pertemuan, observasi, rubrik, refleksi tertulis, sampai Word &amp; Google Docs. <span style="white-space:nowrap">Masa promo: 10 program per sekolah.</span></p>
           <ul><li>725 tujuan pembelajaran bawaan siap pakai</li><li>Cetak rapor A4 &amp; Excel siap e-Rapor</li><li>Transkrip nilai &amp; SKL kelas 6</li></ul>
           <p style="font-size:12px;color:var(--muted);margin:6px 0 10px">Bukan aplikasi resmi Kementerian dan bukan pengganti e-Rapor.</p>
-        </div></details>
+        
+          </div>
+        </details>
       </article>
-      <article class="app" style="--warna:var(--hijau)">
-        <div class="kepala"><img src="rpp-flash/logo.svg" alt=""><div><div class="jenis">RPP · PEMBELAJARAN MENDALAM</div><h3>RPP Flash</h3></div></div>
-        <div><span class="lencana">Dengan bantuan AI Gemini</span></div>
-        <p>RPP utuh dalam hitungan menit: cepat, aplikatif, dan kontekstual. Hasil tetap ditinjau guru.</p>
-        <p class="pemakai" id="st-rpp" hidden style="--aksen:var(--hijau)"></p>
-        <div class="aksi"><a class="btn hijau" href="rpp-flash/app/" target="_blank" rel="noopener">Buka aplikasi</a><a class="btn ghost" href="rpp-flash/">Pelajari</a></div>
-        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+      <article class="app baris" style="--warna:var(--hijau)">
+        <details class="uraian">
+          <summary>
+            <div class="kepala"><img src="rpp-flash/logo.svg" alt=""><div><div class="jenis">RPP · PEMBELAJARAN MENDALAM</div><h3>RPP Flash</h3></div></div>
+            <div class="ringkas"><div><span class="lencana">Dengan bantuan AI Gemini</span></div><p>RPP utuh dalam hitungan menit: cepat, aplikatif, dan kontekstual. Hasil tetap ditinjau guru.</p><p class="pemakai" id="st-rpp" hidden style="--aksen:var(--hijau)"></p></div>
+            <div class="aksi"><a class="btn hijau" href="rpp-flash/app/" target="_blank" rel="noopener">Buka aplikasi</a><span class="ur-tombol" aria-hidden="true"></span></div>
+          </summary>
+          <div class="ur-isi">
+          <p class="hanya-hp">RPP utuh dalam hitungan menit: cepat, aplikatif, dan kontekstual. Hasil tetap ditinjau guru.</p>
+          <div class="aksi-lain"><a class="btn ghost" href="rpp-flash/">Pelajari</a></div>
           <p class="pid">🖥️ <b>Lengkap dengan Media Pembelajaran Interaktif</b> untuk Papan Interaktif Digital (PID) di kelas</p>
           <ul><li><i>Backward design</i>: soal dulu, baru langkah</li><li>Asesmen bermodel TKA &amp; LKPD mandiri</li><li>Rubrik profil lulusan Kepka BSKAP 058/2025</li></ul>
-        </div></details>
+        
+          </div>
+        </details>
       </article>
-      <article class="app" style="--warna:#d97706">
-        <div class="kepala"><img src="poster/k5/3-5-kecil.jpg" alt="" style="width:52px;height:52px;object-fit:cover;object-position:top;border-radius:10px"><div><div class="jenis" style="color:#b45309">POSTER INFOGRAFIS · IPAS KELAS 3–6</div><h3>Poster IPAS</h3></div></div>
-        <div><span class="lencana">Baru · 117 poster</span></div>
-        <p>Rangkuman materi IPAS dalam poster berwarna, siap tayang di kelas tanpa menghabiskan kuota membuat gambar.</p>
-        <p class="pemakai" id="st-poster" hidden style="--aksen:#b45309"></p>
-        <div class="aksi"><a class="btn" style="background:#d97706" href="poster/">Lihat poster</a></div>
-        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+      <article class="app baris" style="--warna:#d97706">
+        <details class="uraian">
+          <summary>
+            <div class="kepala"><img src="poster/k5/3-5-kecil.jpg" alt="" style="width:52px;height:52px;object-fit:cover;object-position:top;border-radius:10px"><div><div class="jenis" style="color:#b45309">POSTER INFOGRAFIS · IPAS KELAS 3–6</div><h3>Poster IPAS</h3></div></div>
+            <div class="ringkas"><div><span class="lencana">Baru · 117 poster</span></div><p>Rangkuman materi IPAS dalam poster berwarna, siap tayang di kelas tanpa menghabiskan kuota membuat gambar.</p><p class="pemakai" id="st-poster" hidden style="--aksen:#b45309"></p></div>
+            <div class="aksi"><a class="btn" style="background:#d97706" href="poster/">Lihat poster</a><span class="ur-tombol" aria-hidden="true"></span></div>
+          </summary>
+          <div class="ur-isi">
+          <p class="hanya-hp">Rangkuman materi IPAS dalam poster berwarna, siap tayang di kelas tanpa menghabiskan kuota membuat gambar.</p>
           <ul><li>Gratis diunduh (bertanda air)</li><li>Bebas tanda air resolusi penuh Rp15.000/kelas</li><li>Paket lengkap kelas 3–6 Rp50.000</li></ul>
-        </div></details>
+        
+          </div>
+        </details>
       </article>
-      <article class="app" style="--warna:#1f6fb2">
-        <div class="kepala"><img src="tka/logo.svg" alt=""><div><div class="jenis">LATIHAN SISWA · TKA SD</div><h3>Simulasi TKA</h3></div></div>
-        <div><span class="lencana">Baru · Matematika &amp; Bahasa Indonesia</span></div>
-        <p>Siswa berlatih TKA berbasis komputer: 30 soal, 75 menit, tiga bentuk soal, mengikuti indikator TKA SD.</p>
-        <p class="pemakai" id="st-tka" hidden style="--aksen:#1f6fb2"></p>
-        <div class="aksi"><a class="btn" style="background:#1f6fb2" href="tka/">Mulai latihan</a></div>
-        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+      <article class="app baris" style="--warna:#1f6fb2">
+        <details class="uraian">
+          <summary>
+            <div class="kepala"><img src="tka/logo.svg" alt=""><div><div class="jenis">LATIHAN SISWA · TKA SD</div><h3>Simulasi TKA</h3></div></div>
+            <div class="ringkas"><div><span class="lencana">Baru · Matematika &amp; Bahasa Indonesia</span></div><p>Siswa berlatih TKA berbasis komputer: 30 soal, 75 menit, tiga bentuk soal, mengikuti indikator TKA SD.</p><p class="pemakai" id="st-tka" hidden style="--aksen:#1f6fb2"></p></div>
+            <div class="aksi"><a class="btn" style="background:#1f6fb2" href="tka/">Mulai latihan</a><span class="ur-tombol" aria-hidden="true"></span></div>
+          </summary>
+          <div class="ur-isi">
+          <p class="hanya-hp">Siswa berlatih TKA berbasis komputer: 30 soal, 75 menit, tiga bentuk soal, mengikuti indikator TKA SD.</p>
           <ul><li>Gratis: nilai akhir</li><li>Kunci, pembahasan &amp; analisis per elemen: dukungan Rp50.000</li><li>Pembahasan dapat diunduh tanpa batas</li></ul>
-        </div></details>
+        
+          </div>
+        </details>
       </article>
-      <div class="app segera">
+      <div class="app segera kecil">
         <div style="font-size:30px">✨</div>
         <b>Karya berikutnya</b>
         <span style="font-size:14px">Sedang disiapkan. Punya usulan aplikasi yang dibutuhkan guru?<br><a href="https://wa.me/6281196939694?text=Halo%20Admin%2C%20saya%20punya%20usulan%20aplikasi%20untuk%20guru%3A%20" target="_blank" rel="noopener">Kirim usulan lewat WhatsApp</a></span>
