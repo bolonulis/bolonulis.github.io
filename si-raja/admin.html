@@ -68,9 +68,19 @@
       window.__balasan = r.sekolah.map(function (s) { return s.balasan; });
       $('daftar').innerHTML = r.sekolah.length ? '<table><tr><th>Kode</th><th>Sekolah</th><th>Kelas</th><th></th></tr>' + r.sekolah.map(function (s, i) {
         return '<tr><td><b>' + esc(s.tampil) + '</b><br><small>' + esc(String(s.dibuat).slice(0, 10)) + '</small></td><td>' + esc(s.nama) + '<br><small>' + esc(s.kab) + ' · ' + esc(s.guru) + '</small></td><td>' + s.kelas +
-          '</td><td><button class="btn ghost" style="margin:0;padding:6px 10px" data-salin="' + i + '">📋 Balasan</button></td></tr>';
+          '</td><td><button class="btn ghost" style="margin:0;padding:6px 10px" data-salin="' + i + '">📋 Balasan</button> <button class="btn ghost" style="margin:0;padding:6px 10px" data-ganti="' + esc(s.id) + '" data-nama="' + esc(s.nama) + '">🔄 Ganti kode</button></td></tr>';
       }).join('') + '</table>' : '<p style="color:var(--abu)">Belum ada.</p>';
       $('daftar').querySelectorAll('[data-salin]').forEach(function (b) { b.onclick = function () { salin(window.__balasan[Number(b.getAttribute('data-salin'))], b); }; });
+      $('daftar').querySelectorAll('[data-ganti]').forEach(function (b) { b.onclick = function () {
+        if (!confirm('Ganti kode sekolah ' + b.getAttribute('data-nama') + '? Kode lama tidak berlaku lagi. Kelas dan nilai tetap.')) return;
+        b.disabled = true;
+        R.api({ aksi: 'adminGantiKode', pin: pin, id: b.getAttribute('data-ganti') }).then(function (h) {
+          b.disabled = false;
+          if (!h.ok) { alert(h.pesan); return; }
+          $('h-kode').textContent = h.tampil; $('h-balas').value = h.balasan; $('hasil').classList.remove('tersembunyi'); $('hasil').scrollIntoView();
+          muatDaftar();
+        });
+      }; });
     });
   }
   $('b-pin').onclick = function () {

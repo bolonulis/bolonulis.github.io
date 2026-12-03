@@ -39,6 +39,10 @@
   .minggu button{text-align:left;padding:9px 12px;border-radius:12px;border:2px solid var(--garis);background:#fff;font-size:17px;cursor:pointer}
   .minggu button b{display:block;color:var(--biru)}
   table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}td,th{border:1px solid var(--garis);padding:5px 6px;text-align:center}th{background:#f8fafc}td:nth-child(2){text-align:left}
+  textarea{width:100%;padding:11px 13px;border:2px solid var(--garis);border-radius:12px;font:inherit;font-size:18px}
+  .btn.kecil{padding:6px 12px;font-size:15px;border-radius:10px}
+  .riwayat>div{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--garis);padding:6px 0}
+  .murid-ubah>div{display:grid;grid-template-columns:2.2em 1fr auto;gap:6px;align-items:center;margin-bottom:6px}.murid-ubah input{padding:7px 10px;font-size:17px}
   .kodebesar{font-size:42px;font-weight:900;letter-spacing:.12em;color:var(--biru)}
   /* tayang PID */
   .label{display:inline-block;font-weight:800;font-size:clamp(15px,1.5vw,21px);padding:3px 14px;border-radius:999px;background:#e0f2fe;color:#075985;margin-bottom:10px}
@@ -87,7 +91,7 @@
 (function () {
   'use strict';
   var R = window.SIRAJA, $ = function (id) { return document.getElementById(id); }, esc = R.esc;
-  var st = { guru: R.ambil('siraja-guru'), bank: null, tab: 'tayang', kelas: Number(R.ambil('siraja-kelas')) || 0, bacaan: null, langkah: [], i: 0, kelasDaftar: null };
+  var st = { guru: R.ambil('siraja-guru'), bank: null, kelasku: null, tab: 'tayang', kelas: Number(R.ambil('siraja-kelas')) || 0, bacaan: null, langkah: [], i: 0, kelasDaftar: null };
 
   function layar(h, tayang) {
     $('layar').innerHTML = '<div id="isi"' + (tayang ? '' : ' class="lebar"') + '>' + h + '</div>';
@@ -117,10 +121,12 @@
       '<label for="d-kab">Kabupaten/Kota</label><input id="d-kab" maxlength="60">' +
       '<a class="btn wa" id="d-wa" target="_blank" rel="noopener" style="margin-top:12px;display:block;text-align:center">💬 Kirim lewat WhatsApp</a>' +
       '<p class="hint">Lampirkan tangkapan layar bukti dukungan. Admin (0811-9693-9694) membalas dengan kode sekolah.</p></div></div></div>' +
+      formBuka('a2') +
       '<p><a class="btn ghost" href="./">← Si Raja Gratis</a> <a class="btn ghost" href="siswa.html">📱 Mode siswa</a></p>');
     var perbarui = function () { $('d-wa').href = R.waDukung($('d-nama').value.trim(), $('d-sekolah').value.trim(), $('d-kab').value.trim()); };
     ['d-nama', 'd-sekolah', 'd-kab'].forEach(function (x) { $(x).oninput = perbarui; }); perbarui();
     $('a-masuk').onclick = aktifkan;
+    pasangBuka('a2');
     if (location.hash === '#dukung') setTimeout(function () { $('dukung').scrollIntoView(); }, 50);
   }
 
@@ -144,23 +150,25 @@
   }
 
   /* ---------- halaman utama guru ---------- */
+  var TAB = [['tayang', '🖥️ Tayang di kelas'], ['kelasku', '👩‍🏫 Kelas saya'], ['sekolah', '🏫 Kelas di sekolah ini']];
   function tampilUtama() {
     st.bacaan = null;
     $('info').innerHTML = esc(st.guru.sekolah);
-    var h = '<div class="tab"><button data-tab="tayang"' + (st.tab === 'tayang' ? ' class="on"' : '') + '>🖥️ Tayang di kelas</button>' +
-      '<button data-tab="kelas"' + (st.tab === 'kelas' ? ' class="on"' : '') + '>📊 Kode kelas &amp; nilai siswa</button></div><div id="isi-tab"></div>';
+    var h = '<div class="tab">' + TAB.map(function (t) { return '<button data-tab="' + t[0] + '"' + (st.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div><div id="isi-tab"></div>';
     layar(h);
     $('layar').querySelectorAll('[data-tab]').forEach(function (x) { x.onclick = function () { st.tab = x.getAttribute('data-tab'); tampilUtama(); }; });
-    if (st.tab === 'tayang') tabTayang(); else tabKelas();
+    if (st.tab === 'kelasku') tabKelasku(); else if (st.tab === 'sekolah') tabSekolah(); else tabTayang();
   }
 
   function tabTayang() {
-    var h = '<h2>1. Pilih kelas</h2><div class="kelas">';
+    var h = '<div class="kartu"><h2>📝 Bacaan isian (dijawab di buku)</h2><p class="hint" style="margin:0 0 8px">Seperti Si Raja Gratis, kini <b>18 minggu</b>. Murid menulis jawaban di buku, pembahasan dengan tanda kuning di bacaan.</p>' +
+      '<a class="btn" href="./">🖥️ Buka tayangan bacaan isian</a></div>' +
+      '<h2>✅ Soal model TKA (pilihan ganda, benar/salah)</h2><h2 style="font-size:19px">1. Pilih kelas</h2><div class="kelas">';
     for (var k = 1; k <= 6; k++) h += '<button data-kelas="' + k + '"' + (st.kelas === k ? ' class="pilih"' : '') + '>' + R.ROMAWI[k] + '<small>Fase ' + R.faseKelas(k) + '</small></button>';
     h += '</div>';
     if (st.kelas) {
       var f = R.faseKelas(st.kelas), daftar = st.bank.filter(function (b) { return b.fase === f; });
-      h += '<h2>2. Pilih bacaan (Fase ' + f + ', 18 minggu)</h2>';
+      h += '<h2 style="font-size:19px">2. Pilih bacaan (Fase ' + f + ', 18 minggu)</h2>';
       for (var m = 1; m <= 18; m++) {
         var isi = daftar.filter(function (b) { return b.minggu === m; });
         h += '<div class="minggu"><span>Minggu ' + m + '</span>' + isi.map(function (b) { return '<button data-bacaan="' + b.id + '"><b>' + esc(b.judul) + '</b><span class="hint">' + b.soal.length + ' soal model TKA</span></button>'; }).join('') + '</div>';
@@ -234,59 +242,215 @@
     else if (e.key === 'f' || e.key === 'F') penuh();
   });
 
-  /* ---------- kode kelas dan rekap ---------- */
-  function tabKelas() {
-    var h = '<div class="kartu"><h2>Buat kode kelas</h2><p class="hint" style="margin:0">Murid masuk di <b>bolonulis.github.io/si-raja/siswa.html</b> dengan kode kelas, nomor absen, dan nama panggilan.</p>' +
-      '<div class="dua-kolom"><div><label for="k-kelas">Kelas</label><select id="k-kelas">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<option value="' + k + '"' + (st.kelas === k ? ' selected' : '') + '>Kelas ' + R.ROMAWI[k] + '</option>'; }).join('') + '</select></div>' +
-      '<div><label for="k-nama">Nama rombel</label><input id="k-nama" maxlength="20" placeholder="Contoh: 4A"></div></div>' +
-      '<button class="btn" id="k-buat" style="margin-top:12px">Buat kode kelas</button><div class="msg" id="k-msg"></div><div id="k-hasil"></div></div>' +
-      '<div class="kartu"><h2>Kelas sekolah ini</h2><div id="k-daftar"><p class="hint">Memuat…</p></div></div><div id="rekap"></div>' +
-      '<p><button class="btn ghost" id="b-ganti">Ganti kode sekolah</button></p>';
-    $('isi-tab').innerHTML = h;
-    $('k-buat').onclick = buatKelas;
-    $('b-ganti').onclick = function () { R.simpan('siraja-guru', null); st.guru = null; st.bank = null; tampilAktivasi(); };
-    muatKelas();
+  /* ---------- kelas saya: buat, buka dengan Kode Kelas + PIN, rekap ---------- */
+  var TAUTAN = 'https://bolonulis.github.io/si-raja/?k=';
+  function kelasTersimpan() { return R.ambil('siraja-kelasku') || []; }
+  function ingatKelas(k) {
+    var d = kelasTersimpan().filter(function (x) { return x.kodeKelas !== k.kodeKelas && x.kodeKelas !== k.kodeLama; });
+    d.unshift({ kodeKelas: k.kodeKelas, nama: k.nama, sekolah: k.sekolah }); R.simpan('siraja-kelasku', d.slice(0, 10));
   }
-  function buatKelas() {
-    var b = $('k-buat'); b.disabled = true;
-    R.api({ aksi: 'buatKelas', kode: st.guru.kode, kelas: Number($('k-kelas').value), nama: $('k-nama').value.trim() }).then(function (r) {
-      b.disabled = false;
-      if (!r.ok) return pesan('k-msg', r.pesan);
-      pesan('k-msg', r.sudahAda ? 'Kelas ini sudah ada, kodenya:' : 'Kode kelas dibuat:', true);
-      $('k-hasil').innerHTML = '<div class="kodebesar">' + esc(r.kodeKelas) + '</div><p class="hint">Tuliskan di papan tulis atau bagikan ke grup orang tua. Kode ini hanya untuk kelas ' + esc(r.nama) + '.</p>';
-      muatKelas();
+  function lupaKelas(kode) { R.simpan('siraja-kelasku', kelasTersimpan().filter(function (x) { return x.kodeKelas !== kode; })); }
+
+  function formBuka(id) {
+    var simpan = kelasTersimpan();
+    return '<div class="kartu"><h2>🔓 Buka kelas saya</h2><p class="hint" style="margin:0">Untuk melihat nilai, mengubah daftar nama, dan membagikan tautan. Bisa dari HP atau laptop mana pun.</p>' +
+      (simpan.length ? '<p style="margin:8px 0 0">' + simpan.map(function (k) { return '<button class="btn ghost kecil" data-isi="' + esc(k.kodeKelas) + '">Kelas ' + esc(k.nama) + ' · ' + esc(k.kodeKelas) + '</button>'; }).join(' ') + '</p>' : '') +
+      '<div class="dua-kolom"><div><label for="' + id + '-kode">Kode Kelas</label><input id="' + id + '-kode" autocapitalize="characters" autocomplete="off" maxlength="8" placeholder="Contoh: K7QM2P"></div>' +
+      '<div><label for="' + id + '-pin">PIN kelas (4 angka)</label><input id="' + id + '-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div></div>' +
+      '<button class="btn" id="' + id + '-buka" style="margin-top:12px">Buka kelas</button><div class="msg" id="' + id + '-msg"></div></div>';
+  }
+  function pasangBuka(id) {
+    $('layar').querySelectorAll('[data-isi]').forEach(function (x) { x.onclick = function () { $(id + '-kode').value = x.getAttribute('data-isi'); $(id + '-pin').focus(); }; });
+    $(id + '-pin').onkeydown = function (e) { if (e.key === 'Enter') $(id + '-buka').click(); };
+    $(id + '-buka').onclick = function () {
+      var kode = $(id + '-kode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), pin = $(id + '-pin').value.trim();
+      if (!kode) return pesan(id + '-msg', 'Isi Kode Kelas.');
+      if (!/^\d{4}$/.test(pin)) return pesan(id + '-msg', 'PIN 4 angka.');
+      var b = $(id + '-buka'); b.disabled = true; b.textContent = 'Membuka…';
+      R.api({ aksi: 'bukaKelas', kodeKelas: kode, pin: pin }).then(function (r) {
+        b.disabled = false; b.textContent = 'Buka kelas';
+        if (!r.ok) return pesan(id + '-msg', r.pesan);
+        st.kelasku = { pin: pin, data: r }; ingatKelas(r); tampilKelas();
+      });
+    };
+  }
+
+  function tabKelasku() {
+    var h = '<div class="kartu"><h2>➕ Buat kelas saya</h2><p class="hint" style="margin:0">Murid <b>tidak perlu akun</b>. Bapak/Ibu membagikan tautan ke grup WA, murid mengetuk namanya, lalu mengerjakan.</p>' +
+      '<div class="dua-kolom"><div><label for="k-kelas">Kelas</label><select id="k-kelas">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<option value="' + k + '"' + (st.kelas === k ? ' selected' : '') + '>Kelas ' + R.ROMAWI[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div><label for="k-nama">Nama kelas</label><input id="k-nama" maxlength="20" placeholder="Contoh: 3A"></div>' +
+      '<div><label for="k-guru">Nama guru</label><input id="k-guru" maxlength="60" placeholder="Contoh: Bu Sari"></div>' +
+      '<div><label for="k-pin">Buat PIN kelas (4 angka)</label><input id="k-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Contoh: 2580"></div></div>' +
+      '<label for="k-murid">Daftar nama murid (satu nama per baris)</label><textarea id="k-murid" rows="7" placeholder="Rani&#10;Bimo&#10;Dina"></textarea>' +
+      '<p class="hint" style="margin:4px 0 0">Cukup <b>nama panggilan</b> (tempel dari daftar hadir). Bila ada nama yang sama, tambahkan huruf, mis. "Rani A". Paling banyak 45 murid.</p>' +
+      '<button class="btn" id="k-buat" style="margin-top:12px">Buat kelas</button><div class="msg" id="k-msg"></div></div>' + formBuka('b');
+    $('isi-tab').innerHTML = h;
+    pasangBuka('b');
+    $('k-buat').onclick = function () {
+      var murid = $('k-murid').value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var d = { aksi: 'buatKelas', kode: st.guru.kode, kelas: Number($('k-kelas').value), namaKelas: $('k-nama').value.trim(), guru: $('k-guru').value.trim(), pin: $('k-pin').value.trim(), murid: murid };
+      if (!d.namaKelas) return pesan('k-msg', 'Isi nama kelas, mis. 3A.');
+      if (!d.guru) return pesan('k-msg', 'Isi nama guru.');
+      if (!/^\d{4}$/.test(d.pin)) return pesan('k-msg', 'PIN harus 4 angka.');
+      if (!murid.length) return pesan('k-msg', 'Tempel daftar nama murid, satu nama per baris.');
+      var b = $('k-buat'); b.disabled = true; b.textContent = 'Membuat…';
+      R.api(d).then(function (r) {
+        b.disabled = false; b.textContent = 'Buat kelas';
+        if (!r.ok) return pesan('k-msg', r.pesan);
+        R.api({ aksi: 'bukaKelas', kodeKelas: r.kodeKelas, pin: d.pin }).then(function (k) {
+          if (!k.ok) { pesan('k-msg', 'Kelas dibuat. Kode Kelas: ' + r.kodeKelas, true); return; }
+          st.kelasku = { pin: d.pin, data: k, baru: true }; ingatKelas(k); tampilKelas();
+        });
+      });
+    };
+  }
+
+  function waktu(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  function infoBacaan() {
+    var P = window.SIRAJA_PREMIUM, m = {};
+    ((P && P.daftar) || []).forEach(function (b) { m[b.id] = b; });
+    return m;
+  }
+
+  /* Tampilan satu kelas (setelah Kode Kelas + PIN benar). */
+  function tampilKelas() {
+    var k = st.kelasku.data, tautan = TAUTAN + k.kodeKelas;
+    $('info').innerHTML = esc(k.sekolah);
+    var wa = 'https://wa.me/?text=' + encodeURIComponent('Latihan Si Raja kelas ' + k.nama + ' (' + k.sekolah + '), klik: ' + tautan + '\nKetuk namamu, lalu kerjakan bacaan dari Bapak/Ibu guru.');
+    var h = '<p><button class="btn ghost kecil" id="kl-kembali">← Kembali</button></p>' +
+      '<div class="kartu"><div class="hint">' + esc(k.sekolah) + ' · ' + esc(k.guru) + '</div><h2>Kelas ' + esc(k.nama) + ' <small class="hint">(Kelas ' + R.ROMAWI[k.kelas] + ', ' + k.murid.length + ' murid)</small></h2>' +
+      (st.kelasku.baru ? '<div class="msg ok">✓ Kelas dibuat. Catat Kode Kelas dan PIN agar bisa membuka kelas ini dari perangkat lain.</div>' : '') +
+      '<div class="hint">Kode Kelas</div><div class="kodebesar">' + esc(k.kodeKelas) + '</div>' +
+      '<div class="hint" style="word-break:break-all">' + esc(tautan) + '</div>' +
+      '<p style="margin:10px 0 0"><a class="btn wa" id="kl-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">📤 Bagikan tautan ke WA</a> <button class="btn ghost" id="kl-salin">📋 Salin tautan</button></p>' +
+      '<p class="hint" style="margin:8px 0 0">Murid membuka tautan → mengetuk namanya → mengerjakan. HP murid mengingat namanya.</p></div>' +
+      '<div class="kartu" id="kl-rekap"></div><div class="kartu" id="kl-riwayat"></div>' +
+      '<div class="kartu"><h2>✏️ Daftar nama murid</h2><div id="kl-murid"></div></div>' +
+      '<div class="kartu"><h2>🔄 Ganti tautan kelas</h2><p class="hint" style="margin:0 0 8px">Bila tautan tersebar ke orang lain atau ada yang iseng. Tautan lama tidak berlaku, <b>nilai tetap aman</b>. Bagikan tautan baru ke grup kelas.</p>' +
+      '<button class="btn ghost" id="kl-ganti">🔄 Ganti tautan kelas</button><div class="msg" id="kl-ganti-msg"></div></div>';
+    layar(h);
+    $('kl-kembali').onclick = function () { st.kelasku = null; if (st.guru) { st.tab = 'kelasku'; tampilUtama(); } else tampilAktivasi(); };
+    $('kl-salin').onclick = function () { salin(tautan, $('kl-salin')); };
+    $('kl-ganti').onclick = gantiTautan;
+    gambarRekap(); gambarRiwayat(20); gambarMurid();
+  }
+  function salin(t, tombol) {
+    var ok = function () { var a = tombol.textContent; tombol.textContent = '✓ Tersalin'; setTimeout(function () { tombol.textContent = a; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { prompt('Salin tautan ini:', t); });
+    else prompt('Salin tautan ini:', t);
+  }
+
+  function gambarRekap() {
+    var k = st.kelasku.data, B = infoBacaan(), terakhir = {}, kolom = [];
+    k.nilai.forEach(function (n) {
+      var key = n.idMurid + '|' + n.bacaan;
+      if (!terakhir[key] || terakhir[key].waktu < n.waktu) terakhir[key] = n;
+      if (kolom.indexOf(n.bacaan) < 0) kolom.push(n.bacaan);
+    });
+    kolom.sort();
+    var baris = k.murid.map(function (m) { return { id: m.id, nama: m.nama }; }), ada = {};
+    baris.forEach(function (m) { ada[m.id] = 1; });
+    k.nilai.forEach(function (n) { if (!ada[n.idMurid]) { ada[n.idMurid] = 1; baris.push({ id: n.idMurid, nama: n.nama, lama: true }); } });
+    var h = '<h2>📊 Nilai siswa</h2>';
+    if (!kolom.length) h += '<p class="hint">Belum ada siswa yang mengerjakan. Bagikan tautan kelas ke grup WA.</p>';
+    else {
+      h += '<div style="overflow:auto"><table><tr><th>No</th><th>Nama</th>' + kolom.map(function (x) { var b = B[x]; return '<th title="' + esc(b ? b.judul : x) + '">' + (b ? 'M' + b.minggu + '-' + x.slice(-1) : esc(x)) + '</th>'; }).join('') + '<th>Rata-rata</th></tr>' +
+        baris.map(function (m, i) {
+          var tot = 0, n = 0;
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.nama) + (m.lama ? ' <small class="hint">(dihapus dari daftar)</small>' : '') + '</td>' + kolom.map(function (x) {
+            var v = terakhir[m.id + '|' + x]; if (!v) return '<td>–</td>';
+            tot += v.benar / v.jumlah; n++; return '<td title="' + esc(waktu(v.waktu)) + '">' + v.benar + '/' + v.jumlah + '</td>';
+          }).join('') + '<td><b>' + (n ? Math.round(tot / n * 100) : '–') + '</b></td></tr>';
+        }).join('') + '</table></div><p class="hint">M3-1 = minggu 3 bacaan 1. Nilai = percobaan terakhir; arahkan kursor ke nilai untuk melihat waktunya. Rata-rata skala 100.</p>';
+    }
+    h += '<button class="btn ghost kecil" id="kl-muat">🔃 Muat ulang nilai</button>';
+    $('kl-rekap').innerHTML = h;
+    $('kl-muat').onclick = muatUlang;
+  }
+  function muatUlang() {
+    var k = st.kelasku.data;
+    R.api({ aksi: 'bukaKelas', kodeKelas: k.kodeKelas, pin: st.kelasku.pin }).then(function (r) {
+      if (!r.ok) { alert(r.pesan); return; }
+      st.kelasku.data = r; st.kelasku.baru = false; gambarRekap(); gambarRiwayat(20);
     });
   }
-  function muatKelas() {
+
+  function gambarRiwayat(batas) {
+    var k = st.kelasku.data, B = infoBacaan(), d = k.nilai.slice().sort(function (a, b) { return a.waktu < b.waktu ? 1 : -1; });
+    var h = '<h2>🕘 Riwayat pengerjaan</h2><p class="hint" style="margin:0 0 6px">Hapus hasil yang salah atau iseng. Yang dihapus tidak dihitung lagi.</p>';
+    if (!d.length) h += '<p class="hint">Belum ada.</p>';
+    else h += '<div class="riwayat">' + d.slice(0, batas).map(function (n) {
+      var b = B[n.bacaan];
+      return '<div><span><b>' + esc(n.nama) + '</b> · ' + esc(b ? 'M' + b.minggu + ' ' + b.judul : n.bacaan) + ' · <b>' + n.benar + '/' + n.jumlah + '</b><br><small class="hint">' + esc(waktu(n.waktu)) + '</small></span>' +
+        '<button class="btn ghost kecil" data-hapus="' + esc(n.id) + '">🗑 Hapus</button></div>';
+    }).join('') + '</div>' + (d.length > batas ? '<button class="btn ghost kecil" id="kl-semua">Tampilkan semua (' + d.length + ')</button>' : '');
+    $('kl-riwayat').innerHTML = h;
+    if ($('kl-semua')) $('kl-semua').onclick = function () { gambarRiwayat(10000); };
+    $('kl-riwayat').querySelectorAll('[data-hapus]').forEach(function (x) { x.onclick = function () {
+      if (!confirm('Hapus hasil ini? Hasil yang dihapus tidak dihitung di nilai.')) return;
+      x.disabled = true;
+      R.api({ aksi: 'hapusNilai', kodeKelas: k.kodeKelas, pin: st.kelasku.pin, id: x.getAttribute('data-hapus') }).then(function (r) {
+        if (!r.ok) { x.disabled = false; alert(r.pesan); return; }
+        k.nilai = k.nilai.filter(function (n) { return n.id !== x.getAttribute('data-hapus'); });
+        gambarRekap(); gambarRiwayat(batas);
+      });
+    }; });
+  }
+
+  function gambarMurid(pesanOk) {
+    var k = st.kelasku.data;
+    $('kl-murid').innerHTML = '<p class="hint" style="margin:0 0 6px">Ubah ejaan nama, hapus (✖), atau tambah nama baru. Nilai murid yang namanya diubah tetap tersambung.</p>' +
+      '<div class="murid-ubah">' + k.murid.map(function (m, i) { return '<div><span>' + (i + 1) + '.</span><input data-id="' + esc(m.id) + '" value="' + esc(m.nama) + '" maxlength="40"><button type="button" class="btn ghost kecil" data-buang title="Hapus nama">✖</button></div>'; }).join('') + '</div>' +
+      '<label for="kl-tambah">Tambah nama baru (satu per baris)</label><textarea id="kl-tambah" rows="3"></textarea>' +
+      '<button class="btn" id="kl-simpan-murid" style="margin-top:10px">Simpan daftar nama</button><div class="msg ok" id="kl-murid-msg">' + esc(pesanOk || '') + '</div>';
+    $('kl-murid').querySelectorAll('[data-buang]').forEach(function (x) { x.onclick = function () { x.parentNode.remove(); }; });
+    $('kl-simpan-murid').onclick = function () {
+      var daftar = [].map.call($('kl-murid').querySelectorAll('input[data-id]'), function (x) { return { id: x.getAttribute('data-id'), nama: x.value.trim() }; }).filter(function (m) { return m.nama; })
+        .concat($('kl-tambah').value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean));
+      if (!daftar.length) return pesan('kl-murid-msg', 'Daftar nama tidak boleh kosong.');
+      var b = $('kl-simpan-murid'); b.disabled = true;
+      R.api({ aksi: 'ubahMurid', kodeKelas: k.kodeKelas, pin: st.kelasku.pin, murid: daftar }).then(function (r) {
+        b.disabled = false;
+        if (!r.ok) return pesan('kl-murid-msg', r.pesan);
+        k.murid = r.murid; gambarMurid('✓ Daftar nama tersimpan (' + r.murid.length + ' murid).'); gambarRekap();
+      });
+    };
+  }
+
+  function gantiTautan() {
+    var k = st.kelasku.data;
+    if (!confirm('Ganti tautan kelas ' + k.nama + '? Tautan lama tidak bisa dipakai lagi. Nilai tetap aman.')) return;
+    $('kl-ganti').disabled = true;
+    R.api({ aksi: 'gantiKodeKelas', kodeKelas: k.kodeKelas, pin: st.kelasku.pin }).then(function (r) {
+      $('kl-ganti').disabled = false;
+      if (!r.ok) return pesan('kl-ganti-msg', r.pesan);
+      var lama = k.kodeKelas; k.kodeKelas = r.kodeKelas; k.kodeLama = lama;
+      ingatKelas(k); st.kelasku.baru = false; tampilKelas();
+      alert('Tautan baru sudah dibuat. Bagikan tautan baru ke grup WA kelas.');
+    });
+  }
+
+  /* ---------- semua kelas di sekolah ini (pemegang Kode Sekolah) ---------- */
+  function tabSekolah() {
+    $('isi-tab').innerHTML = '<div class="kartu"><h2>🏫 Kelas di ' + esc(st.guru.sekolah) + '</h2><div id="k-daftar"><p class="hint">Memuat…</p></div>' +
+      '<p class="hint">Guru lupa PIN? Pemegang Kode Sekolah dapat membuat PIN baru di sini. Paling banyak 24 kelas per sekolah.</p></div>' +
+      '<p><button class="btn ghost" id="b-ganti">Keluar / ganti kode sekolah</button></p>';
+    $('b-ganti').onclick = function () { R.simpan('siraja-guru', null); st.guru = null; st.bank = null; tampilAktivasi(); };
     R.api({ aksi: 'daftarKelas', kode: st.guru.kode }).then(function (r) {
       var el = $('k-daftar'); if (!el) return;
       if (!r.ok) { el.innerHTML = '<div class="msg err">' + esc(r.pesan) + '</div>'; return; }
-      el.innerHTML = r.kelas.length ? r.kelas.map(function (k) {
-        return '<p style="margin:6px 0">Kelas <b>' + esc(k.nama) + '</b> (' + R.ROMAWI[k.kelas] + ') · kode <b style="letter-spacing:.08em">' + esc(k.kodeKelas) + '</b> <button class="btn ghost" style="padding:6px 12px;font-size:15px" data-rekap="' + esc(k.kodeKelas) + '">📊 Lihat nilai</button></p>';
-      }).join('') : '<p class="hint">Belum ada kelas. Buat kode kelas di atas.</p>';
-      el.querySelectorAll('[data-rekap]').forEach(function (x) { x.onclick = function () { rekap(x.getAttribute('data-rekap')); }; });
-    });
-  }
-  function rekap(kodeKelas) {
-    $('rekap').innerHTML = '<div class="kartu"><p class="hint">Memuat nilai…</p></div>';
-    R.api({ aksi: 'rekap', kode: st.guru.kode, kodeKelas: kodeKelas }).then(function (r) {
-      if (!r.ok) { $('rekap').innerHTML = '<div class="kartu msg err">' + esc(r.pesan) + '</div>'; return; }
-      var judul = {}; st.bank.forEach(function (b) { judul[b.id] = 'M' + b.minggu + '-' + b.id.slice(-1); });
-      var bacaan = r.nilai.map(function (x) { return x.bacaan; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
-      var anak = {}; r.nilai.forEach(function (x) { (anak[x.absen] = anak[x.absen] || { panggilan: x.panggilan, nilai: {} }).nilai[x.bacaan] = x; anak[x.absen].panggilan = x.panggilan; });
-      var absen = Object.keys(anak).map(Number).sort(function (a, b) { return a - b; });
-      var h = '<div class="kartu"><h2>Nilai kelas ' + esc(r.kelas.nama) + '</h2>';
-      if (!absen.length) h += '<p class="hint">Belum ada siswa yang mengerjakan.</p>';
-      else {
-        h += '<div style="overflow:auto"><table><tr><th>Absen</th><th>Panggilan</th>' + bacaan.map(function (x) { return '<th title="' + esc(x) + '">' + esc(judul[x] || x) + '</th>'; }).join('') + '<th>Rata-rata</th></tr>' +
-          absen.map(function (a) {
-            var s = anak[a], tot = 0, n = 0;
-            return '<tr><td>' + a + '</td><td>' + esc(s.panggilan) + '</td>' + bacaan.map(function (x) { var v = s.nilai[x]; if (!v) return '<td>–</td>'; tot += v.benar / v.jumlah; n++; return '<td>' + v.benar + '/' + v.jumlah + '</td>'; }).join('') +
-              '<td><b>' + (n ? Math.round(tot / n * 100) : '–') + '</b></td></tr>';
-          }).join('') + '</table></div><p class="hint">Kolom M1-1 = minggu 1 bacaan 1. Rata-rata dalam skala 100. Nilai yang tampil adalah percobaan terakhir siswa.</p>';
-      }
-      $('rekap').innerHTML = h + '</div>';
-      $('rekap').scrollIntoView({ behavior: 'smooth' });
+      el.innerHTML = r.kelas.length ? '<div style="overflow:auto"><table><tr><th>Kelas</th><th>Nama kelas</th><th>Guru</th><th>Kode Kelas</th><th></th></tr>' + r.kelas.map(function (k) {
+        return '<tr><td>' + R.ROMAWI[k.kelas] + '</td><td>' + esc(k.nama) + '</td><td>' + esc(k.guru) + '</td><td><b style="letter-spacing:.08em">' + esc(k.kodeKelas) + '</b></td>' +
+          '<td><button class="btn ghost kecil" data-pin="' + esc(k.kodeKelas) + '" data-nama="' + esc(k.nama) + '">🔑 Atur ulang PIN</button></td></tr>';
+      }).join('') + '</table></div><p class="hint">' + r.kelas.length + ' dari 24 kelas.</p>' : '<p class="hint">Belum ada kelas. Guru membuat kelas di tab "Kelas saya".</p>';
+      el.querySelectorAll('[data-pin]').forEach(function (x) { x.onclick = function () {
+        var pin = prompt('PIN baru untuk kelas ' + x.getAttribute('data-nama') + ' (4 angka):', '');
+        if (pin == null) return;
+        if (!/^\d{4}$/.test(pin.trim())) { alert('PIN harus 4 angka.'); return; }
+        R.api({ aksi: 'aturUlangPin', kode: st.guru.kode, kodeKelas: x.getAttribute('data-pin'), pinBaru: pin.trim() }).then(function (h) {
+          alert(h.ok ? h.pesan + ' Sampaikan PIN baru kepada guru kelas.' : h.pesan);
+        });
+      }; });
     });
   }
 
