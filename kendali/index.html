@@ -211,7 +211,10 @@
   }
   function galat(e) { return { ok: false, pesan: e && e.name === 'AbortError' ? 'Server tidak menjawab (batas waktu). Coba lagi.' : 'Sambungan gagal. Periksa internet lalu coba lagi.' }; }
   function dnd(op, x) { return kirim(API.dnd, Object.assign({ aksi: 'kendali', pin: pin, op: op }, x || {})).catch(galat).then(cekPin); }
-  function rpp(op, x) { return kirim(API.rpp, Object.assign({ aksi: 'kendali', pin: pin, op: op }, x || {})).catch(galat).then(cekPin); }
+  // PIN RPP disimpan di spreadsheet lisensi; bila berbeda dengan Pusat, cukup beri tahu di tab RPP (tidak dikeluarkan).
+  function rpp(op, x) { return kirim(API.rpp, Object.assign({ aksi: 'kendali', pin: pin, op: op }, x || {})).catch(galat).then(function (r) {
+    if (r && (r.pinSalah || r.terkunci)) r.pesan = (r.terkunci ? r.pesan : 'PIN di spreadsheet "Database Lisensi RPP" (tab Kendali, sel B1) belum sama dengan PIN Kendali di Pusat.') + ' Samakan keduanya, lalu muat ulang.';
+    return r; }); }
   function sr(aksi, x) { return kirim(API.siraja, Object.assign({ aksi: aksi, pin: pinSr }, x || {})).catch(galat); }
   function cekPin(r) { if (r && (r.pinSalah || r.terkunci) && pin) { keluar(r.pesan); } return r; }
   function msg(id, r, ok) { var el = $(id); el.className = 'msg ' + (r.ok ? 'ok' : 'err'); el.textContent = r.ok ? (ok || r.pesan || 'Berhasil.') : (r.pesan || 'Gagal.'); }
