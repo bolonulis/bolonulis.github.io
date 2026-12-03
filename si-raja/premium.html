@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Si Raja untuk Guru · Bolo Nulis</title>
+<meta name="description" content="Si Raja Premium: 108 bacaan model TKA, mode siswa dengan kode kelas, nilai otomatis, dan rekap guru.">
+<link rel="icon" href="../karya.svg">
+<style>
+  :root{--biru:#12314f;--hijau:#0f766e;--stabilo:#fde047;--latar:#fffdf7;--garis:#e5e1d3;--abu:#5b6472;--merah:#b91c1c}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--latar);color:#1f2937;display:flex;flex-direction:column;font-size:18px;line-height:1.5}
+  button,input,select{font:inherit}
+  header{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--biru);color:#fff}
+  header img{width:38px;height:38px;border-radius:8px;background:#fff}
+  header h1{font-size:21px;margin:0;line-height:1.2}
+  header small{display:block;font-weight:400;opacity:.85;font-size:13px}
+  header .kanan{margin-left:auto;font-size:16px;font-weight:700;text-align:right}
+  main{flex:1;overflow:auto;padding:18px 4vw 10px}
+  .lebar{max-width:860px;margin:0 auto}
+  .kartu{background:#fff;border:2px solid var(--garis);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  h2{color:var(--biru);margin:0 0 6px;font-size:23px}
+  label{display:block;font-weight:700;margin:10px 0 4px}
+  input,select{width:100%;padding:11px 13px;border:2px solid var(--garis);border-radius:12px;font-size:19px;background:#fff}
+  .btn{display:inline-block;border:0;border-radius:14px;padding:12px 20px;font-weight:800;background:var(--hijau);color:#fff;cursor:pointer;font-size:18px;text-decoration:none}
+  .btn.ghost{background:#eef2f7;color:var(--biru)}.btn.wa{background:#16a34a}
+  .btn:disabled{opacity:.4}
+  .msg{margin-top:8px;font-weight:700}.msg.err{color:var(--merah)}.msg.ok{color:var(--hijau)}
+  .hint{color:var(--abu);font-size:15px}
+  .dua-kolom{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .qris{width:100%;max-width:260px;border-radius:12px;border:2px solid var(--garis);display:block;margin:6px auto}
+  .tab{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.tab button{border:2px solid var(--garis);background:#fff;border-radius:12px;padding:9px 14px;font-weight:800;color:var(--biru);cursor:pointer}
+  .tab button.on{border-color:var(--hijau);background:#ecfdf5}
+  .kelas{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+  .kelas button{padding:14px 4px;border-radius:14px;border:3px solid var(--garis);background:#fff;font-size:22px;font-weight:800;color:var(--biru);cursor:pointer}
+  .kelas button small{display:block;font-size:13px;color:var(--abu)}.kelas button.pilih{border-color:var(--hijau);background:#ecfdf5}
+  .minggu{display:grid;grid-template-columns:100px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}.minggu>span{font-weight:800;color:var(--hijau)}
+  .minggu button{text-align:left;padding:9px 12px;border-radius:12px;border:2px solid var(--garis);background:#fff;font-size:17px;cursor:pointer}
+  .minggu button b{display:block;color:var(--biru)}
+  table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}td,th{border:1px solid var(--garis);padding:5px 6px;text-align:center}th{background:#f8fafc}td:nth-child(2){text-align:left}
+  textarea{width:100%;padding:11px 13px;border:2px solid var(--garis);border-radius:12px;font:inherit;font-size:18px}
+  .btn.kecil{padding:6px 12px;font-size:15px;border-radius:10px}
+  .riwayat>div{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--garis);padding:6px 0}
+  .murid-ubah>div{display:grid;grid-template-columns:2.2em 1fr auto;gap:6px;align-items:center;margin-bottom:6px}.murid-ubah input{padding:7px 10px;font-size:17px}
+  .kodebesar{font-size:42px;font-weight:900;letter-spacing:.12em;color:var(--biru)}
+  /* tayang PID */
+  .label{display:inline-block;font-weight:800;font-size:clamp(15px,1.5vw,21px);padding:3px 14px;border-radius:999px;background:#e0f2fe;color:#075985;margin-bottom:10px}
+  .label.bahas{background:#fef9c3;color:#854d0e}
+  .bacaan{background:#fff;border:3px solid var(--garis);border-radius:20px;padding:20px 26px;font-size:clamp(26px,3.1vw,48px);line-height:1.45}
+  .bacaan.panjang{font-size:clamp(18px,1.9vw,30px);line-height:1.5}.bacaan p{margin:0 0 .5em}.bacaan p:last-child{margin:0}.bacaan.panjang p{text-indent:1.5em}
+  mark{background:var(--stabilo);padding:0 .08em;border-radius:4px;box-shadow:0 0 0 3px var(--stabilo);color:inherit}
+  .soal{background:#ecfdf5;border:3px solid #6ee7b7;border-radius:20px;padding:18px 24px;font-size:clamp(22px,2.4vw,38px);line-height:1.35}
+  .soal .no{display:block;font-size:.5em;font-weight:800;color:var(--hijau);letter-spacing:.04em}
+  .soal .tanya{font-weight:800;margin-bottom:.3em}
+  .soal ol{margin:.2em 0 0;padding-left:0;list-style:none}.soal li{margin:.15em 0}.soal li b{display:inline-block;width:1.6em;color:var(--biru)}
+  .soal li.benar{background:#fef9c3;border-radius:10px;font-weight:800}
+  .jawab{margin-top:12px;background:#fefce8;border:3px dashed #facc15;border-radius:16px;padding:12px 20px;font-size:clamp(18px,2vw,30px)}
+  .duaan{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+  .pesan{text-align:center;padding:5vh 2vw}.pesan .ikon{font-size:clamp(56px,7vw,100px)}.pesan h2{font-size:clamp(28px,3.4vw,52px)}.pesan p{font-size:clamp(18px,2vw,30px)}
+  footer{display:flex;gap:10px;align-items:center;padding:10px 20px;border-top:2px solid var(--garis);background:#fff}
+  footer button{border:0;border-radius:14px;padding:12px 20px;font-size:19px;font-weight:700;background:#eef2f7;color:var(--biru);white-space:nowrap;cursor:pointer}
+  footer .lanjut{margin-left:auto;background:var(--hijau);color:#fff;font-size:22px;padding:14px 30px}
+  footer .lanjut:disabled,footer .kembali:disabled{opacity:.35}
+  .hitung{font-weight:800;color:var(--biru)}
+  .tersembunyi{display:none!important}
+  main.tayang{overflow:hidden}
+  @media (max-width:760px){header small{display:none}header h1{font-size:17px}.dua-kolom,.duaan{grid-template-columns:1fr}.kelas{grid-template-columns:repeat(3,1fr)}
+    .minggu{grid-template-columns:1fr}.minggu>span{margin-top:6px}footer{gap:6px;padding:8px 10px}footer .tx{display:none}footer button{padding:11px 12px;font-size:16px}footer .lanjut{font-size:18px;padding:12px 16px}
+    main{padding:12px 12px 8px}.bacaan,.soal{padding:12px 14px;border-radius:14px}}
+</style>
+</head>
+<body>
+<header>
+  <a href="./" title="Si Raja Gratis"><img src="../karya.svg" alt="Bolo Nulis"></a>
+  <h1>👑 Si Raja · Guru <small>Simak · Rangkum · Jawab — Bolo Nulis</small></h1>
+  <div class="kanan" id="info"></div>
+</header>
+<main id="layar"></main>
+<footer id="bilah" class="tersembunyi">
+  <button type="button" id="b-pilih">🏠<span class="tx"> Pilih bacaan</span></button>
+  <button type="button" id="b-penuh">⛶<span class="tx"> Layar penuh</span></button>
+  <span class="hitung" id="hitung"></span>
+  <button type="button" class="kembali" id="b-kembali">◀<span class="tx"> Kembali</span></button>
+  <button type="button" class="lanjut" id="b-lanjut">Lanjut ▶</button>
+</footer>
+<script src="konfigurasi.js?v=2"></script>
+<script src="premium.js?v=2"></script>
+<script src="premium-app.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.SIRAJA, $ = function (id) { return document.getElementById(id); }, esc = R.esc;
+  var st = { guru: R.ambil('siraja-guru'), bank: null, kelasku: null, tab: 'tayang', kelas: Number(R.ambil('siraja-kelas')) || 0, bacaan: null, langkah: [], i: 0, kelasDaftar: null };
+
+  function layar(h, tayang) {
+    $('layar').innerHTML = '<div id="isi"' + (tayang ? '' : ' class="lebar"') + '>' + h + '</div>';
+    $('layar').scrollTop = 0;
+    $('layar').classList.toggle('tayang', !!tayang);
+    $('bilah').classList.toggle('tersembunyi', !tayang);
+    if (tayang) pas();
+  }
+  function pesan(id, t, ok) { var el = $(id); if (el) { el.textContent = t || ''; el.className = 'msg ' + (ok ? 'ok' : 'err'); } }
+
+  /* ---------- aktivasi dan dukungan ---------- */
+  function tampilAktivasi(galat) {
+    $('info').textContent = '';
+    var belum = !window.SIRAJA_API;
+    layar('<div class="kartu"><h2>👑 Si Raja untuk guru</h2><p style="margin:0">🎁 <b>Gratis:</b> semua fitur (tayang di kelas, mode siswa dengan nilai otomatis, rekap guru), bacaan <b>minggu 1–4</b>.<br>✨ <b>Premium:</b> fitur yang sama, bacaan <b>minggu 1–18</b>, dengan Kode Sekolah.</p></div>' +
+      formBuat(true) + formBuka('a2') +
+      '<div class="kartu"><h2>🔑 Punya Kode Sekolah (Premium)?</h2>' +
+      '<p class="hint" style="margin:0">Satu kode untuk <b>semua guru dan semua kelas</b> di sekolah Anda, selamanya.</p>' +
+      '<label for="a-kode">Kode sekolah</label><input id="a-kode" autocapitalize="characters" autocomplete="off" placeholder="SR-XXXX-XXXX">' +
+      '<button class="btn" id="a-masuk" style="margin-top:12px"' + (belum ? ' disabled' : '') + '>Buka Si Raja Premium</button>' +
+      '<div class="msg err" id="a-msg">' + esc(belum ? 'Si Raja Premium sedang disiapkan. Kode dapat dipakai segera setelah layanan dibuka.' : (galat || '')) + '</div></div>' +
+      '<div class="kartu" id="dukung"><h2>💚 Belum punya kode? Dukung Si Raja</h2>' +
+      '<p style="margin:0 0 8px">Dukungan <b>Rp60.000 sekali</b> untuk <b>satu sekolah</b>: semua guru, semua kelas, selamanya. Dukungan bersifat pribadi, <b>bukan dana BOS/sekolah</b>. Versi Gratis tetap gratis.</p>' +
+      '<div class="dua-kolom"><div><b>1. Pindai QRIS Bolo Nulis</b><img class="qris" src="../dukung/qris-bolonulis.jpg" alt="QRIS Bolo Nulis" loading="lazy">' +
+      '<p class="hint" style="text-align:center;margin:0">Isi nominal <b>Rp60.000</b>, lalu simpan tangkapan layar bukti.</p></div>' +
+      '<div><b>2. Kirim pesan ke Admin</b>' +
+      '<label for="d-nama">Nama Bapak/Ibu</label><input id="d-nama" maxlength="60">' +
+      '<label for="d-sekolah">Nama sekolah</label><input id="d-sekolah" maxlength="100">' +
+      '<label for="d-kab">Kabupaten/Kota</label><input id="d-kab" maxlength="60">' +
+      '<a class="btn wa" id="d-wa" target="_blank" rel="noopener" style="margin-top:12px;display:block;text-align:center">💬 Kirim lewat WhatsApp</a>' +
+      '<p class="hint">Lampirkan tangkapan layar bukti dukungan. Admin (0811-9693-9694) membalas dengan kode sekolah.</p></div></div></div>' +
+      '<p><a class="btn ghost" href="./">← Si Raja Gratis</a> <a class="btn ghost" href="siswa.html">📱 Mode siswa</a></p>');
+    var perbarui = function () { $('d-wa').href = R.waDukung($('d-nama').value.trim(), $('d-sekolah').value.trim(), $('d-kab').value.trim()); };
+    ['d-nama', 'd-sekolah', 'd-kab'].forEach(function (x) { $(x).oninput = perbarui; }); perbarui();
+    $('a-masuk').onclick = aktifkan;
+    pasangBuka('a2'); pasangBuat(true);
+    if (location.hash === '#dukung') setTimeout(function () { $('dukung').scrollIntoView(); }, 50);
+  }
+
+  function aktifkan() {
+    var kode = $('a-kode').value.trim();
+    if (!kode) return pesan('a-msg', 'Isi kode sekolah.');
+    var b = $('a-masuk'); b.disabled = true; b.textContent = 'Memeriksa…';
+    R.api({ aksi: 'cekKode', kode: kode }).then(function (r) {
+      b.disabled = false; b.textContent = 'Buka Si Raja Premium';
+      if (!r.ok) return pesan('a-msg', r.pesan);
+      st.guru = { kode: kode.toUpperCase().replace(/[^A-Z0-9]/g, ''), kunci: r.kunci, sekolah: r.sekolah.nama };
+      R.simpan('siraja-guru', st.guru);
+      siapBank();
+    });
+  }
+
+  function siapBank() {
+    layar('<p class="hint">Membuka bacaan Premium…</p>');
+    R.bukaBank(st.guru.kunci).then(function (bank) { st.bank = bank; tampilUtama(); })
+      .catch(function (e) { R.simpan('siraja-guru', null); st.guru = null; tampilAktivasi(e.message); });
+  }
+
+  /* ---------- halaman utama guru ---------- */
+  var TAB = [['tayang', '🖥️ Tayang di kelas'], ['kelasku', '👩‍🏫 Kelas saya'], ['sekolah', '🏫 Kelas di sekolah ini']];
+  function tampilUtama() {
+    st.bacaan = null;
+    $('info').innerHTML = esc(st.guru.sekolah);
+    var h = '<div class="tab">' + TAB.map(function (t) { return '<button data-tab="' + t[0] + '"' + (st.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div><div id="isi-tab"></div>';
+    layar(h);
+    $('layar').querySelectorAll('[data-tab]').forEach(function (x) { x.onclick = function () { st.tab = x.getAttribute('data-tab'); tampilUtama(); }; });
+    if (st.tab === 'kelasku') tabKelasku(); else if (st.tab === 'sekolah') tabSekolah(); else tabTayang();
+  }
+
+  function tabTayang() {
+    var h = '<div class="kartu"><h2>📝 Bacaan isian (dijawab di buku)</h2><p class="hint" style="margin:0 0 8px">Seperti Si Raja Gratis, kini <b>18 minggu</b>. Murid menulis jawaban di buku, pembahasan dengan tanda kuning di bacaan.</p>' +
+      '<a class="btn" href="./">🖥️ Buka tayangan bacaan isian</a></div>' +
+      '<h2>✅ Soal model TKA (pilihan ganda, benar/salah)</h2><h2 style="font-size:19px">1. Pilih kelas</h2><div class="kelas">';
+    for (var k = 1; k <= 6; k++) h += '<button data-kelas="' + k + '"' + (st.kelas === k ? ' class="pilih"' : '') + '>' + R.ROMAWI[k] + '<small>Fase ' + R.faseKelas(k) + '</small></button>';
+    h += '</div>';
+    if (st.kelas) {
+      var f = R.faseKelas(st.kelas), daftar = st.bank.filter(function (b) { return b.fase === f; });
+      h += '<h2 style="font-size:19px">2. Pilih bacaan (Fase ' + f + ', 18 minggu)</h2>';
+      for (var m = 1; m <= 18; m++) {
+        var isi = daftar.filter(function (b) { return b.minggu === m; });
+        h += '<div class="minggu"><span>Minggu ' + m + '</span>' + isi.map(function (b) { return '<button data-bacaan="' + b.id + '"><b>' + esc(b.judul) + '</b><span class="hint">' + b.soal.length + ' soal model TKA</span></button>'; }).join('') + '</div>';
+      }
+      h += '<p class="hint">Kendali: <b>Lanjut ▶</b> / panah kanan / spasi · <b>◀ Kembali</b> / panah kiri · <b>F</b> layar penuh.</p>';
+    }
+    $('isi-tab').innerHTML = h;
+    $('isi-tab').querySelectorAll('[data-kelas]').forEach(function (x) { x.onclick = function () { st.kelas = Number(x.getAttribute('data-kelas')); R.simpan('siraja-kelas', st.kelas); tabTayang(); }; });
+    $('isi-tab').querySelectorAll('[data-bacaan]').forEach(function (x) { x.onclick = function () { mulai(x.getAttribute('data-bacaan')); }; });
+  }
+
+  /* ---------- tayang PID ---------- */
+  function mulai(id) {
+    var b = st.bacaan = st.bank.filter(function (x) { return x.id === id; })[0], L = [];
+    if (b.fase === 'C') L.push({ jenis: 'baca' });
+    b.soal.forEach(function (s, i) { L.push({ jenis: 'soal', i: i }); });
+    L.push({ jenis: 'jeda' });
+    b.soal.forEach(function (s, i) { L.push({ jenis: 'bahas', i: i, jawab: false }); L.push({ jenis: 'bahas', i: i, jawab: true }); });
+    L.push({ jenis: 'selesai' });
+    st.langkah = L; st.i = 0; gambar();
+  }
+  function kotakBacaan(b, kutip) { return '<div class="bacaan' + (b.fase === 'C' ? ' panjang' : '') + '">' + R.teksBertanda(b, kutip) + '</div>'; }
+  function kotakSoal(s, i, n, buka) {
+    var h = '<div class="soal"><span class="no">SOAL ' + (i + 1) + (n ? ' DARI ' + n : '') + ' · ' + esc(R.namaTipe[s.tipe]).toUpperCase() + '</span><div class="tanya">' + esc(s.tanya) + '</div>';
+    if (s.tipe === 'BS') h += '<ol>' + s.pernyataan.map(function (p, k) { return '<li' + (buka ? ' class="benar"' : '') + '><b>' + (k + 1) + '.</b>' + esc(p.teks) + (buka ? ' → <u>' + (p.benar ? 'Benar' : 'Salah') + '</u>' : ' (B/S)') + '</li>'; }).join('') + '</ol>';
+    else h += '<ol>' + s.pilihan.map(function (p, k) { var benar = buka && (s.tipe === 'PG' ? s.kunci === k : s.kunci.indexOf(k) >= 0); return '<li' + (benar ? ' class="benar"' : '') + '><b>' + R.HURUF[k] + '.</b>' + esc(p) + '</li>'; }).join('') + '</ol>';
+    return h + '</div>';
+  }
+  function gambar() {
+    var b = st.bacaan, L = st.langkah[st.i], n = b.soal.length, h = '', label = 'Kelas ' + R.ROMAWI[st.kelas] + ' · Fase ' + b.fase;
+    if (L.jenis === 'baca') {
+      $('info').textContent = label + ' · Simak';
+      h = '<span class="label">📖 Simak dan catat</span>' + kotakBacaan(b) + '<div class="jawab">Guru membacakan bacaan. Murid <b>mencatat hal-hal penting</b>. Setelah ini, bacaan tidak tampil lagi.</div>';
+    } else if (L.jenis === 'soal') {
+      $('info').textContent = label + ' · Soal ' + (L.i + 1) + '/' + n;
+      var ks = kotakSoal(b.soal[L.i], L.i, n, false);
+      h = '<span class="label">✍️ Tulis nomor soal dan jawabanmu di buku</span>' + (b.fase === 'C' ? ks : '<div class="duaan">' + kotakBacaan(b) + ks + '</div>');
+    } else if (L.jenis === 'jeda') {
+      $('info').textContent = label;
+      h = '<div class="pesan"><div class="ikon">🔍</div><h2>Saatnya pembahasan</h2><p>Jawaban yang benar selalu ada di bacaan.</p></div>';
+    } else if (L.jenis === 'bahas') {
+      var s = b.soal[L.i];
+      $('info').textContent = label + ' · Pembahasan ' + (L.i + 1) + '/' + n;
+      h = '<span class="label bahas">🔍 Pembahasan soal ' + (L.i + 1) + '</span><div class="duaan">' + kotakBacaan(b, L.jawab ? R.kutipSoal(s) : null) + '<div>' + kotakSoal(s, L.i, 0, L.jawab) +
+        (L.jawab ? '<div class="jawab">Jawaban: <b>' + esc(R.kunciTeks(s)) + '</b><br><small>👉 Buktinya ada di bacaan, pada tulisan yang <mark>berwarna kuning</mark>.</small></div>' : '<div class="jawab">Cari dulu di bacaan, lalu tekan <b>Lihat jawaban ▶</b>.</div>') + '</div></div>';
+    } else {
+      $('info').textContent = label;
+      h = '<div class="pesan"><div class="ikon">👑</div><h2>Hebat, Si Raja!</h2><p>Hitung jawaban yang benar di buku masing-masing.</p></div>';
+    }
+    layar(h, true);
+    $('b-kembali').disabled = st.i === 0;
+    $('b-lanjut').textContent = L.jenis === 'selesai' ? 'Pilih bacaan lain' : (L.jenis === 'bahas' && !L.jawab ? 'Lihat jawaban ▶' : 'Lanjut ▶');
+    $('hitung').textContent = (st.i + 1) + '/' + st.langkah.length;
+  }
+  function pas() {
+    var m = $('layar'), isi = $('isi'), z = 1;
+    if (!isi) return;
+    isi.style.zoom = 1;
+    while (m.scrollHeight > m.clientHeight + 1 && z > 0.52) { z -= 0.04; isi.style.zoom = z; }
+    if (m.scrollHeight > m.clientHeight + 1) { isi.style.zoom = 1; m.classList.remove('tayang'); }
+  }
+  function lanjut() { if (!st.bacaan) return; if (st.i >= st.langkah.length - 1) return tampilUtama(); st.i++; gambar(); }
+  function kembali() { if (st.bacaan && st.i > 0) { st.i--; gambar(); } }
+  function penuh() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+  $('b-lanjut').onclick = lanjut; $('b-kembali').onclick = kembali; $('b-pilih').onclick = tampilUtama; $('b-penuh').onclick = penuh;
+  window.addEventListener('resize', function () { if (st.bacaan) pas(); });
+  document.addEventListener('keydown', function (e) {
+    if (!st.bacaan || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); lanjut(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); kembali(); }
+    else if (e.key === 'f' || e.key === 'F') penuh();
+  });
+
+  /* ---------- kelas saya: buat, buka dengan Kode Kelas + PIN, rekap ---------- */
+  var TAUTAN = 'https://bolonulis.github.io/si-raja/?k=';
+  function kelasTersimpan() { return R.ambil('siraja-kelasku') || []; }
+  function ingatKelas(k) {
+    var d = kelasTersimpan().filter(function (x) { return x.kodeKelas !== k.kodeKelas && x.kodeKelas !== k.kodeLama; });
+    d.unshift({ kodeKelas: k.kodeKelas, nama: k.nama, sekolah: k.sekolah }); R.simpan('siraja-kelasku', d.slice(0, 10));
+  }
+  function lupaKelas(kode) { R.simpan('siraja-kelasku', kelasTersimpan().filter(function (x) { return x.kodeKelas !== kode; })); }
+
+  function formBuka(id) {
+    var simpan = kelasTersimpan();
+    return '<div class="kartu"><h2>🔓 Buka kelas saya</h2><p class="hint" style="margin:0">Untuk melihat nilai, mengubah daftar nama, dan membagikan tautan. Bisa dari HP atau laptop mana pun.</p>' +
+      (simpan.length ? '<p style="margin:8px 0 0">' + simpan.map(function (k) { return '<button class="btn ghost kecil" data-isi="' + esc(k.kodeKelas) + '">Kelas ' + esc(k.nama) + ' · ' + esc(k.kodeKelas) + '</button>'; }).join(' ') + '</p>' : '') +
+      '<div class="dua-kolom"><div><label for="' + id + '-kode">Kode Kelas</label><input id="' + id + '-kode" autocapitalize="characters" autocomplete="off" maxlength="8" placeholder="Contoh: K7QM2P"></div>' +
+      '<div><label for="' + id + '-pin">PIN kelas (4 angka)</label><input id="' + id + '-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div></div>' +
+      '<button class="btn" id="' + id + '-buka" style="margin-top:12px">Buka kelas</button><div class="msg" id="' + id + '-msg"></div></div>';
+  }
+  function pasangBuka(id) {
+    $('layar').querySelectorAll('[data-isi]').forEach(function (x) { x.onclick = function () { $(id + '-kode').value = x.getAttribute('data-isi'); $(id + '-pin').focus(); }; });
+    $(id + '-pin').onkeydown = function (e) { if (e.key === 'Enter') $(id + '-buka').click(); };
+    $(id + '-buka').onclick = function () {
+      var kode = $(id + '-kode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), pin = $(id + '-pin').value.trim();
+      if (!kode) return pesan(id + '-msg', 'Isi Kode Kelas.');
+      if (!/^\d{4}$/.test(pin)) return pesan(id + '-msg', 'PIN 4 angka.');
+      var b = $(id + '-buka'); b.disabled = true; b.textContent = 'Membuka…';
+      R.api({ aksi: 'bukaKelas', kodeKelas: kode, pin: pin }).then(function (r) {
+        b.disabled = false; b.textContent = 'Buka kelas';
+        if (!r.ok) return pesan(id + '-msg', r.pesan);
+        st.kelasku = { pin: pin, data: r }; ingatKelas(r); tampilKelas();
+      });
+    };
+  }
+
+  /* Form "Buat kelas saya". Tanpa Kode Sekolah = kelas Gratis (isi nama sekolah, bacaan minggu 1–4). */
+  function formBuat(gratis) {
+    return '<div class="kartu"><h2>➕ Buat kelas saya' + (gratis ? ' <small class="hint">(gratis)</small>' : '') + '</h2><p class="hint" style="margin:0">Murid <b>tidak perlu akun</b>. Bapak/Ibu membagikan tautan ke grup WA, murid mengetuk namanya, lalu mengerjakan. Nilai masuk otomatis.</p>' +
+      '<div class="dua-kolom">' + (gratis ? '<div><label for="k-sekolah">Nama sekolah</label><input id="k-sekolah" maxlength="100" placeholder="Contoh: SD Negeri 1 Sukamaju"></div>' : '') +
+      '<div><label for="k-kelas">Kelas</label><select id="k-kelas">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<option value="' + k + '"' + (st.kelas === k ? ' selected' : '') + '>Kelas ' + R.ROMAWI[k] + '</option>'; }).join('') + '</select></div>' +
+      '<div><label for="k-nama">Nama kelas</label><input id="k-nama" maxlength="20" placeholder="Contoh: 3A"></div>' +
+      '<div><label for="k-guru">Nama guru</label><input id="k-guru" maxlength="60" placeholder="Contoh: Bu Sari"></div>' +
+      '<div><label for="k-pin">Buat PIN kelas (4 angka)</label><input id="k-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Contoh: 2580"></div></div>' +
+      '<label for="k-murid">Daftar nama murid (satu nama per baris)</label><textarea id="k-murid" rows="7" placeholder="Rani&#10;Bimo&#10;Dina"></textarea>' +
+      '<p class="hint" style="margin:4px 0 0">Cukup <b>nama panggilan</b> (tempel dari daftar hadir). Bila ada nama yang sama, tambahkan huruf, mis. "Rani A". Paling banyak 45 murid.</p>' +
+      '<button class="btn" id="k-buat" style="margin-top:12px">Buat kelas</button><div class="msg" id="k-msg"></div></div>';
+  }
+  var BATAS_GRATIS_HARI = 3;
+  function pasangBuat(gratis) {
+    $('k-buat').onclick = function () {
+      var murid = $('k-murid').value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var d = { aksi: 'buatKelas', kode: gratis ? '' : st.guru.kode, kelas: Number($('k-kelas').value), namaKelas: $('k-nama').value.trim(), guru: $('k-guru').value.trim(), pin: $('k-pin').value.trim(), murid: murid };
+      if (gratis) { d.sekolah = $('k-sekolah').value.trim(); if (!d.sekolah) return pesan('k-msg', 'Isi nama sekolah.'); }
+      if (!d.namaKelas) return pesan('k-msg', 'Isi nama kelas, mis. 3A.');
+      if (!d.guru) return pesan('k-msg', 'Isi nama guru.');
+      if (!/^\d{4}$/.test(d.pin)) return pesan('k-msg', 'PIN harus 4 angka.');
+      if (!murid.length) return pesan('k-msg', 'Tempel daftar nama murid, satu nama per baris.');
+      var hari = new Date().toISOString().slice(0, 10), jatah = R.ambil('siraja-buat') || {};
+      if (gratis && jatah.tgl === hari && jatah.n >= BATAS_GRATIS_HARI) return pesan('k-msg', 'Dari perangkat ini sudah dibuat ' + BATAS_GRATIS_HARI + ' kelas hari ini. Silakan lanjutkan besok, atau buka kelas yang sudah ada dengan Kode Kelas dan PIN.');
+      var b = $('k-buat'); b.disabled = true; b.textContent = 'Membuat…';
+      R.api(d).then(function (r) {
+        b.disabled = false; b.textContent = 'Buat kelas';
+        if (!r.ok) return pesan('k-msg', r.pesan);
+        if (gratis) R.simpan('siraja-buat', { tgl: hari, n: (jatah.tgl === hari ? jatah.n : 0) + 1 });
+        R.api({ aksi: 'bukaKelas', kodeKelas: r.kodeKelas, pin: d.pin }).then(function (k) {
+          if (!k.ok) { pesan('k-msg', 'Kelas dibuat. Kode Kelas: ' + r.kodeKelas, true); return; }
+          st.kelasku = { pin: d.pin, data: k, baru: true }; ingatKelas(k); tampilKelas();
+        });
+      });
+    };
+  }
+  function tabKelasku() {
+    $('isi-tab').innerHTML = formBuat(false) + formBuka('b');
+    pasangBuka('b'); pasangBuat(false);
+  }
+
+  function waktu(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  function infoBacaan() {
+    var P = window.SIRAJA_PREMIUM, m = {};
+    ((P && P.daftar) || []).forEach(function (b) { m[b.id] = b; });
+    return m;
+  }
+
+  /* Tampilan satu kelas (setelah Kode Kelas + PIN benar). */
+  function tampilKelas() {
+    var k = st.kelasku.data, tautan = TAUTAN + k.kodeKelas;
+    $('info').innerHTML = esc(k.sekolah);
+    var wa = 'https://wa.me/?text=' + encodeURIComponent('Latihan Si Raja kelas ' + k.nama + ' (' + k.sekolah + '), klik: ' + tautan + '\nKetuk namamu, lalu kerjakan bacaan dari Bapak/Ibu guru.');
+    var h = '<p><button class="btn ghost kecil" id="kl-kembali">← Kembali</button></p>' +
+      '<div class="kartu"><div class="hint">' + esc(k.sekolah) + ' · ' + esc(k.guru) + '</div><h2>Kelas ' + esc(k.nama) + ' <small class="hint">(Kelas ' + R.ROMAWI[k.kelas] + ', ' + k.murid.length + ' murid)</small></h2>' +
+      (st.kelasku.baru ? '<div class="msg ok">✓ Kelas dibuat. Catat Kode Kelas dan PIN agar bisa membuka kelas ini dari perangkat lain.</div>' : '') +
+      '<div class="hint">Kode Kelas</div><div class="kodebesar">' + esc(k.kodeKelas) + '</div>' +
+      '<div class="hint" style="word-break:break-all">' + esc(tautan) + '</div>' +
+      '<p style="margin:10px 0 0"><a class="btn wa" id="kl-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">📤 Bagikan tautan ke WA</a> <button class="btn ghost" id="kl-salin">📋 Salin tautan</button></p>' +
+      '<p class="hint" style="margin:8px 0 0">Murid membuka tautan → mengetuk namanya → mengerjakan. HP murid mengingat namanya.</p></div>' +
+      (k.premium ? '' : '<div class="kartu"><h2>🎁 Kelas Gratis</h2><p class="hint" style="margin:0 0 6px">Semua fitur aktif, bacaan <b>minggu 1–4</b>. Sekolah sudah punya <b>Kode Sekolah</b> Si Raja Premium? Masukkan di sini agar kelas ini terbuka sampai <b>minggu 18</b>. Nilai yang sudah ada tetap tersimpan.</p>' +
+        '<div class="dua-kolom"><div><input id="kl-kode-sekolah" autocapitalize="characters" autocomplete="off" placeholder="Kode Sekolah"></div><div><button class="btn" id="kl-hubung">✨ Buka sampai minggu 18</button></div></div><div class="msg" id="kl-hubung-msg"></div></div>') +
+      '<div class="kartu" id="kl-rekap"></div><div class="kartu" id="kl-riwayat"></div>' +
+      '<div class="kartu"><h2>✏️ Daftar nama murid</h2><div id="kl-murid"></div></div>' +
+      '<div class="kartu"><h2>🔄 Ganti tautan kelas</h2><p class="hint" style="margin:0 0 8px">Bila tautan tersebar ke orang lain atau ada yang iseng. Tautan lama tidak berlaku, <b>nilai tetap aman</b>. Bagikan tautan baru ke grup kelas.</p>' +
+      '<button class="btn ghost" id="kl-ganti">🔄 Ganti tautan kelas</button><div class="msg" id="kl-ganti-msg"></div></div>' +
+      '<p style="text-align:right"><button class="btn ghost kecil" id="kl-hapus">🗑 Hapus kelas ini</button></p>';
+    layar(h);
+    $('kl-kembali').onclick = function () { st.kelasku = null; if (st.guru) { st.tab = 'kelasku'; tampilUtama(); } else tampilAktivasi(); };
+    $('kl-salin').onclick = function () { salin(tautan, $('kl-salin')); };
+    $('kl-ganti').onclick = gantiTautan;
+    $('kl-hapus').onclick = function () {
+      var d = st.kelasku.data;
+      if (!confirm('Hapus kelas ' + d.nama + '? Tautan dan PIN tidak berlaku lagi, dan nilai kelas ini tidak dapat dibuka.')) return;
+      R.api({ aksi: 'hapusKelas', kodeKelas: d.kodeKelas, pin: st.kelasku.pin }).then(function (r) {
+        if (!r.ok) { alert(r.pesan); return; }
+        lupaKelas(d.kodeKelas); st.kelasku = null;
+        if (st.guru) { st.tab = 'kelasku'; tampilUtama(); } else tampilAktivasi();
+      });
+    };
+    if ($('kl-hubung')) $('kl-hubung').onclick = function () {
+      var kode = $('kl-kode-sekolah').value.trim();
+      if (!kode) return pesan('kl-hubung-msg', 'Isi Kode Sekolah.');
+      $('kl-hubung').disabled = true;
+      R.api({ aksi: 'hubungkanKelas', kodeKelas: st.kelasku.data.kodeKelas, pin: st.kelasku.pin, kode: kode }).then(function (r) {
+        $('kl-hubung').disabled = false;
+        if (!r.ok) return pesan('kl-hubung-msg', r.pesan);
+        st.guru = { kode: kode.toUpperCase().replace(/[^A-Z0-9]/g, ''), kunci: r.kunci, sekolah: r.sekolah }; R.simpan('siraja-guru', st.guru);
+        var d = st.kelasku.data; d.premium = true; d.sekolah = r.sekolah; ingatKelas(d); tampilKelas();
+      });
+    };
+    gambarRekap(); gambarRiwayat(20); gambarMurid();
+  }
+  function salin(t, tombol) {
+    var ok = function () { var a = tombol.textContent; tombol.textContent = '✓ Tersalin'; setTimeout(function () { tombol.textContent = a; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { prompt('Salin tautan ini:', t); });
+    else prompt('Salin tautan ini:', t);
+  }
+
+  function gambarRekap() {
+    var k = st.kelasku.data, B = infoBacaan(), terakhir = {}, kolom = [];
+    k.nilai.forEach(function (n) {
+      var key = n.idMurid + '|' + n.bacaan;
+      if (!terakhir[key] || terakhir[key].waktu < n.waktu) terakhir[key] = n;
+      if (kolom.indexOf(n.bacaan) < 0) kolom.push(n.bacaan);
+    });
+    kolom.sort();
+    var baris = k.murid.map(function (m) { return { id: m.id, nama: m.nama }; }), ada = {};
+    baris.forEach(function (m) { ada[m.id] = 1; });
+    k.nilai.forEach(function (n) { if (!ada[n.idMurid]) { ada[n.idMurid] = 1; baris.push({ id: n.idMurid, nama: n.nama, lama: true }); } });
+    var h = '<h2>📊 Nilai siswa</h2>';
+    if (!kolom.length) h += '<p class="hint">Belum ada siswa yang mengerjakan. Bagikan tautan kelas ke grup WA.</p>';
+    else {
+      h += '<div style="overflow:auto"><table><tr><th>No</th><th>Nama</th>' + kolom.map(function (x) { var b = B[x]; return '<th title="' + esc(b ? b.judul : x) + '">' + (b ? 'M' + b.minggu + '-' + x.slice(-1) : esc(x)) + '</th>'; }).join('') + '<th>Rata-rata</th></tr>' +
+        baris.map(function (m, i) {
+          var tot = 0, n = 0;
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(m.nama) + (m.lama ? ' <small class="hint">(dihapus dari daftar)</small>' : '') + '</td>' + kolom.map(function (x) {
+            var v = terakhir[m.id + '|' + x]; if (!v) return '<td>–</td>';
+            tot += v.benar / v.jumlah; n++; return '<td title="' + esc(waktu(v.waktu)) + '">' + v.benar + '/' + v.jumlah + '</td>';
+          }).join('') + '<td><b>' + (n ? Math.round(tot / n * 100) : '–') + '</b></td></tr>';
+        }).join('') + '</table></div><p class="hint">M3-1 = minggu 3 bacaan 1. Nilai = percobaan terakhir; arahkan kursor ke nilai untuk melihat waktunya. Rata-rata skala 100.</p>';
+    }
+    h += '<button class="btn ghost kecil" id="kl-muat">🔃 Muat ulang nilai</button>';
+    $('kl-rekap').innerHTML = h;
+    $('kl-muat').onclick = muatUlang;
+  }
+  function muatUlang() {
+    var k = st.kelasku.data;
+    R.api({ aksi: 'bukaKelas', kodeKelas: k.kodeKelas, pin: st.kelasku.pin }).then(function (r) {
+      if (!r.ok) { alert(r.pesan); return; }
+      st.kelasku.data = r; st.kelasku.baru = false; gambarRekap(); gambarRiwayat(20); gambarMurid();
+    });
+  }
+
+  function gambarRiwayat(batas) {
+    var k = st.kelasku.data, B = infoBacaan(), d = k.nilai.slice().sort(function (a, b) { return a.waktu < b.waktu ? 1 : -1; });
+    var h = '<h2>🕘 Riwayat pengerjaan</h2><p class="hint" style="margin:0 0 6px">Hapus hasil yang salah atau iseng. Yang dihapus tidak dihitung lagi.</p>';
+    if (!d.length) h += '<p class="hint">Belum ada.</p>';
+    else h += '<div class="riwayat">' + d.slice(0, batas).map(function (n) {
+      var b = B[n.bacaan];
+      return '<div><span><b>' + esc(n.nama) + '</b> · ' + esc(b ? 'M' + b.minggu + ' ' + b.judul : n.bacaan) + ' · <b>' + n.benar + '/' + n.jumlah + '</b><br><small class="hint">' + esc(waktu(n.waktu)) + '</small></span>' +
+        '<button class="btn ghost kecil" data-hapus="' + esc(n.id) + '">🗑 Hapus</button></div>';
+    }).join('') + '</div>' + (d.length > batas ? '<button class="btn ghost kecil" id="kl-semua">Tampilkan semua (' + d.length + ')</button>' : '');
+    $('kl-riwayat').innerHTML = h;
+    if ($('kl-semua')) $('kl-semua').onclick = function () { gambarRiwayat(10000); };
+    $('kl-riwayat').querySelectorAll('[data-hapus]').forEach(function (x) { x.onclick = function () {
+      if (!confirm('Hapus hasil ini? Hasil yang dihapus tidak dihitung di nilai.')) return;
+      x.disabled = true;
+      R.api({ aksi: 'hapusNilai', kodeKelas: k.kodeKelas, pin: st.kelasku.pin, id: x.getAttribute('data-hapus') }).then(function (r) {
+        if (!r.ok) { x.disabled = false; alert(r.pesan); return; }
+        k.nilai = k.nilai.filter(function (n) { return n.id !== x.getAttribute('data-hapus'); });
+        gambarRekap(); gambarRiwayat(batas);
+      });
+    }; });
+  }
+
+  function gambarMurid(pesanOk) {
+    var k = st.kelasku.data;
+    $('kl-murid').innerHTML = '<p class="hint" style="margin:0 0 6px">Ubah ejaan nama, hapus (✖), atau tambah nama baru. Nilai murid yang namanya diubah tetap tersambung.</p>' +
+      '<div class="murid-ubah">' + k.murid.map(function (m, i) { return '<div><span>' + (i + 1) + '.</span><input data-id="' + esc(m.id) + '" value="' + esc(m.nama) + '" maxlength="40"><button type="button" class="btn ghost kecil" data-buang title="Hapus nama">✖</button></div>'; }).join('') + '</div>' +
+      '<label for="kl-tambah">Tambah nama baru (satu per baris)</label><textarea id="kl-tambah" rows="3"></textarea>' +
+      '<button class="btn" id="kl-simpan-murid" style="margin-top:10px">Simpan daftar nama</button><div class="msg ok" id="kl-murid-msg">' + esc(pesanOk || '') + '</div>';
+    $('kl-murid').querySelectorAll('[data-buang]').forEach(function (x) { x.onclick = function () { x.parentNode.remove(); }; });
+    $('kl-simpan-murid').onclick = function () {
+      var daftar = [].map.call($('kl-murid').querySelectorAll('input[data-id]'), function (x) { return { id: x.getAttribute('data-id'), nama: x.value.trim() }; }).filter(function (m) { return m.nama; })
+        .concat($('kl-tambah').value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean));
+      if (!daftar.length) return pesan('kl-murid-msg', 'Daftar nama tidak boleh kosong.');
+      var b = $('kl-simpan-murid'); b.disabled = true;
+      R.api({ aksi: 'ubahMurid', kodeKelas: k.kodeKelas, pin: st.kelasku.pin, murid: daftar }).then(function (r) {
+        b.disabled = false;
+        if (!r.ok) return pesan('kl-murid-msg', r.pesan);
+        k.murid = r.murid; gambarMurid('✓ Daftar nama tersimpan (' + r.murid.length + ' murid).'); gambarRekap();
+      });
+    };
+  }
+
+  function gantiTautan() {
+    var k = st.kelasku.data;
+    if (!confirm('Ganti tautan kelas ' + k.nama + '? Tautan lama tidak bisa dipakai lagi. Nilai tetap aman.')) return;
+    $('kl-ganti').disabled = true;
+    R.api({ aksi: 'gantiKodeKelas', kodeKelas: k.kodeKelas, pin: st.kelasku.pin }).then(function (r) {
+      $('kl-ganti').disabled = false;
+      if (!r.ok) return pesan('kl-ganti-msg', r.pesan);
+      var lama = k.kodeKelas; k.kodeKelas = r.kodeKelas; k.kodeLama = lama;
+      ingatKelas(k); st.kelasku.baru = false; tampilKelas();
+      alert('Tautan baru sudah dibuat. Bagikan tautan baru ke grup WA kelas.');
+    });
+  }
+
+  /* ---------- semua kelas di sekolah ini (pemegang Kode Sekolah) ---------- */
+  function tabSekolah() {
+    $('isi-tab').innerHTML = '<div class="kartu"><h2>🏫 Kelas di ' + esc(st.guru.sekolah) + '</h2><div id="k-daftar"><p class="hint">Memuat…</p></div>' +
+      '<p class="hint">Guru lupa PIN? Pemegang Kode Sekolah dapat membuat PIN baru di sini. Paling banyak 24 kelas per sekolah.</p></div>' +
+      '<p><button class="btn ghost" id="b-ganti">Keluar / ganti kode sekolah</button></p>';
+    $('b-ganti').onclick = function () { R.simpan('siraja-guru', null); st.guru = null; st.bank = null; tampilAktivasi(); };
+    R.api({ aksi: 'daftarKelas', kode: st.guru.kode }).then(function (r) {
+      var el = $('k-daftar'); if (!el) return;
+      if (!r.ok) { el.innerHTML = '<div class="msg err">' + esc(r.pesan) + '</div>'; return; }
+      el.innerHTML = r.kelas.length ? '<div style="overflow:auto"><table><tr><th>Kelas</th><th>Nama kelas</th><th>Guru</th><th>Kode Kelas</th><th></th></tr>' + r.kelas.map(function (k) {
+        return '<tr><td>' + R.ROMAWI[k.kelas] + '</td><td>' + esc(k.nama) + '</td><td>' + esc(k.guru) + '</td><td><b style="letter-spacing:.08em">' + esc(k.kodeKelas) + '</b></td>' +
+          '<td><button class="btn ghost kecil" data-pin="' + esc(k.kodeKelas) + '" data-nama="' + esc(k.nama) + '">🔑 Atur ulang PIN</button></td></tr>';
+      }).join('') + '</table></div><p class="hint">' + r.kelas.length + ' dari 24 kelas.</p>' : '<p class="hint">Belum ada kelas. Guru membuat kelas di tab "Kelas saya".</p>';
+      el.querySelectorAll('[data-pin]').forEach(function (x) { x.onclick = function () {
+        var pin = prompt('PIN baru untuk kelas ' + x.getAttribute('data-nama') + ' (4 angka):', '');
+        if (pin == null) return;
+        if (!/^\d{4}$/.test(pin.trim())) { alert('PIN harus 4 angka.'); return; }
+        R.api({ aksi: 'aturUlangPin', kode: st.guru.kode, kodeKelas: x.getAttribute('data-pin'), pinBaru: pin.trim() }).then(function (h) {
+          alert(h.ok ? h.pesan + ' Sampaikan PIN baru kepada guru kelas.' : h.pesan);
+        });
+      }; });
+    });
+  }
+
+  if (st.guru && st.guru.kunci) siapBank(); else tampilAktivasi();
+  window.SIRAJA_GURU = { st: st, mulai: mulai, lanjut: lanjut };
+})();
+</script>
+</body>
+</html>
