@@ -62,8 +62,9 @@
   <div class="kanan" id="info"></div>
 </header>
 <main id="layar"></main>
-<script src="konfigurasi.js?v=1"></script>
-<script src="premium.js?v=1"></script>
+<script src="konfigurasi.js?v=2"></script>
+<script src="premium.js?v=2"></script>
+<script src="gratis-tka.js?v=1"></script>
 <script src="premium-app.js?v=1"></script>
 <script>
 (function () {
@@ -112,7 +113,7 @@
       '<p class="hint">Namamu tidak ada? Beri tahu guru.</p></div>');
     $('layar').querySelectorAll('[data-murid]').forEach(function (x) { x.onclick = function () {
       var m = k.murid.filter(function (y) { return y.id === x.getAttribute('data-murid'); })[0];
-      st.siswa = { kodeKelas: k.kodeKelas, kelas: k.kelas, nama: k.nama, sekolah: k.sekolah, guru: k.guru, kunci: k.kunci, idMurid: m.id, panggilan: m.nama };
+      st.siswa = { kodeKelas: k.kodeKelas, kelas: k.kelas, nama: k.nama, sekolah: k.sekolah, guru: k.guru, kunci: k.kunci || '', idMurid: m.id, panggilan: m.nama };
       R.simpan('siraja-siswa', st.siswa);
       siapBank();
     }; });
@@ -138,9 +139,18 @@
     });
   }
 
+  /* Kelas Premium: bank 18 minggu (terkunci, dibuka dengan kunci dari server). Kelas Gratis: minggu 1–4 terbuka;
+     sekali per pembukaan dicek apakah kelasnya sudah dihubungkan ke Kode Sekolah. */
   function siapBank() {
     info();
     tunggu('Membuka bacaan…');
+    if (!st.siswa.kunci) {
+      st.bank = window.SIRAJA_GRATIS_TKA || []; tampilDaftar(); kirimTertunda();
+      R.api({ aksi: 'kelasPublik', kodeKelas: st.siswa.kodeKelas }).then(function (r) {
+        if (r.ok && r.kunci) { st.siswa.kunci = r.kunci; st.siswa.sekolah = r.sekolah; R.simpan('siraja-siswa', st.siswa); if (!st.bacaan) siapBank(); }
+      });
+      return;
+    }
     R.bukaBank(st.siswa.kunci).then(function (bank) { st.bank = bank; tampilDaftar(); kirimTertunda(); })
       .catch(function (e) { R.simpan('siraja-siswa', null); st.siswa = null; tampilMasuk(e.message); });
   }
@@ -148,6 +158,7 @@
   function kunciHasil(id) { return st.siswa.kodeKelas + ':' + st.siswa.idMurid + ':' + id; }
 
   function tampilDaftar() {
+    st.bacaan = null;
     var f = R.faseKelas(st.siswa.kelas), daftar = st.bank.filter(function (b) { return b.fase === f; });
     var h = '<div class="kartu"><b>Halo, ' + esc(st.siswa.panggilan) + '!</b> 👋 Pilih bacaan dari guru. <span class="hint">(' + esc(st.siswa.sekolah) + ')</span>' +
       '<div id="tunda"></div></div>';
@@ -160,6 +171,7 @@
           '<small>' + (hs ? '✓ Benar ' + hs.benar + ' dari ' + hs.jumlah : b.soal.length + ' soal') + '</small></button>';
       }).join('') + '</div></div>';
     }
+    if (!st.siswa.kunci) h += '<p class="hint">Bacaan minggu 5–18 tersedia di Si Raja Premium.</p>';
     h += '<p style="margin-top:18px"><button class="btn ghost" id="b-keluar">Bukan ' + esc(st.siswa.panggilan) + '? Ganti nama</button></p>';
     layar(h);
     tampilTunda();

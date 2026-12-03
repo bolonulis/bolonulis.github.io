@@ -41,6 +41,7 @@
       <label for="f-kab">Kabupaten/Kota</label><input id="f-kab" maxlength="60">
       <label for="f-guru">Nama guru pengirim</label><input id="f-guru" maxlength="60">
       <label for="f-wa">Nomor WhatsApp guru</label><input id="f-wa" maxlength="20" inputmode="tel">
+      <label for="f-khusus">Kode khusus (opsional, 6–12 huruf/angka)</label><input id="f-khusus" maxlength="12" autocomplete="off" placeholder="Kosongkan agar kode dibuat otomatis">
       <button class="btn" id="b-buat">Buat kode</button><div class="msg" id="buat-msg"></div>
       <div id="hasil" class="tersembunyi"><p>Kode: <span class="kode" id="h-kode"></span></p>
         <label for="h-balas">Kalimat balasan (siap disalin ke WhatsApp)</label><textarea id="h-balas" readonly></textarea>
@@ -50,7 +51,7 @@
       <div id="daftar"></div></div>
   </div>
 </main>
-<script src="konfigurasi.js?v=1"></script>
+<script src="konfigurasi.js?v=2"></script>
 <script src="premium-app.js?v=1"></script>
 <script>
 (function () {
@@ -93,12 +94,12 @@
   };
   $('b-buat').onclick = function () {
     var b = $('b-buat'); b.disabled = true;
-    R.api({ aksi: 'adminBuatKode', pin: pin, sekolah: $('f-sekolah').value, kab: $('f-kab').value, guru: $('f-guru').value, wa: $('f-wa').value }).then(function (r) {
+    R.api({ aksi: 'adminBuatKode', pin: pin, sekolah: $('f-sekolah').value, kab: $('f-kab').value, guru: $('f-guru').value, wa: $('f-wa').value, kodeKhusus: $('f-khusus').value }).then(function (r) {
       b.disabled = false;
       if (!r.ok) return pesan('buat-msg', r.pesan);
       pesan('buat-msg', 'Kode dibuat.', true);
       $('hasil').classList.remove('tersembunyi'); $('h-kode').textContent = r.tampil; $('h-balas').value = r.balasan;
-      ['f-sekolah', 'f-kab', 'f-guru', 'f-wa'].forEach(function (x) { $(x).value = ''; });
+      ['f-sekolah', 'f-kab', 'f-guru', 'f-wa', 'f-khusus'].forEach(function (x) { $(x).value = ''; });
       muatDaftar();
     });
   };

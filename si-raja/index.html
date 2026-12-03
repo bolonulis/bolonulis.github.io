@@ -78,6 +78,7 @@
   .bawah{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
   .bawah button{font:inherit;font-size:16px;font-weight:800;border-radius:12px;padding:10px 16px;cursor:pointer;border:2px solid var(--biru);background:#fff;color:var(--biru)}
   .bawah button.intip{border-color:#7c3aed;color:#fff;background:linear-gradient(90deg,#7c3aed,#2563eb)}
+  .bawah a.intip{font-size:16px;font-weight:800;border-radius:12px;padding:10px 16px;border:2px solid var(--hijau);background:var(--hijau);color:#fff}
   dialog.jendela{max-width:560px;width:calc(100% - 28px);border:0;border-radius:18px;padding:22px 22px 18px;font-size:17px;line-height:1.5;color:#16202a}
   dialog.jendela::backdrop{background:rgba(18,49,79,.55)}
   dialog.jendela h2{margin:0 0 8px;color:var(--biru);font-size:22px}
@@ -129,23 +130,27 @@
 </footer>
 <dialog class="jendela" id="dlg-cara"><button type="button" class="tutup" data-tutup aria-label="Tutup">✖</button><h2>📖 Cara memakai Si Raja</h2><div id="isi-cara"></div><small>Bisa dipakai di PID/proyektor kelas, laptop guru, atau HP di rumah (putar HP mendatar).</small></dialog>
 <dialog class="jendela" id="dlg-premium"><button type="button" class="tutup" data-tutup aria-label="Tutup">✖</button>
-  <h2>✨ Si Raja Premium</h2>
-  <p>Satu langkah lebih jauh: murid berlatih sendiri, nilai keluar otomatis, guru tinggal melihat rekap.</p>
+  <h2>✨ Gratis dan Premium</h2>
+  <p><b>Semua fitur sama.</b> Bedanya hanya jumlah bacaan.</p>
   <ul>
-    <li>📚 <b>108 bacaan, 18 minggu</b>: cukup untuk satu semester penuh, kelas I–VI</li>
-    <li>📱 <b>Mode siswa di HP</b>: masuk dengan <b>kode kelas</b>, tanpa membuat akun</li>
-    <li>✅ <b>Soal model TKA</b> (pilihan ganda, pilihan ganda kompleks, benar/salah), sekaligus latihan menuju TKA</li>
-    <li>⚡ <b>Nilai otomatis</b>: guru tidak perlu mengoreksi satu per satu</li>
-    <li>📊 <b>Rekap untuk guru</b>: siapa sudah berlatih, siapa perlu didampingi</li>
-    <li>🖥️ Semua bacaan Premium tetap bisa ditayangkan di kelas</li>
+    <li>🎁 <b>Gratis:</b> bacaan <b>minggu 1–4</b>, semua fitur</li>
+    <li>✨ <b>Premium:</b> bacaan <b>minggu 1–18</b> (satu semester penuh, kelas I–VI)</li>
   </ul>
-  <div class="harga">Dukungan <b>Rp60.000 sekali</b> untuk <b>satu sekolah</b>: semua guru, semua kelas, <b>selamanya</b>.</div>
+  <p style="margin:6px 0 2px"><b>Fitur untuk semua:</b></p>
+  <ul>
+    <li>🖥️ Tayang di kelas (PID/proyektor), jawaban ditandai kuning di bacaan</li>
+    <li>📱 <b>Mode siswa di HP</b>: guru membagikan tautan kelas, murid mengetuk namanya, tanpa akun</li>
+    <li>✅ <b>Soal model TKA</b> (pilihan ganda, pilihan ganda kompleks, benar/salah) dengan <b>nilai otomatis</b></li>
+    <li>📊 <b>Rekap untuk guru</b>: siapa sudah berlatih, siapa perlu didampingi</li>
+  </ul>
+  <p><a class="wa" href="premium.html" style="background:#0f766e">👩‍🏫 Buat kelas saya (gratis)</a></p>
+  <div class="harga">Premium: dukungan <b>Rp60.000 sekali</b> untuk <b>satu sekolah</b>: semua guru, semua kelas, <b>selamanya</b>.</div>
   <div id="premium-segera"><b>Segera hadir.</b> Ingin dikabari lebih dulu?<br>
   <a class="wa" id="wa-premium" target="_blank" rel="noopener">💬 Kabari saya lewat WhatsApp</a></div>
-  <div id="premium-buka" hidden><a class="wa" href="premium.html#dukung">💚 Dukung sekarang (QRIS)</a> <a class="wa" href="premium.html" style="background:#12314f">🔑 Saya sudah punya kode</a> <a class="wa" href="siswa.html" style="background:#0f766e">📱 Masuk sebagai siswa</a></div>
+  <div id="premium-buka" hidden><a class="wa" href="premium.html#dukung">💚 Dukung sekarang (QRIS)</a> <a class="wa" href="premium.html" style="background:#12314f">🔑 Saya sudah punya Kode Sekolah</a> <a class="wa" href="siswa.html" style="background:#0f766e">📱 Masuk sebagai siswa</a></div>
   <small>Versi Gratis tetap gratis selamanya. Dukungan bersifat pribadi, bukan dana BOS/sekolah.</small>
 </dialog>
-<script src="konfigurasi.js?v=1"></script>
+<script src="konfigurasi.js?v=2"></script>
 <script src="bacaan.js?v=3"></script>
 <script>
 (function () {
@@ -216,7 +221,7 @@
       h += '<p class="catatan">Kendali: <b>Lanjut ▶</b> / tombol panah kanan / spasi, <b>◀ Kembali</b> / panah kiri, <b>F</b> = layar penuh.</p>';
     }
     if (PREMIUM) h += '<div class="bawah"><span class="gratis">✨ Si Raja Premium · ' + esc(PREMIUM) + ' · 18 minggu</span><a class="intip" href="premium.html" style="text-decoration:none">👩‍🏫 Kelas &amp; nilai siswa</a>' + (st.kelas ? '<button type="button" data-buka="cara">📖 Cara memakai</button>' : '') + '</div>';
-    else h += '<div class="bawah"><span class="gratis">🎁 Gratis 4 minggu · tanpa daftar, tanpa akun</span>' + (st.kelas ? '<button type="button" data-buka="cara">📖 Cara memakai</button>' : '') + '<button type="button" class="intip" data-buka="premium">✨ Intip keuntungan Si Raja Premium</button></div>';
+    else h += '<div class="bawah"><span class="gratis">🎁 Gratis 4 minggu · tanpa daftar, tanpa akun</span>' + (st.kelas ? '<button type="button" data-buka="cara">📖 Cara memakai</button>' : '') + '<a class="intip" href="premium.html" style="text-decoration:none">👩‍🏫 Kelas &amp; nilai siswa</a><button type="button" class="intip" data-buka="premium">✨ Gratis dan Premium</button></div>';
     $('layar').innerHTML = '<div id="isi">' + h + '</div>';
     $('layar').classList.add('tayang');
     pas();

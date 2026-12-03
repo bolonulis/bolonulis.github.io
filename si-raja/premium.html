@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Si Raja Premium · Bolo Nulis</title>
+<title>Si Raja untuk Guru · Bolo Nulis</title>
 <meta name="description" content="Si Raja Premium: 108 bacaan model TKA, mode siswa dengan kode kelas, nilai otomatis, dan rekap guru.">
 <link rel="icon" href="../karya.svg">
 <style>
@@ -73,7 +73,7 @@
 <body>
 <header>
   <a href="./" title="Si Raja Gratis"><img src="../karya.svg" alt="Bolo Nulis"></a>
-  <h1>✨ Si Raja Premium <small>Simak · Rangkum · Jawab — Bolo Nulis</small></h1>
+  <h1>👑 Si Raja · Guru <small>Simak · Rangkum · Jawab — Bolo Nulis</small></h1>
   <div class="kanan" id="info"></div>
 </header>
 <main id="layar"></main>
@@ -84,8 +84,8 @@
   <button type="button" class="kembali" id="b-kembali">◀<span class="tx"> Kembali</span></button>
   <button type="button" class="lanjut" id="b-lanjut">Lanjut ▶</button>
 </footer>
-<script src="konfigurasi.js?v=1"></script>
-<script src="premium.js?v=1"></script>
+<script src="konfigurasi.js?v=2"></script>
+<script src="premium.js?v=2"></script>
 <script src="premium-app.js?v=1"></script>
 <script>
 (function () {
@@ -106,7 +106,9 @@
   function tampilAktivasi(galat) {
     $('info').textContent = '';
     var belum = !window.SIRAJA_API;
-    layar('<div class="kartu"><h2>🔑 Masukkan kode sekolah</h2>' +
+    layar('<div class="kartu"><h2>👑 Si Raja untuk guru</h2><p style="margin:0">🎁 <b>Gratis:</b> semua fitur (tayang di kelas, mode siswa dengan nilai otomatis, rekap guru), bacaan <b>minggu 1–4</b>.<br>✨ <b>Premium:</b> fitur yang sama, bacaan <b>minggu 1–18</b>, dengan Kode Sekolah.</p></div>' +
+      formBuat(true) + formBuka('a2') +
+      '<div class="kartu"><h2>🔑 Punya Kode Sekolah (Premium)?</h2>' +
       '<p class="hint" style="margin:0">Satu kode untuk <b>semua guru dan semua kelas</b> di sekolah Anda, selamanya.</p>' +
       '<label for="a-kode">Kode sekolah</label><input id="a-kode" autocapitalize="characters" autocomplete="off" placeholder="SR-XXXX-XXXX">' +
       '<button class="btn" id="a-masuk" style="margin-top:12px"' + (belum ? ' disabled' : '') + '>Buka Si Raja Premium</button>' +
@@ -121,12 +123,11 @@
       '<label for="d-kab">Kabupaten/Kota</label><input id="d-kab" maxlength="60">' +
       '<a class="btn wa" id="d-wa" target="_blank" rel="noopener" style="margin-top:12px;display:block;text-align:center">💬 Kirim lewat WhatsApp</a>' +
       '<p class="hint">Lampirkan tangkapan layar bukti dukungan. Admin (0811-9693-9694) membalas dengan kode sekolah.</p></div></div></div>' +
-      formBuka('a2') +
       '<p><a class="btn ghost" href="./">← Si Raja Gratis</a> <a class="btn ghost" href="siswa.html">📱 Mode siswa</a></p>');
     var perbarui = function () { $('d-wa').href = R.waDukung($('d-nama').value.trim(), $('d-sekolah').value.trim(), $('d-kab').value.trim()); };
     ['d-nama', 'd-sekolah', 'd-kab'].forEach(function (x) { $(x).oninput = perbarui; }); perbarui();
     $('a-masuk').onclick = aktifkan;
-    pasangBuka('a2');
+    pasangBuka('a2'); pasangBuat(true);
     if (location.hash === '#dukung') setTimeout(function () { $('dukung').scrollIntoView(); }, 50);
   }
 
@@ -275,34 +276,45 @@
     };
   }
 
-  function tabKelasku() {
-    var h = '<div class="kartu"><h2>➕ Buat kelas saya</h2><p class="hint" style="margin:0">Murid <b>tidak perlu akun</b>. Bapak/Ibu membagikan tautan ke grup WA, murid mengetuk namanya, lalu mengerjakan.</p>' +
-      '<div class="dua-kolom"><div><label for="k-kelas">Kelas</label><select id="k-kelas">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<option value="' + k + '"' + (st.kelas === k ? ' selected' : '') + '>Kelas ' + R.ROMAWI[k] + '</option>'; }).join('') + '</select></div>' +
+  /* Form "Buat kelas saya". Tanpa Kode Sekolah = kelas Gratis (isi nama sekolah, bacaan minggu 1–4). */
+  function formBuat(gratis) {
+    return '<div class="kartu"><h2>➕ Buat kelas saya' + (gratis ? ' <small class="hint">(gratis)</small>' : '') + '</h2><p class="hint" style="margin:0">Murid <b>tidak perlu akun</b>. Bapak/Ibu membagikan tautan ke grup WA, murid mengetuk namanya, lalu mengerjakan. Nilai masuk otomatis.</p>' +
+      '<div class="dua-kolom">' + (gratis ? '<div><label for="k-sekolah">Nama sekolah</label><input id="k-sekolah" maxlength="100" placeholder="Contoh: SD Negeri 1 Sukamaju"></div>' : '') +
+      '<div><label for="k-kelas">Kelas</label><select id="k-kelas">' + [1, 2, 3, 4, 5, 6].map(function (k) { return '<option value="' + k + '"' + (st.kelas === k ? ' selected' : '') + '>Kelas ' + R.ROMAWI[k] + '</option>'; }).join('') + '</select></div>' +
       '<div><label for="k-nama">Nama kelas</label><input id="k-nama" maxlength="20" placeholder="Contoh: 3A"></div>' +
       '<div><label for="k-guru">Nama guru</label><input id="k-guru" maxlength="60" placeholder="Contoh: Bu Sari"></div>' +
       '<div><label for="k-pin">Buat PIN kelas (4 angka)</label><input id="k-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Contoh: 2580"></div></div>' +
       '<label for="k-murid">Daftar nama murid (satu nama per baris)</label><textarea id="k-murid" rows="7" placeholder="Rani&#10;Bimo&#10;Dina"></textarea>' +
       '<p class="hint" style="margin:4px 0 0">Cukup <b>nama panggilan</b> (tempel dari daftar hadir). Bila ada nama yang sama, tambahkan huruf, mis. "Rani A". Paling banyak 45 murid.</p>' +
-      '<button class="btn" id="k-buat" style="margin-top:12px">Buat kelas</button><div class="msg" id="k-msg"></div></div>' + formBuka('b');
-    $('isi-tab').innerHTML = h;
-    pasangBuka('b');
+      '<button class="btn" id="k-buat" style="margin-top:12px">Buat kelas</button><div class="msg" id="k-msg"></div></div>';
+  }
+  var BATAS_GRATIS_HARI = 3;
+  function pasangBuat(gratis) {
     $('k-buat').onclick = function () {
       var murid = $('k-murid').value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
-      var d = { aksi: 'buatKelas', kode: st.guru.kode, kelas: Number($('k-kelas').value), namaKelas: $('k-nama').value.trim(), guru: $('k-guru').value.trim(), pin: $('k-pin').value.trim(), murid: murid };
+      var d = { aksi: 'buatKelas', kode: gratis ? '' : st.guru.kode, kelas: Number($('k-kelas').value), namaKelas: $('k-nama').value.trim(), guru: $('k-guru').value.trim(), pin: $('k-pin').value.trim(), murid: murid };
+      if (gratis) { d.sekolah = $('k-sekolah').value.trim(); if (!d.sekolah) return pesan('k-msg', 'Isi nama sekolah.'); }
       if (!d.namaKelas) return pesan('k-msg', 'Isi nama kelas, mis. 3A.');
       if (!d.guru) return pesan('k-msg', 'Isi nama guru.');
       if (!/^\d{4}$/.test(d.pin)) return pesan('k-msg', 'PIN harus 4 angka.');
       if (!murid.length) return pesan('k-msg', 'Tempel daftar nama murid, satu nama per baris.');
+      var hari = new Date().toISOString().slice(0, 10), jatah = R.ambil('siraja-buat') || {};
+      if (gratis && jatah.tgl === hari && jatah.n >= BATAS_GRATIS_HARI) return pesan('k-msg', 'Dari perangkat ini sudah dibuat ' + BATAS_GRATIS_HARI + ' kelas hari ini. Silakan lanjutkan besok, atau buka kelas yang sudah ada dengan Kode Kelas dan PIN.');
       var b = $('k-buat'); b.disabled = true; b.textContent = 'Membuat…';
       R.api(d).then(function (r) {
         b.disabled = false; b.textContent = 'Buat kelas';
         if (!r.ok) return pesan('k-msg', r.pesan);
+        if (gratis) R.simpan('siraja-buat', { tgl: hari, n: (jatah.tgl === hari ? jatah.n : 0) + 1 });
         R.api({ aksi: 'bukaKelas', kodeKelas: r.kodeKelas, pin: d.pin }).then(function (k) {
           if (!k.ok) { pesan('k-msg', 'Kelas dibuat. Kode Kelas: ' + r.kodeKelas, true); return; }
           st.kelasku = { pin: d.pin, data: k, baru: true }; ingatKelas(k); tampilKelas();
         });
       });
     };
+  }
+  function tabKelasku() {
+    $('isi-tab').innerHTML = formBuat(false) + formBuka('b');
+    pasangBuka('b'); pasangBuat(false);
   }
 
   function waktu(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
@@ -324,14 +336,37 @@
       '<div class="hint" style="word-break:break-all">' + esc(tautan) + '</div>' +
       '<p style="margin:10px 0 0"><a class="btn wa" id="kl-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">📤 Bagikan tautan ke WA</a> <button class="btn ghost" id="kl-salin">📋 Salin tautan</button></p>' +
       '<p class="hint" style="margin:8px 0 0">Murid membuka tautan → mengetuk namanya → mengerjakan. HP murid mengingat namanya.</p></div>' +
+      (k.premium ? '' : '<div class="kartu"><h2>🎁 Kelas Gratis</h2><p class="hint" style="margin:0 0 6px">Semua fitur aktif, bacaan <b>minggu 1–4</b>. Sekolah sudah punya <b>Kode Sekolah</b> Si Raja Premium? Masukkan di sini agar kelas ini terbuka sampai <b>minggu 18</b>. Nilai yang sudah ada tetap tersimpan.</p>' +
+        '<div class="dua-kolom"><div><input id="kl-kode-sekolah" autocapitalize="characters" autocomplete="off" placeholder="Kode Sekolah"></div><div><button class="btn" id="kl-hubung">✨ Buka sampai minggu 18</button></div></div><div class="msg" id="kl-hubung-msg"></div></div>') +
       '<div class="kartu" id="kl-rekap"></div><div class="kartu" id="kl-riwayat"></div>' +
       '<div class="kartu"><h2>✏️ Daftar nama murid</h2><div id="kl-murid"></div></div>' +
       '<div class="kartu"><h2>🔄 Ganti tautan kelas</h2><p class="hint" style="margin:0 0 8px">Bila tautan tersebar ke orang lain atau ada yang iseng. Tautan lama tidak berlaku, <b>nilai tetap aman</b>. Bagikan tautan baru ke grup kelas.</p>' +
-      '<button class="btn ghost" id="kl-ganti">🔄 Ganti tautan kelas</button><div class="msg" id="kl-ganti-msg"></div></div>';
+      '<button class="btn ghost" id="kl-ganti">🔄 Ganti tautan kelas</button><div class="msg" id="kl-ganti-msg"></div></div>' +
+      '<p style="text-align:right"><button class="btn ghost kecil" id="kl-hapus">🗑 Hapus kelas ini</button></p>';
     layar(h);
     $('kl-kembali').onclick = function () { st.kelasku = null; if (st.guru) { st.tab = 'kelasku'; tampilUtama(); } else tampilAktivasi(); };
     $('kl-salin').onclick = function () { salin(tautan, $('kl-salin')); };
     $('kl-ganti').onclick = gantiTautan;
+    $('kl-hapus').onclick = function () {
+      var d = st.kelasku.data;
+      if (!confirm('Hapus kelas ' + d.nama + '? Tautan dan PIN tidak berlaku lagi, dan nilai kelas ini tidak dapat dibuka.')) return;
+      R.api({ aksi: 'hapusKelas', kodeKelas: d.kodeKelas, pin: st.kelasku.pin }).then(function (r) {
+        if (!r.ok) { alert(r.pesan); return; }
+        lupaKelas(d.kodeKelas); st.kelasku = null;
+        if (st.guru) { st.tab = 'kelasku'; tampilUtama(); } else tampilAktivasi();
+      });
+    };
+    if ($('kl-hubung')) $('kl-hubung').onclick = function () {
+      var kode = $('kl-kode-sekolah').value.trim();
+      if (!kode) return pesan('kl-hubung-msg', 'Isi Kode Sekolah.');
+      $('kl-hubung').disabled = true;
+      R.api({ aksi: 'hubungkanKelas', kodeKelas: st.kelasku.data.kodeKelas, pin: st.kelasku.pin, kode: kode }).then(function (r) {
+        $('kl-hubung').disabled = false;
+        if (!r.ok) return pesan('kl-hubung-msg', r.pesan);
+        st.guru = { kode: kode.toUpperCase().replace(/[^A-Z0-9]/g, ''), kunci: r.kunci, sekolah: r.sekolah }; R.simpan('siraja-guru', st.guru);
+        var d = st.kelasku.data; d.premium = true; d.sekolah = r.sekolah; ingatKelas(d); tampilKelas();
+      });
+    };
     gambarRekap(); gambarRiwayat(20); gambarMurid();
   }
   function salin(t, tombol) {
@@ -371,7 +406,7 @@
     var k = st.kelasku.data;
     R.api({ aksi: 'bukaKelas', kodeKelas: k.kodeKelas, pin: st.kelasku.pin }).then(function (r) {
       if (!r.ok) { alert(r.pesan); return; }
-      st.kelasku.data = r; st.kelasku.baru = false; gambarRekap(); gambarRiwayat(20);
+      st.kelasku.data = r; st.kelasku.baru = false; gambarRekap(); gambarRiwayat(20); gambarMurid();
     });
   }
 
