@@ -45,6 +45,15 @@ h2{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--blue);margin:0 0 6px;letter-sp
 .app .pid.kok{background:#f3ecff;border-color:#cdb8f2;color:#4b2a8c}
 .pid{background:#e8f5ed;border:1px solid #a8d5b8;border-radius:12px;padding:9px 12px;color:var(--hijau-tua);font-size:14px}.app .pid b{color:var(--hijau-tua)}
 .app .aksi{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.app>p{min-height:0}
+.uraian{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.uraian>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;color:var(--ink)}
+.uraian>summary::-webkit-details-marker{display:none}
+.uraian .ur-tombol{background:#fff6cc;color:#12314f;border:2px solid #12314f;border-radius:999px;padding:5px 12px;font-size:12.5px;white-space:nowrap}
+.uraian .ur-tombol::after{content:"📖 Lihat uraian"}
+.uraian[open] .ur-tombol{background:#12314f;color:#fff}.uraian[open] .ur-tombol::after{content:"✖ Sembunyikan"}
+.uraian>summary:focus-visible{outline:3px solid var(--warna,#1f6fb2);outline-offset:3px;border-radius:8px}
+.uraian .ur-isi{padding-top:10px}.uraian .ur-isi ul{margin-bottom:8px}
 .app .aksi .btn{flex:1}
 .app.segera{background:transparent;border:2px dashed var(--line);box-shadow:none;border-top-width:2px;align-items:center;justify-content:center;text-align:center;color:var(--muted);min-height:220px}
 .app.segera b{display:block;font-size:17px;color:var(--blue);margin:6px 0 4px}
@@ -93,46 +102,57 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
       <article class="app sorot" style="--warna:#0f766e" data-sorot-sampai="2026-11-11">
         <span class="pita" data-tampil-sampai="2026-11-11">BARU · GRATIS</span>
         <div class="kepala"><img src="tka/guru.svg" alt=""><div><div class="jenis">UNTUK GURU · DASBOR PEMANTAUAN</div><h3>Kelas Intensif TKA</h3></div></div>
-        <div><span class="lencana">Buat kelas gratis, langsung dapat Kode&nbsp;Kelas&nbsp;&amp;&nbsp;PIN</span> <span class="lencana" style="background:#fff6cc;color:#7a5200">⭐ Premium: coba gratis 14 hari</span></div>
+        <div><span class="lencana">Buat kelas gratis, langsung dapat Kode&nbsp;Kelas&nbsp;&amp;&nbsp;PIN</span></div>
         <p>Belajar TKA bertahap yang <b>dikendalikan guru</b>: rilis latihan per indikator, siswa belajar terarah lewat <b>Peta Belajar</b>, hasilnya masuk ke <b>dasbor analisis guru</b>.</p>
-        <ul><li>Soal baru berjenjang: V1 Pemahaman → V2 Model TKA → V3 Prediksi TKA</li><li>Guru merilis &amp; menutup soal; V2, V3, dan tes akhir sekali kesempatan</li><li>Tabel analisis per indikator: siapa sudah menguasai, materi yang perlu pendalaman</li><li>Tes akhir edisi kelas dan perkembangan Nilai Awal → Tes Akhir</li></ul>
         <p class="pemakai" id="st-kelas" hidden style="--aksen:#0f766e"></p>
         <div class="aksi"><a class="btn" style="background:#0f766e" href="tka/guru.html">Buka Kelas Intensif</a><a class="btn ghost" href="tka/guru.html#banding">Gratis &amp; Premium</a></div>
+        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+          <div><span class="lencana" style="background:#fff6cc;color:#7a5200">⭐ Premium: coba gratis 14 hari</span></div>
+          <ul><li>Soal baru berjenjang: V1 Pemahaman → V2 Model TKA → V3 Prediksi TKA</li><li>Guru merilis &amp; menutup soal; V2, V3, dan tes akhir sekali kesempatan</li><li>Tabel analisis per indikator: siapa sudah menguasai, materi yang perlu pendalaman</li><li>Tes akhir edisi kelas dan perkembangan Nilai Awal → Tes Akhir</li></ul>
+        </div></details>
       </article>
       <article class="app" style="--warna:var(--red)">
         <div class="kepala"><img src="logo.svg" alt=""><div><div class="jenis">OLAH NILAI & CETAK RAPOR SD · KELAS 1–6</div><h3>Daftar Nilai Digital</h3></div></div>
         <div><span class="lencana">Gratis untuk semua SD</span></div>
         <p>Guru cukup mengisi angka. Nilai rapor, deskripsi capaian, kokurikuler, dan leger dihitung otomatis.</p>
-        <p class="pid kok">✨ <b>Gratis menyusun Program Kokurikuler</b> bersama AI Gemini: rancangan, pertemuan, observasi, rubrik, refleksi tertulis, sampai Word &amp; Google Docs. <span style="white-space:nowrap">Masa promo: 10 program per sekolah.</span></p>
-        <ul><li>725 tujuan pembelajaran bawaan siap pakai</li><li>Cetak rapor A4 &amp; Excel siap e-Rapor</li><li>Transkrip nilai &amp; SKL kelas 6</li></ul>
-        <p style="font-size:12px;color:var(--muted);margin:6px 0 10px">Bukan aplikasi resmi Kementerian dan bukan pengganti e-Rapor.</p>
         <p class="pemakai" id="st-rapor" hidden></p>
         <div class="aksi"><a class="btn merah" href="app/">Buka aplikasi</a><a class="btn ghost" href="rapor/">Pelajari</a></div>
+        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+          <p class="pid kok">✨ <b>Gratis menyusun Program Kokurikuler</b> bersama AI Gemini: rancangan, pertemuan, observasi, rubrik, refleksi tertulis, sampai Word &amp; Google Docs. <span style="white-space:nowrap">Masa promo: 10 program per sekolah.</span></p>
+          <ul><li>725 tujuan pembelajaran bawaan siap pakai</li><li>Cetak rapor A4 &amp; Excel siap e-Rapor</li><li>Transkrip nilai &amp; SKL kelas 6</li></ul>
+          <p style="font-size:12px;color:var(--muted);margin:6px 0 10px">Bukan aplikasi resmi Kementerian dan bukan pengganti e-Rapor.</p>
+        </div></details>
       </article>
       <article class="app" style="--warna:var(--hijau)">
         <div class="kepala"><img src="rpp-flash/logo.svg" alt=""><div><div class="jenis">RPP · PEMBELAJARAN MENDALAM</div><h3>RPP Flash</h3></div></div>
         <div><span class="lencana">Dengan bantuan AI Gemini</span></div>
         <p>RPP utuh dalam hitungan menit: cepat, aplikatif, dan kontekstual. Hasil tetap ditinjau guru.</p>
-        <p class="pid">🖥️ <b>Lengkap dengan Media Pembelajaran Interaktif</b> untuk Papan Interaktif Digital (PID) di kelas</p>
-        <ul><li><i>Backward design</i>: soal dulu, baru langkah</li><li>Asesmen bermodel TKA &amp; LKPD mandiri</li><li>Rubrik profil lulusan Kepka BSKAP 058/2025</li></ul>
         <p class="pemakai" id="st-rpp" hidden style="--aksen:var(--hijau)"></p>
         <div class="aksi"><a class="btn hijau" href="rpp-flash/app/" target="_blank" rel="noopener">Buka aplikasi</a><a class="btn ghost" href="rpp-flash/">Pelajari</a></div>
+        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+          <p class="pid">🖥️ <b>Lengkap dengan Media Pembelajaran Interaktif</b> untuk Papan Interaktif Digital (PID) di kelas</p>
+          <ul><li><i>Backward design</i>: soal dulu, baru langkah</li><li>Asesmen bermodel TKA &amp; LKPD mandiri</li><li>Rubrik profil lulusan Kepka BSKAP 058/2025</li></ul>
+        </div></details>
       </article>
       <article class="app" style="--warna:#d97706">
         <div class="kepala"><img src="poster/k5/3-5-kecil.jpg" alt="" style="width:52px;height:52px;object-fit:cover;object-position:top;border-radius:10px"><div><div class="jenis" style="color:#b45309">POSTER INFOGRAFIS · IPAS KELAS 3–6</div><h3>Poster IPAS</h3></div></div>
         <div><span class="lencana">Baru · 117 poster</span></div>
         <p>Rangkuman materi IPAS dalam poster berwarna, siap tayang di kelas tanpa menghabiskan kuota membuat gambar.</p>
-        <ul><li>Gratis diunduh (bertanda air)</li><li>Bebas tanda air resolusi penuh Rp15.000/kelas</li><li>Paket lengkap kelas 3–6 Rp50.000</li></ul>
         <p class="pemakai" id="st-poster" hidden style="--aksen:#b45309"></p>
         <div class="aksi"><a class="btn" style="background:#d97706" href="poster/">Lihat poster</a></div>
+        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+          <ul><li>Gratis diunduh (bertanda air)</li><li>Bebas tanda air resolusi penuh Rp15.000/kelas</li><li>Paket lengkap kelas 3–6 Rp50.000</li></ul>
+        </div></details>
       </article>
       <article class="app" style="--warna:#1f6fb2">
         <div class="kepala"><img src="tka/logo.svg" alt=""><div><div class="jenis">LATIHAN SISWA · TKA SD</div><h3>Simulasi TKA</h3></div></div>
         <div><span class="lencana">Baru · Matematika &amp; Bahasa Indonesia</span></div>
         <p>Siswa berlatih TKA berbasis komputer: 30 soal, 75 menit, tiga bentuk soal, mengikuti indikator TKA SD.</p>
-        <ul><li>Gratis: nilai akhir</li><li>Kunci, pembahasan &amp; analisis per elemen: dukungan Rp50.000</li><li>Pembahasan dapat diunduh tanpa batas</li></ul>
         <p class="pemakai" id="st-tka" hidden style="--aksen:#1f6fb2"></p>
         <div class="aksi"><a class="btn" style="background:#1f6fb2" href="tka/">Mulai latihan</a></div>
+        <details class="uraian"><summary><span>Fitur lengkap</span><span class="ur-tombol" aria-hidden="true"></span></summary><div class="ur-isi">
+          <ul><li>Gratis: nilai akhir</li><li>Kunci, pembahasan &amp; analisis per elemen: dukungan Rp50.000</li><li>Pembahasan dapat diunduh tanpa batas</li></ul>
+        </div></details>
       </article>
       <div class="app segera">
         <div style="font-size:30px">✨</div>
