@@ -211,7 +211,7 @@
       });
       h += '<p class="catatan">Kendali: <b>Lanjut ▶</b> / tombol panah kanan / spasi, <b>◀ Kembali</b> / panah kiri, <b>F</b> = layar penuh.</p>';
     }
-    h += '<div class="bawah"><span class="gratis">🎁 Gratis 4 minggu · tanpa daftar, tanpa akun</span><button type="button" data-buka="cara">📖 Cara memakai</button><button type="button" class="intip" data-buka="premium">✨ Intip keuntungan Si Raja Premium</button></div>';
+    h += '<div class="bawah"><span class="gratis">🎁 Gratis 4 minggu · tanpa daftar, tanpa akun</span>' + (st.kelas ? '<button type="button" data-buka="cara">📖 Cara memakai</button>' : '') + '<button type="button" class="intip" data-buka="premium">✨ Intip keuntungan Si Raja Premium</button></div>';
     $('layar').innerHTML = '<div id="isi">' + h + '</div>';
     $('layar').classList.add('tayang');
     pas();
