@@ -198,6 +198,10 @@ details.strategi summary{cursor:pointer;font-weight:800;color:#8a6200}
 .ra{border-radius:14px;padding:10px 12px;font-size:13.5px}.ra b{display:block;font-size:14px}.ra ul{margin:4px 0;padding-left:18px}.ra small{color:inherit;opacity:.85}
 .ra.merah{background:#ffe9ec;color:#7e1d30}.ra.kuning{background:#fff4d6;color:#6b4a00}.ra.hijau{background:#e3f7ee;color:#175a43}
 @media(max-width:760px){.ringkas-an{grid-template-columns:1fr}}
+.ind-klik{color:inherit;text-decoration:none;cursor:pointer;font-weight:700;border-bottom:2px dotted currentColor;line-height:1.5}.ind-klik:hover,.ind-klik:focus-visible{background:rgba(255,255,255,.7);border-radius:4px}
+.ind-klik.dipilih{background:#12314f;color:#fff;border-radius:6px;padding:0 5px;border-bottom:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ind-rinci{background:#fff;border:2px solid #12314f}.ir-kepala{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;color:var(--biru)}
+.ir-baris{margin:6px 0}.ir-nama{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.ir-nama span{border-radius:99px;padding:3px 10px;font-size:13px}
 .hm-legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0 6px}
 .hm-legenda i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
 .hm-wadah{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
@@ -527,13 +531,15 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="bank/jebakan.js?v=1"></script>
 <script src="word-soal.js?v=1"></script>
 <script src="bank/materi.js?v=1"></script>
-<script src="jalur-guru.js?v=17"></script>
+<script src="lipat.js?v=1"></script>
+<script src="jalur-guru.js?v=18"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = TKA.esc, angka = TKA.angka;
 const SIMPAN = 'tka-guru-kelas';
 let KELAS = null, DATA = null, PAKET = PAKET_TKA[0].id, URUT = { kunci: 'nilai', turun: true };
 
+Lipat.susun($('panduan-guru'), 'pg-');
 $('d-panduan').onclick = e => { e.preventDefault(); const d = $('panduan-guru'); d.open = true; d.scrollIntoView({ behavior: 'smooth' }); };
 function tampil(v) { ['v-masuk', 'v-berhasil', 'v-dasbor'].forEach(x => { $(x).hidden = x !== v; }); $('btn-keluar').hidden = v !== 'v-dasbor'; window.scrollTo(0, 0); }
 const tersimpan = () => TKA.simpan.get(SIMPAN, []);
@@ -784,15 +790,15 @@ async function gambar() {
           (L ? '<a href="#" class="tugas cetak-sembunyi" data-lt="' + L.id + '">📝 Kirim latihan "' + esc(L.judul) + '" ke siswa' + '</a>' : '') + '</span><span>' + batang(b.p) + '</span></div>'; }).join('') + '</div></div>' +
     '<div class="kartu"><h2>📊 Capaian per elemen</h2><p class="sub">Rata-rata kelas, seperti laporan hasil TKA.</p><table><tbody>' +
       [...elemen].map(([nm, e]) => '<tr><td>' + esc(nm) + '</td><td style="white-space:nowrap">' + batang(e.t / e.n) + '</td></tr>').join('') + '</tbody></table></div></div>' +
-    '<div class="kartu"><div class="kepala-kelas"><div><h2 style="margin:0">👩‍🎓 Nilai siswa</h2><p class="sub" style="margin:2px 0 0">Nilai dari pengerjaan terakhir. Ketuk <b>nama</b> untuk melihat grafik perkembangan. Ketuk judul kolom untuk mengurutkan.</p></div>' +
+    Lipat.html('hs-siswa', '👩‍🎓 Nilai setiap siswa', siswa.length + ' siswa · ' + nilai.filter(v => v < 60).length + ' di bawah 60 · urutkan dan kirim remedial', '<div class="kartu"><div class="kepala-kelas"><div><p class="sub" style="margin:0">Nilai dari pengerjaan terakhir. Ketuk <b>nama</b> untuk melihat grafik perkembangan. Ketuk judul kolom untuk mengurutkan.</p></div>' +
       (adaRemedial ? '<button class="btn ghost kecil cetak-sembunyi" id="rm-grup" type="button">📲 Kirim remedial ke grup kelas</button>' : '') + '</div><div style="overflow-x:auto"><table id="t-siswa"><thead><tr>' +
       '<th data-urut="nama">Nama</th><th data-urut="nilai">Nilai terakhir</th><th data-urut="tertinggi">Tertinggi</th><th data-urut="coba">Percobaan</th><th data-urut="waktu" class="sembunyi-hp">Terakhir</th>' + (bank.latihan ? '' : '<th>Remedial otomatis</th>') + '</tr></thead><tbody>' +
       urutkan.map(s => '<tr><td><a href="#" class="nm-siswa" data-siswa="' + esc(s.nama) + '">' + esc(s.nama) + '</a> <button class="btn-mini cetak-sembunyi" type="button" data-rapor="' + esc(s.nama) + '" title="Rapor untuk orang tua">📄</button>' + (daftar.length && !terdaftar.has(kunciNama(s.nama)) ? '<span class="luar" title="Nama ini tidak ada di daftar siswa">di luar daftar</span>' : '') + '</td><td><span class="lencana l-' + kelasLencana(s.terakhir.nilai) + '">' + angka(s.terakhir.nilai) + '</span></td><td>' + angka(s.tertinggi) + '</td><td>' + s.coba + '×</td><td class="sembunyi-hp">' + tgl(s.terakhir.waktu) + '</td>' +
         (bank.latihan ? '' : '<td>' + htmlRemedial(s) + '</td>') + '</tr>').join('') +
-      '</tbody></table></div><p class="catatan" style="margin:8px 0 0">Remedial otomatis memilih hingga 3 latihan per indikator dari soal yang belum dijawab benar oleh setiap siswa. ✔ = latihan sudah dikerjakan dengan nilai minimal 80.</p></div>' +
+      '</tbody></table></div><p class="catatan" style="margin:8px 0 0">Remedial otomatis memilih hingga 3 latihan per indikator dari soal yang belum dijawab benar oleh setiap siswa. ✔ = latihan sudah dikerjakan dengan nilai minimal 80.</p></div>') +
       '<div class="kartu" id="k-kembang" hidden></div>' + kartuBelum +
-    '<div class="kartu"><h2>🧩 Capaian setiap soal</h2><p class="sub">Persentase skor rata-rata kelas per nomor soal dan indikatornya.</p><div style="overflow-x:auto"><table><thead><tr><th>No</th><th>Indikator</th>' + (rinci ? '<th>Kunci</th>' : '') + '<th>Capaian kelas</th></tr></thead><tbody>' +
-      butir.map(b => '<tr><td><b>' + b.q.no + '</b></td><td>' + esc(b.q.indikator) + '</td>' + (rinci ? '<td class="kunci-k">' + esc(TKA.ringkasJawaban(b.q, (rinci[b.q.no] || {}).kunci)) + '</td>' : '') + '<td style="white-space:nowrap">' + batang(b.p) + '</td></tr>').join('') + '</tbody></table></div></div>' + htmlPeta(bank, siswa, butir) + tombolBahas;
+    Lipat.html('hs-soal', '🧩 Capaian setiap soal', n + ' soal · ' + butir.filter(b => b.p < 60).length + ' soal capaiannya di bawah 60%', '<div class="kartu"><p class="sub">Persentase skor rata-rata kelas per nomor soal dan indikatornya.</p><div style="overflow-x:auto"><table><thead><tr><th>No</th><th>Indikator</th>' + (rinci ? '<th>Kunci</th>' : '') + '<th>Capaian kelas</th></tr></thead><tbody>' +
+      butir.map(b => '<tr><td><b>' + b.q.no + '</b></td><td>' + esc(b.q.indikator) + '</td>' + (rinci ? '<td class="kunci-k">' + esc(TKA.ringkasJawaban(b.q, (rinci[b.q.no] || {}).kunci)) + '</td>' : '') + '<td style="white-space:nowrap">' + batang(b.p) + '</td></tr>').join('') + '</tbody></table></div></div>') + htmlPeta(bank, siswa, butir) + tombolBahas;
   pasangBahas(bank, rinci);
   pasangPeta(bank, siswa, butir);
 
@@ -901,12 +907,12 @@ function htmlPeta(bank, siswa, butir) {
     urut.map(s => '<tr><td class="pk-nama">' + esc(s.nama) + '</td>' + kelompok.map(g => g.idx.map(i => '<td class="' + sel(s.terakhir.skor[i]) + '" data-no="' + i + '" title="' + esc(s.nama + ' · soal ' + bank.soal[i].no + ': ' + bank.soal[i].indikator) + '"></td>').join('')).join('') +
       '<td><b>' + angka(s.terakhir.nilai) + '</b></td></tr>').join('') +
     '<tr class="pk-total"><td class="pk-nama">Capaian kelas</td>' + kelompok.map(g => g.idx.map(i => '<td data-no="' + i + '" title="' + esc(bank.soal[i].indikator) + '">' + Math.round(butir[i].p) + '</td>').join('')).join('') + '<td></td></tr></tbody></table>';
-  return '<div class="kartu" id="k-peta"><div class="kepala-kelas"><div><h2 style="margin:0">🗺️ Peta kemampuan per indikator <span style="font-size:12px;background:#fff6cc;color:#7a5200;border-radius:99px;padding:2px 9px;vertical-align:middle">⭐ Premium</span></h2>' +
-    '<p class="sub" style="margin:2px 0 0">Setiap kotak = satu soal (indikator) untuk satu siswa, dari pengerjaan terakhir. Ketuk <b>nomor soal</b> untuk melihat indikator dan siswa yang belum menguasainya.</p></div></div>' +
+  return Lipat.html('hs-peta', '🗺️ Peta kemampuan per indikator <span style="font-size:12px;background:#ffd21f;color:#5c3d00;border-radius:99px;padding:2px 9px;vertical-align:middle">⭐ Premium</span>', 'Siapa belum menguasai soal mana, dalam satu tabel', '<div class="kartu" id="k-peta"><div class="kepala-kelas"><div>' +
+    '<p class="sub" style="margin:0">Setiap kotak = satu soal (indikator) untuk satu siswa, dari pengerjaan terakhir. Ketuk <b>nomor soal</b> untuk melihat indikator dan siswa yang belum menguasainya.</p></div></div>' +
     '<div class="pk-legenda"><span><i class="pk-b"></i>Benar</span><span><i class="pk-s"></i>Benar sebagian</span><span><i class="pk-x"></i>Salah atau tidak dijawab</span></div>' +
     '<div class="pk-wadah' + (premium ? '' : ' pk-kunci') + '"><div style="overflow-x:auto">' + tabel + '</div>' +
     (premium ? '' : '<div class="pk-tutup"><b>🔒 Peta kemampuan khusus Kelas Premium</b><span>Lihat sekilas indikator mana yang belum dikuasai setiap siswa.</span><button class="btn hijau" type="button" onclick="document.getElementById(\'k-premium\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">🎁 Coba Premium gratis</button></div>') +
-    '</div><div id="pk-detail" class="pk-detail" hidden></div></div>';
+    '</div><div id="pk-detail" class="pk-detail" hidden></div></div>');
 }
 function pasangPeta(bank, siswa, butir) {
   const el = $('k-peta'); if (!el || !premiumAktif()) return;

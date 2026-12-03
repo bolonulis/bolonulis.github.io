@@ -89,7 +89,7 @@ const JG = (() => {
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" data-ke="rilis">📋 Mulai atur rilis soal</button><button class="btn ghost" type="button" data-ke-panduan>📘 Baca panduan</button></div>';
     el.querySelector('.tutup-k').onclick = () => { try { localStorage.setItem('tka-guru-baru-' + KELAS.kode, '1'); } catch (e) { /* abaikan */ } el.hidden = true; };
     el.querySelector('[data-ke]').onclick = () => bukaTab('rilis', true);
-    el.querySelector('[data-ke-panduan]').onclick = () => { const d = $('panduan-guru'); d.open = true; const s = $('pg-jalur'); (s || d).scrollIntoView({ behavior: 'smooth' }); };
+    el.querySelector('[data-ke-panduan]').onclick = () => { const d = $('panduan-guru'); d.open = true; const s = $('pg-jalur'); if (s && s.tagName === 'DETAILS') s.open = true; (s || d).scrollIntoView({ behavior: 'smooth' }); };
   }
 
   /* ---------- Misi Kelas (sama dengan hitungan server: latihan selesai sejak Senin 00.00 WIB) ---------- */
@@ -309,13 +309,13 @@ const JG = (() => {
     const kartu = o => '<details class="jb-kartu"><summary><b>' + o.x.no + '. ' + esc(o.x.judul) + '</b><span>' + ket(o) + '</span></summary>' +
       o.d.kartu.map(k => '<div class="jb-isi"><p>⚠️ <b>Jebakan:</b> ' + esc(k.j) + '</p><p>✏️ <b>Contoh kesalahan:</b> ' + esc(k.c) + '</p><p>💬 <b>Cara membahas:</b> ' + esc(k.b) + '</p></div>').join('') + '</details>';
     const mt = typeof MATERI_TKA !== 'undefined' && MATERI_TKA.mapel[m] ? MATERI_TKA.mapel[m].urut : [];
-    return '<div class="jb-blok"><h3>💡 Jebakan umum &amp; cara membahas</h3>' +
+    return Lipat.html('an-jebakan', '💡 Jebakan umum &amp; cara membahas', (lemah.length ? lemah.length + ' indikator kelas Anda yang belum dikuasai, lengkap dengan cara membahasnya' : '5 indikator tersulit bagi seluruh pengguna'), '<div class="jb-blok">' +
       (mt.length ? '<p class="sub" style="margin:0 0 6px">📖 <b>Materi per indikator</b> (ringkasan, contoh, trik, dan lembar latihan cetak) tersedia untuk ' + mt.length + ' indikator tersulit: ' + mt.map(no => '<a href="materi.html?no=' + no + '&kelas=' + encodeURIComponent(KELAS.kode) + '" target="_blank" rel="noopener">' + no + '</a>').join(', ') + '. Siswa membukanya dari Peta Belajar.</p>' : '') +
       '<p class="sub" style="margin:0 0 6px">' +
       (lemah.length ? 'Indikator yang belum dikuasai kelas Anda (rata-rata di bawah 80), dimulai dari yang terendah.' : 'Belum ada indikator kelas yang perlu pendalaman. Berikut 5 indikator yang paling sulit bagi seluruh pengguna aplikasi ini.') +
       ' Ketuk judul untuk membuka. Bahas jebakan ini sebelum siswa mengerjakan V2/V3.</p>' + pilih.map(kartu).join('') +
       '<details class="jb-semua"><summary>Lihat semua ' + semua.length + ' indikator ' + esc(JALUR_TKA.mapel[m].nama) + '</summary>' + semua.map(kartu).join('') + '</details>' +
-      '<p class="catatan" style="margin:6px 0 0">"Semua pengguna" = rata-rata jawaban benar seluruh siswa pengguna aplikasi pada indikator itu (data ' + esc(JB.per) + '). Contoh kesalahan disusun dari pola jawaban siswa dan tidak sama dengan soal latihan.</p></div>';
+      '<p class="catatan" style="margin:6px 0 0">"Semua pengguna" = rata-rata jawaban benar seluruh siswa pengguna aplikasi pada indikator itu (data ' + esc(JB.per) + '). Contoh kesalahan disusun dari pola jawaban siswa dan tidak sama dengan soal latihan.</p></div>');
   }
 
   /* ---------- ringkasan kelas: indikator terlemah & siswa yang perlu dibantu ---------- */
@@ -478,13 +478,15 @@ const JG = (() => {
       const perhatian = siswa.map(s => { const x = km.get(kn(s)); if (!x) return null; const n = kolom.map(id => keadaan(id, x.data[id])).filter(k => k.k === 'nilai').map(k => k.n); return n.length ? { s, r: n.reduce((a, b) => a + b, 0) / n.length } : null; }).filter(x => x && x.r < 60);
       const habis = []; siswa.forEach(s => { const x = km.get(kn(s)); if (x) kolom.forEach(id => { if (keadaan(id, x.data[id]).k === 'habis') habis.push([s, id]); }); });
       isi += '<div class="ringkas-an">' +
-        '<div class="ra merah"><b>🔴 ' + merah.length + ' indikator perlu pendalaman</b>' + (merah.length ? '<ul>' + merah.map(x => '<li>' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + ' <small>(rata-rata ' + angka(Math.round(x.r)) + (nas(m, x.g.no) !== undefined ? ' · nasional ' + pctNas(nas(m, x.g.no)) : '') + ')</small>' + (sulit(m, x.g.no) ? ' 🔥' : '') + '</li>').join('') + '</ul><small>Ajarkan ulang, lalu minta siswa mengulang V1.</small>' : '<small>Tidak ada. 👍</small>') + '</div>' +
-        '<div class="ra kuning"><b>⚠️ ' + kuning.length + ' indikator hampir dikuasai</b>' + (kuning.length ? '<ul>' + kuning.map(x => '<li>' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + ' <small>(' + angka(Math.round(x.r)) + ')</small></li>').join('') + '</ul>' : '<small>–</small>') + '</div>' +
-        '<div class="ra hijau"><b>✅ ' + hijau.length + ' indikator sudah dikuasai</b><small>' + (hijau.length ? 'Siap lanjut ke versi berikutnya.' : 'Belum ada.') + '</small></div></div>' +
+        '<div class="ra merah"><b>🔴 ' + merah.length + ' indikator perlu pendalaman</b>' + (merah.length ? '<ul>' + merah.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(rata-rata ' + angka(Math.round(x.r)) + (nas(m, x.g.no) !== undefined ? ' · nasional ' + pctNas(nas(m, x.g.no)) : '') + ')</small>' + (sulit(m, x.g.no) ? ' 🔥' : '') + '</li>').join('') + '</ul><small>Ajarkan ulang, lalu minta siswa mengulang V1.</small>' : '<small>Tidak ada. 👍</small>') + '</div>' +
+        '<div class="ra kuning"><b>⚠️ ' + kuning.length + ' indikator hampir dikuasai</b>' + (kuning.length ? '<ul>' + kuning.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(' + angka(Math.round(x.r)) + ')</small></li>').join('') + '</ul>' : '<small>–</small>') + '</div>' +
+        '<div class="ra hijau"><b>✅ ' + hijau.length + ' indikator sudah dikuasai</b>' + (hijau.length ? '<ul>' + hijau.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(' + angka(Math.round(x.r)) + ')</small></li>').join('') + '</ul><small>Siap lanjut ke versi berikutnya.</small>' : '<small>Belum ada.</small>') + '</div></div>' +
+        '<p class="catatan cetak-sembunyi" style="margin:2px 0 0">👆 Ketuk <b>judul indikator</b> untuk melihat nilai setiap siswa. Ketuk lagi untuk menyembunyikan.</p><div class="hm-detail ind-rinci" id="an-ind" hidden></div>' +
         (belumSama.length ? '<p class="catatan" style="margin:8px 0 0">⏳ <b>Belum mengerjakan sama sekali:</b> ' + belumSama.map(esc).join(', ') + '</p>' : '') +
         (perhatian.length ? '<p class="catatan" style="margin:4px 0 0">🧡 <b>Perlu perhatian khusus (rata-rata &lt; 60):</b> ' + perhatian.map(x => esc(x.s) + ' (' + angka(Math.round(x.r)) + ')').join(', ') + '</p>' : '') +
         (habis.length ? '<p class="catatan" style="margin:4px 0 0">⚠️ <b>Jawaban tidak terkumpul</b> (waktu habis, mungkin internet putus): ' + habis.map(([s, id]) => esc(s) + ' – ' + J.info(id).no + '·' + V[J.info(id).versi].kode).join(', ') + '. Ketuk selnya untuk <b>Izinkan ulang</b>.</p>' : '');
-      isi += '<div class="hm-legenda"><span><i class="hm-b"></i>≥ 80 dikuasai</span><span><i class="hm-c"></i>60–79 hampir</span><span><i class="hm-k"></i>&lt; 60 perlu bimbingan</span><span><i class="hm-0"></i>belum</span><span>⏳ sedang · ⚠️ tidak terkumpul · 🔁 diizinkan ulang · <sup>3×</sup> jumlah percobaan V1</span></div>' +
+      const nilaiSemua = siswa.filter(s => { const x = km.get(kn(s)); return x && kolom.some(id => keadaan(id, x.data[id]).k === 'nilai'); }).length;
+      isi += Lipat.html('an-peta', '🗺️ Peta nilai seluruh siswa', nilaiSemua + ' dari ' + siswa.length + ' siswa bernilai · ' + kolom.length + ' latihan · ketuk sel untuk rinciannya', '<div class="hm-legenda"><span><i class="hm-b"></i>≥ 80 dikuasai</span><span><i class="hm-c"></i>60–79 hampir</span><span><i class="hm-k"></i>&lt; 60 perlu bimbingan</span><span><i class="hm-0"></i>belum</span><span>⏳ sedang · ⚠️ tidak terkumpul · 🔁 diizinkan ulang · <sup>3×</sup> jumlah percobaan V1</span></div>' +
         '<div class="hm-wadah"><table class="hm"><thead><tr><th class="hm-nama" rowspan="2">Siswa</th>' + ind.map(g => '<th colspan="' + g.ids.length + '" class="hm-ind" title="' + esc(judulInd(m, g.no)) + '">' + g.no + '<small>' + esc(judulInd(m, g.no).slice(0, 14)) + (judulInd(m, g.no).length > 14 ? '…' : '') + '</small></th>').join('') + '<th rowspan="2">Rata-<br>rata</th></tr>' +
         '<tr>' + kolom.map(id => '<th class="hm-v v' + J.info(id).versi + '">' + V[J.info(id).versi].kode + (rilis.has(id) ? '' : '<small title="Sudah ditutup">🔒</small>') + '</th>').join('') + '</tr></thead><tbody>' +
         siswa.map(s => {
@@ -504,7 +506,7 @@ const JG = (() => {
         '<tr><td class="hm-nama">Status</td>' + ind.map(g => { const st = statusInd.find(x => x.g === g); return '<td colspan="' + g.ids.length + '" class="hm-st">' + (st.r === null ? '–' : st.r >= 80 ? '✅' : st.r >= 60 ? '⚠️' : '🔴') + '</td>'; }).join('') + '<td></td></tr>' +
         (NAS ? '<tr><td class="hm-nama" title="Persentase benar rata-rata nasional pada TKA, sebagai acuan tingkat kesulitan">Nasional TKA</td>' + ind.map(g => '<td colspan="' + g.ids.length + '" class="hm-nas">' + (nas(m, g.no) === undefined ? '–' : pctNas(nas(m, g.no)) + (sulit(m, g.no) ? '<small>🔥 sulit</small>' : '')) + '</td>').join('') + '<td></td></tr>' : '') + '</tfoot></table></div>' +
         (NAS ? '<p class="catatan" style="margin:6px 0 0"><b>Nasional TKA</b> = persentase jawaban benar rata-rata nasional pada TKA SD, sebagai acuan tingkat kesulitan indikator. Nilai latihan kelas dan angka nasional berasal dari soal yang berbeda, jadi bandingkan polanya, bukan angkanya persis. 🔥 = 6 indikator tersulit secara nasional.</p>' : '') +
-        '<div class="hm-detail" id="hm-detail" hidden></div>';
+        '<div class="hm-detail" id="hm-detail" hidden></div>');
     }
     let ajak = '';
     if (kolom.length && !premiumAktif()) {
@@ -519,6 +521,31 @@ const JG = (() => {
     el.querySelectorAll('td[data-id]').forEach(td => td.onclick = () => detail(td.dataset.s, td.dataset.id));
     el.querySelectorAll('[data-rapor-jg]').forEach(b => b.onclick = e => { e.stopPropagation(); if (typeof raporSiswa === 'function') raporSiswa(b.dataset.raporJg); });
     el.querySelectorAll('td[data-kls]').forEach(td => td.onclick = () => detail(td.dataset.s, td.dataset.kls));
+    el.querySelectorAll('.ind-klik').forEach(b => b.onclick = e => { e.preventDefault(); rinciIndikator(m, +b.dataset.ind, b); });
+  }
+
+  /** Umum → khusus: nilai setiap siswa pada satu indikator (versi tertinggi yang sudah bernilai). Ketuk lagi = sembunyikan. */
+  function rinciIndikator(m, no, tombol) {
+    const box = $('an-ind'); if (!box) return;
+    const aktif = tombol.classList.contains('dipilih');
+    document.querySelectorAll('.ind-klik.dipilih').forEach(b => b.classList.remove('dipilih'));
+    if (aktif) { box.hidden = true; box.innerHTML = ''; return; }
+    tombol.classList.add('dipilih');
+    const km = petaKemajuan();
+    const daftar = namaSiswa().map(s => {
+      const x = km.get(kn(s));
+      for (let v = 4; v >= 1; v--) { const id = J.id(m, no, v), k = keadaan(id, x && x.data[id]); if (k.k === 'nilai') return { s, n: k.n, v }; }
+      return { s, n: null };
+    });
+    const ada = daftar.filter(o => o.n !== null).sort((a, b) => a.n - b.n), belum = daftar.filter(o => o.n === null);
+    const kel = [['🔴 Perlu bimbingan (&lt; 60)', ada.filter(o => o.n < 60)], ['⚠️ Hampir (60–79)', ada.filter(o => o.n >= 60 && o.n < 80)], ['✅ Dikuasai (≥ 80)', ada.filter(o => o.n >= 80)]];
+    box.innerHTML = '<div class="ir-kepala"><b>' + no + '. ' + esc(judulInd(m, no)) + '</b><button type="button" class="btn ghost kecil cetak-sembunyi" id="an-ind-tutup">✖ Sembunyikan</button></div>' +
+      kel.map(([j, a]) => '<div class="ir-baris"><b>' + j + ' · ' + a.length + ' siswa</b>' + (a.length ? '<div class="ir-nama">' + a.map(o => '<span class="' + warna(o.n) + '">' + esc(o.s) + ' <b>' + angka(Math.round(o.n)) + '</b> <small>' + V[o.v].kode + '</small></span>').join('') + '</div>' : ' <small>–</small>') + '</div>').join('') +
+      (belum.length ? '<div class="ir-baris"><b>⏳ Belum mengerjakan · ' + belum.length + ' siswa</b><div class="ir-nama">' + belum.map(o => '<span class="hm-0">' + esc(o.s) + '</span>').join('') + '</div></div>' : '') +
+      '<p class="catatan" style="margin:6px 0 0">Nilai dari versi tertinggi yang sudah dikerjakan siswa (V1 = nilai terbaik).</p>';
+    box.hidden = false;
+    $('an-ind-tutup').onclick = () => { tombol.classList.remove('dipilih'); box.hidden = true; box.innerHTML = ''; };
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function detail(nama, id) {
@@ -582,12 +609,13 @@ const JG = (() => {
   }
   function gambarImpor() {
     const premium = premiumAktif(), m = MANALISIS, nama = JALUR_TKA.mapel[m].nama;
-    let h = '<h3 style="margin:22px 0 4px">🏫 Hasil TKA Sekolah Tahun Lalu</h3><p class="sub" style="margin:0 0 8px">Pola sekolah dari angkatan sebelumnya, dibandingkan dengan rata-rata nasional dan latihan kelas tahun ini. <b>Bukan penilaian siswa tahun ini</b>, melainkan petunjuk materi yang perlu mendapat porsi lebih.</p>';
-    if (!premium) return h + '<div class="ajak-premium"><b>⭐ Fitur Kelas Premium.</b> Impor berkas hasil TKA sekolah dari web TKA, lalu dapatkan saran indikator yang perlu dirilis lebih dulu. <button type="button" class="btn emas kecil" id="im-premium">🎁 Coba gratis 14 hari / ⭐ Aktifkan Premium</button></div>';
+    const bungkus = (isi, ringkas) => Lipat.html('an-impor', '🏫 Hasil TKA sekolah tahun lalu', ringkas, isi);
+    let h = '<p class="sub" style="margin:0 0 8px">Pola sekolah dari angkatan sebelumnya, dibandingkan dengan rata-rata nasional dan latihan kelas tahun ini. <b>Bukan penilaian siswa tahun ini</b>, melainkan petunjuk materi yang perlu mendapat porsi lebih.</p>';
+    if (!premium) return bungkus(h + '<div class="ajak-premium"><b>⭐ Fitur Kelas Premium.</b> Impor berkas hasil TKA sekolah dari web TKA, lalu dapatkan saran indikator yang perlu dirilis lebih dulu. <button type="button" class="btn emas kecil" id="im-premium">🎁 Coba gratis 14 hari / ⭐ Aktifkan Premium</button></div>', '⭐ Kelas Premium · bandingkan dengan nasional');
     const data = ImporTKA.ambil(KELAS.kode), d = data[m];
     h += panduanUnduh() + '<div class="rl-alat" style="margin-top:8px"><label class="btn kecil" style="cursor:pointer">📂 Pilih berkas<input type="file" id="im-berkas" accept=".xlsx,.xls" multiple hidden></label>' +
       (d ? '<button type="button" class="btn ghost kecil" id="im-hapus">🗑️ Hapus data ' + esc(nama) + '</button>' : '') + '<span id="im-pesan" class="catatan"></span></div>';
-    if (!d) return h + '<div class="kosong" style="padding:14px"><b>Belum ada data hasil TKA ' + esc(nama) + '</b>Ikuti langkah di atas untuk mengunduh berkas Hierarki dari web TKA, lalu impor di sini.' + (Object.keys(data).length ? '<br>Data mapel lain sudah ada; pilih tab mapelnya di atas.' : '') + '</div>';
+    if (!d) return bungkus(h + '<div class="kosong" style="padding:14px"><b>Belum ada data hasil TKA ' + esc(nama) + '</b>Ikuti langkah di atas untuk mengunduh berkas Hierarki dari web TKA, lalu impor di sini.' + (Object.keys(data).length ? '<br>Data mapel lain sudah ada; pilih tab mapelnya di atas.' : '') + '</div>', 'Belum ada data ' + esc(nama) + ' · impor dari web TKA');
     const L = labelImpor(m), hit = k => L.filter(x => x.lb === k).length;
     const rataS = L.filter(x => x.t.s !== null && x.t.s !== undefined), rs = rataS.reduce((a, x) => a + x.t.s, 0) / (rataS.length || 1), rn = rataS.reduce((a, x) => a + (x.t.n || 0), 0) / (rataS.length || 1);
     const urut = L.filter(x => x.lb === 'prioritas' || x.lb === 'waspada').sort((a, b) => (a.lb === 'prioritas' ? 0 : 1) - (b.lb === 'prioritas' ? 0 : 1) || (a.t.s - a.t.n) - (b.t.s - b.t.n));
@@ -597,7 +625,7 @@ const JG = (() => {
       '<div style="overflow-x:auto;margin-top:8px"><table class="pk-tabel"><thead><tr><th>Indikator</th><th>TKA sekolah<br><small>tahun lalu</small></th><th>Nasional</th><th>Latihan kelas<br><small>tahun ini</small></th><th>Status</th></tr></thead><tbody>' +
       L.map(x => '<tr><td><b>' + x.no + '.</b> ' + esc(x.judul) + '</td><td' + (x.lemahLalu ? ' style="color:#b91c1c;font-weight:700"' : '') + '>' + persen(x.t.s) + '</td><td>' + persen(x.t.n) + '</td><td>' + (x.k ? '<b class="' + warna(x.k.r) + '">' + angka(Math.round(x.k.r)) + '</b> <small>' + V[x.k.v].kode + ', ' + x.k.jml + ' siswa</small>' : '<span class="catatan">belum</span>') + '</td><td title="' + esc(LB[x.lb][2]) + '">' + LB[x.lb][0] + ' ' + LB[x.lb][1] + '</td></tr>').join('') +
       '</tbody></table></div><p class="catatan" style="margin:6px 0 0">Angka merah = di bawah rata-rata nasional. Untuk beberapa indikator Matematika, angka nasional dari web TKA dihitung per kompetensi sehingga sama untuk indikator sekelompok.</p>';
-    return h;
+    return bungkus(h, 'Sekolah ' + persen(rs) + ' · nasional ' + persen(rn) + (hit('prioritas') ? ' · ' + hit('prioritas') + ' ' + LB.prioritas[1] : ''));
   }
   function pasangImpor(el) {
     const ap = el.querySelector('#im-premium'); if (ap) ap.onclick = ajakPremium;
@@ -658,10 +686,11 @@ const JG = (() => {
       const d = a !== null && z !== null ? z - a : null;
       return '<td>' + (a === null ? '–' : angka(a)) + '</td><td>' + (z === null ? '<span class="catatan">belum</span>' : '<b>' + angka(z) + '</b>') + '</td><td>' + (d === null ? '' : '<b class="' + (d >= 0 ? 'naik' : 'turun') + '">' + (d >= 0 ? '▲ +' : '▼ ') + angka(Math.round(d * 10) / 10) + '</b>') + '</td>';
     };
-    return '<h3 style="margin:22px 0 4px">📈 Nilai Awal → Tes Akhir</h3><p class="sub" style="margin:0 0 8px"><b>Nilai Awal</b> = pengerjaan pertama Paket 1/2 sebelum pembaruan. <b>Tes Akhir</b> = Paket edisi kelas (sekali kesempatan, soal baru). Selisihnya menunjukkan perkembangan setelah berlatih.</p>' +
+    const naik = baris2.filter(x => ['mat', 'bi'].some(m => x.a[m] !== null && x.z[m] !== null && x.z[m] >= x.a[m])).length;
+    return Lipat.html('an-kembang', '📈 Nilai awal → tes akhir', baris2.length ? baris2.length + ' siswa bernilai' + (naik ? ' · ' + naik + ' naik' : '') : 'Belum ada data', '<p class="sub" style="margin:0 0 8px"><b>Nilai Awal</b> = pengerjaan pertama Paket 1/2 sebelum pembaruan. <b>Tes Akhir</b> = Paket edisi kelas (sekali kesempatan, soal baru). Selisihnya menunjukkan perkembangan setelah berlatih.</p>' +
       (baris2.length ? '<div style="overflow-x:auto"><table class="pk-tabel"><thead><tr><th rowspan="2">Siswa</th><th colspan="3">Matematika</th><th colspan="3">Bahasa Indonesia</th></tr><tr><th>Awal</th><th>Akhir</th><th>Selisih</th><th>Awal</th><th>Akhir</th><th>Selisih</th></tr></thead><tbody>' +
         baris2.map(x => '<tr><td><b>' + esc(x.s) + '</b></td>' + sel(x.a.mat, x.z.mat) + sel(x.a.bi, x.z.bi) + '</tr>').join('') + '</tbody></table></div>'
-        : '<div class="kosong" style="padding:14px"><b>Belum ada data</b>Nilai Awal muncul dari pengerjaan Paket 1/2 sebelum pembaruan. Tes Akhir muncul setelah Anda merilis dan siswa mengerjakan Paket edisi kelas.</div>');
+        : '<div class="kosong" style="padding:14px"><b>Belum ada data</b>Nilai Awal muncul dari pengerjaan Paket 1/2 sebelum pembaruan. Tes Akhir muncul setelah Anda merilis dan siswa mengerjakan Paket edisi kelas.</div>'));
   }
 
 
