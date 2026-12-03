@@ -177,15 +177,15 @@ a{color:var(--ungu)}
       <p style="margin:8px 0 0;font-weight:800">Semangat! Sedikit demi sedikit, lama-lama jadi bukit. 💪</p>
     </div>
 
-    <div class="kartu">
-      <h2>🪜 Tangga belajarmu</h2>
-      <div class="tangga">
+    <details class="lipat" data-lipat="sb-tangga">
+      <summary><span class="lp-judul">🪜 Tangga belajarmu<span class="lp-ringkas">V1 → V2 → V3 → V4: dari mudah sampai setara TKA</span></span><span class="lp-tombol" aria-hidden="true"></span></summary>
+      <div class="lp-isi"><div class="tangga">
         <div class="v1"><b>🌱 V1 Pemahaman</b>Kenali konsepnya. Ada petunjuk, boleh diulang.</div>
         <div class="v2"><b>🧩 V2 Model TKA</b>Berlatih bentuk soal TKA. Sekali kesempatan.</div>
         <div class="v3"><b>🎯 V3 Prediksi TKA</b>Tantangan setara TKA. Sekali kesempatan.</div>
         <div class="v4"><b>🚀 V4 Lanjutan</b>Untuk juara, khusus Kelas Premium.</div>
-      </div>
-    </div>
+      </div></div>
+    </details>
 
     <div class="kartu" id="k-tugas">
       <h2>▶️ Siap dikerjakan</h2>
@@ -193,18 +193,22 @@ a{color:var(--ungu)}
       <div class="tugas" id="tugas"></div>
     </div>
 
-    <div class="kartu">
-      <h2>🗺️ Peta semua latihan</h2>
+    <details class="lipat" data-lipat="sb-peta">
+      <summary><span class="lp-judul">🗺️ Peta semua latihan<span class="lp-ringkas" id="peta-ringkas">Semua indikator dan nilaimu</span></span><span class="lp-tombol" aria-hidden="true"></span></summary>
+      <div class="lp-isi">
       <div class="tab" id="tab"></div>
       <div id="peta"></div>
       <div class="legenda"><span>▶ siap dikerjakan</span><span>✅ selesai</span><span>⏳ lanjutkan</span><span>🔒 belum dibuka guru</span><span>⭐ Kelas Premium</span></div>
-    </div>
+      </div>
+    </details>
 
-    <div class="kartu" id="k-paket">
-      <h2>🏁 Tes akhir</h2>
+    <details class="lipat" data-lipat="sb-paket" id="k-paket">
+      <summary><span class="lp-judul">🏁 Tes akhir<span class="lp-ringkas" id="paket-ringkas">Paket 30 soal seperti TKA</span></span><span class="lp-tombol" aria-hidden="true"></span></summary>
+      <div class="lp-isi">
       <p class="sub" style="margin-bottom:12px">Paket 30 soal seperti TKA, untuk mengukur kemampuanmu setelah berlatih. Dibuka gurumu, sekali kesempatan.</p>
       <div class="paket" id="paket"></div>
-    </div>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -214,6 +218,7 @@ a{color:var(--ungu)}
 <script src="tka.js?v=19"></script>
 <script src="bank/jalur.js?v=4"></script>
 <script src="bank/materi.js?v=1"></script>
+<script src="lipat.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = TKA.esc, J = TKA.jalur, V = J.VERSI;
@@ -308,6 +313,7 @@ function status(id) {
   if (m && m.s === 'selesai') return { k: it.sekali ? 'selesai' : 'ulang', it, m };
   return { k: 'siap', it, m };
 }
+Lipat.pulihkan();
 const tautan = id => J.hal('ujian') + '?kelas=' + encodeURIComponent(KODE) + '&item=' + encodeURIComponent(id);
 const angka = TKA.angka;
 
@@ -429,13 +435,17 @@ function gambarPeta() {
       : '<a class="btn kecil" href="' + tautan(p.id) + '">' + (s.k === 'lanjut' ? '⏳ Lanjutkan' : '▶ Mulai tes') + '</a>';
     return '<div class="pk"><b>🏁 ' + esc(p.mapel + ' · ' + p.paket) + '</b><small>30 soal · 75 menit · sekali kesempatan</small>' + isi + '</div>';
   }).join('');
+  const ps = JALUR_TKA.paket.map(p => status(p.id).k), nSiap = ps.filter(k => k === 'siap' || k === 'lanjut').length, nSelesai = ps.filter(k => k === 'selesai').length;
+  $('paket-ringkas').textContent = nSiap ? '▶ ' + nSiap + ' tes siap dikerjakan' : nSelesai ? '✅ ' + nSelesai + ' tes selesai' : 'Belum dibuka gurumu';
 }
 
 function gambarMapel() {
   const d = JALUR_TKA.mapel[MAPEL];
   const grup = [];
   d.indikator.forEach(x => { let g = grup.find(g => g.el === x.elemen); if (!g) grup.push(g = { el: x.elemen, isi: [] }); g.isi.push(x); });
-  $('peta').innerHTML = grup.map(g => '<div class="elemen">' + esc(g.el) + '</div>' + g.isi.map(x => {
+  let total = 0, selesai = 0, siap = 0;
+  $('peta').innerHTML = grup.map((g, gi) => { let gs = 0, gt = 0, gsiap = 0; const isi = g.isi.map(x => {
+    [1, 2, 3, 4].forEach(v => { const k = status(J.id(MAPEL, x.no, v)).k; if (k === 'segera' || k === 'premium' || k === 'kunci') return; gt++; if (k === 'selesai' || k === 'ulang') gs++; else if (k !== 'habis') gsiap++; });
     const pil = [1, 2, 3, 4].map(v => {
       const id = J.id(MAPEL, x.no, v), s = status(id), vv = V[v];
       if (s.k === 'segera') return '<span class="pl segera" title="' + vv.nama + ': segera hadir"><span>' + vv.kode + '</span>segera</span>';
@@ -450,7 +460,12 @@ function gambarMapel() {
     const mt = typeof MATERI_TKA !== 'undefined' && MATERI_TKA.mapel[MAPEL] && MATERI_TKA.mapel[MAPEL].isi[x.no];
     return '<div class="ind"><div class="judul"><b>' + x.no + '. ' + esc(x.judul) + '</b><small>' + esc(x.indikator) + '</small>' +
       (mt ? '<a class="mt-link" href="materi.html?no=' + x.no + '&kelas=' + encodeURIComponent(KODE) + '">📖 Baca materi</a>' : '') + '</div><div class="pil">' + pil + '</div></div>';
-  }).join('')).join('');
+  }).join('');
+    total += gt; selesai += gs; siap += gsiap;
+    const ringkas = g.isi.length + ' indikator' + (gt ? ' · ✅ ' + gs + ' dari ' + gt + ' selesai' : ' · belum dibuka guru') + (gsiap ? ' · ▶ ' + gsiap + ' siap' : '');
+    return Lipat.html('sb-el-' + MAPEL + '-' + gi, esc(g.el), ringkas, isi, { kelas: 'dalam', buka: gsiap > 0 });
+  }).join('');
+  $('peta-ringkas').textContent = JALUR_TKA.mapel[MAPEL].nama + ': ✅ ' + selesai + ' dari ' + total + ' latihan selesai' + (siap ? ' · ▶ ' + siap + ' siap dikerjakan' : '');
 }
 
 $('tab').onclick = e => { const b = e.target.closest('button'); if (!b) return; MAPEL = b.dataset.m; TKA.simpan.set('tka-jalur-mapel', MAPEL); $('tab').querySelectorAll('button').forEach(x => x.classList.toggle('aktif', x === b)); gambarMapel(); };
