@@ -431,6 +431,7 @@ table.leger td.j{text-align:center;font-weight:800}
   .er-buka{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;opacity:.9;margin-left:4px}.er-operator[open] .er-buka{display:none}
   @keyframes erDenyut{50%{box-shadow:0 2px 18px rgba(99,102,241,.75)}}
   @media (prefers-reduced-motion:reduce){.er-operator>summary{animation:none}}
+.tp-belum{display:flex;flex-direction:column;gap:6px;background:#fff1f2;border:2px solid #c0392b;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-bottom:10px}.tp-belum span{font-size:13.5px}.tp-belum .btn{align-self:flex-start}.tp-kurang{color:#b45309}
 </style>
 </head>
 <body>
@@ -4779,23 +4780,51 @@ function tampilSalinTp(res, judul){
   $('#tp-salin-judul').textContent = judul;
   $('#tp-salin-daftar').innerHTML = res.berkas.map((b, i) => '<div class="baris-salin"><span><b>' + esc(b.nama) + '</b> · ' + b.baris.length + ' TP' +
     (b.kelas ? ' · kelas ' + b.kelas.join(', ') : '') +
+    (b.kurang && b.kurang.length ? ' <em class="tp-kurang">(kelas ' + b.kurang.join(', ') + ' belum ada TP mapel ini)</em>' : '') +
     (b.baris.length > 100 ? ' <em>(lebih dari 100 baris template)</em>' : '') + '</span><button class="btn small btn-3d" type="button" data-salin="' + i + '">📋 Salin</button></div>').join('');
   $('#tp-salin').classList.remove('hidden');
   $('#tp-salin').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 /* Guru mapel (2 Des 2026): TP mapelnya dari SEMUA kelas yang diajar (semester berjalan), digabung per mapel/berkas,
-   urut menurut tingkat; kolom TINGKAT di template e-Rapor membedakan kelasnya. */
-$('#tp-unduh-semua').addEventListener('click', e => sibuk(e.target, async () => {
-  if (TP_UBAH && !confirm('Ada TP yang belum disimpan dan tidak ikut tersalin. Lanjutkan?')) return;
-  const kelas = [...(kelasPeran() || [])].sort((a, b) => a - b), gabung = new Map(), kosong = [];
-  let semester = null;
-  TUNGGU.mulaiProses('Mengumpulkan TP semua kelas', 'Sambil menunggu, minum dulu ☕');
+   urut menurut tingkat; kolom TINGKAT di template e-Rapor membedakan kelasnya.
+   3 Des 2026: dipastikan lengkap. Kelas yang gagal diambil karena internet putus/server ramai DIULANG otomatis
+   (hanya kelas yang gagal), tidak lagi dianggap "belum punya TP". Bila masih gagal, salinan ditandai BELUM LENGKAP
+   dan ada tombol "Ambil ulang kelas yang belum". Kelas yang sudah terambil disimpan sementara, jadi tidak diambil dua kali. */
+let TP_SEMUA = null;   // { kelas: [..], hasil: {kelas: res}, kosong: [..], gagal: [..] }
+const gagalJaringan = res => !!(res && (res.putus || res.sibuk || res.batasWaktu));
+async function ambilTpKelas(daftar, judul){
+  const sisa = [];
+  TUNGGU.mulaiProses(judul, 'Sambil menunggu, minum dulu ☕');
   try {
-  for (const [i, k] of kelas.entries()) {
-    TUNGGU.ubahProses('Kelas ' + k + ' (' + (i + 1) + ' dari ' + kelas.length + ') · sambil menunggu, minum dulu ☕');
-    const res = await api({ aksi:'tpEkspor', kelas: k });
-    if (res.sesiHabis) return;
-    if (!res.ok) { kosong.push(k); continue; }
+    for (const [i, k] of daftar.entries()) {
+      TUNGGU.ubahProses('Kelas ' + k + ' (' + (i + 1) + ' dari ' + daftar.length + ') · sambil menunggu, minum dulu ☕');
+      const res = await api({ aksi:'tpEkspor', kelas: k });
+      if (res.sesiHabis) return null;
+      if (res.ok) { TP_SEMUA.hasil[k] = res; TP_SEMUA.kosong = TP_SEMUA.kosong.filter(x => x !== k); }
+      else if (gagalJaringan(res) || !/Belum ada TP/i.test(res.pesan || '')) sisa.push(k);
+      else if (!TP_SEMUA.kosong.includes(k)) TP_SEMUA.kosong.push(k);
+    }
+    // Ulang otomatis kelas yang gagal: dua putaran lagi, dengan jeda, hanya kelas yang belum terambil.
+    for (let u = 0; u < 2 && sisa.length; u++) {
+      const ulang = sisa.splice(0);
+      TUNGGU.ubahProses('Server ramai. Mengulang kelas ' + ulang.join(', ') + ' otomatis… ☕');
+      await jedaAcak(u ? JEDA_LOKET.ulang2 : JEDA_LOKET.ulang);
+      for (const k of ulang) {
+        const res = await api({ aksi:'tpEkspor', kelas: k });
+        if (res.sesiHabis) return null;
+        if (res.ok) TP_SEMUA.hasil[k] = res;
+        else if (gagalJaringan(res) || !/Belum ada TP/i.test(res.pesan || '')) sisa.push(k);
+        else if (!TP_SEMUA.kosong.includes(k)) TP_SEMUA.kosong.push(k);
+      }
+    }
+  } finally { TUNGGU.selesai(); }
+  TP_SEMUA.gagal = sisa;
+  return TP_SEMUA;
+}
+function tampilTpSemua(){
+  const T = TP_SEMUA, gabung = new Map(); let semester = null;
+  T.kelas.forEach(k => {   // selalu urut tingkat, walau kelas tertentu baru terambil belakangan
+    const res = T.hasil[k]; if (!res) return;
     semester = res.semester;
     res.berkas.forEach(b => {
       const kunci = b.namaBerkas;
@@ -4803,16 +4832,43 @@ $('#tp-unduh-semua').addEventListener('click', e => sibuk(e.target, async () => 
       const t = gabung.get(kunci);
       t.baris = t.baris.concat(b.baris); t.kelas.push(k);
     });
+  });
+  const gagal = T.gagal.slice().sort((a, b) => a - b), kosong = T.kosong.slice().sort((a, b) => a - b);
+  if (!gabung.size && !gagal.length) { $('#tp-salin').classList.add('hidden'); return pesan('#tpu-msg', 'Belum ada TP tersimpan untuk mapel Anda di kelas ' + T.kelas.join(', ') + '.', false); }
+  const berkas = [...gabung.values()];
+  berkas.forEach(b => { b.kurang = T.kelas.filter(k => !T.gagal.includes(k) && !b.kelas.includes(k)); });
+  tampilSalinTp({ berkas, semester, belumLengkap: gagal }, 'Salin TP semua kelas saya' + (semester ? ' (semester ' + semester + ')' : '') + ' ke template e-Rapor');
+  const catatan = [];
+  if (kosong.length) catatan.push('Kelas ' + kosong.join(', ') + ' belum punya TP tersimpan untuk mapel Anda semester ini, jadi memang tidak ada yang disalin.');
+  if (gagal.length) {
+    $('#tp-salin-daftar').insertAdjacentHTML('afterbegin', '<div class="tp-belum" id="tp-belum"><b>⚠️ BELUM LENGKAP: TP kelas ' + gagal.join(', ') + ' belum terambil</b>' +
+      '<span>Server sedang ramai atau internet terputus, bukan karena TP-nya tidak ada. Jangan tempel ke e-Rapor dulu. Tunggu sebentar, lalu ketuk tombol di bawah.</span>' +
+      '<button class="btn small btn-3d" type="button" id="tp-ambil-ulang">🔄 Ambil ulang kelas ' + gagal.join(', ') + '</button></div>');
+    pesan('#tpu-msg', 'TP kelas ' + gagal.join(', ') + ' belum terambil. ' + catatan.join(' '), false);
+  } else {
+    pesan('#tpu-msg', '✅ Lengkap: TP dari ' + Object.keys(T.hasil).length + ' kelas (' + T.kelas.filter(k => T.hasil[k]).join(', ') + ') sudah digabung per mapel.' + (catatan.length ? ' ' + catatan.join(' ') : ''), true);
   }
-  } finally { TUNGGU.selesai(); }
-  if (!gabung.size) { $('#tp-salin').classList.add('hidden'); return pesan('#tpu-msg', 'Belum ada TP tersimpan untuk mapel Anda di kelas ' + kelas.join(', ') + '.', false); }
-  tampilSalinTp({ berkas: [...gabung.values()], semester }, 'Salin TP semua kelas saya' + (semester ? ' (semester ' + semester + ')' : '') + ' ke template e-Rapor');
-  pesan('#tpu-msg', kosong.length ? 'Kelas ' + kosong.join(', ') + ' belum punya TP tersimpan untuk mapel Anda, jadi tidak ikut tersalin.' : 'TP dari kelas ' + kelas.join(', ') + ' sudah digabung per mapel.', !kosong.length);
+}
+$('#tp-unduh-semua').addEventListener('click', e => sibuk(e.target, async () => {
+  if (TP_UBAH && !confirm('Ada TP yang belum disimpan dan tidak ikut tersalin. Lanjutkan?')) return;
+  const kelas = [...(kelasPeran() || [])].sort((a, b) => a - b);
+  TP_SEMUA = { kelas, hasil: {}, kosong: [], gagal: [] };
+  if (!await ambilTpKelas(kelas, 'Mengumpulkan TP semua kelas')) return;
+  tampilTpSemua();
 }));
+$('#tp-salin').addEventListener('click', e => {
+  if (!e.target.closest('#tp-ambil-ulang') || !TP_SEMUA) return;
+  sibuk(e.target, async () => {
+    if (!await ambilTpKelas(TP_SEMUA.gagal.slice(), 'Mengambil ulang TP kelas ' + TP_SEMUA.gagal.join(', '))) return;
+    tampilTpSemua();
+  });
+});
 $('#tp-salin-daftar').addEventListener('click', async e => {
   const t = e.target.closest('[data-salin]');
   if (!t) return;
   const b = TP_SALIN.berkas[Number(t.dataset.salin)];
+  if (TP_SALIN.belumLengkap && TP_SALIN.belumLengkap.length &&
+    !confirm('TP kelas ' + TP_SALIN.belumLengkap.join(', ') + ' BELUM terambil, jadi belum ikut dalam salinan ini.\n\nSaran: ketuk "Ambil ulang" dulu sampai lengkap.\n\nTetap salin yang sudah ada?')) return;
   // Teks dipisah tab: Excel/Google Sheets menaruhnya di kolom B (Tingkat), C (Fase), D (Semester), E (TP).
   const teks = b.baris.map(x => [x.tingkat, x.fase, x.semester, String(x.tp).replace(/[\t\r\n]+/g, ' ')].join('\t')).join('\n');
   try {
