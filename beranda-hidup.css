@@ -1,0 +1,80 @@
+/* Beranda hidup: gumpalan cair, kaca, cahaya kursor, logo hidup, lajur muncul bergantian.
+   Semua gerakan hanya aktif bila perangkat tidak meminta "kurangi gerakan". Tanpa pustaka luar. */
+
+/* ---------- latar halaman: bercak warna lembut yang bergeser pelan (dasar efek kaca) ---------- */
+body{position:relative}
+.latar-hidup{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--cream)}
+.latar-hidup i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.30}
+.latar-hidup i:nth-child(1){background:#ffd21f;left:-12vmax;top:28vh}
+.latar-hidup i:nth-child(2){background:#d71920;right:-16vmax;top:55vh;opacity:.16}
+.latar-hidup i:nth-child(3){background:#1b7f3e;left:22vw;top:95vh;opacity:.18}
+.latar-hidup i:nth-child(4){background:#1f6fb2;right:6vw;top:-10vh;opacity:.18}
+
+/* ---------- bagian atas: gumpalan cair + cahaya kursor ---------- */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero>*:not(.gumpal):not(.sorot){position:relative;z-index:2}
+.hero .gumpal{position:absolute;right:3%;top:30%;width:420px;height:420px;margin-top:-210px;z-index:0;filter:url(#goo);opacity:.78;pointer-events:none}
+.hero .gumpal i{position:absolute;display:block;left:50%;top:50%;border-radius:50%}
+.hero .gumpal i:nth-child(1){width:170px;height:170px;margin:-85px 0 0 -85px;background:radial-gradient(circle at 35% 30%,#ffe46b,#f2b800)}
+.hero .gumpal i:nth-child(2){width:120px;height:120px;margin:-60px 0 0 -60px;background:radial-gradient(circle at 35% 30%,#ff5a5f,#b5121a)}
+.hero .gumpal i:nth-child(3){width:140px;height:140px;margin:-70px 0 0 -70px;background:radial-gradient(circle at 35% 30%,#3fd17a,#137a3a)}
+.hero .gumpal i:nth-child(4){width:100px;height:100px;margin:-50px 0 0 -50px;background:radial-gradient(circle at 35% 30%,#7cc0ff,#1f6fb2)}
+.hero .gumpal i:nth-child(5){width:70px;height:70px;margin:-35px 0 0 -35px;background:radial-gradient(circle at 35% 30%,#ffe46b,#f2b800)}
+.hero .gumpal i:nth-child(6){width:56px;height:56px;margin:-28px 0 0 -28px;background:radial-gradient(circle at 35% 30%,#ff5a5f,#b5121a)}
+.hero h1,.hero>p{text-shadow:0 2px 14px rgba(10,25,45,.55)}
+@media(max-width:700px){.hero .gumpal{width:300px;height:300px;right:-90px;top:0;margin-top:-40px;opacity:.4}}
+
+/* ---------- logo hidup ---------- */
+.brand svg{width:36px;height:36px;flex:none}
+.logo-hidup rect.k{transform-box:fill-box;transform-origin:center}
+
+/* ---------- judul bergulir ---------- */
+.gulir{display:inline-block;color:var(--yellow);position:relative;white-space:nowrap}
+.gulir::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;border-radius:4px;background:currentColor;opacity:.55}
+.gulir.ganti{animation:gulirMasuk .55s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- lajur kaca + tepi berpendar mengikuti kursor ---------- */
+.app.baris{background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);position:relative}
+.app.baris::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(220px circle at var(--x,50%) var(--y,50%),var(--warna,#1f6fb2),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.app.baris::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(320px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--warna,#1f6fb2) 10%,transparent),transparent 70%)}
+.app.baris.dekat::before,.app.baris.dekat::after{opacity:1}
+.app.baris>*{position:relative;z-index:1}
+
+/* ---------- gerakan (hanya bila tidak diminta dikurangi) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .latar-hidup i:nth-child(1){animation:geser1 26s ease-in-out infinite alternate}
+  .latar-hidup i:nth-child(2){animation:geser2 30s ease-in-out infinite alternate}
+  .latar-hidup i:nth-child(3){animation:geser1 34s ease-in-out infinite alternate-reverse}
+  .latar-hidup i:nth-child(4){animation:geser2 28s ease-in-out infinite alternate-reverse}
+  .hero .gumpal i:nth-child(1){animation:cair1 9s ease-in-out infinite}
+  .hero .gumpal i:nth-child(2){animation:cair2 7s ease-in-out infinite}
+  .hero .gumpal i:nth-child(3){animation:cair3 11s ease-in-out infinite}
+  .hero .gumpal i:nth-child(4){animation:cair4 8s ease-in-out infinite}
+  .hero .gumpal i:nth-child(5){animation:cair2 6s ease-in-out infinite reverse}
+  .hero .gumpal i:nth-child(6){animation:cair4 5s ease-in-out infinite reverse}
+  .hero .gumpal{animation:putar 40s linear infinite}
+  .logo-hidup rect.k{animation:logoMasuk .7s cubic-bezier(.3,1.5,.5,1) both}
+  .logo-hidup rect.k:nth-of-type(2){animation-delay:.08s}.logo-hidup rect.k:nth-of-type(3){animation-delay:.16s}
+  .logo-hidup rect.k:nth-of-type(4){animation-delay:.24s}.logo-hidup rect.k:nth-of-type(5){animation-delay:.32s}
+  .brand:hover .logo-hidup rect.k{animation:logoGoyang .6s ease-in-out}
+  .hidup-siap .app.baris,.hidup-siap .app.segera{opacity:0;transform:translateY(26px)}
+  .hidup-siap .app.baris.muncul,.hidup-siap .app.segera.muncul{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .hero.muncul-awal>small,.hero.muncul-awal>h1,.hero.muncul-awal>p,.hero.muncul-awal>.aksi{animation:naik .7s cubic-bezier(.2,.8,.2,1) both}
+  .hero.muncul-awal>h1{animation-delay:.08s}.hero.muncul-awal>p{animation-delay:.16s}.hero.muncul-awal>.aksi{animation-delay:.24s}
+}
+@media (prefers-reduced-motion:reduce){.hero .gumpal{filter:none;opacity:.25}.gulir.ganti{animation:none}}
+
+@keyframes geser1{to{transform:translate(18vw,-14vh) scale(1.15)}}
+@keyframes geser2{to{transform:translate(-16vw,12vh) scale(.9)}}
+@keyframes cair1{0%,100%{transform:translate(-30px,-20px) scale(1)}50%{transform:translate(40px,30px) scale(1.12)}}
+@keyframes cair2{0%,100%{transform:translate(110px,-40px)}25%{transform:translate(30px,10px)}50%{transform:translate(-100px,70px)}75%{transform:translate(-20px,-90px)}}
+@keyframes cair3{0%,100%{transform:translate(-90px,80px)}33%{transform:translate(60px,90px)}66%{transform:translate(20px,-30px)}}
+@keyframes cair4{0%,100%{transform:translate(70px,110px)}30%{transform:translate(-110px,-60px)}60%{transform:translate(100px,-110px)}}
+@keyframes putar{to{transform:rotate(360deg)}}
+@keyframes logoMasuk{from{transform:scale(0) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes logoGoyang{0%,100%{transform:none}50%{transform:scale(.8) rotate(12deg)}}
+@keyframes gulirMasuk{from{opacity:0;transform:translateY(.45em);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes naik{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
