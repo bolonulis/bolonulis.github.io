@@ -48,6 +48,23 @@ const KONTEKS = [
   { k: 'unggulan', label: 'Program unggulan atau kebiasaan sekolah', tulis: 'Program yang sudah berjalan dan bisa disambungkan.',
     contoh: 'Jumat bersih, literasi 15 menit tiap pagi, sekolah Adiwiyata tingkat kabupaten.', pakai: 'menyambungkan kegiatan dengan program yang sudah berjalan' }
 ];
+/* Contoh yang terlihat di luar kotak (bisa disalin) dan pengaruhnya; teks di app/kok-contoh.js. */
+const KC = window.KOK_CONTOH || {};
+const faseKelas = k => k <= 2 ? 'A' : k <= 4 ? 'B' : 'C';
+const kotakContoh = (contoh, dampak, sasaran) => !contoh ? '' : '<div class="pg-contoh"><div class="pg-contoh-isi"><b>Contoh isian:</b> <span class="pg-contoh-teks">' + esc(contoh) + '</span></div>' +
+  '<button type="button" class="btn ghost small" data-salin-contoh="' + esc(sasaran) + '">📋 Salin contoh ke kotak</button>' +
+  (dampak ? '<div class="pg-dampak"><b>Pengaruhnya ke program:</b> ' + esc(dampak) + '</div>' : '') + '</div>';
+const contohKegiatan = (bentuk, kelas) => {
+  const b = (KC.bentuk || {})[bentuk]; if (!b) return '';
+  const c = b[faseKelas(kelas)]; if (!c) return '';
+  const tambahan = c.mapel ? ['Mapel yang bekerja sama', c.mapel] : c.kebiasaan ? ['Kebiasaan yang dibiasakan', c.kebiasaan] : c.kekhasan ? ['Kekhasan yang diangkat', c.kekhasan] : null;
+  return '<div class="pg-contoh-keg"><b>“' + esc(c.judul) + '”</b> (contoh untuk kelas ' + ({ A: '1–2', B: '3–4', C: '5–6' })[faseKelas(kelas)] + ')' +
+    '<ul>' + (tambahan ? '<li><b>' + tambahan[0] + ':</b> ' + esc(tambahan[1]) + '</li>' : '') +
+    '<li><b>Memahami:</b> ' + esc(c.memahami) + '</li><li><b>Mengaplikasi:</b> ' + esc(c.mengaplikasi) + '</li><li><b>Merefleksi:</b> ' + esc(c.merefleksi) + '</li>' +
+    '<li><b>Hasil karya/aksi:</b> ' + esc(c.produk) + '</li><li><b>Subdimensi yang cocok:</b> ' + esc(c.sub.join(', ')) + '</li>' +
+    '<li><b>Jenis aktivitas yang dipakai:</b> ' + esc(c.aktivitas.join(', ')) + '</li></ul>' +
+    '<div class="hint">Ini hanya contoh agar terbayang. Isi formulir sesuai keadaan sekolah; Gemini menyusun kegiatan dari isian Bapak/Ibu.</div></div>';
+};
 /* Tabel jembatan indikator Rapor Pendidikan → dimensi (dari e-book Kokurikuler Siap Jalan; susunan penulis, bukan pemetaan resmi). */
 const JEMBATAN_RAPOR = [
   ['A.1 Literasi (terutama mengevaluasi dan merefleksikan teks)', 'Komunikasi; Penalaran Kritis', 'Membaca, Menulis; Penyampaian Argumentasi'],
@@ -599,6 +616,7 @@ function renderPersiapan(){
       '</tbody></table><div class="hint">Tabel ini susunan Tim Penyusun e-book Kokurikuler Siap Jalan, bukan pemetaan resmi. Survei karakter Asesmen Nasional masih memakai enam dimensi Profil Pelajar Pancasila.</div></details></div>' +
       '<div class="pg-dua"><div><label>Dasar penentuan dimensi</label><select id="pf-dasar">' + PG.dasarDimensi.map(x => '<option' + (lama.dasarDimensi === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></div><div></div></div>' +
       '<label>Temuan yang mendasari pilihan (disarankan)</label><textarea id="pf-data" maxlength="600" placeholder="Contoh: Rapor Pendidikan 2025 — nalar kritis 42,6 (kurang, turun 14,3); literasi mengevaluasi teks rendah. KOSP menetapkan penalaran kritis dan kolaborasi sebagai prioritas kelas IV.">' + esc(lama.sumberData || '') + '</textarea>' +
+      kotakContoh((KC.temuan || {}).contoh, (KC.temuan || {}).dampak, '#pf-data') +
       '<label>Subdimensi fokus (pilih 1–3)</label><div id="pf-sub">' +
       PG.referensi.map(d => '<div class="pg-dim"><b>' + esc(d.dimensi) + '</b><div class="pg-sub">' + d.sub.map(s => '<label title="' + esc('Cakap: ' + PG.resmi[s].Cakap) + '"><input type="checkbox" value="' + esc(s) + '"' + ((lama.subdimensi || []).includes(s) ? ' checked' : '') + '>' + esc(s) + '</label>').join('') + '</div></div>').join('') + '</div>') +
     bag('3', 'Bentuk dan alur kegiatan (Panduan Kokurikuler)',
@@ -607,9 +625,10 @@ function renderPersiapan(){
       '<div id="pf-7kaih" class="pg-blok hidden"><b>Penentuan pembiasaan (Gerakan 7 KAIH)</b><div class="hint">Pilih kebiasaan yang dibiasakan dan dicatat dalam jurnal harian murid.</div><div class="pg-sub">' +
       PG.kebiasaan.map(x => '<label><input type="checkbox" value="' + esc(x) + '"' + ((lama.kebiasaan || []).includes(x) ? ' checked' : '') + '>' + esc(x) + '</label>').join('') + '</div></div>' +
       '<div id="pf-lain" class="pg-blok hidden"><label>Penentuan nilai/kekhasan/program unggulan sekolah atau kebijakan pemerintah setempat (Cara lainnya)</label>' +
-      '<textarea id="pf-unggulan" maxlength="300" placeholder="Contoh: Program unggulan sekolah Adiwiyata — sekolah bebas sampah plastik; kebijakan desa: Kampung Iklim.">' + esc(lama.unggulan || '') + '</textarea></div>' +
-      '<label>Jenis aktivitas yang akan dipakai (Panduan, Merancang aktivitas)</label><div class="pg-jenis">' +
-      PG.jenisAktivitas.map(x => '<label><input type="checkbox" value="' + esc(x) + '"' + ((lama.jenisAktivitas || []).includes(x) ? ' checked' : '') + '><b>' + esc(x) + '</b><span>' + esc(CONTOH_AKTIVITAS[x] || '') + '</span></label>').join('') + '</div>' +
+      '<textarea id="pf-unggulan" maxlength="300" placeholder="Contoh: Program unggulan sekolah Adiwiyata — sekolah bebas sampah plastik; kebijakan desa: Kampung Iklim.">' + esc(lama.unggulan || '') + '</textarea>' + kotakContoh((KC.unggulan || {}).contoh, (KC.unggulan || {}).dampak, '#pf-unggulan') + '</div>' +
+      '<label>Jenis aktivitas yang akan dipakai (Panduan, Merancang aktivitas)</label><div class="hint">Pilih 2–4 jenis saja, tidak perlu semua. <span id="pf-saran-akt"></span></div><div class="pg-jenis">' +
+      PG.jenisAktivitas.map(x => '<label><input type="checkbox" value="' + esc(x) + '"' + ((lama.jenisAktivitas || []).includes(x) ? ' checked' : '') + '><b>' + esc(x) + '</b><span>' + esc(CONTOH_AKTIVITAS[x] || '') + '</span>' +
+        ((KC.aktivitas || {})[x] ? '<span class="pg-nanti"><b>Nanti kegiatannya seperti ini:</b> ' + esc(KC.aktivitas[x]) + '</span>' : '') + '</label>').join('') + '</div>' +
       '<label>Porsi alur aktivitas (Panduan: pengalaman belajar memahami → mengaplikasi → merefleksi)</label>' +
       '<div class="pg-tiga">' + [['memahami', 'Memahami', 30, 'menggali pengetahuan awal dan memahami masalah'], ['mengaplikasi', 'Mengaplikasi', 50, 'menyelidiki, mencoba, membuat produk/aksi nyata'], ['merefleksi', 'Merefleksi', 20, 'menyajikan hasil, asesmen, dan refleksi']]
         .map(x => '<div><label>' + x[1] + ' (%)</label><input type="number" class="pf-porsi" data-porsi="' + x[0] + '" min="10" max="80" value="' + ((lama.porsi || {})[x[0]] || x[2]) + '"><div class="hint">' + x[3] + '</div></div>').join('') + '</div>' +
@@ -618,7 +637,8 @@ function renderPersiapan(){
       '<div class="panduan">Tulis keadaan nyata, singkat, dan spesifik. Gemini memakai isian ini agar kegiatan <b>kontekstual</b> dan <b>bisa dilaksanakan</b>. ' +
       'Isi minimal lingkungan atau masalah nyata; makin lengkap, makin tepat hasilnya. Jangan menulis nama murid.</div>' +
       KONTEKS.map(x => '<div class="pg-konteks"><label>' + esc(x.label) + '</label><div class="hint">' + esc(x.tulis) + ' <b>Dipakai untuk:</b> ' + esc(x.pakai) + '.</div>' +
-        '<textarea data-konteks="' + x.k + '" maxlength="400" rows="2" placeholder="' + esc('Contoh: ' + x.contoh) + '">' + esc(((lama.konteks || {})[x.k]) || '') + '</textarea></div>').join('') +
+        '<textarea data-konteks="' + x.k + '" maxlength="400" rows="2" placeholder="' + esc('Contoh: ' + x.contoh) + '">' + esc(((lama.konteks || {})[x.k]) || '') + '</textarea>' +
+        kotakContoh(x.contoh, (KC.dampak || {})[x.k], '[data-konteks="' + x.k + '"]') + '</div>').join('') +
       '<details class="hint"><summary>Contoh hasilnya</summary>Lingkungan “dekat sawah dan pasar” + masalah “sampah plastik jajanan” + mitra “bank sampah desa” → tema <i>Gaya Hidup Berkelanjutan</i>, ' +
       'kegiatan <i>Pasar Bebas Plastik</i>: murid mendata sampah jajanan (memahami), membuat tas belanja dari kain bekas dan kampanye ke pedagang bersama bank sampah (mengaplikasi), ' +
       'lalu memamerkan hasil dan merefleksikannya (merefleksi).</details>') +
@@ -666,7 +686,8 @@ function renderPersiapan(){
     $('#pf-bentuk').innerHTML = Array.from({ length: n }, (_, i) => {
       const pilih = kini[i] || (lama.bentuk || [])[i] || PG.bentuk[0];
       return '<div class="pg-blok"><label>Bentuk kegiatan ' + (i + 1) + '</label><select class="pf-bentuk">' + PG.bentuk.map(b => '<option' + (b === pilih ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select>' +
-        '<div class="hint pf-ket-bentuk"></div><div class="pg-alur pf-alur-bentuk"></div></div>';
+        '<div class="hint pf-ket-bentuk"></div><div class="hint pf-pilih-bila"></div><div class="pg-alur pf-alur-bentuk"></div>' +
+        '<details class="pg-lihat-contoh"><summary>📖 Lihat contoh kegiatan</summary><div class="pf-contoh-keg"></div></details></div>';
     }).join('');
     perbaruiBentuk();
   };
@@ -675,14 +696,29 @@ function renderPersiapan(){
       const b = el.querySelector('select').value;
       el.querySelector('.pf-ket-bentuk').textContent = KET_BENTUK[b] || '';
       el.querySelector('.pf-alur-bentuk').innerHTML = TAHAPAN_BENTUK[b].map(t => '<span>' + esc(t) + '</span>').join('<i>→</i>');
+      const kb = ((KC.bentuk || {})[b] || {}).pilihBila;
+      el.querySelector('.pf-pilih-bila').innerHTML = kb ? '<b>Pilih ini bila…</b> ' + esc(kb.replace(/^Pilih ini bila\s*/, '')) : '';
+      el.querySelector('.pf-contoh-keg').innerHTML = contohKegiatan(b, Number($('#pf-kelas').value));
     });
     const semua = [...document.querySelectorAll('.pf-bentuk')].map(x => x.value);
+    const saran = [...new Set(semua)].map(b => (KC.saranAktivitas || {})[b] ? '<b>Saran untuk ' + esc(b) + ':</b> ' + esc(KC.saranAktivitas[b]) : '').filter(Boolean);
+    if ($('#pf-saran-akt')) $('#pf-saran-akt').innerHTML = saran.join(' ');
     $('#pf-7kaih').classList.toggle('hidden', !semua.includes(BENTUK_7KAIH));
     $('#pf-lain').classList.toggle('hidden', !semua.includes(BENTUK_LAIN));
   };
   isiBentuk();
   $('#pf-keg').addEventListener('change', isiBentuk);
   $('#pf-bentuk').addEventListener('change', perbaruiBentuk);
+  $('#pf-kelas').addEventListener('change', perbaruiBentuk);
+  $('#pg-form').addEventListener('click', e => {
+    const t = e.target.closest('[data-salin-contoh]'); if (!t) return;
+    const kotak = $('#pg-form').querySelector(t.dataset.salinContoh), teks = t.parentElement.querySelector('.pg-contoh-teks').textContent;
+    if (!kotak) return;
+    if (kotak.value.trim() && kotak.value.trim() !== teks && !confirm('Kotak ini sudah berisi. Ganti dengan contoh?')) return;
+    kotak.value = teks.slice(0, Number(kotak.maxLength) > 0 ? kotak.maxLength : teks.length); kotak.focus();
+    kotak.dispatchEvent(new Event('input', { bubbles: true }));
+    t.textContent = '✓ Contoh disalin. Ubah sesuai sekolah Anda.'; setTimeout(() => { t.textContent = '📋 Salin contoh ke kotak'; }, 2500);
+  });
   const cekPorsi = () => { const o = bacaPorsi(), j = o.memahami + o.mengaplikasi + o.merefleksi;
     $('#pf-porsi-cek').textContent = 'Jumlah: ' + j + '%' + (j === 100 ? ' ✓' : ' — harus 100%'); $('#pf-porsi-cek').style.color = j === 100 ? 'var(--ok)' : 'var(--bad)'; };
   document.querySelectorAll('.pf-porsi').forEach(x => x.addEventListener('input', cekPorsi)); cekPorsi();
