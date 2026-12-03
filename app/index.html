@@ -889,6 +889,13 @@ table.leger td.j{text-align:center;font-weight:800}
             <div class="panduan" style="margin:0 0 10px">Kode nilai e-Rapor: <b>4</b> = Sangat Baik, <b>3</b> = Baik, <b>2</b> = Cukup, <b>1</b> = Kurang. Urutan siswa mengikuti <b>abjad nama</b>, sama seperti format e-Rapor. Cocokkan nama siswa pertama dan terakhir di Excel dengan daftar di bawah.</div>
             <div id="wk-erapor-daftar"></div>
           </div>
+          <details class="eks-berkas" id="wk-eks-berkas-box" style="margin:8px 0 12px"><summary><b>📂 Salin sesuai berkas e-Rapor (paling aman)</b></summary>
+            <p class="hint">Pilih berkas impor nilai ekstrakurikuler yang baru diunduh dari e-Rapor (per ekskul <i>f_nilai_ekskulguru</i> atau per kelas <i>f_nilai_ekskulwalas</i>). Berkas dibaca di perangkat ini saja, <b>tidak dikirim ke server</b>. Siswa dicocokkan lewat NISN dan ekskul lewat namanya, mengikuti urutan baris di berkas.
+              <b>e-Rapor tidak menerima baris kosong</b>: setiap baris di berkas harus ekskul yang memang diikuti siswa itu.</p>
+            <input type="file" id="wk-eks-berkas" accept=".xlsx">
+            <div class="msg" id="wk-eks-berkas-msg"></div>
+            <div id="wk-eks-berkas-hasil"></div>
+          </details>
           <div class="tbl"><table class="siswa wk"><thead><tr><th>No. Absen</th><th style="min-width:200px">Nama</th><th>Ekstrakurikuler · predikat · keterangan</th></tr></thead><tbody id="wk-eks-body"></tbody></table></div>
         </div>
       </div>
@@ -3628,6 +3635,87 @@ $('#wk-eks-erapor').addEventListener('click', async e => {
   $('#wk-erapor-daftar').innerHTML = '<div class="tbl"><table class="siswa"><thead><tr><th>No</th><th>Nama</th><th>Nilai</th><th>Predikat</th><th>Deskripsi</th></tr></thead><tbody>' +
     baris.map((b, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(b.s.nama) + '</td><td style="text-align:center"><b>' + b.kode + '</b></td><td>' + esc(b.pred) + '</td><td class="sub">' + esc(b.desk) + '</td></tr>').join('') +
     '</tbody></table></div>';
+});
+/* Salin ekskul sesuai berkas e-Rapor (format guru pembina atau wali kelas). Baris berkas = urutan tempel.
+   Pemilik 3 Des 2026: e-Rapor tidak menerima baris kosong, hanya ekskul yang diikuti siswa. Baris yang tidak
+   bisa diisi ditandai merah beserta cara memperbaikinya. Berkas hanya dibaca di perangkat. */
+async function bacaFormatEkskul(berkas){
+  await muatPustaka('ExcelJS');
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await berkas.arrayBuffer());
+  const ws = wb.worksheets[0];
+  const sel = (r, c) => { const v = ws.getCell(r, c).value; if (v == null) return ''; if (typeof v === 'object') return String(v.result ?? v.text ?? (v.richText ? v.richText.map(x => x.text).join('') : '')); return String(v); };
+  let bJ = 0;
+  for (let r = 1; r <= 15 && !bJ; r++) for (let c = 1; c <= 20; c++) if (normTeks(sel(r, c)) === 'nisn') { bJ = r; break; }
+  if (!bJ) throw new Error('Kolom NISN tidak ditemukan. Pastikan berkas ini format impor nilai EKSTRAKURIKULER dari e-Rapor.');
+  const kol = {};
+  for (let c = 1; c <= 20; c++) {
+    const t = normTeks(sel(bJ, c));
+    if (t === 'nisn') kol.nisn = c; else if (t === 'nama siswa') kol.nama = c; else if (t === 'nama ekskul') kol.eks = c;
+    else if (t === 'nilai') kol.nilai = c; else if (t === 'deskripsi') kol.desk = c;
+  }
+  if (!kol.eks || !kol.nilai) throw new Error('Kolom NAMA EKSKUL atau NILAI tidak ditemukan. Pastikan berkas ini format impor nilai ekstrakurikuler dari e-Rapor.');
+  const baris = [];
+  for (let r = bJ + 1; r <= bJ + 3000; r++) {
+    const nisn = sel(r, kol.nisn).trim(), nama = kol.nama ? sel(r, kol.nama).trim() : '', eks = sel(r, kol.eks).trim();
+    if (!nisn && !nama && !eks) break;
+    baris.push({ baris: r, nisn, nama, eks });
+  }
+  if (!baris.length) throw new Error('Tidak ada baris siswa di berkas ini.');
+  return { judul: sel(1, 1).replace(/\s+/g, ' ').trim(), baris, sel: hurufKolomX(kol.nilai) + baris[0].baris };
+}
+function samakanEkskul(namaBerkas, daftar){
+  const n = normTeks(namaBerkas).replace(/[^a-z0-9]/g, '');
+  return daftar.find(k => normTeks(k).replace(/[^a-z0-9]/g, '') === n) || null;
+}
+$('#wk-eks-berkas').addEventListener('change', async e => {
+  const berkas = e.target.files[0];
+  $('#wk-eks-berkas-hasil').innerHTML = ''; $('#wk-eks-berkas-msg').className = 'msg';
+  if (!berkas) return;
+  if (WK_UBAH.eks) { e.target.value = ''; return pesan('#wk-eks-berkas-msg', 'Ada isian ekstrakurikuler yang belum disimpan. Klik Simpan ekstrakurikuler dulu, lalu pilih berkasnya lagi.', false); }
+  let f;
+  try { f = await bacaFormatEkskul(berkas); } catch (err) { return pesan('#wk-eks-berkas-msg', err.message, false); }
+  const daftar = await api({ aksi:'siswaRombel', rombel: WK.rombel.id });
+  if (!daftar.ok) return pesan('#wk-eks-berkas-msg', daftar.pesan, false);
+  const perNisn = {}, perNama = {}, diLayar = {};
+  daftar.siswa.forEach(s => { if (normNisn(s.nisn)) perNisn[normNisn(s.nisn)] = s.id; perNama[normTeks(s.nama)] = s.id; });
+  WK.siswa.forEach(s => { diLayar[s.id] = s; });
+  const ekskulApp = WK.ekskulSekolah.slice();
+  WK.siswa.forEach(s => (WK_EKS[s.id] || []).forEach(x => { if (x.kegiatan && !ekskulApp.includes(x.kegiatan)) ekskulApp.push(x.kegiatan); }));
+  const takDikenal = {}, terpakai = {};
+  const hasil = f.baris.map(fb => {
+    const id = (normNisn(fb.nisn) && perNisn[normNisn(fb.nisn)]) || perNama[normTeks(fb.nama)];
+    const s = id && diLayar[id], k = samakanEkskul(fb.eks, ekskulApp);
+    const kosong = { fb, kode: '', desk: '', buruk: true };
+    if (!s) return { ...kosong, ket: 'siswa tidak ditemukan di rombel ini (cek NISN)' };
+    if (!k) { takDikenal[fb.eks] = 1; return { ...kosong, s, ket: 'nama ekskul "' + fb.eks + '" tidak ada di aplikasi: samakan namanya di Daftar ekstrakurikuler sekolah' }; }
+    const en = (WK_EKS[s.id] || []).find(x => x.kegiatan === k);
+    if (!en) return { ...kosong, s, ket: 'tidak mengikuti ' + k + ' di aplikasi: hapus dari peserta ekskul di e-Rapor, atau tambahkan di aplikasi bila memang ikut' };
+    if (!KODE_EKSKUL_ERAPOR[en.predikat]) return { ...kosong, s, ket: 'predikat ' + k + ' belum diisi di aplikasi' };
+    terpakai[s.id + '|' + k] = 1;
+    return { fb, s, kode: KODE_EKSKUL_ERAPOR[en.predikat], pred: en.predikat, desk: String((en.keterangan || '').trim() || ketOtomatis(en)).replace(/[\t\r\n]+/g, ' '), buruk: false, ket: '' };
+  });
+  const ekskulBerkas = {}; f.baris.forEach(fb => { const k = samakanEkskul(fb.eks, ekskulApp); if (k) ekskulBerkas[k] = 1; });
+  const tertinggal = [];
+  WK.siswa.forEach(s => (WK_EKS[s.id] || []).forEach(x => { if (ekskulBerkas[x.kegiatan] && !terpakai[s.id + '|' + x.kegiatan]) tertinggal.push(s.nama + ' (' + x.kegiatan + ')'); }));
+  const buruk = hasil.filter(h => h.buruk).length, peringatan = [];
+  if (buruk) peringatan.push('⚠️ ' + buruk + ' baris belum bisa diisi (merah). e-Rapor tidak menerima baris kosong, jadi perbaiki dulu sesuai keterangan, lalu pilih berkasnya lagi.');
+  if (hasil.some(h => /tidak mengikuti/.test(h.ket))) peringatan.push('Berkas ini memuat ekskul yang tidak diikuti siswa. Atur peserta setiap ekskul di e-Rapor dulu (hanya siswa yang ikut), unduh ulang berkasnya, atau pakai berkas per ekskul (f_nilai_ekskulguru).');
+  if (tertinggal.length) peringatan.push(tertinggal.length + ' peserta di aplikasi tidak ada di berkas e-Rapor (daftarkan sebagai peserta di e-Rapor): ' + tertinggal.join(', ') + '.');
+  if (!new RegExp('kelas\\s+' + WK.rombel.kelas + '\\b').test(normTeks(f.judul))) peringatan.push('Judul berkas: "' + f.judul + '". Pastikan berkas ini untuk kelas ' + WK.rombel.kelas + '.');
+  const tsv = hasil.map(h => h.kode + '\t' + h.desk).join('\n');
+  $('#wk-eks-berkas-hasil').innerHTML =
+    (peringatan.length ? '<div class="msg err" style="display:block">' + peringatan.map(esc).join('<br>') + '</div>' : '<div class="msg ok" style="display:block">✅ Semua ' + hasil.length + ' baris di berkas terisi.</div>') +
+    '<div class="toolbar" style="margin:10px 0"><button class="btn small btn-3d" type="button" id="wk-eks-berkas-salin" style="width:auto">📋 Salin ' + hasil.length + ' baris</button>' +
+    '<span class="sub">' + (hasil.length - buruk) + ' dari ' + hasil.length + ' baris siap. Tempel di sel <b>' + f.sel + '</b>.</span></div>' +
+    '<div class="tbl"><table class="siswa"><thead><tr><th>No</th><th>Nama (berkas e-Rapor)</th><th>NISN</th><th>Ekskul</th><th>Nilai</th><th>Deskripsi / keterangan</th></tr></thead><tbody>' +
+    hasil.map((h, i) => '<tr' + (h.buruk ? ' style="background:#fff4f2"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(h.fb.nama) + '</td><td>' + esc(h.fb.nisn) + '</td><td>' + esc(h.fb.eks) + '</td><td style="text-align:center"><b>' + esc(h.kode) + '</b></td><td class="sub">' + esc(h.buruk ? '✖ ' + h.ket : h.desk) + '</td></tr>').join('') +
+    '</tbody></table></div>';
+  $('#wk-eks-berkas-salin').addEventListener('click', async () => {
+    if (buruk && !confirm(buruk + ' baris masih kosong dan akan ditolak e-Rapor. Tetap salin?')) return;
+    const ok = await salinKePapan(tsv);
+    pesan('#wk-eks-berkas-msg', ok ? '✅ Tersalin ' + hasil.length + ' baris. Buka berkas di Excel, klik sel ' + f.sel + ', tekan Ctrl+V.' : 'Gagal menyalin otomatis. Coba lagi dengan browser Chrome.', ok);
+  });
 });
 $('#wk-eks-body').addEventListener('click', e => {
   const t = e.target, s = t.dataset.s !== undefined ? WK.siswa[Number(t.dataset.s)] : null;
