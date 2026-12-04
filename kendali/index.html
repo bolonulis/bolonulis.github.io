@@ -70,6 +70,7 @@
 <div id="isi" class="sembunyi">
 <nav id="tab">
   <button data-t="status" class="on">🟢 Status</button>
+  <button data-t="layanan">💬 Layanan</button>
   <button data-t="dnd">🏫 Daftar Nilai</button>
   <button data-t="rpp">⚡ RPP FLASH</button>
   <button data-t="siraja">👑 Si Raja</button>
@@ -88,6 +89,13 @@
   <div class="kartu"><h2>Ringkas hari ini</h2><div class="angka" id="st-angka"></div></div>
 </section>
 
+<!-- ============ LAYANAN ============ -->
+<section data-p="layanan" class="sembunyi">
+  <div class="kartu"><h2>💬 Layanan hari ini <button class="btn kecil abu" id="y-muat">🔄 Muat ulang</button></h2>
+    <p class="kecil">Siapa saja yang sebaiknya disapa hari ini. Tekan <b>WA siap kirim</b>, lalu Kirim. Setelah terkirim tekan <b>✓ Sudah</b> agar hilang dari daftar (tersimpan di HP ini).</p>
+    <div class="angka" id="y-angka"></div></div>
+  <div id="y-isi"><p class="kecil">Memuat…</p></div>
+</section>
 <!-- ============ DND ============ -->
 <section data-p="dnd" class="sembunyi">
   <div class="kartu"><h2>Daftar Nilai Digital</h2><div class="angka" id="d-angka"></div></div>
@@ -281,6 +289,7 @@
     if (t.dataset.t === 'dnd' && !$('d-baru').innerHTML) muatDnd();
     if (t.dataset.t === 'rpp' && !$('r-baru').innerHTML) muatRpp();
     if (t.dataset.t === 'lain' && !LAIN) muatLain();
+    if (t.dataset.t === 'layanan' && !LAYANAN) muatLayanan();
     window.scrollTo(0, 0);
   };
 
@@ -435,7 +444,7 @@
     if (!r.ok) { tabel('d-und', r, []); return; }
     var bag = function (judul, u) { return '<h3 style="font-size:15px;margin:12px 0 4px">' + judul + ': ' + u.total + ' unduhan (' + u.minggu + ' dalam 7 hari)</h3><table>' + u.terbaru.map(function (x) {
       return '<tr><td class="kecil">' + esc(x.waktu) + '</td><td><b>' + esc(x.nama) + '</b> · ' + esc(x.sekolah) + '<br><span class="kecil">' + esc(x.kab) + ' · ' + esc(x.judul) + '</span></td><td>' +
-        (x.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(x.wa, 'Yth. Bapak/Ibu ' + x.nama + ',\n\nTerima kasih sudah mengunduh ' + (judul.indexOf('Poster') === 0 ? 'Poster IPAS' : 'e-book') + ' dari Bolo Nulis. Semoga bermanfaat untuk pembelajaran di ' + (x.sekolah || 'sekolah') + '.\n\nApakah ada yang bisa kami bantu? Aplikasi lain yang gratis untuk guru SD ada di https://bolonulis.github.io/' + TTD)) + '">💬 WA</a>' : '') + '</td></tr>'; }).join('') + '</table>'; };
+        (x.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(x.wa, pesanUnduh(x, judul.indexOf('Poster') === 0 ? 'Poster IPAS' : 'e-book'))) + '">💬 WA</a>' : '') + '</td></tr>'; }).join('') + '</table>'; };
     $('d-und').innerHTML = bag('Poster IPAS', r.unduhan.poster) + bag('E-book', r.unduhan.ebook); }); });
   function muatTesti() { return dnd('testimoni').then(function (r) {
     tabel('d-tes', r, (r.testimoni || []).map(function (t) { var tampil = t.status === 'Tampil';
@@ -459,7 +468,8 @@
       '<span class="lencana ' + (aktif ? 'l-h' : 'l-m') + '">' + esc(k.status) + '</span><span class="lencana l-a">' + esc(k.jenis) + '</span></div>' +
       '<div class="kecil">' + esc(k.nama) + (k.kontak ? ' · ' + esc(k.kontak) : '') + '<br>' + (k.beli && k.jenis === 'Setahun' ? 'Dibeli ' + esc(k.beli) + ' · ' : '') +
       (k.sampai ? 'Berlaku sampai ' + esc(k.sampai) + ' · ' : '') + 'Dipakai ' + k.pakai + (k.jenis === 'Coba Dulu' ? '/' + k.maks : '') + ' RPP</div>' +
-      '<div><button class="btn kecil" data-rop="pesanWa">💬 Pesan WA</button>' +
+      '<div><button class="btn kecil" data-rop="pesanWa">💬 Kirim kode</button>' +
+      '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(k.kontak, pesanKode(k, k.jenis === 'Coba Dulu' ? (k.pakai >= k.maks ? 'cobaHabis' : 'coba') : 'baru'))) + '">💙 WA terima kasih</a>' +
       (aktif ? '<button class="btn kecil merah" data-rop="nonaktif">⛔ Nonaktifkan</button>' : '<button class="btn kecil hijau" data-rop="aktif">✅ Aktifkan</button>') +
       '<button class="btn kecil abu" data-rop="formUbah">✏️ Ubah nama/kontak</button></div>' +
       '<div class="form-sel sembunyi" data-form><div class="grid2"><div><label>Nama guru / sekolah</label><input data-nama maxlength="100" value="' + esc(k.nama) + '"></div>' +
@@ -567,6 +577,74 @@
     });
   };
   $('s-salin').onclick = function () { salin($('s-balas').value, this); };
+
+  /* ---------- layanan (meja pelayanan CEO) ---------- */
+  var VIDEO = 'https://youtu.be/q50XPFJR72k', SALURAN = 'https://whatsapp.com/channel/0029VbEAwBWBKfi7fUl1z731';
+  function pesanKode(k, alasan) {
+    var buka = 'Yth. Bapak/Ibu ' + (k.nama || 'Guru') + ',\n\n';
+    var t = {
+      baru: 'Terima kasih sudah berlangganan RPP FLASH dari Bolo Nulis.\n\nKode Bapak/Ibu: *' + k.kode + '*\nBerlaku' + (k.sampai ? ' sampai ' + k.sampai : ' setahun') + ', tanpa batas jumlah RPP, dan boleh dipakai bersama rekan guru.\n\nBuka https://bolonulis.github.io/rpp-flash/ lalu masukkan kode. Bila ada kendala, silakan balas pesan ini.',
+      segera: 'Terima kasih sudah memakai RPP FLASH dari Bolo Nulis.\n\nKode *' + k.kode + '* berlaku sampai ' + k.sampai + '. Bila berkenan melanjutkan tahun berikutnya, dukungannya seikhlasnya. Cukup balas pesan ini, nanti kami siapkan.',
+      lewat: 'Terima kasih sudah memakai RPP FLASH dari Bolo Nulis selama setahun.\n\nMasa berlaku kode *' + k.kode + '* sudah berakhir pada ' + k.sampai + '. Bila ingin melanjutkan, dukungan tahun berikutnya seikhlasnya. Balas pesan ini, nanti kami kirim kode baru.',
+      coba: 'Terima kasih sudah mencoba RPP FLASH dari Bolo Nulis.\n\nKode coba *' + k.kode + '* sudah dipakai ' + k.pakai + ' dari ' + k.maks + ' paket. Apakah ada yang bisa kami bantu?',
+      cobaHampir: 'Terima kasih sudah mencoba RPP FLASH dari Bolo Nulis.\n\nJatah coba gratis kode *' + k.kode + '* tinggal ' + Math.max(0, k.maks - k.pakai) + ' paket. Bila bermanfaat, kode setahun tanpa batas jumlah RPP bisa didapat lewat Admin. Silakan balas pesan ini.',
+      cobaHabis: 'Terima kasih sudah mencoba RPP FLASH dari Bolo Nulis.\n\nJatah coba gratis kode *' + k.kode + '* (' + k.maks + ' paket) sudah habis. Bila bermanfaat, kode setahun tanpa batas jumlah RPP bisa didapat lewat Admin. Silakan balas pesan ini.'
+    }[alasan] || '';
+    return buka + t + TTD;
+  }
+  function pesanAktifBaru(s) {
+    return 'Yth. Operator ' + s.nama + ',\n\nTerima kasih sudah mengaktifkan Daftar Nilai Digital dari Bolo Nulis. Selamat memakai!\n\n📘 Buku Panduan (PDF) ada di Beranda aplikasi.\n▶️ Video cara pakai: ' + VIDEO +
+      '\n📣 Kabar terbaru: ' + SALURAN + '\n\nBila ada kendala, silakan balas pesan ini.' + TTD;
+  }
+  function pesanUnduh(x, jenis) {
+    return 'Yth. Bapak/Ibu ' + x.nama + ',\n\nTerima kasih sudah mengunduh ' + jenis + ' dari Bolo Nulis. Semoga bermanfaat untuk pembelajaran di ' + (x.sekolah || 'sekolah') +
+      '.\n\nAplikasi lain yang gratis untuk guru SD ada di https://bolonulis.github.io/\n📣 Kabar terbaru: ' + SALURAN + TTD;
+  }
+  var LAYANAN = null, SUDAH = {};
+  try { SUDAH = JSON.parse(localStorage.getItem('kendali-sudah') || '{}'); } catch (e) { SUDAH = {}; }
+  function tglHari(t) { return t ? Math.floor((Date.now() - new Date(String(t).replace(' ', 'T') + ':00+07:00')) / 86400000) : 99; }
+  function muatLayanan() {
+    $('y-isi').innerHTML = '<p class="kecil">Memuat…</p>';
+    return Promise.all([dnd('ringkas', { jumlah: 200 }), rpp('ringkas'), dnd('unduhan')]).then(function (h) {
+      var d = h[0], r = h[1], u = h[2], grup = [];
+      if (d.ok) {
+        grup.push(['📨 Belum aktivasi (Daftar Nilai)', d.baru.filter(function (s) { return s.status === 'Menunggu verifikasi' && s.wa; }).map(function (s) {
+          return { id: 'dnd-tunggu-' + s.npsn, judul: s.nama, ket: 'Daftar ' + s.terdaftar + (s.kedaluwarsa ? ' · tautan kedaluwarsa' : '') + ' · ' + s.kab, wa: s.wa, teks: pesanSekolah(s) }; })]);
+        grup.push(['🎉 Baru aktif 7 hari (Daftar Nilai)', d.baru.filter(function (s) { return s.status === 'Aktif' && s.wa && tglHari(s.diverifikasi) <= 7; }).map(function (s) {
+          return { id: 'dnd-aktif-' + s.npsn, judul: s.nama, ket: 'Aktif ' + s.diverifikasi + ' · ' + s.kab, wa: s.wa, teks: pesanAktifBaru(s) }; })]);
+      }
+      if (r.ok && r.perhatian) {
+        var JUD = { baru: '💙 Langganan baru RPP FLASH (7 hari)', segera: '⏰ RPP FLASH berakhir ≤30 hari', lewat: '⌛ RPP FLASH baru berakhir', cobaHabis: '🧪 Coba Dulu habis', cobaHampir: '🧪 Coba Dulu hampir habis' };
+        Object.keys(JUD).forEach(function (a) { grup.push([JUD[a], r.perhatian.filter(function (k) { return k.alasan === a; }).map(function (k) {
+          return { id: 'rpp-' + a + '-' + k.kode, judul: k.nama + ' · ' + k.kode, ket: (k.sampai ? 'Sampai ' + k.sampai + ' · ' : '') + 'dipakai ' + k.pakai + (k.jenis === 'Coba Dulu' ? '/' + k.maks : '') + ' RPP', wa: k.kontak, teks: pesanKode(k, a) }; })]); });
+      }
+      if (u.ok) [['poster', 'Poster IPAS', '🖼️ Pengunduh Poster (7 hari)'], ['ebook', 'e-book', '📚 Pengunduh e-book (7 hari)']].forEach(function (j) {
+        grup.push([j[2], u.unduhan[j[0]].terbaru.filter(function (x) { return x.wa && tglHari(x.waktu) <= 7; }).map(function (x) {
+          return { id: 'unduh-' + j[0] + '-' + x.waktu + '-' + x.wa, judul: x.nama + ' · ' + x.sekolah, ket: x.waktu + ' · ' + x.kab + ' · ' + x.judul, wa: x.wa, teks: pesanUnduh(x, j[1]) }; })]);
+      });
+      LAYANAN = grup; tampilLayanan();
+      if (!d.ok || !r.ok || !u.ok) $('y-isi').insertAdjacentHTML('afterbegin', '<p class="msg err">' + esc([d, r, u].filter(function (x) { return !x.ok; }).map(function (x) { return x.pesan; }).join(' · ')) + '</p>');
+    });
+  }
+  function tampilLayanan() {
+    var total = 0, html = '';
+    LAYANAN.forEach(function (g) {
+      var isi = g[1].filter(function (x) { return !SUDAH[x.id]; }); total += isi.length;
+      if (!isi.length) return;
+      html += '<div class="kartu"><h2>' + esc(g[0]) + ' <span class="lencana l-k">' + isi.length + '</span></h2>' + isi.map(function (x) {
+        return '<div class="baris" data-yid="' + esc(x.id) + '"><div class="nm">' + esc(x.judul) + '</div><div class="kecil">' + esc(x.ket) + (x.wa ? ' · 📱 ' + esc(x.wa) : '') + '</div>' +
+          '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(x.wa, x.teks)) + '">💬 WA siap kirim</a><button class="btn kecil abu" data-ysudah>✓ Sudah</button></div>'; }).join('') + '</div>';
+    });
+    angka('y-angka', [['Perlu disapa', total], ['Sudah disapa (HP ini)', Object.keys(SUDAH).length]]);
+    $('y-isi').innerHTML = html || '<div class="kartu"><p>🎉 Semua sudah disapa. Terima kasih, Pak!</p></div>';
+  }
+  $('y-isi').onclick = function (e) {
+    if (!e.target.matches('[data-ysudah]')) return;
+    SUDAH[e.target.closest('[data-yid]').getAttribute('data-yid')] = new Date().toISOString().slice(0, 10);
+    try { localStorage.setItem('kendali-sudah', JSON.stringify(SUDAH)); } catch (er) {}
+    tampilLayanan();
+  };
+  $('y-muat').onclick = muatLayanan;
 
   /* ---------- aplikasi lain (daftar alamat disimpan privat di Pusat, sheet "Kendali Pantau") ---------- */
   var LAIN = null;
