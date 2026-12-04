@@ -36,6 +36,7 @@
   .baris:first-child { border-top: 0; }
   .baris .nm { font-weight: 700; }
   .kecil { font-size: 13px; color: var(--a); }
+  .pilah { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; } .pilah .btn { margin: 0; } .pilah .btn.pilih { outline: 3px solid #1e293b; }
   .lencana { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
   .l-h { background: #dcfce7; color: #166534; } .l-k { background: #fef3c7; color: #92400e; } .l-m { background: #fee2e2; color: #991b1b; } .l-a { background: #e2e8f0; color: #334155; }
   .stat { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #eef2f7; }
@@ -103,8 +104,11 @@
     <input id="d-q" placeholder="Nama sekolah, NPSN, email, atau nomor WA">
     <button class="btn" id="d-cari">Cari</button>
     <div id="d-hasil"></div></div>
-  <div class="kartu"><h2>🆕 Pendaftar terbaru</h2>
-    <select id="d-jml" style="width:auto"><option>15</option><option selected>30</option><option>60</option><option>100</option></select>
+  <div class="kartu"><h2>🆕 Pendaftar sekolah</h2>
+    <p class="kecil">Pilih yang ingin dilihat. <b>⏳ Menunggu verifikasi</b> diurutkan dari yang paling lama menunggu, supaya bisa dibantu lebih dulu.</p>
+    <div id="d-pilah" class="pilah"></div>
+    <select id="d-jml" style="width:auto"><option>15</option><option selected>30</option><option>60</option><option>100</option><option>200</option></select>
+    <select id="d-urut" style="width:auto"><option value="lama">Paling lama menunggu dulu</option><option value="baru">Paling baru dulu</option></select>
     <button class="btn kecil abu" id="d-muat">Muat ulang</button>
     <div id="d-baru"></div></div>
   <div class="kartu"><h2>⚙️ Pengaturan aplikasi</h2>
@@ -225,8 +229,8 @@
     ['Daftar Nilai Digital — loket utama', API.dnd, { aksi: 'loket' }],
     ['Daftar Nilai Digital — loket 2', ex('AKfycbwfFgqnFO-aX2lSb1u4kSmMP0Khxj02Jb00Y9j3omFyfPUNnYFE_WsIODGyP_EGa5fy'), { aksi: 'loket' }],
     ['Daftar Nilai Digital — loket 3', ex('AKfycbzmZBM9VP3LDypIOGU-wwROGFYEFgfGaQCKwYxAJqPvmPMx-AkAx5pgi1D_m2rW6Aux'), { aksi: 'loket' }],
-    ['Daftar Nilai Digital — loket 4', ex('AKfycbyxrDv-EMmF_7eSTpjBA0vi32uGUfSCN-SPubN0ZBaE3g5WEE-j49aSqCGRNmbGxyYN'), { aksi: 'loket' }],
-    ['Daftar Nilai Digital — loket 5', ex('AKfycbxf4YMg6Ya_Q3J0684NwAl-MzzFLsvQtvLqju19xQrV5Ho9s8lUDUMXVSI7Tz1P7Keq'), { aksi: 'loket' }],
+    ['Daftar Nilai Digital — loket 4', ex('AKfycbxf4YMg6Ya_Q3J0684NwAl-MzzFLsvQtvLqju19xQrV5Ho9s8lUDUMXVSI7Tz1P7Keq'), { aksi: 'loket' }],
+    ['Daftar Nilai Digital — loket 5', ex('AKfycbyxrDv-EMmF_7eSTpjBA0vi32uGUfSCN-SPubN0ZBaE3g5WEE-j49aSqCGRNmbGxyYN'), { aksi: 'loket' }],
     ['Simulasi TKA — loket utama', ex('AKfycbyLEra5MKyC4hqt1MBNjFoSOkBaf4X223lt7Ty53PMXdzxS3Ia80w1gQlDD-FB7nldv'), { aksi: 'cek' }],
     ['Simulasi TKA — loket 2', ex('AKfycbwhrbUFmemIr74LeiFBxMdf8x-HkQr-7SQLXHgQtHdX2WW1CuGUxE-Yaj3u3HZ-Ks2a'), { aksi: 'cek' }],
     ['Simulasi TKA — loket 3', ex('AKfycbyPOXiErVw55OsQZDdJTbDnfhHZ2wl0SZbR4j7ndjBNVEZ92koPLBZ-bLULHpKBwssc'), { aksi: 'cek' }],
@@ -337,11 +341,12 @@
     return '<div class="baris" data-npsn="' + esc(s.npsn) + '"><div class="nm">' + esc(s.nama) +
       '<span class="lencana ' + (LENCANA[s.status] || 'l-a') + '">' + esc(s.status) + (s.kedaluwarsa ? ' · tautan kedaluwarsa' : '') + '</span></div>' +
       '<div class="kecil">NPSN ' + esc(s.npsn) + ' · ' + esc(s.kab) + (s.prov ? ', ' + esc(s.prov) : '') + '<br>✉️ ' + esc(s.email) + (s.wa ? ' · 📱 ' + esc(s.wa) : '') +
-      '<br>Daftar ' + esc(s.terdaftar || '–') + (s.diverifikasi ? ' · aktif ' + esc(s.diverifikasi) : '') + (s.masukTerakhir ? ' · masuk terakhir ' + esc(s.masukTerakhir) : '') + '</div>' +
+      '<br>Daftar ' + esc(s.terdaftar || '–') + (menunggu ? ' · <b>menunggu ' + tglHari(s.terdaftar) + ' hari</b>' : '') + (menunggu && SUDAH['dnd-tunggu-' + s.npsn] ? ' · ✓ sudah disapa ' + esc(SUDAH['dnd-tunggu-' + s.npsn]) : '') + (s.diverifikasi ? ' · aktif ' + esc(s.diverifikasi) : '') + (s.masukTerakhir ? ' · masuk terakhir ' + esc(s.masukTerakhir) : '') + '</div>' +
       '<div>' + (menunggu ? '<button class="btn kecil" data-op="kirimUlang">📨 Kirim ulang aktivasi</button><button class="btn kecil hijau" data-op="aktifkan">✅ Aktifkan tanpa email</button>' : '') +
       '<button class="btn kecil merah" data-op="aturSandi">🔑 Atur ulang sandi</button><button class="btn kecil abu" data-op="formEmail">✉️ Ganti email</button>' +
       (s.status === 'Aktif' ? '<button class="btn kecil abu" data-op="nonaktif">⛔ Nonaktifkan</button>' : s.status === 'Nonaktif' ? '<button class="btn kecil hijau" data-op="aktifKembali">♻️ Aktifkan kembali</button>' : '') +
-      (s.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, pesanSekolah(s))) + '">💬 WA siap kirim</a>' : '') + '</div>' +
+      (s.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, pesanSekolah(s))) + '">💬 WA siap kirim</a>' : '') +
+      (menunggu && !SUDAH['dnd-tunggu-' + s.npsn] ? '<button class="btn kecil abu" data-disapa="dnd-tunggu-' + esc(s.npsn) + '">✓ Sudah disapa</button>' : '') + '</div>' +
       '<div class="form-sel sembunyi" data-form><label>Email baru</label><input type="email" data-email placeholder="sebaiknya Gmail sekolah">' +
       '<button class="btn kecil" data-op="gantiEmail">Simpan email baru</button><div class="kecil">' + (menunggu ? 'Tautan aktivasi baru dikirim ke email baru.' : 'Tautan konfirmasi dikirim ke email baru; email berganti setelah tautan dibuka. Kata sandi tetap.') + '</div></div>' +
       '<div class="msg" data-msg></div><div data-wa></div></div>';
@@ -399,17 +404,49 @@
     ubah.reduce(function (p, k) { return p.then(function (h) { return h.ok ? dnd('aturPengaturan', { kunci: k, nilai: $('a-' + k).value.trim() }) : h; }); }, Promise.resolve({ ok: true }))
       .then(function (r) { sibuk(b, false); msg('a-msg', r, 'Tersimpan. Berlaku paling lambat 1 menit.'); muatAtur(); });
   };
+  /* Pilah pendaftar: semua / menunggu verifikasi / tautan kedaluwarsa / aktif / nonaktif. Disaring di halaman dari 200 pendaftar terbaru. */
+  var PILAH = [['semua', 'Semua'], ['tunggu', '⏳ Menunggu verifikasi'], ['kedaluwarsa', '⌛ Tautan kedaluwarsa'], ['belumDisapa', '💬 Menunggu, belum disapa'], ['aktif', '✅ Aktif'], ['nonaktif', '⛔ Nonaktif/lain']];
+  var pilahKini = 'tunggu', dndData = null;
+  function cocokPilah(s, k) {
+    var t = s.status === 'Menunggu verifikasi';
+    return k === 'semua' || (k === 'tunggu' && t) || (k === 'kedaluwarsa' && t && s.kedaluwarsa) || (k === 'belumDisapa' && t && !SUDAH['dnd-tunggu-' + s.npsn]) ||
+      (k === 'aktif' && s.status === 'Aktif') || (k === 'nonaktif' && !t && s.status !== 'Aktif');
+  }
+  function waktuDaftar(s) { var d = new Date(String(s.terdaftar || '').replace(' ', 'T') + ':00+07:00').getTime(); return isNaN(d) ? 0 : d; }
+  function tampilDnd() {
+    if (!dndData) return;
+    var r = dndData, h = r.hitung;
+    $('d-pilah').innerHTML = PILAH.map(function (p) {
+      var n = r.baru.filter(function (s) { return cocokPilah(s, p[0]); }).length;
+      return '<button class="btn kecil ' + (p[0] === 'tunggu' || p[0] === 'kedaluwarsa' || p[0] === 'belumDisapa' ? '' : 'abu') + (p[0] === pilahKini ? ' pilih' : '') + '" data-pilah="' + p[0] + '">' + p[1] + ' (' + n + ')</button>';
+    }).join('');
+    var isi = r.baru.filter(function (s) { return cocokPilah(s, pilahKini); });
+    if ($('d-urut').value === 'lama') isi.sort(function (a, b) { return waktuDaftar(a) - waktuDaftar(b); });
+    else isi.sort(function (a, b) { return waktuDaftar(b) - waktuDaftar(a); });
+    var jml = Number($('d-jml').value), catatan = '';
+    if (pilahKini === 'tunggu' && h.menunggu > r.baru.filter(function (s) { return s.status === 'Menunggu verifikasi'; }).length)
+      catatan = '<p class="kecil">Tampil yang ada di 200 pendaftar terbaru. Total menunggu: ' + h.menunggu + '; sisanya cari lewat 🔎 Cari sekolah.</p>';
+    $('d-baru').innerHTML = catatan + (isi.length > jml ? '<p class="kecil">' + isi.length + ' sekolah; ' + jml + ' pertama ditampilkan.</p>' : '') +
+      (isi.slice(0, jml).map(kartuSekolah).join('') || '<p class="kecil">Tidak ada. 🎉</p>');
+  }
   function muatDnd() {
     muatAtur();
     $('d-baru').innerHTML = '<p class="kecil">Memuat…</p>';
-    dnd('ringkas', { jumlah: Number($('d-jml').value) }).then(function (r) {
+    dnd('ringkas', { jumlah: 200 }).then(function (r) {
       if (!r.ok) { $('d-baru').innerHTML = '<p class="msg err">' + esc(r.pesan) + '</p>'; return; }
-      var h = r.hitung;
+      var h = r.hitung; dndData = r;
       angka('d-angka', [['Sekolah terdaftar', h.total], ['Aktif', h.aktif], ['Menunggu aktivasi', h.menunggu], ['Nonaktif/lain', h.lain], ['Sisa kuota email hari ini', r.kuotaEmail]]);
-      $('d-baru').innerHTML = r.baru.map(kartuSekolah).join('') || '<p class="kecil">Belum ada.</p>';
+      tampilDnd();
     });
   }
-  $('d-muat').onclick = muatDnd; $('d-jml').onchange = muatDnd;
+  $('d-muat').onclick = muatDnd; $('d-jml').onchange = tampilDnd; $('d-urut').onchange = tampilDnd;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-disapa]'); if (!b) return;
+    SUDAH[b.getAttribute('data-disapa')] = new Date().toISOString().slice(0, 10);
+    try { localStorage.setItem('kendali-sudah', JSON.stringify(SUDAH)); } catch (er) {}
+    tampilDnd();
+  });
+  $('d-pilah').onclick = function (e) { var b = e.target.closest('[data-pilah]'); if (!b) return; pilahKini = b.getAttribute('data-pilah'); $('d-urut').value = pilahKini === 'semua' || pilahKini === 'aktif' ? 'baru' : 'lama'; tampilDnd(); };
   $('d-cari').onclick = function () {
     var b = this; sibuk(b, true); $('d-hasil').innerHTML = '';
     dnd('cari', { q: $('d-q').value }).then(function (r) {
