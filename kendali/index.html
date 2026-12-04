@@ -71,7 +71,8 @@
   <button data-t="dnd">🏫 Daftar Nilai</button>
   <button data-t="rpp">⚡ RPP FLASH</button>
   <button data-t="siraja">👑 Si Raja</button>
-  <button data-t="lain">🧭 Aplikasi lain</button>
+  <button data-t="lain">🧭 Peran lain</button>
+  <button data-t="brankas">🔐 Brankas</button>
   <button data-t="catatan">📅 Catatan</button>
 </nav>
 <main>
@@ -159,6 +160,12 @@
   <div id="l-admin"><p class="kecil">Memuat…</p></div>
   <div class="kartu pintu"><h2>🚪 Pintu aplikasi lain</h2><div id="l-pintu"></div></div>
 </section>
+<!-- ============ BRANKAS ============ -->
+<section data-p="brankas" class="sembunyi">
+  <div class="kartu"><h2>🔐 Brankas sandi dan PIN</h2>
+    <p class="kecil">Semua sandi aplikasi di satu tempat. Sandi tidak disimpan di HP; hilang saat halaman ditutup. Isinya dari sheet <b>Kendali Brankas</b> di spreadsheet Pusat (sebagian otomatis ikut sumbernya).</p>
+    <button class="btn" id="b-brankas">🔓 Buka brankas</button><div class="msg" id="b-msg"></div><div id="b-isi"></div></div>
+</section>
 <!-- ============ CATATAN ============ -->
 <section data-p="catatan" class="sembunyi">
   <div class="kartu"><h2>📅 Kalender penting</h2><div id="c-kal"></div></div>
@@ -245,7 +252,7 @@
   function keluar(pesan) {
     pin = ''; pinSr = ''; sessionStorage.removeItem('kendali-pin'); sessionStorage.removeItem('kendali-pin-siraja');
     $('isi').classList.add('sembunyi'); $('masuk').classList.remove('sembunyi'); $('b-keluar').classList.add('sembunyi');
-    $('masuk-msg').textContent = pesan || ''; $('pin').value = '';
+    $('masuk-msg').textContent = pesan || ''; $('pin').value = ''; BRANKAS = []; $('b-isi').innerHTML = '';
   }
   function bukaIsi() {
     $('masuk').classList.add('sembunyi'); $('isi').classList.remove('sembunyi'); $('b-keluar').classList.remove('sembunyi');
@@ -561,10 +568,11 @@
   }
   function kelompok(daftar) { var g = {}; daftar.forEach(function (x, i) { (g[x.kelompok || 'Lain'] = g[x.kelompok || 'Lain'] || []).push([x, i]); }); return g; }
   function cekLain() {
-    var g = kelompok(LAIN), html = '';
+    var g = kelompok(LAIN.filter(function (x) { return x.cara !== 'tautan'; })), html = '';
     Object.keys(g).forEach(function (k) { html += '<h3 style="font-size:15px;margin:12px 0 2px">' + esc(k) + '</h3>' + g[k].map(function (p) { return '<div data-lain="' + p[1] + '">' + baris(p[0].nama, '', 'memeriksa…') + '</div>'; }).join(''); });
     $('st-lain').innerHTML = html;
     LAIN.forEach(function (x, i) {
+      if (x.cara === 'tautan') return;
       var t0 = Date.now(), ctl = window.AbortController ? new AbortController() : null, tm = ctl && setTimeout(function () { ctl.abort(); }, 30000);
       var o = { mode: 'no-cors', cache: 'no-store' }; if (ctl) o.signal = ctl.signal;
       fetch(x.alamat, o).then(function () {
@@ -579,7 +587,7 @@
   function tampilPintu() {
     var g = kelompok(LAIN.filter(function (x) { return x.pintu; })), html = '';
     Object.keys(g).forEach(function (k) { html += '<h3 style="font-size:15px;margin:12px 0 6px">' + esc(k) + '</h3><div class="grid2">' + g[k].map(function (p) {
-      return '<a target="_blank" rel="noopener" href="' + esc(p[0].pintu) + '">🚪 ' + esc(p[0].nama) + '</a>'; }).join('') + '</div>'; });
+      return '<a target="_blank" rel="noopener" href="' + esc(p[0].pintu) + '">' + (p[0].cara === 'tautan' ? '📗 ' : '🚪 ') + esc(p[0].nama) + '</a>'; }).join('') + '</div>'; });
     $('l-pintu').innerHTML = html || '<p class="kecil">Belum ada pintu.</p>';
   }
   /* Admin akun untuk aplikasi berjenis "akun" (cara = akun): masuk dengan email dan sandi Admin aplikasi itu sendiri. */
@@ -638,6 +646,32 @@
   }
   function akMasuk(i) { var k = document.querySelector('[data-ak="' + i + '"]'); if (!k) return; k.querySelector('[data-ak-masuk]').classList.add('sembunyi'); k.querySelector('[data-ak-isi]').classList.remove('sembunyi'); }
   function akKeluar(k) { k.querySelector('[data-ak-masuk]').classList.remove('sembunyi'); k.querySelector('[data-ak-isi]').classList.add('sembunyi'); k.querySelector('[data-ak-hasil]').innerHTML = ''; }
+
+  /* ---------- brankas ---------- */
+  var BRANKAS = [];
+  $('b-brankas').onclick = function () {
+    var b = this; sibuk(b, true);
+    dnd('brankas').then(function (r) {
+      sibuk(b, false);
+      if (!r.ok) { msg('b-msg', r); return; }
+      BRANKAS = r.isi; var g = {}, html = '';
+      BRANKAS.forEach(function (x, i) { (g[x.kelompok || 'Lain'] = g[x.kelompok || 'Lain'] || []).push(i); });
+      Object.keys(g).forEach(function (k) { html += '<h3 style="font-size:15px;margin:14px 0 2px">' + esc(k) + '</h3>' + g[k].map(function (i) { var x = BRANKAS[i];
+        var kosong = !x.sandi, rusak = /^#(REF|N\/A|ERROR)/.test(x.sandi);
+        return '<div class="stat"><span class="nm">' + esc(x.untuk) + '<br><span class="kecil" data-bv="' + i + '">' + (kosong ? '⚠️ belum diisi di sheet Kendali Brankas' : rusak ? '⚠️ buka sheet Kendali Brankas sekali, lalu tekan "Izinkan akses"' : '••••••••') + '</span>' +
+          (x.catatan ? '<br><span class="kecil">' + esc(x.catatan) + '</span>' : '') + '</span>' +
+          (kosong || rusak ? '' : '<button class="btn kecil abu" data-blihat="' + i + '">👁️ Lihat</button><button class="btn kecil" data-bsalin="' + i + '">📋 Salin</button>') + '</div>'; }).join(''); });
+      $('b-isi').innerHTML = html || '<p class="kecil">Brankas kosong.</p>';
+      msg('b-msg', { ok: true }, 'Brankas terbuka. Tutup halaman bila selesai.');
+    });
+  };
+  $('b-isi').onclick = function (e) {
+    var l = e.target.closest('[data-blihat]'), c = e.target.closest('[data-bsalin]');
+    if (l) { var i = l.getAttribute('data-blihat'), el = document.querySelector('[data-bv="' + i + '"]'); el.textContent = BRANKAS[i].sandi; setTimeout(function () { el.textContent = '••••••••'; }, 15000); }
+    if (c) salin(BRANKAS[c.getAttribute('data-bsalin')].sandi, c);
+  };
+  // Brankas dikosongkan dari layar saat halaman disembunyikan (pindah aplikasi / layar terkunci).
+  document.addEventListener('visibilitychange', function () { if (document.hidden && BRANKAS.length) { BRANKAS = []; $('b-isi').innerHTML = ''; $('b-msg').textContent = 'Brankas ditutup otomatis. Tekan Buka brankas lagi.'; } });
 
   /* ---------- kalender ---------- */
   (function () {
