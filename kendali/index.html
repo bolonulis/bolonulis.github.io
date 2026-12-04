@@ -71,6 +71,7 @@
   <button data-t="dnd">🏫 Daftar Nilai</button>
   <button data-t="rpp">⚡ RPP FLASH</button>
   <button data-t="siraja">👑 Si Raja</button>
+  <button data-t="lain">🧭 Aplikasi lain</button>
   <button data-t="catatan">📅 Catatan</button>
 </nav>
 <main>
@@ -80,6 +81,7 @@
   <div class="kartu"><h2>Lampu status aplikasi <button class="btn kecil abu" id="b-cek">🔄 Cek ulang</button></h2>
     <div id="st-server"></div></div>
   <div class="kartu"><h2>Halaman web</h2><div id="st-web"></div></div>
+  <div class="kartu"><h2>Aplikasi lain</h2><p class="kecil">Lampu hijau = alamat bisa dibuka. Isi aplikasinya tetap perlu dicek dari dalam aplikasi.</p><div id="st-lain"><p class="kecil">Memuat daftar…</p></div></div>
   <div class="kartu"><h2>Ringkas hari ini</h2><div class="angka" id="st-angka"></div></div>
 </section>
 
@@ -94,9 +96,18 @@
     <select id="d-jml" style="width:auto"><option>15</option><option selected>30</option><option>60</option><option>100</option></select>
     <button class="btn kecil abu" id="d-muat">Muat ulang</button>
     <div id="d-baru"></div></div>
+  <div class="kartu"><h2>⚙️ Pengaturan aplikasi</h2>
+    <div class="stat"><span class="nm">🛠️ Mode pemeliharaan<br><span class="kecil">Ya = semua sekolah hanya bisa melihat, tidak bisa menyimpan.</span></span><select id="a-pemeliharaan" style="width:auto"><option value="Tidak">Tidak</option><option value="Ya">Ya</option></select></div>
+    <div class="stat"><span class="nm">📝 Pendaftaran sekolah baru<br><span class="kecil">Tidak = sekolah baru tidak bisa mendaftar.</span></span><select id="a-daftarDibuka" style="width:auto"><option value="Ya">Dibuka</option><option value="Tidak">Ditutup</option></select></div>
+    <label for="a-pesanPemeliharaan">Pesan saat pemeliharaan (kosong = pesan bawaan)</label><input id="a-pesanPemeliharaan" maxlength="300" placeholder="Contoh: Sedang ada pembaruan sampai pukul 21.00 WIB.">
+    <label for="a-pengumuman">Pengumuman untuk semua guru (kosong = tidak ada)</label><textarea id="a-pengumuman" maxlength="500" style="min-height:80px"></textarea>
+    <button class="btn" id="a-simpan">💾 Simpan pengaturan</button><div class="msg" id="a-msg"></div></div>
   <div class="kartu"><h2>🎫 Buat kode Program Kokurikuler</h2>
     <label for="d-kok">Catatan (nama sekolah atau nomor WA pemesan)</label><input id="d-kok" maxlength="200">
-    <button class="btn hijau" id="d-kok-b">Buat kode</button><div class="msg" id="d-kok-msg"></div></div>
+    <button class="btn hijau" id="d-kok-b">Buat kode</button><button class="btn abu" id="d-kokd-b">📋 50 kode terakhir</button><div class="msg" id="d-kok-msg"></div><div id="d-kokd"></div></div>
+  <div class="kartu"><h2>📈 Pantauan kapasitas (14 hari)</h2><button class="btn kecil abu" id="d-pan-b">Tampilkan</button><div id="d-pan"></div></div>
+  <div class="kartu"><h2>⬇️ Unduhan poster dan e-book</h2><button class="btn kecil abu" id="d-und-b">Tampilkan</button><div id="d-und"></div></div>
+  <div class="kartu"><h2>💬 Testimoni</h2><p class="kecil">Testimoni baru berstatus Menunggu. Tekan Tampilkan agar muncul di halaman (hanya bila pengirim mengizinkan).</p><button class="btn kecil abu" id="d-tes-b">Tampilkan daftar</button><div id="d-tes"></div></div>
   <div class="kartu"><h2>📜 Catatan kegiatan server (40 terakhir)</h2><button class="btn kecil abu" id="d-log-b">Tampilkan</button><div id="d-log"></div></div>
 </section>
 
@@ -117,6 +128,7 @@
   </div>
   <div class="kartu"><h2>🔎 Cari kode</h2><input id="r-q" placeholder="Kode, nama, atau nomor WA"><button class="btn" id="r-cari">Cari</button><div id="r-hasil-cari"></div></div>
   <div class="kartu"><h2>🆕 Kode terbaru</h2><button class="btn kecil abu" id="r-muat">Muat ulang</button><div id="r-baru"></div></div>
+  <div class="kartu"><h2>🗺️ Sebaran pemakaian RPP</h2><button class="btn kecil abu" id="r-seb-b">Tampilkan</button><div id="r-seb"></div></div>
   <div class="kartu"><h2>📜 Catatan Kendali RPP</h2><button class="btn kecil abu" id="r-log-b">Tampilkan</button><div id="r-log"></div></div>
 </section>
 
@@ -142,6 +154,11 @@
   </div>
 </section>
 
+<!-- ============ APLIKASI LAIN ============ -->
+<section data-p="lain" class="sembunyi">
+  <div id="l-admin"><p class="kecil">Memuat…</p></div>
+  <div class="kartu pintu"><h2>🚪 Pintu aplikasi lain</h2><div id="l-pintu"></div></div>
+</section>
 <!-- ============ CATATAN ============ -->
 <section data-p="catatan" class="sembunyi">
   <div class="kartu"><h2>📅 Kalender penting</h2><div id="c-kal"></div></div>
@@ -232,7 +249,7 @@
   }
   function bukaIsi() {
     $('masuk').classList.add('sembunyi'); $('isi').classList.remove('sembunyi'); $('b-keluar').classList.remove('sembunyi');
-    cekStatus(); muatAngka();
+    cekStatus(); muatAngka(); muatLain();
     if (pinSr) bukaSiraja();
   }
   $('b-masuk').onclick = function () {
@@ -254,6 +271,7 @@
     [].forEach.call(document.querySelectorAll('[data-p]'), function (s) { s.classList.toggle('sembunyi', s.getAttribute('data-p') !== t.dataset.t); });
     if (t.dataset.t === 'dnd' && !$('d-baru').innerHTML) muatDnd();
     if (t.dataset.t === 'rpp' && !$('r-baru').innerHTML) muatRpp();
+    if (t.dataset.t === 'lain' && !LAIN) muatLain();
     window.scrollTo(0, 0);
   };
 
@@ -281,7 +299,7 @@
       }).catch(function () { $('st-web').children[i].outerHTML = baris(s[0], 'm', 'Tidak terbuka', 0); });
     });
   }
-  $('b-cek').onclick = cekStatus;
+  $('b-cek').onclick = function () { cekStatus(); if (LAIN) cekLain(); };
   function muatAngka() {
     angka('st-angka', [['Sekolah DND', '…'], ['Menunggu aktivasi', '…'], ['Kode RPP aktif', '…'], ['RPP disusun', '…']]);
     Promise.all([dnd('ringkas', { jumlah: 1 }), rpp('ringkas')]).then(function (h) {
@@ -301,6 +319,7 @@
       '<br>Daftar ' + esc(s.terdaftar || '–') + (s.diverifikasi ? ' · aktif ' + esc(s.diverifikasi) : '') + (s.masukTerakhir ? ' · masuk terakhir ' + esc(s.masukTerakhir) : '') + '</div>' +
       '<div>' + (menunggu ? '<button class="btn kecil" data-op="kirimUlang">📨 Kirim ulang aktivasi</button><button class="btn kecil hijau" data-op="aktifkan">✅ Aktifkan tanpa email</button>' : '') +
       '<button class="btn kecil merah" data-op="aturSandi">🔑 Atur ulang sandi</button><button class="btn kecil abu" data-op="formEmail">✉️ Ganti email</button>' +
+      (s.status === 'Aktif' ? '<button class="btn kecil abu" data-op="nonaktif">⛔ Nonaktifkan</button>' : s.status === 'Nonaktif' ? '<button class="btn kecil hijau" data-op="aktifKembali">♻️ Aktifkan kembali</button>' : '') +
       (s.wa ? '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, 'Yth. Operator ' + s.nama + ',\n\n')) + '">💬 WA</a>' : '') + '</div>' +
       '<div class="form-sel sembunyi" data-form><label>Email baru</label><input type="email" data-email placeholder="sebaiknya Gmail sekolah">' +
       '<button class="btn kecil" data-op="gantiEmail">Simpan email baru</button><div class="kecil">' + (menunggu ? 'Tautan aktivasi baru dikirim ke email baru.' : 'Tautan konfirmasi dikirim ke email baru; email berganti setelah tautan dibuka. Kata sandi tetap.') + '</div></div>' +
@@ -318,9 +337,11 @@
     var wa = (k.querySelector('.kecil').textContent.match(/📱 (.+?)(?:\n|Daftar|$)/) || [])[1] || '';
     if (op === 'formEmail') { k.querySelector('[data-form]').classList.toggle('sembunyi'); return; }
     var x = { npsn: npsn };
+    if (op === 'nonaktif' || op === 'aktifKembali') { x.status = op === 'nonaktif' ? 'Nonaktif' : 'Aktif'; op = 'statusSekolah'; }
     if (op === 'gantiEmail') { x.emailBaru = k.querySelector('[data-email]').value.trim(); if (!x.emailBaru) return; }
     var tanya = { aturSandi: 'Atur ulang kata sandi ' + nama + '?\n\nPastikan peminta sudah dicek lewat WA. Kata sandi lama langsung tidak berlaku dan semua perangkat sekolah ini keluar.',
-      aktifkan: 'Aktifkan ' + nama + ' tanpa email?\n\nGunakan hanya setelah dicek lewat WA.', gantiEmail: 'Ganti email ' + nama + ' menjadi ' + x.emailBaru + '?' }[op];
+      aktifkan: 'Aktifkan ' + nama + ' tanpa email?\n\nGunakan hanya setelah dicek lewat WA.',
+      statusSekolah: x.status === 'Nonaktif' ? 'Nonaktifkan ' + nama + '?\n\nSemua guru sekolah ini tidak bisa masuk sampai diaktifkan kembali. Data tidak dihapus.' : 'Aktifkan kembali ' + nama + '?', gantiEmail: 'Ganti email ' + nama + ' menjadi ' + x.emailBaru + '?' }[op];
     if (tanya && !confirm(tanya)) return;
     var m = k.querySelector('[data-msg]');
     sibuk(b, true); m.className = 'msg'; m.textContent = '';
@@ -331,7 +352,24 @@
       if (r.ok && r.pesanWa) tampilWa(k, r.pesanWa, wa.trim());
     });
   });
+  var ATUR = ['pemeliharaan', 'daftarDibuka', 'pesanPemeliharaan', 'pengumuman'], aturLama = {};
+  function muatAtur() {
+    dnd('pengaturan').then(function (r) {
+      if (!r.ok) { msg('a-msg', r); return; }
+      aturLama = { pemeliharaan: r.atur.pemeliharaan ? 'Ya' : 'Tidak', daftarDibuka: r.atur.daftarDibuka ? 'Ya' : 'Tidak', pesanPemeliharaan: r.atur.pesanPemeliharaan, pengumuman: r.atur.pengumuman };
+      ATUR.forEach(function (k) { $('a-' + k).value = aturLama[k]; });
+    });
+  }
+  $('a-simpan').onclick = function () {
+    var b = this, ubah = ATUR.filter(function (k) { return $('a-' + k).value.trim() !== String(aturLama[k] || '').trim(); });
+    if (!ubah.length) { msg('a-msg', { ok: true }, 'Tidak ada yang berubah.'); return; }
+    if ($('a-pemeliharaan').value === 'Ya' && aturLama.pemeliharaan !== 'Ya' && !confirm('Nyalakan mode pemeliharaan?\n\nSemua sekolah tidak bisa menyimpan nilai sampai dimatikan lagi.')) return;
+    sibuk(b, true);
+    ubah.reduce(function (p, k) { return p.then(function (h) { return h.ok ? dnd('aturPengaturan', { kunci: k, nilai: $('a-' + k).value.trim() }) : h; }); }, Promise.resolve({ ok: true }))
+      .then(function (r) { sibuk(b, false); msg('a-msg', r, 'Tersimpan. Berlaku paling lambat 1 menit.'); muatAtur(); });
+  };
   function muatDnd() {
+    muatAtur();
     $('d-baru').innerHTML = '<p class="kecil">Memuat…</p>';
     dnd('ringkas', { jumlah: Number($('d-jml').value) }).then(function (r) {
       if (!r.ok) { $('d-baru').innerHTML = '<p class="msg err">' + esc(r.pesan) + '</p>'; return; }
@@ -364,7 +402,38 @@
     });
   };
 
+  function tabel(el, r, baris, kosong) { $(el).innerHTML = !r.ok ? '<p class="msg err">' + esc(r.pesan) + '</p>' : (baris.length ? '<table>' + baris.join('') + '</table>' : '<p class="kecil">' + (kosong || 'Belum ada.') + '</p>'); }
+  function tombol(id, fn) { $(id).onclick = function () { var b = this; sibuk(b, true); fn().then(function () { sibuk(b, false); }); }; }
+  tombol('d-kokd-b', function () { return dnd('kodeKokDaftar').then(function (r) {
+    tabel('d-kokd', r, (r.kode || []).map(function (k) { return '<tr><td><b>' + esc(k.kode) + '</b><br><span class="kecil">' + esc(k.status) + '</span></td><td>' + esc(k.sekolah || '–') + (k.npsn ? ' · ' + esc(k.npsn) : '') +
+      '<br><span class="kecil">dibuat ' + esc(k.dibuat) + (k.dipakai ? ' · dipakai ' + esc(k.dipakai) : '') + (k.sampai ? ' · sampai ' + esc(k.sampai) : '') + (k.catatan ? ' · ' + esc(k.catatan) : '') + '</span></td></tr>'; }));
+    if (r.ok) $('d-kokd').insertAdjacentHTML('afterbegin', '<p class="kecil">Semua kode: ' + r.total + '</p>'); }); });
+  tombol('d-pan-b', function () { return dnd('pantauan').then(function (r) {
+    tabel('d-pan', r, (r.hari || []).map(function (h) { var buruk = h.sibuk >= 10 || h.lambat >= 30;
+      return '<tr><td>' + esc(h.tanggal) + '</td><td><span class="lencana ' + (buruk ? 'l-m' : h.sibuk || h.lambat ? 'l-k' : 'l-h') + '">sibuk ' + h.sibuk + ' · lambat ' + h.lambat + '</span><br><span class="kecil">' +
+        h.sekolah + ' sekolah terdampak' + (h.jam ? ' · jam ' + esc(h.jam) : '') + (h.menu ? ' · ' + esc(h.menu) : '') + '</span></td></tr>'; }), 'Belum ada catatan. Artinya tidak ada laporan server sibuk.'); }); });
+  tombol('d-und-b', function () { return dnd('unduhan').then(function (r) {
+    if (!r.ok) { tabel('d-und', r, []); return; }
+    var bag = function (judul, u) { return '<h3 style="font-size:15px;margin:12px 0 4px">' + judul + ': ' + u.total + ' unduhan (' + u.minggu + ' dalam 7 hari)</h3><table>' + u.terbaru.map(function (x) {
+      return '<tr><td class="kecil">' + esc(x.waktu) + '</td><td><b>' + esc(x.nama) + '</b> · ' + esc(x.sekolah) + '<br><span class="kecil">' + esc(x.kab) + ' · ' + esc(x.judul) + '</span></td><td>' +
+        (x.wa ? '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(x.wa, 'Yth. Bapak/Ibu ' + x.nama + ',\n\n')) + '">💬</a>' : '') + '</td></tr>'; }).join('') + '</table>'; };
+    $('d-und').innerHTML = bag('Poster IPAS', r.unduhan.poster) + bag('E-book', r.unduhan.ebook); }); });
+  function muatTesti() { return dnd('testimoni').then(function (r) {
+    tabel('d-tes', r, (r.testimoni || []).map(function (t) { var tampil = t.status === 'Tampil';
+      return '<tr data-tes="' + t.baris + '" data-sumber="' + esc(t.sumber) + '"><td><b>' + esc(t.nama) + '</b> · ' + esc(t.sekolah) + ' <span class="lencana l-a">' + esc(t.sumber) + '</span><span class="lencana ' + (tampil ? 'l-h' : 'l-k') + '">' + esc(t.status || 'Menunggu') + '</span>' +
+        '<br><span data-isi>' + esc(t.isi) + '</span><br><span class="kecil">' + esc(t.waktu) + ' · izin tampil: ' + esc(t.izin || '–') + '</span><br>' +
+        (tampil ? '<button class="btn kecil abu" data-tesop="Menunggu">🙈 Sembunyikan</button>' : (t.izin === 'Ya' ? '<button class="btn kecil hijau" data-tesop="Tampil">👁️ Tampilkan</button>' : '<span class="kecil">Pengirim tidak mengizinkan tampil.</span>')) + '</td></tr>'; })); }); }
+  tombol('d-tes-b', muatTesti);
+  $('d-tes').onclick = function (e) {
+    var b = e.target.closest('[data-tesop]'); if (!b) return; var tr = b.closest('[data-tes]');
+    sibuk(b, true);
+    dnd('aturTestimoni', { sumber: tr.getAttribute('data-sumber'), baris: Number(tr.getAttribute('data-tes')), status: b.getAttribute('data-tesop'), awal: tr.querySelector('[data-isi]').textContent })
+      .then(function (r) { sibuk(b, false); if (!r.ok) alert(r.pesan); muatTesti(); });
+  };
+
   /* ---------- RPP ---------- */
+  // RPP FLASH tidak punya izin email: setiap tindakan diberitahukan lewat server DND (Log Pusat + Email Kendali).
+  function beritahu(tindakan, rincian) { dnd('catatLuar', { aplikasi: 'RPP FLASH', tindakan: tindakan, rincian: rincian }); }
   function kartuKode(k) {
     var aktif = k.status.toLowerCase() === 'aktif';
     return '<div class="baris" data-baris="' + k.baris + '" data-kode="' + esc(k.kode) + '" data-kontak="' + esc(k.kontak) + '"><div class="nm">' + esc(k.kode) +
@@ -372,21 +441,27 @@
       '<div class="kecil">' + esc(k.nama) + (k.kontak ? ' · ' + esc(k.kontak) : '') + '<br>' + (k.beli && k.jenis === 'Setahun' ? 'Dibeli ' + esc(k.beli) + ' · ' : '') +
       (k.sampai ? 'Berlaku sampai ' + esc(k.sampai) + ' · ' : '') + 'Dipakai ' + k.pakai + (k.jenis === 'Coba Dulu' ? '/' + k.maks : '') + ' RPP</div>' +
       '<div><button class="btn kecil" data-rop="pesanWa">💬 Pesan WA</button>' +
-      (aktif ? '<button class="btn kecil merah" data-rop="nonaktif">⛔ Nonaktifkan</button>' : '<button class="btn kecil hijau" data-rop="aktif">✅ Aktifkan</button>') + '</div>' +
+      (aktif ? '<button class="btn kecil merah" data-rop="nonaktif">⛔ Nonaktifkan</button>' : '<button class="btn kecil hijau" data-rop="aktif">✅ Aktifkan</button>') +
+      '<button class="btn kecil abu" data-rop="formUbah">✏️ Ubah nama/kontak</button></div>' +
+      '<div class="form-sel sembunyi" data-form><div class="grid2"><div><label>Nama guru / sekolah</label><input data-nama maxlength="100" value="' + esc(k.nama) + '"></div>' +
+      '<div><label>Nomor WA (atau email)</label><input data-kontak maxlength="100" value="' + esc(k.kontak) + '"></div></div><button class="btn kecil" data-rop="ubah">Simpan</button></div>' +
       '<div class="msg" data-msg></div><div data-wa></div></div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rop]'); var k = b && b.closest('[data-baris]');
     if (!b || !k) return;
     var op = b.getAttribute('data-rop'), kode = k.getAttribute('data-kode'), m = k.querySelector('[data-msg]');
+    if (op === 'formUbah') { k.querySelector('[data-form]').classList.toggle('sembunyi'); return; }
     if (op === 'nonaktif' && !confirm('Nonaktifkan kode ' + kode + '? Guru tidak bisa menyusun RPP dengan kode ini.')) return;
     sibuk(b, true);
-    var p = op === 'pesanWa' ? rpp('pesanWa', { baris: Number(k.getAttribute('data-baris')) }) : rpp('status', { baris: Number(k.getAttribute('data-baris')), kode: kode, aktif: op === 'aktif' });
+    var brs = Number(k.getAttribute('data-baris')), p = op === 'pesanWa' ? rpp('pesanWa', { baris: brs })
+      : op === 'ubah' ? rpp('ubah', { baris: brs, kode: kode, nama: k.querySelector('[data-nama]').value.trim(), kontak: k.querySelector('[data-kontak]').value.trim() })
+      : rpp('status', { baris: brs, kode: kode, aktif: op === 'aktif' });
     p.then(function (r) {
       sibuk(b, false);
       if (op === 'pesanWa' && r.ok) { tampilWa(k, r.pesanWa, k.getAttribute('data-kontak')); return; }
       m.className = 'msg ' + (r.ok ? 'ok' : 'err'); m.textContent = r.pesan || '';
-      if (r.ok) setTimeout(muatRpp, 800);
+      if (r.ok) { beritahu(op === 'ubah' ? 'ubah nama/kontak' : op === 'aktif' ? 'aktifkan kode' : 'nonaktifkan kode', kode); setTimeout(muatRpp, 800); }
     });
   });
   function muatRpp() {
@@ -407,11 +482,17 @@
     rpp('buat', { jenis: $('r-jenis').value, nama: nama, kontak: $('r-kontak').value.trim(), maks: Number($('r-maks').value) }).then(function (r) {
       sibuk(b, false); msg('r-buat-msg', r);
       if (!r.ok) return;
+      beritahu('buat kode ' + r.jenis, r.kode + ' — ' + nama);
       $('r-wa').value = r.pesanWa; $('r-kirim').href = waLink($('r-kontak').value, r.pesanWa); $('r-hasil').classList.remove('sembunyi');
       $('r-nama').value = ''; muatRpp();
     });
   };
   $('r-salin').onclick = function () { salin($('r-wa').value, this); };
+  tombol('r-seb-b', function () { return rpp('sebaran').then(function (r) {
+    if (!r.ok) { tabel('r-seb', r, []); return; }
+    var daftar = function (judul, a) { return '<h3 style="font-size:15px;margin:12px 0 4px">' + judul + '</h3><table>' + a.map(function (x) { return '<tr><td>' + esc(x.nama) + '</td><td style="text-align:right"><b>' + x.jumlah + '</b></td></tr>'; }).join('') + '</table>'; };
+    $('r-seb').innerHTML = '<div class="angka"><div><b>' + r.rpp + '</b><span>RPP tercatat</span></div><div><b>' + r.sekolah + '</b><span>Sekolah</span></div><div><b>' + r.kabupaten + '</b><span>Kabupaten/kota</span></div><div><b>' + r.provinsi + '</b><span>Provinsi</span></div></div>' +
+      daftar('7 hari terakhir', r.hari.map(function (h) { return { nama: h.tanggal, jumlah: h.jumlah }; })) + daftar('Provinsi terbanyak', r.provTeratas) + daftar('Kabupaten/kota terbanyak', r.kabTeratas) + daftar('Mapel terbanyak', r.mapelTeratas); }); });
   $('r-cari').onclick = function () {
     var b = this; sibuk(b, true);
     rpp('cari', { q: $('r-q').value }).then(function (r) {
@@ -467,6 +548,96 @@
     });
   };
   $('s-salin').onclick = function () { salin($('s-balas').value, this); };
+
+  /* ---------- aplikasi lain (daftar alamat disimpan privat di Pusat, sheet "Kendali Pantau") ---------- */
+  var LAIN = null;
+  function muatLain() {
+    return dnd('pantauLain').then(function (r) {
+      if (!r.ok) { $('st-lain').innerHTML = '<p class="msg err">' + esc(r.pesan) + '</p>'; $('l-admin').innerHTML = ''; return; }
+      LAIN = r.daftar;
+      if (!LAIN.length) { $('st-lain').innerHTML = '<p class="kecil">Daftar kosong. Isi sheet "Kendali Pantau" di spreadsheet Pusat.</p>'; }
+      cekLain(); tampilPintu(); tampilAdminLain();
+    });
+  }
+  function kelompok(daftar) { var g = {}; daftar.forEach(function (x, i) { (g[x.kelompok || 'Lain'] = g[x.kelompok || 'Lain'] || []).push([x, i]); }); return g; }
+  function cekLain() {
+    var g = kelompok(LAIN), html = '';
+    Object.keys(g).forEach(function (k) { html += '<h3 style="font-size:15px;margin:12px 0 2px">' + esc(k) + '</h3>' + g[k].map(function (p) { return '<div data-lain="' + p[1] + '">' + baris(p[0].nama, '', 'memeriksa…') + '</div>'; }).join(''); });
+    $('st-lain').innerHTML = html;
+    LAIN.forEach(function (x, i) {
+      var t0 = Date.now(), ctl = window.AbortController ? new AbortController() : null, tm = ctl && setTimeout(function () { ctl.abort(); }, 30000);
+      var o = { mode: 'no-cors', cache: 'no-store' }; if (ctl) o.signal = ctl.signal;
+      fetch(x.alamat, o).then(function () {
+        var ms = Date.now() - t0; return [ms > 8000 ? 'k' : 'h', ms > 8000 ? 'Terbuka (lambat)' : 'Terbuka', ms];
+      }).catch(function (e) { return ['m', e && e.name === 'AbortError' ? 'Tidak menjawab dalam 30 detik' : 'Tidak terbuka', 0]; }).then(function (h) {
+        if (tm) clearTimeout(tm);
+        var el = document.querySelector('[data-lain="' + i + '"]');
+        if (el) el.innerHTML = baris(x.nama, h[0], h[1], h[2]).replace('</span></div>', '</span>' + (x.pintu ? '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(x.pintu) + '">Buka</a>' : '') + '</div>');
+      });
+    });
+  }
+  function tampilPintu() {
+    var g = kelompok(LAIN.filter(function (x) { return x.pintu; })), html = '';
+    Object.keys(g).forEach(function (k) { html += '<h3 style="font-size:15px;margin:12px 0 6px">' + esc(k) + '</h3><div class="grid2">' + g[k].map(function (p) {
+      return '<a target="_blank" rel="noopener" href="' + esc(p[0].pintu) + '">🚪 ' + esc(p[0].nama) + '</a>'; }).join('') + '</div>'; });
+    $('l-pintu').innerHTML = html || '<p class="kecil">Belum ada pintu.</p>';
+  }
+  /* Admin akun untuk aplikasi berjenis "akun" (cara = akun): masuk dengan email dan sandi Admin aplikasi itu sendiri. */
+  function tampilAdminLain() {
+    var daftar = LAIN.filter(function (x) { return x.cara === 'akun'; });
+    $('l-admin').innerHTML = daftar.map(function (x, i) {
+      return '<div class="kartu" data-ak="' + i + '"><h2>👥 Kelola akun ' + esc(x.nama) + '</h2>' +
+        '<div data-ak-masuk><p class="kecil">Masuk dengan email dan sandi Admin ' + esc(x.nama) + '. Sandi tidak disimpan; tanda masuk hanya selama halaman ini terbuka.</p>' +
+        '<div class="grid2"><div><label>Email Admin</label><input type="email" data-ak-email autocomplete="username"></div><div><label>Sandi</label><input type="password" data-ak-sandi autocomplete="current-password"></div></div>' +
+        '<button class="btn" data-akop="masuk">Masuk</button></div>' +
+        '<div data-ak-isi class="sembunyi"><input data-ak-q placeholder="Email, nama, sekolah, NPSN, atau kecamatan"><button class="btn" data-akop="cari">Cari akun</button><button class="btn abu" data-akop="keluar">Keluar</button><div data-ak-hasil></div></div>' +
+        '<div class="msg" data-ak-msg></div><p class="kecil">Catatan: tanggal 7–19 Desember 2026, Senin–Sabtu pukul 07.00–15.00 WIB aplikasi ini sedang jam tenang dan tidak bisa dipakai dari sini.</p></div>';
+    }).join('');
+    daftar.forEach(function (x, i) { if (sessionStorage.getItem('kendali-ak-' + i)) akMasuk(i); });
+    $('l-admin').onclick = function (e) {
+      var b = e.target.closest('[data-akop]'); if (!b) return;
+      var kotak = b.closest('[data-ak]'), i = Number(kotak.getAttribute('data-ak')), x = daftar[i], op = b.getAttribute('data-akop');
+      var m = kotak.querySelector('[data-ak-msg]'), tok = sessionStorage.getItem('kendali-ak-' + i) || '';
+      var api = function (fn, args) { return kirim(x.alamat, { fn: fn, args: args }).catch(galat).then(function (r) {
+        var h = r && r.ok && r.hasil ? r.hasil : r; if (h && h.sesi) { sessionStorage.removeItem('kendali-ak-' + i); akKeluar(kotak); } return h || { ok: false, pesan: 'Gagal.' }; }); };
+      var tulis = function (r, ok) { m.className = 'msg ' + (r.ok ? 'ok' : 'err'); m.textContent = r.ok ? (ok || '') : (r.pesan || 'Gagal.'); };
+      if (op === 'masuk') {
+        sibuk(b, true);
+        api('masuk', [kotak.querySelector('[data-ak-email]').value.trim(), kotak.querySelector('[data-ak-sandi]').value, false]).then(function (r) {
+          sibuk(b, false); kotak.querySelector('[data-ak-sandi]').value = '';
+          if (r.ok && (!r.profil || r.profil.peran !== 'Admin')) r = { ok: false, pesan: 'Akun ini bukan Admin.' };
+          tulis(r, 'Sudah masuk.'); if (r.ok) { sessionStorage.setItem('kendali-ak-' + i, r.token); akMasuk(i); }
+        });
+      } else if (op === 'keluar') { if (tok) api('keluar', [tok]); sessionStorage.removeItem('kendali-ak-' + i); akKeluar(kotak); tulis({ ok: true }, 'Sudah keluar.'); }
+      else if (op === 'cari') {
+        sibuk(b, true);
+        api('adminCariAkun', [tok, kotak.querySelector('[data-ak-q]').value.trim()]).then(function (r) {
+          sibuk(b, false); tulis(r, r.total + ' akun ditemukan' + (r.total > (r.hasil || []).length ? ' (' + r.hasil.length + ' pertama ditampilkan)' : '') + '.');
+          kotak.querySelector('[data-ak-hasil]').innerHTML = (r.hasil || []).map(function (a) {
+            return '<div class="baris" data-akemail="' + esc(a.email) + '"><div class="nm">' + esc(a.nama || a.sekolah || a.email) + '<span class="lencana l-a">' + esc(a.peran) + '</span>' +
+              (a.status ? '<span class="lencana ' + (a.status === 'AKTIF' || a.status === 'Aktif' ? 'l-h' : 'l-k') + '">' + esc(a.status) + '</span>' : '') + '</div>' +
+              '<div class="kecil">✉️ ' + esc(a.email) + (a.sekolah ? ' · ' + esc(a.sekolah) : '') + (a.npsn ? ' · NPSN ' + esc(a.npsn) : '') + (a.kec ? ' · Kec. ' + esc(a.kec) : '') + (a.masuk ? '<br>Masuk terakhir ' + esc(a.masuk) : '') + (a.wajib ? ' · wajib ganti sandi' : '') + '</div>' +
+              (a.admin ? '<p class="kecil">Akun Admin hanya bisa diubah pemilik di Sheet.</p>' : '<button class="btn kecil merah" data-akop="reset">🔑 Atur ulang sandi</button><button class="btn kecil abu" data-akop="formEmail">✉️ Ganti email</button>' +
+              '<div class="form-sel sembunyi" data-form><label>Email baru</label><input type="email" data-akbaru><button class="btn kecil" data-akop="email">Simpan email baru</button></div>') +
+              '<div class="msg" data-akm></div><div data-wa></div></div>'; }).join('');
+        });
+      } else if (op === 'formEmail') { b.closest('[data-akemail]').querySelector('[data-form]').classList.toggle('sembunyi'); }
+      else if (op === 'reset' || op === 'email') {
+        var kartu = b.closest('[data-akemail]'), email = kartu.getAttribute('data-akemail'), baru = op === 'email' ? kartu.querySelector('[data-akbaru]').value.trim() : '';
+        if (op === 'email' && !baru) return;
+        if (!confirm(op === 'reset' ? 'Atur ulang sandi ' + email + '?\n\nPastikan peminta sudah dicek lewat WA. Sandi lama langsung tidak berlaku.' : 'Ganti email ' + email + ' menjadi ' + baru + '?\n\nSekaligus dibuat sandi sementara baru.')) return;
+        sibuk(b, true);
+        (op === 'reset' ? api('adminResetSandi', [tok, email]) : api('adminGantiEmail', [tok, email, baru])).then(function (r) {
+          sibuk(b, false); var km = kartu.querySelector('[data-akm]');
+          km.className = 'msg ' + (r.ok ? 'ok' : 'err'); km.textContent = r.ok ? 'Berhasil. Sandi sementara: ' + r.sementara + ' (wajib diganti saat masuk).' : r.pesan;
+          if (r.ok) tampilWa(kartu, 'Yth. Bapak/Ibu,\n\nAkun ' + x.nama + ' sudah diatur ulang.\nEmail: ' + (baru || email) + '\nSandi sementara: ' + r.sementara +
+            '\n\nSilakan masuk, lalu buat sandi baru.\n\nSalam,\nTim Pengelola Data', '');
+        });
+      }
+    };
+  }
+  function akMasuk(i) { var k = document.querySelector('[data-ak="' + i + '"]'); if (!k) return; k.querySelector('[data-ak-masuk]').classList.add('sembunyi'); k.querySelector('[data-ak-isi]').classList.remove('sembunyi'); }
+  function akKeluar(k) { k.querySelector('[data-ak-masuk]').classList.remove('sembunyi'); k.querySelector('[data-ak-isi]').classList.add('sembunyi'); k.querySelector('[data-ak-hasil]').innerHTML = ''; }
 
   /* ---------- kalender ---------- */
   (function () {
