@@ -84,6 +84,7 @@
       '.ofl-langkah{padding-left:20px;margin:6px 0}.ofl-langkah li{font-size:14px}.ofl-qris{display:block;width:100%;max-width:230px;margin:8px auto;border-radius:10px}' +
       '.ofl-kunci-isi{max-width:420px}.ofl-kotak .hidden{display:none!important}' +
       '.ofl-pita small{display:block;color:#dbe7f5;font-size:12.5px;margin-top:2px}.ofl-pita small b{color:#fff}' +
+      '.ofl-video{display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;background:#dc2626;color:#fff!important;font-weight:800;font-size:14.5px;text-decoration:none;border-radius:999px;padding:8px 16px}.ofl-video:hover{background:#b91c1c}' +
       '.ofl-info{background:#eef6ff;border:1px solid #c7d7f5;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}' +
       '.ofl-pilih{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:14px;font-weight:600;cursor:pointer}.ofl-pilih input{width:auto;margin-top:3px}' +
       '.ofl-kunci-online{opacity:.62;filter:grayscale(.5);position:relative}' +
@@ -122,6 +123,7 @@
       '<p>Unduh <b>satu berkas</b> untuk mengisi nilai, ketidakhadiran, catatan wali kelas, ekstrakurikuler, dan kokurikuler <b>tanpa internet</b>. ' +
       'Rapor bisa dilihat dan dicetak dari berkas. Saat tersambung internet, tekan <b>Unggah ke aplikasi</b>.</p>' +
       '<p>Isi berkas <b>hanya kelas/mapel Anda</b> dan terkunci kata sandi berkas yang Anda buat sendiri.</p>' +
+      '<a class="ofl-video" id="ofl-video" href="https://youtu.be/RobHvFiMPqo" target="_blank" rel="noopener">▶️ Tonton video panduan lengkap (8 menit)</a>' +
       '<div class="ofl-info">ℹ️ Berkas berisi data <b>saat diunduh</b>. Bila Anda mengubah isian di aplikasi online, <b>unggah dulu</b> isian offline yang belum diunggah, ' +
       'lalu <b>unduh berkas terbaru</b> sebelum bekerja offline lagi. Satu berkas yang dipakai = data tidak tertumpuk.</div>' +
       '<div class="ofl-harga">Berkas Offline memakai <b>kode guru</b>: <b>Rp15.000, sekali bayar, tanpa biaya tahunan</b>. Kode bisa dipakai mengunduh berkas terbaru kapan saja. ' +
