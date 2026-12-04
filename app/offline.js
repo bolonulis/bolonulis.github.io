@@ -80,6 +80,8 @@
       '.ofl-pita b{color:#ffd21f}.ofl-pita span{flex:1 1 200px}.ofl-pita button{background:#ffd21f;color:#12314f;border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}' +
       '.ofl-pita button.ofl-ghost{background:transparent;color:#fff;border:1px solid #fff}' +
       '.ofl-daftar{list-style:none;padding:0;margin:8px 0}.ofl-daftar li{padding:6px 8px;border-radius:8px;margin:4px 0;background:#f1f5f9}.ofl-daftar li.bentrok{background:#fff1f0;border:1px solid #f5b5b0}' +
+      '.ofl-nominal{background:#12314f;color:#fff;border-radius:12px;padding:10px;text-align:center;margin:8px 0}.ofl-nominal b{display:block;font-size:32px;color:#ffd21f;letter-spacing:.5px}.ofl-nominal small{display:block;font-size:12px;opacity:.9}' +
+      '.ofl-langkah{padding-left:20px;margin:6px 0}.ofl-langkah li{font-size:14px}.ofl-qris{display:block;width:100%;max-width:230px;margin:8px auto;border-radius:10px}' +
       '.ofl-kunci-isi{max-width:420px}.ofl-kotak .hidden{display:none!important}';
     document.head.appendChild(st);
   }
@@ -96,7 +98,6 @@
   /* =====================================================================
    * A. APLIKASI ONLINE: unduh berkas, terima unggahan
    * ===================================================================== */
-  const WA_ADMIN = 'https://wa.me/6281196939694?text=' + encodeURIComponent('Assalamualaikum Admin, saya ingin memesan kode Berkas Offline Daftar Nilai Digital (Rp15.000, sekali bayar).\nNama guru: \nSekolah: ');
 
   function kartuMeja() {
     if (BERKAS || $o('#ofl-kartu') || !$o('#saran-panduan')) return;
@@ -116,9 +117,13 @@
       'Rapor bisa dilihat dan dicetak dari berkas. Saat tersambung internet, tekan <b>Unggah ke aplikasi</b>.</p>' +
       '<p>Isi berkas <b>hanya kelas/mapel Anda</b> dan terkunci kata sandi berkas yang Anda buat sendiri.</p>' +
       '<div class="ofl-harga">Berkas Offline memakai <b>kode guru</b>: <b>Rp15.000, sekali bayar, tanpa biaya tahunan</b>. Kode bisa dipakai mengunduh berkas terbaru kapan saja. ' +
-      'Aplikasi online tetap <b>gratis</b> seperti biasa. Belum punya kode? <a href="' + WA_ADMIN + '" target="_blank" rel="noopener"><b>Hubungi Admin (WA 0811-9693-9694)</b></a>.</div>' +
+      'Aplikasi online tetap <b>gratis</b> seperti biasa.' +
+      '<div id="ofl-pesan-area"><p style="margin:8px 0 4px"><b>Belum punya kode?</b></p>' +
+      '<div id="ofl-pesan-isi"><label for="ofl-wa" style="margin-top:4px">Nomor WhatsApp Anda</label><input id="ofl-wa" inputmode="tel" autocomplete="tel" placeholder="08xx-xxxx-xxxx">' +
+      '<div class="ofl-tombol"><button class="btn" type="button" id="ofl-pesan">📝 Pesan kode</button></div><div class="ofl-msg" id="ofl-pesan-msg" role="status"></div></div>' +
+      '<div id="ofl-pesanan" class="hidden"></div></div></div>' +
       '<div class="ofl-msg ok hidden" id="ofl-terikat" role="status"></div>' +
-      '<div id="ofl-kode-isi"><label for="ofl-kode">Kode guru</label><input id="ofl-kode" autocomplete="off" placeholder="OFL-XXXX-XXXX" value="' + esc(kode) + '"></div>' +
+      '<div id="ofl-kode-isi"><label for="ofl-kode">Sudah punya kode? Ketik di sini</label><input id="ofl-kode" autocomplete="off" placeholder="OFL-XXXX-XXXX" value="' + esc(kode) + '"></div>' +
       '<label for="ofl-s1">Buat kata sandi berkas (minimal 6 huruf/angka)</label><input id="ofl-s1" type="password" autocomplete="new-password">' +
       '<label for="ofl-s2">Ulangi kata sandi berkas</label><input id="ofl-s2" type="password" autocomplete="new-password">' +
       '<p class="hint" style="font-size:13px">Catat kata sandi ini. Tanpa kata sandi, berkas tidak bisa dibuka (Admin pun tidak bisa membukanya). ' +
@@ -127,20 +132,48 @@
       '<div class="ofl-msg" id="ofl-msg" role="status"></div>');
     j.$('#ofl-tutup').onclick = j.tutup;
     let terikat = false;
-    // Kode yang sudah terikat ke nama guru ini di sekolah ini tercantum otomatis (tidak perlu diketik).
-    api({ aksi: 'unduhOffline', cekSaja: true }).then((r) => {
-      if (!r || !r.ok || !r.terikat || !document.body.contains(j.el)) return;
-      terikat = true;
-      const t = j.$('#ofl-terikat');
-      t.textContent = '✅ Kode guru Anda sudah aktif (' + r.samaran + '). Cukup buat kata sandi berkas, lalu Unduh.';
-      t.classList.remove('hidden');
-      j.$('#ofl-kode-isi').classList.add('hidden');
-      j.$('.ofl-harga').classList.add('hidden');
-      setTimeout(() => j.$('#ofl-s1').focus(), 30);
+    const tampilPesanan = (ps, pesanWa) => {
+      const box = j.$('#ofl-pesanan');
+      box.innerHTML = '<div class="ofl-nominal">Bayar tepat<b>Rp' + ps.nominal.toLocaleString('id-ID') + '</b><small>3 angka terakhir = tanda pesanan Anda (' + esc(ps.id) + ')</small></div>' +
+        '<ol class="ofl-langkah"><li>Bayar <b>tepat Rp' + ps.nominal.toLocaleString('id-ID') + '</b> lewat QRIS di bawah (semua e-wallet / m-banking).</li>' +
+        '<li>Kirim pesanan + <b>bukti bayar</b> ke WA Admin: tekan tombol hijau, lalu lampirkan tangkapan layar bukti bayar.</li>' +
+        '<li>Setelah Admin memeriksa, <b>kode tercantum otomatis</b> di sini. Tekan <b>🔄 Periksa lagi</b> atau buka lagi 💾 Berkas Offline.</li></ol>' +
+        '<img class="ofl-qris" src="../dukung/qris-bolonulis.jpg?v=1" alt="QRIS Bolo Nulis">' +
+        '<div class="ofl-tombol"><a class="btn" style="background:#1d7a37;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/6281196939694?text=' + encodeURIComponent(pesanWa) + '">💬 Kirim pesanan & bukti ke WA Admin</a>' +
+        '<button class="btn ghost" type="button" id="ofl-periksa">🔄 Periksa lagi</button></div>';
+      box.classList.remove('hidden'); j.$('#ofl-pesan-isi').classList.add('hidden');
+      box.querySelector('#ofl-periksa').onclick = () => periksa(true);
+    };
+    const periksa = (manual) => api({ aksi: 'unduhOffline', cekSaja: true }).then((r) => {
+      if (!r || !document.body.contains(j.el)) return;
+      if (r.ok && r.terikat) {
+        terikat = true;
+        const t = j.$('#ofl-terikat');
+        t.textContent = '✅ Kode guru Anda sudah aktif (' + r.samaran + '). Cukup buat kata sandi berkas, lalu Unduh.';
+        t.classList.remove('hidden');
+        j.$('#ofl-kode-isi').classList.add('hidden');
+        j.$('.ofl-harga').classList.add('hidden');
+        setTimeout(() => j.$('#ofl-s1').focus(), 30);
+        return;
+      }
+      if (r.pesanan) tampilPesanan(r.pesanan, r.pesanWa);
+      if (manual) alert('Pembayaran belum dikonfirmasi Admin. Pastikan pesanan dan bukti bayar sudah dikirim lewat WA, lalu periksa lagi nanti.');
     }).catch(() => {});
+    j.$('#ofl-pesan').onclick = async () => {
+      const m = j.$('#ofl-pesan-msg'), b = j.$('#ofl-pesan');
+      b.disabled = true;
+      try {
+        const r = await api({ aksi: 'pesanOffline', wa: j.$('#ofl-wa').value });
+        if (r.sudahPunya) { msg(m, r.pesan, true); return periksa(false); }
+        if (!r.ok) return msg(m, r.pesan, false);
+        tampilPesanan(r.pesanan, r.pesanWa);
+      } finally { b.disabled = false; }
+    };
+    // Kode yang sudah terikat ke nama guru ini di sekolah ini tercantum otomatis (tidak perlu diketik); pesanan yang menunggu ditampilkan.
+    periksa(false);
     j.$('#ofl-unduh').onclick = async () => {
       const m = j.$('#ofl-msg'), kode = terikat ? '' : j.$('#ofl-kode').value.trim(), s1 = j.$('#ofl-s1').value, s2 = j.$('#ofl-s2').value;
-      if (!kode && !terikat) return msg(m, 'Masukkan kode guru. Belum punya? Hubungi Admin.', false);
+      if (!kode && !terikat) return msg(m, 'Ketik kode guru Anda, atau tekan 📝 Pesan kode bila belum punya.', false);
       if (s1.length < 6) return msg(m, 'Kata sandi berkas minimal 6 huruf/angka.', false);
       if (s1 !== s2) return msg(m, 'Ulangan kata sandi tidak sama.', false);
       const tombol = j.$('#ofl-unduh'); tombol.disabled = true; tombol.textContent = 'Menyiapkan berkas…';

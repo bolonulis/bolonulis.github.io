@@ -121,6 +121,9 @@
   <div class="kartu"><h2>🎫 Buat kode Program Kokurikuler</h2>
     <label for="d-kok">Catatan (nama sekolah atau nomor WA pemesan)</label><input id="d-kok" maxlength="200">
     <button class="btn hijau" id="d-kok-b">Buat kode</button><button class="btn abu" id="d-kokd-b">📋 50 kode terakhir</button><div class="msg" id="d-kok-msg"></div><div id="d-kokd"></div></div>
+  <div class="kartu"><h2>🧾 Pesanan Berkas Offline</h2>
+    <p class="kecil">Guru memesan dari Meja Guru dan mendapat <b>nominal unik</b> (Rp15.000 + 3 angka tanda pesanan), lalu mengirim pesanan + bukti bayar ke WA Admin. Cocokkan nominal dengan mutasi QRIS, lalu tekan <b>✅ Sudah bayar</b>: kode dibuat dan langsung tercantum di Meja Guru guru itu. Pesanan berlaku 7 hari.</p>
+    <button class="btn abu" id="o-pes-b">📋 Tampilkan pesanan</button><div class="msg" id="o-pes-msg"></div><div id="o-pes-wa"></div><div id="o-pes"></div></div>
   <div class="kartu"><h2>💾 Kode Berkas Offline (guru)</h2>
     <p class="kecil">Rp15.000 sekali bayar per guru. Kode terikat ke sekolah + nama guru di Meja Guru saat pertama dipakai; dipakai di tempat lain = pindah (maks 2× per tahun). Lepas = guru boleh mengikat ulang (mis. mutasi) tanpa dihitung pindah.</p>
     <label for="o-nama">Nama guru pemesan</label><input id="o-nama" maxlength="80">
@@ -514,6 +517,28 @@
       $('o-wa-box').innerHTML = '<textarea readonly style="min-height:150px">' + esc(r.pesanWa) + '</textarea>' +
         (waNomor($('o-wa').value) ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink($('o-wa').value, r.pesanWa)) + '">💬 Kirim kode lewat WhatsApp</a>' : '');
       $('o-nama').value = ''; $('o-cat').value = ''; $('o-npsn').value = ''; $('o-guru').value = '';
+    });
+  };
+  function rp(n) { return 'Rp' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function muatPesanan() { return dnd('offlinePesanan').then(function (r) {
+    var tunggu = (r.pesanan || []).filter(function (p) { return p.status === 'Menunggu bayar'; }).length;
+    tabel('o-pes', r, (r.pesanan || []).map(function (p) { var aktif = p.status === 'Menunggu bayar';
+      return '<tr data-pid="' + esc(p.id) + '"><td><b style="font-size:20px">' + rp(p.nominal) + '</b><br><span class="lencana ' + (aktif ? 'l-k' : p.status === 'Lunas' ? 'l-h' : 'l-m') + '">' + esc(p.status) + '</span></td>' +
+        '<td><b>' + esc(p.guru) + '</b> · ' + esc(p.sekolah) + '<br><span class="kecil">NPSN ' + esc(p.npsn) + ' · ' + esc(p.wa) + ' · ' + esc(p.id) + ' · ' + esc(p.waktu) + (p.kode ? ' · kode ' + esc(p.kode) : '') + '</span>' +
+        (aktif ? '<br><button class="btn kecil hijau" data-pop="lunas">✅ Sudah bayar</button> <button class="btn kecil abu" data-pop="batal">✖ Batalkan</button>' : '') +
+        (p.wa ? ' <a class="btn kecil" target="_blank" rel="noopener" href="' + esc(waLink(p.wa, '')) + '">💬 WA</a>' : '') + '</td></tr>'; }), 'Belum ada pesanan.');
+    if (r.ok) $('o-pes').insertAdjacentHTML('afterbegin', '<p class="kecil">Menunggu bayar: <b>' + tunggu + '</b></p>'); }); }
+  tombol('o-pes-b', muatPesanan);
+  $('o-pes').onclick = function (e) {
+    var b = e.target.closest('[data-pop]'); if (!b) return; var tr = b.closest('[data-pid]'), id = tr.getAttribute('data-pid'), lunas = b.getAttribute('data-pop') === 'lunas';
+    var nominal = tr.querySelector('b').textContent;
+    if (!confirm(lunas ? 'Pembayaran ' + nominal + ' (' + id + ') sudah masuk di mutasi QRIS? Kode akan dibuat dan langsung aktif.' : 'Batalkan pesanan ' + id + '?')) return;
+    sibuk(b, true); $('o-pes-wa').innerHTML = '';
+    dnd(lunas ? 'offlineLunas' : 'offlineBatal', { id: id }).then(function (r) {
+      sibuk(b, false); msg('o-pes-msg', r);
+      if (r.ok && r.pesanWa) $('o-pes-wa').innerHTML = '<textarea readonly style="min-height:150px">' + esc(r.pesanWa) + '</textarea>' +
+        (waNomor(r.wa) ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(r.wa, r.pesanWa)) + '">💬 Kirim ucapan terima kasih + kode lewat WhatsApp</a>' : '');
+      muatPesanan();
     });
   };
   function muatOffline() { return dnd('offlineDaftar').then(function (r) {
