@@ -167,6 +167,7 @@
 
 <!-- ============ APLIKASI LAIN ============ -->
 <section data-p="lain" class="sembunyi">
+  <div id="l-sd"></div>
   <div id="l-admin"><p class="kecil">Memuat…</p></div>
   <div class="kartu pintu"><h2>🚪 Pintu aplikasi lain</h2><div id="l-pintu"></div></div>
 </section>
@@ -653,7 +654,7 @@
       if (!r.ok) { $('st-lain').innerHTML = '<p class="msg err">' + esc(r.pesan) + '</p>'; $('l-admin').innerHTML = ''; return; }
       LAIN = r.daftar;
       if (!LAIN.length) { $('st-lain').innerHTML = '<p class="kecil">Daftar kosong. Isi sheet "Kendali Pantau" di spreadsheet Pusat.</p>'; }
-      cekLain(); tampilPintu(); tampilAdminLain(); muatKunci();
+      cekLain(); tampilPintu(); tampilAdminLain(); tampilSD(); muatKunci();
     });
   }
   function kelompok(daftar, saring) { var g = {}; daftar.forEach(function (x, i) { if (saring && !saring(x)) return; (g[x.kelompok || 'Lain'] = g[x.kelompok || 'Lain'] || []).push([x, i]); }); return g; }
@@ -754,6 +755,78 @@
       }
     };
   }
+  /* ---------- Ruang Kepala Sekolah dan Pantau Belajar (sandi/PIN otomatis dari Brankas) ---------- */
+  var SD = { ks: null, pantau: null, sesi: '' };
+  function tampilSD() {
+    SD.ks = LAIN.filter(function (x) { return x.cara === 'ruangks'; })[0]; SD.pantau = LAIN.filter(function (x) { return x.cara === 'pantau'; })[0];
+    var h = '';
+    if (SD.ks) h += '<div class="kartu"><h2>🏫 Ruang Kepala Sekolah</h2><p class="kecil">Rekap terbaru dan perintah Tindak Lanjut (dikerjakan petugas pukul 12.10 dan 19.10). PIN Kepala Sekolah diambil dari Brankas.</p>' +
+      '<button class="btn" id="ks-buka">📊 Buka rekap</button><button class="btn abu" id="ks-susun">🔄 Susun ulang rekap</button><div class="msg" id="ks-msg"></div><div id="ks-isi"></div></div>';
+    if (SD.pantau) h += '<div class="kartu"><h2>👪 Pantau Belajar: atur ulang sandi orang tua</h2><p class="kecil">Sandi kembali ke sandi awal; orang tua wajib membuat sandi baru saat masuk. PIN Guru diambil dari Brankas.</p>' +
+      '<button class="btn abu" id="pt-muat">Muat daftar kelas</button><div id="pt-pilih" class="sembunyi"><label>Kelas</label><select id="pt-kelas"></select><label>Nama siswa</label><select id="pt-siswa"></select>' +
+      '<button class="btn merah" id="pt-reset">🔑 Atur ulang sandi</button></div><div class="msg" id="pt-msg"></div><div id="pt-wa"></div></div>';
+    $('l-sd').innerHTML = h;
+    if (SD.ks) { $('ks-buka').onclick = function () { bukaKS(this); }; $('ks-susun').onclick = function () { var b = this; sibuk(b, true);
+      kirim(SD.ks.alamat, { aksi: 'rekapKepsekBuat' }, 120000).catch(galat).then(function (r) { sibuk(b, false); msg('ks-msg', r, 'Rekap sudah disusun ulang. Tekan Buka rekap.'); }); }; }
+    if (SD.pantau) { $('pt-muat').onclick = muatPantau; $('pt-kelas').onchange = isiSiswa; $('pt-reset').onclick = resetOrtu; }
+  }
+  function perluSandi(untuk, id) { var v = sandiDari(untuk); if (!v) msg(id, { ok: false, pesan: KUNCI ? 'Isi "' + untuk + '" di sheet Kendali Brankas dulu (atau tekan Izinkan akses).' : 'Brankas belum termuat, tunggu sebentar lalu coba lagi.' }); if (!KUNCI) muatKunci(); return v; }
+  function ksApi(aksi, x) { return kirim(SD.ks.alamat, Object.assign({ aksi: aksi, sesi: SD.sesi }, x || {}), 60000).catch(galat); }
+  function bukaKS(b) {
+    var pinKs = perluSandi('Dashboard Guru: PIN Kepala Sekolah', 'ks-msg'); if (!pinKs) return;
+    sibuk(b, true);
+    (SD.sesi ? Promise.resolve({ ok: true }) : ksApi('daftarGuru').then(function (r) {
+      var ks = r.ok && r.guru.filter(function (g) { return /kepala/i.test(g.peran); })[0];
+      if (!ks) return { ok: false, pesan: r.pesan || 'Nama Kepala Sekolah tidak ada di daftar guru.' };
+      return ksApi('masuk', { nama: ks.nama, sandi: pinKs }).then(function (m) { if (m.ok) SD.sesi = m.sesi; return m; });
+    })).then(function (m) {
+      if (!m.ok) { sibuk(b, false); msg('ks-msg', m); return; }
+      return ksApi('ruangKS').then(function (r) {
+        sibuk(b, false);
+        if (!r.ok) { if (/sesi|masuk/i.test(r.pesan || '')) SD.sesi = ''; msg('ks-msg', r); return; }
+        msg('ks-msg', { ok: true }, 'Rekap terbuka.');
+        var rk = r.ringkas || {};
+        $('ks-isi').innerHTML = '<table>' + Object.keys(rk).map(function (k) { return '<tr><td class="kecil">' + esc(k) + '</td><td><b>' + esc(rk[k]) + '</b></td></tr>'; }).join('') + '</table>' +
+          '<h3 style="font-size:15px;margin:14px 0 4px">⚠️ Perlu perhatian (' + r.perhatian.length + ')</h3>' + r.perhatian.map(function (p, i) {
+            return '<div class="baris" data-ksi="' + i + '"><div class="nm">' + esc(p.hal) + (p.kelas ? ' · ' + esc(p.kelas) : '') + (p.tindak ? '<span class="lencana l-h">' + esc(p.tindak) + '</span>' : '') + '</div>' +
+              '<div class="kecil">' + esc(p.siapa) + (p.fakta ? ' · ' + esc(p.fakta) : '') + '</div>' + (p.usulan ? '<div class="kecil">💡 ' + esc(p.usulan) + '</div>' : '') +
+              (p.tindak ? '' : '<textarea data-ksperintah style="min-height:60px" placeholder="Perintah untuk petugas, mis. buatkan draf pesan WA pengingat">' + esc(p.usulan) + '</textarea><button class="btn kecil" data-ksop="Baru">📨 Kirim perintah</button><button class="btn kecil abu" data-ksop="Diabaikan">Abaikan</button>') +
+              '<div class="msg" data-ksm></div></div>'; }).join('') +
+          '<h3 style="font-size:15px;margin:14px 0 4px">📋 Tindak lanjut terakhir</h3><table>' + r.tindakLanjut.map(function (t) {
+            return '<tr><td class="kecil">' + esc(t.tanggal) + '<br><span class="lencana ' + (t.status === 'Selesai' ? 'l-h' : 'l-k') + '">' + esc(t.status || 'Baru') + '</span></td><td><b>' + esc(t.perintah) + '</b><br><span class="kecil">' + esc(t.masalah) + '</span>' +
+              (t.hasil ? '<br><span class="kecil">➡️ ' + esc(t.hasil) + '</span>' : '') + '</td></tr>'; }).join('') + '</table>';
+        $('ks-isi').onclick = function (e) {
+          var bt = e.target.closest('[data-ksop]'); if (!bt) return; var kotak = bt.closest('[data-ksi]'), p = r.perhatian[Number(kotak.getAttribute('data-ksi'))];
+          sibuk(bt, true);
+          ksApi('tindakLanjutTambah', { masalah: p.kunci + ': ' + p.hal + (p.kelas ? ' (' + p.kelas + ')' : '') + ' — ' + p.fakta, perintah: kotak.querySelector('[data-ksperintah]').value.trim(), status: bt.getAttribute('data-ksop') })
+            .then(function (h) { sibuk(bt, false); var m = kotak.querySelector('[data-ksm]'); m.className = 'msg ' + (h.ok ? 'ok' : 'err'); m.textContent = h.pesan || ''; });
+        };
+      });
+    });
+  }
+  var PT = null;
+  function muatPantau() {
+    var b = this; sibuk(b, true);
+    kirim(SD.pantau.alamat, { aksi: 'daftarKelas' }).catch(galat).then(function (r) {
+      sibuk(b, false); if (!r.ok) { msg('pt-msg', r); return; }
+      PT = r.kelas; $('pt-kelas').innerHTML = PT.map(function (k, i) { return '<option value="' + i + '">' + esc(k.nama) + '</option>'; }).join('');
+      isiSiswa(); $('pt-pilih').classList.remove('sembunyi');
+    });
+  }
+  function isiSiswa() { var k = PT[Number($('pt-kelas').value)] || { siswa: [] }; $('pt-siswa').innerHTML = k.siswa.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.nama) + '</option>'; }).join(''); }
+  function resetOrtu() {
+    var pinG = perluSandi('Pantau Belajar: PIN Guru (atur ulang sandi orang tua)', 'pt-msg'); if (!pinG) return;
+    var nama = $('pt-siswa').selectedOptions[0] ? $('pt-siswa').selectedOptions[0].textContent : '';
+    if (!nama || !confirm('Atur ulang sandi orang tua ' + nama + '?\n\nPastikan peminta sudah dicek lewat WA.')) return;
+    var b = this; sibuk(b, true);
+    kirim(SD.pantau.alamat, { aksi: 'guruReset', pin: pinG, siswa: $('pt-siswa').value }).catch(galat).then(function (r) {
+      sibuk(b, false); msg('pt-msg', r);
+      $('pt-wa').innerHTML = '';
+      if (r.ok) { var kotak = $('pt-wa').parentNode; kotak.querySelector('[data-wa]') || $('pt-wa').insertAdjacentHTML('beforeend', '<div data-wa></div>');
+        tampilWa(kotak, 'Yth. Bapak/Ibu orang tua ' + nama + ',\n\nSandi Pantau Belajar Anak sudah dikembalikan ke sandi awal. Silakan masuk di https://sdnbugangin.github.io/pantau/ dengan memilih kelas dan nama ananda, lalu buat sandi baru.\n\nTerima kasih 🙏\nKepala SD N Bugangin', ''); }
+    });
+  }
+
   /* Isi otomatis email dan sandi Admin dari Brankas: baris "Akun Admin <nama> (email)" dan "(sandi)". */
   function isiOtomatisAkun() {
     [].forEach.call(document.querySelectorAll('[data-ak]'), function (k) {
