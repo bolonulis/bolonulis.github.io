@@ -38,6 +38,7 @@
   .kecil { font-size: 13px; color: var(--a); }
   .pilah { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; } .pilah .btn { margin: 0; } .pilah .btn.pilih { outline: 3px solid #1e293b; }
   .lencana { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+  .kotak-pic { border: 2px solid #0d9488; border-radius: 12px; padding: 10px 12px; margin: 0 0 14px; background: #f0fdfa; }
   .l-h { background: #dcfce7; color: #166534; } .l-k { background: #fef3c7; color: #92400e; } .l-m { background: #fee2e2; color: #991b1b; } .l-a { background: #e2e8f0; color: #334155; }
   .stat { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #eef2f7; }
   .stat:first-child { border-top: 0; }
@@ -767,7 +768,9 @@
         '<div data-ak-masuk><p class="kecil">Masuk dengan email dan sandi Admin ' + esc(x.nama) + '. Sandi tidak disimpan; tanda masuk hanya selama halaman ini terbuka.</p>' +
         '<div class="grid2"><div><label>Email Admin</label><input type="email" data-ak-email autocomplete="username"></div><div><label>Sandi</label><input type="password" data-ak-sandi autocomplete="current-password"></div></div>' +
         '<button class="btn" data-akop="masuk">Masuk</button></div>' +
-        '<div data-ak-isi class="sembunyi"><input data-ak-q placeholder="Email, nama, sekolah, NPSN, atau kecamatan"><button class="btn" data-akop="cari">Cari akun</button><button class="btn abu" data-akop="keluar">Keluar</button><div data-ak-hasil></div></div>' +
+        '<div data-ak-isi class="sembunyi">' + (/kendali/i.test(x.nama) ? '<div class="kotak-pic"><b>📍 PIC Kecamatan</b><p class="kecil">Daftar PIC dari tab PIC. Yang belum pernah masuk tampil paling atas. Tombol Aktifkan membuat sandi sementara baru lalu menyiapkan pesan WA ke nomor PIC itu.</p>' +
+          '<button class="btn hijau" data-akop="pic">📍 Tampilkan PIC Kecamatan</button><div data-ak-pic></div></div>' : '') +
+          '<input data-ak-q placeholder="Email, nama, sekolah, NPSN, atau kecamatan"><button class="btn" data-akop="cari">Cari akun</button><button class="btn abu" data-akop="keluar">Keluar</button><div data-ak-hasil></div></div>' +
         '<div class="msg" data-ak-msg></div><p class="kecil">Catatan: tanggal 7–19 Desember 2026, Senin–Sabtu pukul 07.00–15.00 WIB aplikasi ini sedang jam tenang dan tidak bisa dipakai dari sini.</p></div>';
     }).join('');
     daftar.forEach(function (x, i) { if (sessionStorage.getItem('kendali-ak-' + i)) akMasuk(i); });
@@ -797,6 +800,37 @@
               (a.admin ? '<p class="kecil">Akun Admin hanya bisa diubah pemilik di Sheet.</p>' : '<button class="btn kecil merah" data-akop="reset">🔑 Atur ulang sandi</button><button class="btn kecil abu" data-akop="formEmail">✉️ Ganti email</button>' +
               '<div class="form-sel sembunyi" data-form><label>Email baru</label><input type="email" data-akbaru><button class="btn kecil" data-akop="email">Simpan email baru</button></div>') +
               '<div class="msg" data-akm></div><div data-wa></div></div>'; }).join('');
+        });
+      } else if (op === 'pic') {
+        sibuk(b, true);
+        api('adminDaftarPic', [tok]).then(function (r) {
+          sibuk(b, false); var wadah = kotak.querySelector('[data-ak-pic]');
+          if (!r.ok) { wadah.innerHTML = '<p class="msg err">' + esc(r.pesan || 'Gagal.') + '</p>'; return; }
+          var belum = r.hasil.filter(function (p) { return !p.jumlahMasuk; }).length;
+          wadah.innerHTML = '<p class="kecil"><b>' + r.hasil.length + ' PIC</b>, ' + belum + ' belum pernah masuk.</p>' + r.hasil.map(function (p) {
+            return '<div class="baris" data-picemail="' + esc(p.email) + '" data-picwa="' + esc(p.wa) + '" data-picnama="' + esc(p.nama) + '" data-pickec="' + esc(p.kec) + '">' +
+              '<div class="nm">' + esc(p.nama || p.email) + '<span class="lencana l-a">Kec. ' + esc(p.kec) + '</span>' +
+              (p.jumlahMasuk ? '<span class="lencana l-h">sudah masuk ' + p.jumlahMasuk + '×</span>' : '<span class="lencana l-m">belum pernah masuk</span>') + '</div>' +
+              '<div class="kecil">✉️ ' + esc(p.email) + (p.unit ? ' · ' + esc(p.unit) : '') + (p.jabatan ? ' (' + esc(p.jabatan) + ')' : '') +
+              ' · 📱 ' + (p.wa ? esc('+' + p.wa) : '<b>nomor WA belum benar</b>') + (p.masuk ? '<br>Masuk terakhir ' + esc(p.masuk) : '') + (p.peran && p.peran !== 'PIC' ? ' · akun ' + esc(p.peran) : '') + '</div>' +
+              (!p.adaAkun ? '<p class="kecil">Akun belum dibuat. Akun PIC dibuat otomatis setiap pagi (±05.30).</p>' : p.admin ? '<p class="kecil">Akun Admin tidak diubah dari sini.</p>' : p.peran !== 'PIC' ? '<p class="kecil">Ini akun ' + esc(p.peran) + ' (sandinya dipakai juga untuk akun itu). Bila diminta, atur ulang lewat Cari akun di bawah.</p>' :
+                '<button class="btn kecil ' + (p.jumlahMasuk ? 'abu' : 'merah') + '" data-akop="picAktif">🔑 Aktifkan &amp; kirim WA</button>') +
+              '<div class="msg" data-akm></div><div data-wa></div></div>';
+          }).join('');
+        });
+      } else if (op === 'picAktif') {
+        var kp = b.closest('[data-picemail]'), pe = kp.getAttribute('data-picemail'), pk = kp.getAttribute('data-pickec'), pn = kp.getAttribute('data-picnama');
+        if (!confirm('Aktifkan akun PIC ' + pn + ' (Kec. ' + pk + ')?\n\nSandi sementara baru dibuat; sandi lama (termasuk yang dulu dikirim lewat email) tidak berlaku lagi. Kirim pesannya hanya ke nomor PIC ini.')) return;
+        sibuk(b, true);
+        api('adminResetSandi', [tok, pe]).then(function (r) {
+          sibuk(b, false); var km = kp.querySelector('[data-akm]');
+          km.className = 'msg ' + (r.ok ? 'ok' : 'err'); km.textContent = r.ok ? 'Siap. Tekan "Kirim lewat WhatsApp" di bawah.' : (r.pesan || 'Gagal.');
+          if (!r.ok) return;
+          b.textContent = '🔑 Sudah diaktifkan (tekan lagi = sandi baru)';
+          tampilWa(kp, "Assalamu'alaikum, Bapak/Ibu " + pn + '.\n\nAkun PIC Kecamatan ' + pk + ' di e-Kendali sudah siap dipakai.\n\n' +
+            '1. Buka https://ekendali.kendalkab.workers.dev/\n2. Email: ' + pe + '\n3. Sandi sementara: ' + r.sementara +
+            '\n4. Setelah masuk, Bapak/Ibu diminta membuat sandi baru.\n\nMenu "PIC Kecamatan" menampilkan status pengisian sekolah di Kecamatan ' + pk +
+            '.\n\nTerima kasih.\nTim Pengelola Data e-Kendali', kp.getAttribute('data-picwa'));
         });
       } else if (op === 'formEmail') { b.closest('[data-akemail]').querySelector('[data-form]').classList.toggle('sembunyi'); }
       else if (op === 'reset' || op === 'email') {
