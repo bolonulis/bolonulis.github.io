@@ -50,10 +50,12 @@
   .sembunyi { display: none !important; }
   .form-sel { background: #f8fafc; border-radius: 12px; padding: 10px; margin-top: 8px; }
   #masuk { max-width: 420px; margin: 40px auto; }
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #16202a; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 15px; max-width: 92%; z-index: 9; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
   @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
+<div id="toast" class="sembunyi"></div>
 <header><h1>🎛️ Kendali Bolo Nulis</h1><button id="b-keluar" class="sembunyi">Keluar</button></header>
 
 <section id="masuk" class="kartu">
@@ -252,7 +254,7 @@
   function keluar(pesan) {
     pin = ''; pinSr = ''; sessionStorage.removeItem('kendali-pin'); sessionStorage.removeItem('kendali-pin-siraja');
     $('isi').classList.add('sembunyi'); $('masuk').classList.remove('sembunyi'); $('b-keluar').classList.add('sembunyi');
-    $('masuk-msg').textContent = pesan || ''; $('pin').value = ''; BRANKAS = []; $('b-isi').innerHTML = '';
+    $('masuk-msg').textContent = pesan || ''; $('pin').value = ''; BRANKAS = []; KUNCI = null; $('b-isi').innerHTML = '';
   }
   function bukaIsi() {
     $('masuk').classList.add('sembunyi'); $('isi').classList.remove('sembunyi'); $('b-keluar').classList.remove('sembunyi');
@@ -573,12 +575,12 @@
       if (!r.ok) { $('st-lain').innerHTML = '<p class="msg err">' + esc(r.pesan) + '</p>'; $('l-admin').innerHTML = ''; return; }
       LAIN = r.daftar;
       if (!LAIN.length) { $('st-lain').innerHTML = '<p class="kecil">Daftar kosong. Isi sheet "Kendali Pantau" di spreadsheet Pusat.</p>'; }
-      cekLain(); tampilPintu(); tampilAdminLain();
+      cekLain(); tampilPintu(); tampilAdminLain(); muatKunci();
     });
   }
-  function kelompok(daftar) { var g = {}; daftar.forEach(function (x, i) { (g[x.kelompok || 'Lain'] = g[x.kelompok || 'Lain'] || []).push([x, i]); }); return g; }
+  function kelompok(daftar, saring) { var g = {}; daftar.forEach(function (x, i) { if (saring && !saring(x)) return; (g[x.kelompok || 'Lain'] = g[x.kelompok || 'Lain'] || []).push([x, i]); }); return g; }
   function cekLain() {
-    var g = kelompok(LAIN.filter(function (x) { return x.cara !== 'tautan'; })), html = '';
+    var g = kelompok(LAIN, function (x) { return x.cara !== 'tautan'; }), html = '';
     Object.keys(g).forEach(function (k) { html += '<h3 style="font-size:15px;margin:12px 0 2px">' + esc(k) + '</h3>' + g[k].map(function (p) { return '<div data-lain="' + p[1] + '">' + baris(p[0].nama, '', 'memeriksa…') + '</div>'; }).join(''); });
     $('st-lain').innerHTML = html;
     LAIN.forEach(function (x, i) {
@@ -590,14 +592,34 @@
       }).catch(function (e) { return ['m', e && e.name === 'AbortError' ? 'Tidak menjawab dalam 30 detik' : 'Tidak terbuka', 0]; }).then(function (h) {
         if (tm) clearTimeout(tm);
         var el = document.querySelector('[data-lain="' + i + '"]');
-        if (el) el.innerHTML = baris(x.nama, h[0], h[1], h[2]).replace('</span></div>', '</span>' + (x.pintu ? '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(x.pintu) + '">Buka</a>' : '') + '</div>');
+        if (el) el.innerHTML = baris(x.nama, h[0], h[1], h[2]).replace('</span></div>', '</span>' + tombolPintu(x, i) + '</div>');
       });
     });
   }
+  /* Masuk admin sekali ketuk: sandi dari Brankas disalin, lalu halaman admin dibuka. Tinggal tempel di kotak sandi. */
+  var KUNCI = null;
+  function muatKunci() {
+    if (!LAIN || !LAIN.some(function (x) { return x.brankas; }) || KUNCI) return;
+    dnd('brankas').then(function (r) { if (r.ok) { KUNCI = {}; r.isi.forEach(function (b) { KUNCI[b.untuk] = b.sandi; }); isiOtomatisAkun(); } });
+  }
+  function sandiDari(untuk) { var v = KUNCI && KUNCI[untuk]; return v && !/^#(REF|N\/A|ERROR)/.test(v) ? v : ''; }
+  function tombolPintu(x, i) {
+    if (!x.pintu) return '';
+    return x.brankas ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(x.pintu) + '" data-masuk="' + i + '">🔑 Masuk admin</a>' : '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(x.pintu) + '">Buka</a>';
+  }
+  function kabar(t) { var el = $('toast'); el.textContent = t; el.classList.remove('sembunyi'); clearTimeout(kabar.t); kabar.t = setTimeout(function () { el.classList.add('sembunyi'); }, 6000); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-masuk]'); if (!a || !LAIN) return;
+    var x = LAIN[Number(a.getAttribute('data-masuk'))], v = sandiDari(x.brankas);
+    if (!v) { kabar(KUNCI ? '⚠️ Sandi "' + x.brankas + '" belum ada di sheet Kendali Brankas. Halaman tetap dibuka.' : '⏳ Brankas belum termuat. Halaman dibuka; coba lagi sebentar.'); muatKunci(); return; }
+    // salin di dalam ketukan (syarat peramban), lalu tautan membuka halaman di tab baru seperti biasa
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { kabar('✅ Sandi tersalin. Di halaman admin, tekan lama kotak sandi → Tempel.'); }, function () { kabar('Sandi: ' + v); });
+    else kabar('Sandi: ' + v);
+  });
   function tampilPintu() {
-    var g = kelompok(LAIN.filter(function (x) { return x.pintu; })), html = '';
+    var g = kelompok(LAIN, function (x) { return x.pintu; }), html = '';
     Object.keys(g).forEach(function (k) { html += '<h3 style="font-size:15px;margin:12px 0 6px">' + esc(k) + '</h3><div class="grid2">' + g[k].map(function (p) {
-      return '<a target="_blank" rel="noopener" href="' + esc(p[0].pintu) + '">' + (p[0].cara === 'tautan' ? '📗 ' : '🚪 ') + esc(p[0].nama) + '</a>'; }).join('') + '</div>'; });
+      return '<a target="_blank" rel="noopener" href="' + esc(p[0].pintu) + '"' + (p[0].brankas ? ' data-masuk="' + p[1] + '"' : '') + '>' + (p[0].brankas ? '🔑 ' : p[0].cara === 'tautan' ? '📗 ' : '🚪 ') + esc(p[0].nama) + (p[0].brankas ? '<br><span class="kecil">Masuk admin: sandi otomatis tersalin</span>' : '') + '</a>'; }).join('') + '</div>'; });
     $('l-pintu').innerHTML = html || '<p class="kecil">Belum ada pintu.</p>';
   }
   /* Admin akun untuk aplikasi berjenis "akun" (cara = akun): masuk dengan email dan sandi Admin aplikasi itu sendiri. */
@@ -654,6 +676,14 @@
       }
     };
   }
+  /* Isi otomatis email dan sandi Admin dari Brankas: baris "Akun Admin <nama> (email)" dan "(sandi)". */
+  function isiOtomatisAkun() {
+    [].forEach.call(document.querySelectorAll('[data-ak]'), function (k) {
+      var nama = k.querySelector('h2').textContent.replace('👥 Kelola akun ', '').trim(), em = sandiDari('Akun Admin ' + nama + ' (email)'), sd = sandiDari('Akun Admin ' + nama + ' (sandi)');
+      if (em && !k.querySelector('[data-ak-email]').value) k.querySelector('[data-ak-email]').value = em;
+      if (sd && !k.querySelector('[data-ak-sandi]').value) { k.querySelector('[data-ak-sandi]').value = sd; var b = k.querySelector('[data-akop=masuk]'); b.textContent = '⚡ Masuk (dari Brankas)'; }
+    });
+  }
   function akMasuk(i) { var k = document.querySelector('[data-ak="' + i + '"]'); if (!k) return; k.querySelector('[data-ak-masuk]').classList.add('sembunyi'); k.querySelector('[data-ak-isi]').classList.remove('sembunyi'); }
   function akKeluar(k) { k.querySelector('[data-ak-masuk]').classList.remove('sembunyi'); k.querySelector('[data-ak-isi]').classList.add('sembunyi'); k.querySelector('[data-ak-hasil]').innerHTML = ''; }
 
@@ -681,7 +711,9 @@
     if (c) salin(BRANKAS[c.getAttribute('data-bsalin')].sandi, c);
   };
   // Brankas dikosongkan dari layar saat halaman disembunyikan (pindah aplikasi / layar terkunci).
-  document.addEventListener('visibilitychange', function () { if (document.hidden && BRANKAS.length) { BRANKAS = []; $('b-isi').innerHTML = ''; $('b-msg').textContent = 'Brankas ditutup otomatis. Tekan Buka brankas lagi.'; } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) KUNCI = null; else if (pin && LAIN) muatKunci();
+    if (document.hidden && BRANKAS.length) { BRANKAS = []; $('b-isi').innerHTML = ''; $('b-msg').textContent = 'Brankas ditutup otomatis. Tekan Buka brankas lagi.'; } });
 
   /* ---------- kalender ---------- */
   (function () {
