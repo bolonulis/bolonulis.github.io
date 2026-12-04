@@ -343,12 +343,17 @@
       '<div class="kecil">NPSN ' + esc(s.npsn) + ' · ' + esc(s.kab) + (s.prov ? ', ' + esc(s.prov) : '') + '<br>✉️ ' + esc(s.email) + (s.wa ? ' · 📱 ' + esc(s.wa) : '') +
       '<br>Daftar ' + esc(s.terdaftar || '–') + (menunggu ? ' · <b>menunggu ' + tglHari(s.terdaftar) + ' hari</b>' : '') + (menunggu && SUDAH['dnd-tunggu-' + s.npsn] ? ' · ✓ sudah disapa ' + esc(SUDAH['dnd-tunggu-' + s.npsn]) : '') + (s.diverifikasi ? ' · aktif ' + esc(s.diverifikasi) : '') + (s.masukTerakhir ? ' · masuk terakhir ' + esc(s.masukTerakhir) : '') + '</div>' +
       '<div>' + (menunggu ? '<button class="btn kecil" data-op="kirimUlang">📨 Kirim ulang aktivasi</button><button class="btn kecil hijau" data-op="aktifkan">✅ Aktifkan tanpa email</button>' : '') +
-      '<button class="btn kecil merah" data-op="aturSandi">🔑 Atur ulang sandi</button><button class="btn kecil abu" data-op="formEmail">✉️ Ganti email</button>' +
+      '<button class="btn kecil merah" data-op="aturSandi">🔑 Atur ulang sandi</button><button class="btn kecil abu" data-op="formEmail">✉️ Ganti email</button><button class="btn kecil abu" data-op="formHapus">🗑️ Hapus akun</button>' +
       (s.status === 'Aktif' ? '<button class="btn kecil abu" data-op="nonaktif">⛔ Nonaktifkan</button>' : s.status === 'Nonaktif' ? '<button class="btn kecil hijau" data-op="aktifKembali">♻️ Aktifkan kembali</button>' : '') +
       (s.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, pesanSekolah(s))) + '">💬 WA siap kirim</a>' : '') +
       (menunggu && !SUDAH['dnd-tunggu-' + s.npsn] ? '<button class="btn kecil abu" data-disapa="dnd-tunggu-' + esc(s.npsn) + '">✓ Sudah disapa</button>' : '') + '</div>' +
       '<div class="form-sel sembunyi" data-form><label>Email baru</label><input type="email" data-email placeholder="sebaiknya Gmail sekolah">' +
       '<button class="btn kecil" data-op="gantiEmail">Simpan email baru</button><div class="kecil">' + (menunggu ? 'Tautan aktivasi baru dikirim ke email baru.' : 'Tautan konfirmasi dikirim ke email baru; email berganti setelah tautan dibuka. Kata sandi tetap.') + '</div></div>' +
+      '<div class="form-sel sembunyi" data-formhapus><p class="kecil"><b>Hapus akun hanya bila sekolah sendiri yang meminta</b> (mis. tidak jadi memakai). Semua guru sekolah ini langsung keluar dan tidak bisa masuk lagi. ' +
+      'Spreadsheet nilai sekolah masuk Sampah Drive (bisa dipulihkan 30 hari, lalu terhapus permanen). NPSN ini bisa mendaftar lagi dari awal. Bila hanya ingin menghentikan sementara, pakai ⛔ Nonaktifkan.</p>' +
+      '<label>Alasan</label><input data-alasan maxlength="200" placeholder="mis. sekolah tidak jadi memakai (permintaan lewat WA)">' +
+      '<label>Ketik ulang NPSN ' + esc(s.npsn) + '</label><input data-konfirmasi inputmode="numeric" maxlength="8">' +
+      '<button class="btn kecil merah" data-op="hapusSekolah">🗑️ Hapus akun ini</button></div>' +
       '<div class="msg" data-msg></div><div data-wa></div></div>';
   }
   /* Pesan WA siap kirim sesuai keadaan sekolah (gaya Admin). */
@@ -372,11 +377,19 @@
     var npsn = k.getAttribute('data-npsn'), op = b.getAttribute('data-op'), nama = k.querySelector('.nm').firstChild.textContent;
     var wa = (k.querySelector('.kecil').textContent.match(/📱 (.+?)(?:\n|Daftar|$)/) || [])[1] || '';
     if (op === 'formEmail') { k.querySelector('[data-form]').classList.toggle('sembunyi'); return; }
+    if (op === 'formHapus') { k.querySelector('[data-formhapus]').classList.toggle('sembunyi'); return; }
     var x = { npsn: npsn };
     if (op === 'nonaktif' || op === 'aktifKembali') { x.status = op === 'nonaktif' ? 'Nonaktif' : 'Aktif'; op = 'statusSekolah'; }
+    if (op === 'hapusSekolah') {
+      x.alasan = k.querySelector('[data-alasan]').value.trim(); x.konfirmasi = k.querySelector('[data-konfirmasi]').value.trim();
+      var mh = k.querySelector('[data-msg]');
+      if (x.alasan.length < 5) { mh.className = 'msg err'; mh.textContent = 'Tuliskan alasan (minimal 5 huruf).'; return; }
+      if (x.konfirmasi !== npsn) { mh.className = 'msg err'; mh.textContent = 'NPSN yang diketik belum sama dengan ' + npsn + '.'; return; }
+    }
     if (op === 'gantiEmail') { x.emailBaru = k.querySelector('[data-email]').value.trim(); if (!x.emailBaru) return; }
     var tanya = { aturSandi: 'Atur ulang kata sandi ' + nama + '?\n\nPastikan peminta sudah dicek lewat WA. Kata sandi lama langsung tidak berlaku dan semua perangkat sekolah ini keluar.',
       aktifkan: 'Aktifkan ' + nama + ' tanpa email?\n\nGunakan hanya setelah dicek lewat WA.',
+      hapusSekolah: 'HAPUS akun ' + nama + '?\n\nSemua guru sekolah ini langsung keluar. Spreadsheet nilai masuk Sampah Drive (pulih 30 hari). Tindakan ini tidak bisa dibatalkan dari Kendali.',
       statusSekolah: x.status === 'Nonaktif' ? 'Nonaktifkan ' + nama + '?\n\nSemua guru sekolah ini tidak bisa masuk sampai diaktifkan kembali. Data tidak dihapus.' : 'Aktifkan kembali ' + nama + '?', gantiEmail: 'Ganti email ' + nama + ' menjadi ' + x.emailBaru + '?' }[op];
     if (tanya && !confirm(tanya)) return;
     var m = k.querySelector('[data-msg]');
@@ -386,6 +399,11 @@
       m.className = 'msg ' + (r.ok ? 'ok' : 'err');
       m.textContent = r.ok && op === 'aturSandi' ? 'Berhasil. Kata sandi sementara: ' + r.sandi + ' (hanya tampil sekali, tidak disimpan).' : (r.pesan || (r.ok ? 'Berhasil.' : 'Gagal.'));
       if (r.ok && r.pesanWa) tampilWa(k, r.pesanWa, wa.trim());
+      if (r.ok && op === 'hapusSekolah') {
+        [].forEach.call(k.querySelectorAll('button'), function (el) { el.disabled = true; }); k.querySelector('[data-formhapus]').classList.add('sembunyi');
+        if (dndData) dndData.baru = dndData.baru.filter(function (y) { return y.npsn !== npsn; });
+        if (wa.trim()) tampilWa(k, 'Yth. Operator ' + nama + ',\n\nSesuai permintaan, akun Daftar Nilai Digital sekolah Bapak/Ibu sudah kami hapus. Bila suatu saat ingin memakai kembali, silakan daftar lagi di https://bolonulis.github.io/app/.' + TTD, wa.trim());
+      }
     });
   });
   var ATUR = ['pemeliharaan', 'daftarDibuka', 'pesanPemeliharaan', 'pengumuman'], aturLama = {};
