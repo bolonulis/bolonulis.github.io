@@ -31,7 +31,9 @@ const JG = (() => {
     if (d.s === 'mulai' && now > d.m + it.durasi * 60000 && it.sekali) return { k: 'habis', d };
     if (d.s === 'mulai' && !d.j) return { k: 'jalan', d };
     if (d.s === 'izin') return { k: 'izin', d };
-    if (d.j) return { k: 'nilai', d, n: it.sekali ? d.t : d.b };
+    // n = NILAI ASLI (pengerjaan pertama) untuk semua versi dan tes akhir: capaian siswa yang sebenarnya,
+    // sebelum membaca pembahasan atau mengulang. sb = nilai setelah belajar/ulang (terbaik V1, atau nilai ulang setelah izin).
+    if (d.j) { const a = d.p !== undefined && d.p !== null ? d.p : d.t; return { k: 'nilai', d, n: a, sb: it.sekali ? d.t : d.b }; }
     return { k: 'jalan', d };
   }
   const warna = n => n >= 80 ? 'hm-b' : n >= 60 ? 'hm-c' : 'hm-k';
@@ -459,7 +461,7 @@ const JG = (() => {
     (DATA.kemajuan || []).forEach(x => Object.keys(x.data).forEach(id => { const it = J.info(id); if (it && it.jenis === 'jb' && it.m === m) kol.add(id); }));
     const kolom = [...kol].sort((a, b) => { const x = J.info(a), y = J.info(b); return x.no - y.no || x.versi - y.versi; });
     const ind = []; kolom.forEach(id => { const it = J.info(id); let g = ind.find(g => g.no === it.no); if (!g) ind.push(g = { no: it.no, ids: [] }); g.ids.push(id); });
-    const kepala = '<div class="kepala-kelas"><div><h2 style="margin:0">📊 Analisis Jalur Belajar</h2><p class="sub" style="margin:2px 0 0">Nilai setiap siswa per indikator dan versi. V2, V3, dan tes akhir memakai <b>nilai murni</b> (sekali kesempatan). V1 menampilkan nilai terbaik.</p></div></div>' +
+    const kepala = '<div class="kepala-kelas"><div><h2 style="margin:0">📊 Analisis Jalur Belajar</h2><p class="sub" style="margin:2px 0 0">Nilai setiap siswa per indikator dan versi. Semua angka, rata-rata, status indikator, rapor, dan laporan memakai <b>nilai asli</b> = pengerjaan pertama, sebelum siswa membaca pembahasan atau mengulang.</p></div></div>' +
       '<div class="tab-mini">' + Object.keys(JALUR_TKA.mapel).map(x => '<button type="button" data-m="' + x + '" class="' + (x === m ? 'aktif' : '') + '">' + esc(JALUR_TKA.mapel[x].nama) + '</button>').join('') + '</div>';
     let isi = ''; const kelasInd = {};
     if (!kolom.length) {
@@ -478,22 +480,23 @@ const JG = (() => {
       const perhatian = siswa.map(s => { const x = km.get(kn(s)); if (!x) return null; const n = kolom.map(id => keadaan(id, x.data[id])).filter(k => k.k === 'nilai').map(k => k.n); return n.length ? { s, r: n.reduce((a, b) => a + b, 0) / n.length } : null; }).filter(x => x && x.r < 60);
       const habis = []; siswa.forEach(s => { const x = km.get(kn(s)); if (x) kolom.forEach(id => { if (keadaan(id, x.data[id]).k === 'habis') habis.push([s, id]); }); });
       isi += '<div class="ringkas-an">' +
-        '<div class="ra merah"><b>🔴 ' + merah.length + ' indikator perlu pendalaman</b>' + (merah.length ? '<ul>' + merah.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(rata-rata ' + angka(Math.round(x.r)) + (nas(m, x.g.no) !== undefined ? ' · nasional ' + pctNas(nas(m, x.g.no)) : '') + ')</small>' + (sulit(m, x.g.no) ? ' 🔥' : '') + '</li>').join('') + '</ul><small>Ajarkan ulang, lalu minta siswa mengulang V1.</small>' : '<small>Tidak ada. 👍</small>') + '</div>' +
+        '<div class="ra merah"><b>🔴 ' + merah.length + ' indikator perlu pendalaman</b>' + (merah.length ? '<ul>' + merah.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(rata-rata ' + angka(Math.round(x.r)) + (nas(m, x.g.no) !== undefined ? ' · nasional ' + pctNas(nas(m, x.g.no)) : '') + ')</small>' + (sulit(m, x.g.no) ? ' 🔥' : '') + '</li>').join('') + '</ul><small>Ajarkan ulang dan minta siswa mengulang V1, lalu ukur lagi dengan V2 (nilai asli baru).</small>' : '<small>Tidak ada. 👍</small>') + '</div>' +
         '<div class="ra kuning"><b>⚠️ ' + kuning.length + ' indikator hampir dikuasai</b>' + (kuning.length ? '<ul>' + kuning.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(' + angka(Math.round(x.r)) + ')</small></li>').join('') + '</ul>' : '<small>–</small>') + '</div>' +
         '<div class="ra hijau"><b>✅ ' + hijau.length + ' indikator sudah dikuasai</b>' + (hijau.length ? '<ul>' + hijau.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(' + angka(Math.round(x.r)) + ')</small></li>').join('') + '</ul><small>Siap lanjut ke versi berikutnya.</small>' : '<small>Belum ada.</small>') + '</div></div>' +
         '<p class="catatan cetak-sembunyi" style="margin:2px 0 0">👆 Ketuk <b>judul indikator</b> untuk melihat nilai setiap siswa. Ketuk lagi untuk menyembunyikan.</p><div class="hm-detail ind-rinci" id="an-ind" hidden></div>' +
         (belumSama.length ? '<p class="catatan" style="margin:8px 0 0">⏳ <b>Belum mengerjakan sama sekali:</b> ' + belumSama.map(esc).join(', ') + '</p>' : '') +
         (perhatian.length ? '<p class="catatan" style="margin:4px 0 0">🧡 <b>Perlu perhatian khusus (rata-rata &lt; 60):</b> ' + perhatian.map(x => esc(x.s) + ' (' + angka(Math.round(x.r)) + ')').join(', ') + '</p>' : '') +
         (habis.length ? '<p class="catatan" style="margin:4px 0 0">⚠️ <b>Jawaban tidak terkumpul</b> (waktu habis, mungkin internet putus): ' + habis.map(([s, id]) => esc(s) + ' – ' + J.info(id).no + '·' + V[J.info(id).versi].kode).join(', ') + '. Ketuk selnya untuk <b>Izinkan ulang</b>.</p>' : '');
+      isi += capaianAsli(m, siswa, km, ind, kolom);
       const nilaiSemua = siswa.filter(s => { const x = km.get(kn(s)); return x && kolom.some(id => keadaan(id, x.data[id]).k === 'nilai'); }).length;
-      isi += Lipat.html('an-peta', '🗺️ Peta nilai seluruh siswa', nilaiSemua + ' dari ' + siswa.length + ' siswa bernilai · ' + kolom.length + ' latihan · ketuk sel untuk rinciannya', '<div class="hm-legenda"><span><i class="hm-b"></i>≥ 80 dikuasai</span><span><i class="hm-c"></i>60–79 hampir</span><span><i class="hm-k"></i>&lt; 60 perlu bimbingan</span><span><i class="hm-0"></i>belum</span><span>⏳ sedang · ⚠️ tidak terkumpul · 🔁 diizinkan ulang · <sup>3×</sup> jumlah percobaan V1</span></div>' +
+      isi += Lipat.html('an-peta', '🗺️ Peta nilai seluruh siswa', nilaiSemua + ' dari ' + siswa.length + ' siswa bernilai · ' + kolom.length + ' latihan · ketuk sel untuk rinciannya', '<div class="hm-legenda"><span><i class="hm-b"></i>≥ 80 dikuasai</span><span><i class="hm-c"></i>60–79 hampir</span><span><i class="hm-k"></i>&lt; 60 perlu bimbingan</span><span><i class="hm-0"></i>belum</span><span>⏳ sedang · ⚠️ tidak terkumpul · 🔁 diizinkan ulang · <sup>3×</sup> jumlah percobaan V1</span></div><p class="catatan" style="margin:0 0 6px">Angka di setiap kotak = <b>nilai asli</b> (pengerjaan pertama). Ketuk kotak untuk melihat nilai setelah belajar.</p>' +
         '<div class="hm-wadah"><table class="hm"><thead><tr><th class="hm-nama" rowspan="2">Siswa</th>' + ind.map(g => '<th colspan="' + g.ids.length + '" class="hm-ind" title="' + esc(judulInd(m, g.no)) + '">' + g.no + '<small>' + esc(judulInd(m, g.no).slice(0, 14)) + (judulInd(m, g.no).length > 14 ? '…' : '') + '</small></th>').join('') + '<th rowspan="2">Rata-<br>rata</th></tr>' +
         '<tr>' + kolom.map(id => '<th class="hm-v v' + J.info(id).versi + '">' + V[J.info(id).versi].kode + (rilis.has(id) ? '' : '<small title="Sudah ditutup">🔒</small>') + '</th>').join('') + '</tr></thead><tbody>' +
         siswa.map(s => {
           const x = km.get(kn(s)) || { data: {} }, nilai = [];
           const sel = kolom.map(id => {
             const k = keadaan(id, x.data[id]), it = J.info(id);
-            if (k.k === 'nilai') { nilai.push(k.n); return '<td class="' + warna(k.n) + '" data-s="' + esc(s) + '" data-id="' + id + '" title="' + esc(s + ' · ' + namaItem(id) + ' · ' + (it.sekali ? 'nilai ' + angka(k.d.t) : 'pertama ' + angka(k.d.p) + ' → terbaik ' + angka(k.d.b) + ' (' + k.d.j + '×)')) + '">' + angka(Math.round(k.n)) + (!it.sekali && k.d.j > 1 ? '<sup>' + k.d.j + '×</sup>' : '') + (k.d.iz ? '<sup>🔁</sup>' : '') + '</td>'; }
+            if (k.k === 'nilai') { nilai.push(k.n); return '<td class="' + warna(k.n) + '" data-s="' + esc(s) + '" data-id="' + id + '" title="' + esc(s + ' · ' + namaItem(id) + ' · nilai asli ' + angka(k.n) + (k.sb !== k.n ? ' → ' + (it.sekali ? 'nilai ulang ' : 'terbaik setelah belajar ') + angka(k.sb) : '') + (!it.sekali && k.d.j > 1 ? ' (' + k.d.j + '× mencoba)' : '')) + '">' + angka(Math.round(k.n)) + (!it.sekali && k.d.j > 1 ? '<sup>' + k.d.j + '×</sup>' : '') + (k.d.iz ? '<sup>🔁</sup>' : '') + '</td>'; }
             if (k.k === 'habis') return '<td class="hm-x" data-s="' + esc(s) + '" data-id="' + id + '" title="Waktu habis, jawaban tidak terkumpul">⚠️</td>';
             if (k.k === 'izin') return '<td class="hm-0" data-s="' + esc(s) + '" data-id="' + id + '" title="Sudah diizinkan ulang">🔁</td>';
             if (k.k === 'jalan') return '<td class="hm-0" data-s="' + esc(s) + '" data-id="' + id + '" title="Sedang mengerjakan">⏳</td>';
@@ -524,6 +527,55 @@ const JG = (() => {
     el.querySelectorAll('.ind-klik').forEach(b => b.onclick = e => { e.preventDefault(); rinciIndikator(m, +b.dataset.ind, b); });
   }
 
+  /* ---------- CAPAIAN ASLI KELAS: rata-rata nilai pertama (sebelum pembahasan/mengulang) ---------- */
+  function capaianAsli(m, siswa, km, ind, kolom) {
+    const rataDari = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const sel = r => r === null ? '<td class="hm-0">–</td>' : '<td><b class="' + warna(r) + '">' + angka(Math.round(r)) + '</b></td>';
+    const semuaAsli = [], semuaSb = [];
+    const baris = ind.map(g => {
+      const per = {};
+      g.ids.forEach(id => {
+        const k = siswa.map(s => keadaan(id, (km.get(kn(s)) || { data: {} }).data[id])).filter(x => x.k === 'nilai');
+        if (!k.length) return;
+        const v = J.info(id).versi;
+        per[v] = { a: rataDari(k.map(x => x.n)), b: rataDari(k.map(x => x.sb)), j: k.length };
+        const ulangBoleh = !J.info(id).sekali; k.forEach(x => { semuaAsli.push(x.n); if (ulangBoleh) semuaSb.push(x.sb); });
+      });
+      return { no: g.no, per };
+    }).filter(b => Object.keys(b.per).length);
+    // tes akhir (edisi kelas) dan Paket 3 ujian serentak: nilai pengerjaan pertama
+    const tes = [];
+    JALUR_TKA.paket.filter(p => p.ada && p.m === m).forEach(p => {
+      const n = siswa.map(s => keadaan(p.id, (km.get(kn(s)) || { data: {} }).data[p.id])).filter(x => x.k === 'nilai').map(x => x.n);
+      if (n.length) tes.push({ nama: 'Tes akhir ' + p.paket + ' (edisi kelas)', r: rataDari(n), j: n.length });
+    });
+    const eks = (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).filter(p => p.id.indexOf('-' + m + '-') > 0);
+    eks.forEach(p => {
+      const pertama = new Map();
+      ((DATA && DATA.baris) || []).filter(b => b.paket === p.id).sort((a, b) => (Number(a.waktu) || Date.parse(a.waktu) || 0) - (Number(b.waktu) || Date.parse(b.waktu) || 0))
+        .forEach(b => { const kk = kn(b.nama); if (!pertama.has(kk)) pertama.set(kk, b.nilai); });
+      const n = [...pertama.values()].filter(v => typeof v === 'number');
+      if (n.length) tes.push({ nama: '⭐ ' + p.paket + ' ujian serentak', r: rataDari(n), j: n.length });
+    });
+    const ra = rataDari(semuaAsli), rb = rataDari(semuaSb);
+    const versiAda = [1, 2, 3, 4].filter(v => baris.some(b => b.per[v]));
+    const status = baris.map(b => { const vs = Object.keys(b.per).map(Number); return b.per[Math.max(...vs)].a; });
+    const jm = status.filter(r => r < 60).length, jk = status.filter(r => r >= 60 && r < 80).length, jh = status.filter(r => r >= 80).length;
+    const ringkas = (ra === null ? 'Belum ada nilai' : 'Rata-rata asli ' + angka(Math.round(ra)) + ' · ✅ ' + jh + ' · ⚠️ ' + jk + ' · 🔴 ' + jm + ' indikator');
+    const isi = '<p class="sub" style="margin:0 0 8px"><b>Nilai asli</b> = nilai <b>pengerjaan pertama</b> setiap siswa, sebelum membaca pembahasan atau mengulang. Inilah capaian siswa yang sebenarnya. Kolom "Setelah belajar" menunjukkan nilai terbaik V1 setelah siswa membaca pembahasan dan mengulang.</p>' +
+      (ra === null ? '<div class="kosong" style="padding:14px"><b>Belum ada nilai</b>Capaian asli muncul setelah siswa mengerjakan latihan.</div>' :
+      '<div class="angka" style="margin:0 0 10px"><div><small>Rata-rata nilai asli kelas</small><b class="' + warna(ra) + '">' + angka(Math.round(ra)) + '</b></div>' +
+        (rb !== null && Math.round(rb) !== Math.round(ra) ? '<div><small>Setelah belajar (V1 terbaik)</small><b>' + angka(Math.round(rb)) + '</b></div>' : '') +
+        '<div><small>Indikator dikuasai (≥ 80)</small><b>' + jh + '</b></div><div><small>Hampir (60–79)</small><b>' + jk + '</b></div><div><small>Perlu bimbingan (&lt; 60)</small><b>' + jm + '</b></div></div>' +
+      '<div class="hm-wadah"><table class="hm"><thead><tr><th class="hm-nama">Indikator</th>' + versiAda.map(v => '<th class="hm-v v' + v + '">' + V[v].kode + '<small>asli</small></th>').join('') + (versiAda.includes(1) ? '<th>V1 setelah<br>belajar</th>' : '') + '<th>Siswa</th></tr></thead><tbody>' +
+        baris.map(b => '<tr><td class="hm-nama" title="' + esc(judulInd(m, b.no)) + '">' + b.no + '. ' + esc(judulInd(m, b.no)) + '</td>' + versiAda.map(v => sel(b.per[v] ? b.per[v].a : null)).join('') +
+          (versiAda.includes(1) ? (b.per[1] ? '<td>' + angka(Math.round(b.per[1].b)) + (Math.round(b.per[1].b) > Math.round(b.per[1].a) ? ' <small style="color:#175a43">▲' + angka(Math.round(b.per[1].b - b.per[1].a)) + '</small>' : '') + '</td>' : '<td class="hm-0">–</td>') : '') +
+          '<td><small>' + Math.max(...Object.values(b.per).map(x => x.j)) + '</small></td></tr>').join('') +
+        '</tbody></table></div>' +
+      (tes.length ? '<p style="margin:10px 0 4px"><b>🏁 Tes akhir dan ujian serentak (nilai asli)</b></p><ul style="margin:0;padding-left:18px">' + tes.map(t => '<li>' + esc(t.nama) + ': rata-rata <b class="' + warna(t.r) + '">' + angka(Math.round(t.r)) + '</b> <small>(' + t.j + ' siswa)</small></li>').join('') + '</ul>' : ''));
+    return Lipat.html('an-asli', '🌱 Capaian asli kelas', ringkas, isi, { buka: true });
+  }
+
   /** Umum → khusus: nilai setiap siswa pada satu indikator (versi tertinggi yang sudah bernilai). Ketuk lagi = sembunyikan. */
   function rinciIndikator(m, no, tombol) {
     const box = $('an-ind'); if (!box) return;
@@ -542,7 +594,7 @@ const JG = (() => {
     box.innerHTML = '<div class="ir-kepala"><b>' + no + '. ' + esc(judulInd(m, no)) + '</b><button type="button" class="btn ghost kecil cetak-sembunyi" id="an-ind-tutup">✖ Sembunyikan</button></div>' +
       kel.map(([j, a]) => '<div class="ir-baris"><b>' + j + ' · ' + a.length + ' siswa</b>' + (a.length ? '<div class="ir-nama">' + a.map(o => '<span class="' + warna(o.n) + '">' + esc(o.s) + ' <b>' + angka(Math.round(o.n)) + '</b> <small>' + V[o.v].kode + '</small></span>').join('') + '</div>' : ' <small>–</small>') + '</div>').join('') +
       (belum.length ? '<div class="ir-baris"><b>⏳ Belum mengerjakan · ' + belum.length + ' siswa</b><div class="ir-nama">' + belum.map(o => '<span class="hm-0">' + esc(o.s) + '</span>').join('') + '</div></div>' : '') +
-      '<p class="catatan" style="margin:6px 0 0">Nilai dari versi tertinggi yang sudah dikerjakan siswa (V1 = nilai terbaik).</p>';
+      '<p class="catatan" style="margin:6px 0 0">Nilai asli (pengerjaan pertama) dari versi tertinggi yang sudah dikerjakan siswa.</p>';
     box.hidden = false;
     $('an-ind-tutup').onclick = () => { tombol.classList.remove('dipilih'); box.hidden = true; box.innerHTML = ''; };
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -552,12 +604,12 @@ const JG = (() => {
     const box = $('hm-detail') || $('pk-detail-kls'); if (!box) return;
     const x = petaKemajuan().get(kn(nama)), d = x && x.data[id], k = keadaan(id, d), it = J.info(id);
     let isi = '<b>' + esc(nama) + '</b> · ' + esc(namaItem(id)) + '<br>';
-    if (k.k === 'nilai') isi += it.sekali ? 'Nilai: <b>' + angka(d.t) + '</b>' + (d.iz ? ' (sudah diizinkan ulang ' + d.iz + '×, nilai pertama ' + angka(d.p) + ')' : '') : 'Nilai pertama <b>' + angka(d.p) + '</b> → terbaik <b>' + angka(d.b) + '</b>, terakhir ' + angka(d.t) + ' · ' + d.j + '× mencoba';
+    if (k.k === 'nilai') isi += it.sekali ? 'Nilai asli: <b>' + angka(k.n) + '</b>' + (d.iz ? ' · sudah diizinkan ulang ' + d.iz + '×' + (k.sb !== k.n ? ', nilai ulang ' + angka(k.sb) + ' (laporan tetap memakai nilai asli)' : '') : '') : 'Nilai asli (pertama) <b>' + angka(k.n) + '</b> → terbaik setelah belajar <b>' + angka(d.b) + '</b>, terakhir ' + angka(d.t) + ' · ' + d.j + '× mencoba';
     else if (k.k === 'habis') isi += '⚠️ Waktu mengerjakan habis dan jawaban tidak terkumpul (mungkin internet putus atau halaman ditutup).';
     else if (k.k === 'izin') isi += '🔁 Sudah diizinkan ulang. Menunggu siswa mengerjakan.';
     else if (k.k === 'jalan') isi += '⏳ Sedang mengerjakan.';
     const bisaIzin = it.sekali && d && (k.k === 'nilai' || k.k === 'habis');
-    box.innerHTML = isi + (bisaIzin ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn kecil" type="button" id="hm-izin">🔁 Izinkan ulang</button><span class="catatan">Beri satu kesempatan lagi (mis. HP mati atau internet putus). Nilai baru akan menggantikan nilai ini.</span></div>' : '');
+    box.innerHTML = isi + (bisaIzin ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn kecil" type="button" id="hm-izin">🔁 Izinkan ulang</button><span class="catatan">Beri satu kesempatan lagi (mis. HP mati atau internet putus). Bila nilai asli sudah tercatat, nilai ulang dicatat terpisah dan laporan tetap memakai nilai asli.</span></div>' : '');
     box.hidden = false;
     const b = $('hm-izin');
     if (b) b.onclick = async () => {
@@ -679,7 +731,7 @@ const JG = (() => {
   function gambarPerkembangan() {
     const km = petaKemajuan(), siswa = namaSiswa(), baris = (DATA && DATA.baris) || [];
     const awal = (s, m) => { const b = baris.filter(b => kn(b.nama) === kn(s) && new RegExp('^sd-' + m + '-[12]$').test(b.paket)).sort((a, b) => (+new Date(a.waktu) || a.waktu) - (+new Date(b.waktu) || b.waktu))[0]; return b ? b.nilai : null; };
-    const akhir = (s, m) => { const x = km.get(kn(s)); if (!x) return null; const c = ['kls-' + m + '-1', 'kls-' + m + '-2'].map(id => x.data[id]).filter(d => d && d.j).sort((a, b) => (b.w || 0) - (a.w || 0)); return c.length ? c[0].t : null; };
+    const akhir = (s, m) => { const x = km.get(kn(s)); if (!x) return null; const c = ['kls-' + m + '-1', 'kls-' + m + '-2'].map(id => x.data[id]).filter(d => d && d.j).sort((a, b) => (b.w || 0) - (a.w || 0)); return c.length ? (c[0].p !== undefined && c[0].p !== null ? c[0].p : c[0].t) : null; };   // nilai asli tes akhir
     const baris2 = siswa.map(s => ({ s, a: { mat: awal(s, 'mat'), bi: awal(s, 'bi') }, z: { mat: akhir(s, 'mat'), bi: akhir(s, 'bi') } })).filter(x => x.a.mat !== null || x.a.bi !== null || x.z.mat !== null || x.z.bi !== null);
     const sel = (a, z) => {
       if (a === null && z === null) return '<td>–</td><td>–</td><td></td>';
