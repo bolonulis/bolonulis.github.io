@@ -451,7 +451,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Peta warna</b>: setiap baris satu siswa, setiap kolom satu indikator dan versinya. Hijau ≥ 80 (dikuasai), kuning 60–79, merah &lt; 60, abu-abu belum mengerjakan.</li>
       <li>Di atas tabel ada ringkasan <b>🔴 indikator perlu pendalaman</b>, <b>⚠️ hampir dikuasai</b>, dan <b>✅ sudah dikuasai</b>, beserta siswa yang belum mengerjakan dan yang perlu perhatian khusus.</li>
       <li>Ketuk satu kotak untuk melihat rinciannya. Untuk V2/V3/tes akhir, tersedia tombol <b>🔁 Izinkan ulang</b>. Tanda ⚠️ berarti waktu habis dan jawaban tidak terkumpul.</li>
-      <li>V1 menampilkan nilai terbaik. Angka kecil (mis. <sup>3×</sup>) menunjukkan jumlah percobaan. Arahkan kursor/ketuk untuk melihat nilai pertama → terbaik.</li>
+      <li>Semua angka memakai <b>nilai asli</b> (pengerjaan pertama), termasuk V1. Angka kecil (mis. <sup>3×</sup>) menunjukkan jumlah percobaan V1. Ketuk kotak untuk melihat nilai asli → terbaik setelah belajar. Ringkasannya ada di bagian <b>🌱 Capaian asli kelas</b>.</li>
       <li><b>💡 Jebakan umum &amp; cara membahas</b> (di bawah tabel): untuk setiap indikator yang belum dikuasai kelas, ada daftar kesalahan yang sering terjadi, contohnya, dan cara membahasnya di kelas. Bahas sebelum siswa mengerjakan V2/V3.</li>
       <li><b>📈 Nilai Awal → Tes Akhir</b> di bagian bawah menunjukkan perkembangan setiap siswa.</li>
       <li>Tab <b>🏁 Hasil Tes</b> berisi rincian tes akhir dan ujian serentak per soal (capaian elemen, indikator terlemah, nilai siswa). Tab <b>🗂️ Riwayat Lama</b> berisi nilai sebelum pembaruan.</li>
@@ -532,7 +532,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="word-soal.js?v=1"></script>
 <script src="bank/materi.js?v=1"></script>
 <script src="lipat.js?v=1"></script>
-<script src="jalur-guru.js?v=18"></script>
+<script src="jalur-guru.js?v=19"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = TKA.esc, angka = TKA.angka;
@@ -700,13 +700,13 @@ $('d-salin').onclick = async () => {
   setTimeout(() => { $('d-salin').textContent = 'Salin'; }, 2000);
 };
 
-/** Satu baris per siswa: pengerjaan terakhir, nilai tertinggi, banyak percobaan. */
+/** Satu baris per siswa: pengerjaan pertama (nilai asli), terakhir, tertinggi, banyak percobaan. */
 function rekapSiswa(baris) {
   const m = new Map();
   baris.filter(b => b.paket === PAKET).sort((a, b) => a.waktu - b.waktu).forEach(b => {
     const kunci = b.nama.trim().toLowerCase().replace(/\s+/g, ' ');
     const x = m.get(kunci) || { nama: b.nama.trim(), coba: 0, tertinggi: 0 };
-    x.coba++; x.tertinggi = Math.max(x.tertinggi, b.nilai); x.terakhir = b;
+    x.coba++; x.tertinggi = Math.max(x.tertinggi, b.nilai); x.terakhir = b; if (!x.asli) x.asli = b;
     m.set(kunci, x);
   });
   return [...m.values()];
@@ -755,13 +755,13 @@ async function gambar() {
     pasangBahas(bank, rinci);
     return;
   }
-  const nilai = siswa.map(s => s.terakhir.nilai);
+  const nilai = siswa.map(s => s.asli.nilai);
   const rata = nilai.reduce((a, b) => a + b, 0) / nilai.length;
 
-  // analisis per soal (pengerjaan terakhir setiap siswa)
+  // analisis per soal (pengerjaan pertama = nilai asli setiap siswa)
   const n = bank.soal.length;
   const butir = bank.soal.map((q, i) => {
-    const sk = siswa.map(s => s.terakhir.skor[i]).filter(v => typeof v === 'number' && !isNaN(v));
+    const sk = siswa.map(s => s.asli.skor[i]).filter(v => typeof v === 'number' && !isNaN(v));
     return { q, p: sk.length ? sk.reduce((a, b) => a + b, 0) / sk.length * 100 : 0 };
   });
   const elemen = new Map();
@@ -770,7 +770,7 @@ async function gambar() {
   const lemah = [...butir].sort((a, b) => a.p - b.p).slice(0, 5);
 
   const urutkan = [...siswa].sort((a, b) => {
-    const nilaiDari = s => URUT.kunci === 'nama' ? s.nama.toLowerCase() : URUT.kunci === 'tertinggi' ? s.tertinggi : URUT.kunci === 'coba' ? s.coba : URUT.kunci === 'waktu' ? s.terakhir.waktu : s.terakhir.nilai;
+    const nilaiDari = s => URUT.kunci === 'nama' ? s.nama.toLowerCase() : URUT.kunci === 'tertinggi' ? s.tertinggi : URUT.kunci === 'coba' ? s.coba : URUT.kunci === 'waktu' ? s.terakhir.waktu : URUT.kunci === 'terakhir' ? s.terakhir.nilai : s.asli.nilai;
     const x = nilaiDari(a), y = nilaiDari(b);
     return (x < y ? -1 : x > y ? 1 : 0) * (URUT.turun ? -1 : 1);
   });
@@ -782,7 +782,7 @@ async function gambar() {
     ' <button class="btn-mini cetak-sembunyi" type="button" data-rm="' + esc(s.nama) + '" title="Kirim latihan remedial ke siswa ini lewat WhatsApp">📲</button>';
 
   $('d-isi').innerHTML =
-    '<div class="angka"><div><small>Siswa mengerjakan</small><b>' + siswa.length + '</b></div><div><small>Rata-rata nilai</small><b>' + angka(Math.round(rata * 10) / 10) + '</b></div>' +
+    '<div class="angka"><div><small>Siswa mengerjakan</small><b>' + siswa.length + '</b></div><div><small>Rata-rata nilai asli</small><b>' + angka(Math.round(rata * 10) / 10) + '</b></div>' +
     '<div><small>Tertinggi</small><b>' + angka(Math.max(...nilai)) + '</b></div><div><small>Terendah</small><b>' + angka(Math.min(...nilai)) + '</b></div></div>' +
     '<div class="dua"><div class="kartu"><h2>🎯 Indikator yang perlu diperkuat</h2><p class="sub">5 soal dengan capaian kelas terendah. Fokuskan pembelajaran pada indikator ini.</p><div class="lemah">' +
       lemah.map(b => { const L = latihanUntuk(bank, b.q.no, b.q);
@@ -790,10 +790,10 @@ async function gambar() {
           (L ? '<a href="#" class="tugas cetak-sembunyi" data-lt="' + L.id + '">📝 Kirim latihan "' + esc(L.judul) + '" ke siswa' + '</a>' : '') + '</span><span>' + batang(b.p) + '</span></div>'; }).join('') + '</div></div>' +
     '<div class="kartu"><h2>📊 Capaian per elemen</h2><p class="sub">Rata-rata kelas, seperti laporan hasil TKA.</p><table><tbody>' +
       [...elemen].map(([nm, e]) => '<tr><td>' + esc(nm) + '</td><td style="white-space:nowrap">' + batang(e.t / e.n) + '</td></tr>').join('') + '</tbody></table></div></div>' +
-    Lipat.html('hs-siswa', '👩‍🎓 Nilai setiap siswa', siswa.length + ' siswa · ' + nilai.filter(v => v < 60).length + ' di bawah 60 · urutkan dan kirim remedial', '<div class="kartu"><div class="kepala-kelas"><div><p class="sub" style="margin:0">Nilai dari pengerjaan terakhir. Ketuk <b>nama</b> untuk melihat grafik perkembangan. Ketuk judul kolom untuk mengurutkan.</p></div>' +
+    Lipat.html('hs-siswa', '👩‍🎓 Nilai setiap siswa', siswa.length + ' siswa · ' + nilai.filter(v => v < 60).length + ' di bawah 60 · urutkan dan kirim remedial', '<div class="kartu"><div class="kepala-kelas"><div><p class="sub" style="margin:0"><b>Nilai asli</b> = pengerjaan pertama, capaian siswa yang sebenarnya. Semua angka dan analisis di halaman ini memakai nilai asli. Ketuk <b>nama</b> untuk melihat grafik perkembangan. Ketuk judul kolom untuk mengurutkan.</p></div>' +
       (adaRemedial ? '<button class="btn ghost kecil cetak-sembunyi" id="rm-grup" type="button">📲 Kirim remedial ke grup kelas</button>' : '') + '</div><div style="overflow-x:auto"><table id="t-siswa"><thead><tr>' +
-      '<th data-urut="nama">Nama</th><th data-urut="nilai">Nilai terakhir</th><th data-urut="tertinggi">Tertinggi</th><th data-urut="coba">Percobaan</th><th data-urut="waktu" class="sembunyi-hp">Terakhir</th>' + (bank.latihan ? '' : '<th>Remedial otomatis</th>') + '</tr></thead><tbody>' +
-      urutkan.map(s => '<tr><td><a href="#" class="nm-siswa" data-siswa="' + esc(s.nama) + '">' + esc(s.nama) + '</a> <button class="btn-mini cetak-sembunyi" type="button" data-rapor="' + esc(s.nama) + '" title="Rapor untuk orang tua">📄</button>' + (daftar.length && !terdaftar.has(kunciNama(s.nama)) ? '<span class="luar" title="Nama ini tidak ada di daftar siswa">di luar daftar</span>' : '') + '</td><td><span class="lencana l-' + kelasLencana(s.terakhir.nilai) + '">' + angka(s.terakhir.nilai) + '</span></td><td>' + angka(s.tertinggi) + '</td><td>' + s.coba + '×</td><td class="sembunyi-hp">' + tgl(s.terakhir.waktu) + '</td>' +
+      '<th data-urut="nama">Nama</th><th data-urut="nilai">Nilai asli</th><th data-urut="terakhir">Terakhir</th><th data-urut="tertinggi">Tertinggi</th><th data-urut="coba">Percobaan</th><th data-urut="waktu" class="sembunyi-hp">Terakhir</th>' + (bank.latihan ? '' : '<th>Remedial otomatis</th>') + '</tr></thead><tbody>' +
+      urutkan.map(s => '<tr><td><a href="#" class="nm-siswa" data-siswa="' + esc(s.nama) + '">' + esc(s.nama) + '</a> <button class="btn-mini cetak-sembunyi" type="button" data-rapor="' + esc(s.nama) + '" title="Rapor untuk orang tua">📄</button>' + (daftar.length && !terdaftar.has(kunciNama(s.nama)) ? '<span class="luar" title="Nama ini tidak ada di daftar siswa">di luar daftar</span>' : '') + '</td><td><span class="lencana l-' + kelasLencana(s.asli.nilai) + '">' + angka(s.asli.nilai) + '</span></td><td>' + (s.coba > 1 ? angka(s.terakhir.nilai) : '–') + '</td><td>' + angka(s.tertinggi) + '</td><td>' + s.coba + '×</td><td class="sembunyi-hp">' + tgl(s.terakhir.waktu) + '</td>' +
         (bank.latihan ? '' : '<td>' + htmlRemedial(s) + '</td>') + '</tr>').join('') +
       '</tbody></table></div><p class="catatan" style="margin:8px 0 0">Remedial otomatis memilih hingga 3 latihan per indikator dari soal yang belum dijawab benar oleh setiap siswa. ✔ = latihan sudah dikerjakan dengan nilai minimal 80.</p></div>') +
       '<div class="kartu" id="k-kembang" hidden></div>' + kartuBelum +
@@ -898,17 +898,17 @@ TKA.statistik().then(st => { const k = TKA.kalimatKelas(st); if (k) { $('st-kela
 /* ---------- peta kemampuan per indikator (Kelas Premium; pratinjau buram untuk Kelas Gratis) ---------- */
 function htmlPeta(bank, siswa, butir) {
   if (bank.latihan || !siswa.length) return '';
-  const urut = [...siswa].sort((a, b) => b.terakhir.nilai - a.terakhir.nilai);
+  const urut = [...siswa].sort((a, b) => b.asli.nilai - a.asli.nilai);
   const kelompok = []; bank.soal.forEach((q, i) => { const g = kelompok[kelompok.length - 1]; if (g && g.elemen === q.elemen) g.idx.push(i); else kelompok.push({ elemen: q.elemen, idx: [i] }); });
   const sel = v => typeof v !== 'number' || isNaN(v) ? 'pk-0' : v >= 0.999 ? 'pk-b' : v > 0 ? 'pk-s' : 'pk-x';
   const premium = premiumAktif();
   const tabel = '<table class="peta"><thead><tr><th rowspan="2" class="pk-nama">Siswa</th>' + kelompok.map(g => '<th colspan="' + g.idx.length + '" class="pk-el">' + esc(g.elemen) + '</th>').join('') + '<th rowspan="2">Nilai</th></tr><tr>' +
     kelompok.map(g => g.idx.map(i => '<th class="pk-no" data-no="' + i + '" title="' + esc(bank.soal[i].indikator) + '">' + bank.soal[i].no + '</th>').join('')).join('') + '</tr></thead><tbody>' +
-    urut.map(s => '<tr><td class="pk-nama">' + esc(s.nama) + '</td>' + kelompok.map(g => g.idx.map(i => '<td class="' + sel(s.terakhir.skor[i]) + '" data-no="' + i + '" title="' + esc(s.nama + ' · soal ' + bank.soal[i].no + ': ' + bank.soal[i].indikator) + '"></td>').join('')).join('') +
-      '<td><b>' + angka(s.terakhir.nilai) + '</b></td></tr>').join('') +
+    urut.map(s => '<tr><td class="pk-nama">' + esc(s.nama) + '</td>' + kelompok.map(g => g.idx.map(i => '<td class="' + sel(s.asli.skor[i]) + '" data-no="' + i + '" title="' + esc(s.nama + ' · soal ' + bank.soal[i].no + ': ' + bank.soal[i].indikator) + '"></td>').join('')).join('') +
+      '<td><b>' + angka(s.asli.nilai) + '</b></td></tr>').join('') +
     '<tr class="pk-total"><td class="pk-nama">Capaian kelas</td>' + kelompok.map(g => g.idx.map(i => '<td data-no="' + i + '" title="' + esc(bank.soal[i].indikator) + '">' + Math.round(butir[i].p) + '</td>').join('')).join('') + '<td></td></tr></tbody></table>';
   return Lipat.html('hs-peta', '🗺️ Peta kemampuan per indikator <span style="font-size:12px;background:#ffd21f;color:#5c3d00;border-radius:99px;padding:2px 9px;vertical-align:middle">⭐ Premium</span>', 'Siapa belum menguasai soal mana, dalam satu tabel', '<div class="kartu" id="k-peta"><div class="kepala-kelas"><div>' +
-    '<p class="sub" style="margin:0">Setiap kotak = satu soal (indikator) untuk satu siswa, dari pengerjaan terakhir. Ketuk <b>nomor soal</b> untuk melihat indikator dan siswa yang belum menguasainya.</p></div></div>' +
+    '<p class="sub" style="margin:0">Setiap kotak = satu soal (indikator) untuk satu siswa, dari pengerjaan pertama (nilai asli). Ketuk <b>nomor soal</b> untuk melihat indikator dan siswa yang belum menguasainya.</p></div></div>' +
     '<div class="pk-legenda"><span><i class="pk-b"></i>Benar</span><span><i class="pk-s"></i>Benar sebagian</span><span><i class="pk-x"></i>Salah atau tidak dijawab</span></div>' +
     '<div class="pk-wadah' + (premium ? '' : ' pk-kunci') + '"><div style="overflow-x:auto">' + tabel + '</div>' +
     (premium ? '' : '<div class="pk-tutup"><b>🔒 Peta kemampuan khusus Kelas Premium</b><span>Lihat sekilas indikator mana yang belum dikuasai setiap siswa.</span><button class="btn hijau" type="button" onclick="document.getElementById(\'k-premium\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">🎁 Coba Premium gratis</button></div>') +
@@ -920,7 +920,7 @@ function pasangPeta(bank, siswa, butir) {
     const i = +c.dataset.no, q = bank.soal[i], L = latihanUntuk(bank, q.no, q);
     el.querySelectorAll('.pk-pilih').forEach(x => x.classList.remove('pk-pilih'));
     el.querySelectorAll('[data-no="' + i + '"]').forEach(x => x.classList.add('pk-pilih'));
-    const belum = siswa.filter(s => !(s.terakhir.skor[i] >= 0.999)).map(s => s.nama);
+    const belum = siswa.filter(s => !(s.asli.skor[i] >= 0.999)).map(s => s.nama);
     const d = $('pk-detail'); d.hidden = false;
     d.innerHTML = '<b>Soal ' + q.no + ' · ' + esc(q.elemen) + '</b><br>' + esc(q.indikator) + '<br>Capaian kelas: <b>' + Math.round(butir[i].p) + '%</b> · ' +
       (belum.length ? belum.length + ' siswa belum menguasai: ' + belum.map(esc).join(', ') : '🎉 Semua siswa sudah menguasai') +
@@ -1097,15 +1097,15 @@ async function laporanKepsek() {
     tryout.filter(b => b.paket === p.id).sort((a, b) => waktuMs(a.waktu) - waktuMs(b.waktu)).forEach(b => {
       const x = m.get(k(b.nama)) || { nama: b.nama.trim(), coba: [] }; x.coba.push(b); m.set(k(b.nama), x);
     });
-    const siswa = [...m.values()].map(x => ({ nama: x.nama, terakhir: x.coba[x.coba.length - 1], pertama: x.coba[0] }));
-    const nilai = siswa.map(s => s.terakhir.nilai), rata = nilai.reduce((a, b) => a + b, 0) / nilai.length;
+    const siswa = [...m.values()].map(x => ({ nama: x.nama, terakhir: x.coba[x.coba.length - 1], pertama: x.coba[0], asli: x.coba[0] }));
+    const nilai = siswa.map(s => s.asli.nilai), rata = nilai.reduce((a, b) => a + b, 0) / nilai.length;
     const dist = [0, 0, 0, 0]; nilai.forEach(v => { dist[v >= 85 ? 0 : v >= 70 ? 1 : v >= 55 ? 2 : 3]++; });
-    const butir = bank.soal.map((q, i) => { const sk = siswa.map(s => s.terakhir.skor[i]).filter(v => typeof v === 'number' && !isNaN(v)); return { q, p: sk.length ? sk.reduce((a, b) => a + b, 0) / sk.length * 100 : 0 }; });
+    const butir = bank.soal.map((q, i) => { const sk = siswa.map(s => s.asli.skor[i]).filter(v => typeof v === 'number' && !isNaN(v)); return { q, p: sk.length ? sk.reduce((a, b) => a + b, 0) / sk.length * 100 : 0 }; });
     const elemen = new Map(); butir.forEach(b => { const e = elemen.get(b.q.elemen) || { t: 0, n: 0 }; e.t += b.p; e.n++; elemen.set(b.q.elemen, e); });
     const lemah = [...butir].sort((a, b) => a.p - b.p).slice(0, 5);
     const naik = siswa.filter(s => s.terakhir !== s.pertama);
     siswa.forEach(s => {
-      if (s.terakhir.nilai < 55) perhatian.set(k(s.nama), (perhatian.get(k(s.nama)) || []).concat(p.mapel + ' ' + p.paket + ' (' + angka(s.terakhir.nilai) + ')'));
+      if (s.asli.nilai < 55) perhatian.set(k(s.nama), (perhatian.get(k(s.nama)) || []).concat(p.mapel + ' ' + p.paket + ' (' + angka(s.asli.nilai) + ')'));
       remedialSiswa(bank, s).forEach(r => { kelompokRemedial.total++; if (r.terbaik >= 80) kelompokRemedial.tuntas++; });
     });
     const ikutUjian = tryout.filter(b => b.paket === p.id && b.ujian).length;
@@ -1277,9 +1277,9 @@ function pasangBahas(bank, rinci) {
 
 function unduhCSV(bank, siswa) {
   const sel = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const kepala = ['Nama', 'Nilai terakhir', 'Nilai tertinggi', 'Percobaan', 'Tanggal terakhir', ...bank.soal.map(q => 'Soal ' + q.no)];
-  const baris = siswa.map(s => [s.nama, String(s.terakhir.nilai).replace('.', ','), String(s.tertinggi).replace('.', ','), s.coba, new Date(s.terakhir.waktu).toLocaleString('id-ID'),
-    ...bank.soal.map((q, i) => String(s.terakhir.skor[i] ?? '').replace('.', ','))]);
+  const kepala = ['Nama', 'Nilai asli (pertama)', 'Nilai terakhir', 'Nilai tertinggi', 'Percobaan', 'Tanggal terakhir', ...bank.soal.map(q => 'Soal ' + q.no)];
+  const baris = siswa.map(s => [s.nama, String(s.asli.nilai).replace('.', ','), String(s.terakhir.nilai).replace('.', ','), String(s.tertinggi).replace('.', ','), s.coba, new Date(s.terakhir.waktu).toLocaleString('id-ID'),
+    ...bank.soal.map((q, i) => String(s.asli.skor[i] ?? '').replace('.', ','))]);
   const csv = '﻿' + [kepala, ...baris].map(r => r.map(sel).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
