@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RKT Berbasis Data · Bolo Nulis</title>
+<meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan 2026, susun prioritas bersama, cek rambu BOS Reguler, lalu unduh draf RKT (Word) dan Lembar RKJP/ARKAS (Excel). Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="rkt.css?v=2">
+</head>
+<body>
+<header class="atas">
+  <div class="wadah atas-isi">
+    <a class="kembali" href="../">← Bolo Nulis</a>
+    <div class="atas-aksi">
+      <button type="button" class="btn ghost kecil ai-tombol">🔑 Kunci AI <span class="ai-tanda">Belum</span></button>
+      <a class="btn ghost kecil" href="../dukung/">☕ Dukung</a>
+    </div>
+  </div>
+</header>
+
+<main class="wadah">
+  <section class="pembuka">
+    <h1>RKT Berbasis Data</h1>
+    <p class="sub">Dari unduhan Rapor Pendidikan 2026 ke draf RKT dan Lembar ARKAS. <b>Gratis untuk semua sekolah.</b></p>
+    <ul class="janji">
+      <li>📄 Berkas Excel dibaca <b>di perangkat ini</b>, tidak diunggah ke server mana pun.</li>
+      <li>✅ Setiap prioritas dan rencana harus <b>disetujui (ACC) kepala sekolah</b> sebelum masuk dokumen.</li>
+      <li>🧮 Angka, kode indikator, dan rambu anggaran dihitung program. AI (bila diaktifkan) hanya membantu menyusun kalimat, tanpa nama sekolah.</li>
+    </ul>
+  </section>
+
+  <nav class="langkah" id="langkah" aria-label="Langkah"></nav>
+
+  <!-- 1. UNGGAH -->
+  <section class="panel" id="p1" data-judul="1. Unggah">
+    <h2>1 · Unggah unduhan Rapor Pendidikan 2026</h2>
+    <p>Di platform Rapor Pendidikan, unduh berkas <b>Excel PBD</b> sekolah Anda (berisi sheet <i>2. LAPORAN RAPOR</i>, <i>2.2 REKOM. PRIORITAS</i>, <i>3. LEMBAR KERJA RKJP</i>, <i>4. LEMBAR KERJA ARKAS</i>), lalu pilih di sini.</p>
+    <label class="unggah" id="unggah-area">
+      <input type="file" id="berkas" accept=".xlsx">
+      <span class="unggah-isi"><b>Pilih berkas .xlsx</b><br><small>atau seret berkas ke sini</small></span>
+    </label>
+    <p id="unggah-pesan" class="pesan" role="status"></p>
+    <div id="unggah-info"></div>
+  </section>
+
+  <!-- 2. RINGKASAN -->
+  <section class="panel" id="p2" data-judul="2. Ringkasan" hidden>
+    <h2>2 · Identifikasi: di mana kuat dan di mana lemah?</h2>
+    <div id="ringkasan"></div>
+  </section>
+
+  <!-- 3. PRIORITAS -->
+  <section class="panel" id="p3" data-judul="3. Prioritas" hidden>
+    <h2>3 · Refleksi: pilih paling banyak 3 prioritas</h2>
+    <p>Kandidat diambil dari sheet <i>2.2 Rekomendasi Prioritas</i> (pasangan indikator–akar masalah). Rekomendasi bukan kewajiban: Anda boleh menambah indikator lain. Beri skor <b>1–4</b> bersama guru, tendik, dan komite.</p>
+    <div class="catat">Empat kriteria (materi PBD BBPMP Jawa Tengah 2026): <b>D</b> = dampak pada capaian belajar murid · <b>U</b> = urgensi, risiko bila tidak dibenahi tahun depan · <b>S</b> = ketersediaan sumber daya dan anggaran (ingat rambu di langkah 4) · <b>V</b> = kesesuaian dengan visi-misi.</div>
+    <div id="prioritas"></div>
+    <div class="tambah-baris">
+      <select id="tambah-indikator" aria-label="Tambah indikator lain"></select>
+      <button type="button" class="btn ghost" id="tambah-btn">+ Tambah sebagai kandidat</button>
+    </div>
+  </section>
+
+  <!-- 4. RENCANA -->
+  <section class="panel" id="p4" data-judul="4. Rencana" hidden>
+    <h2>4 · Benahi: rencana, target, dan anggaran</h2>
+    <div id="rambu"></div>
+    <div id="rencana"></div>
+  </section>
+
+  <!-- 5. UNDUH -->
+  <section class="panel" id="p5" data-judul="5. Unduh" hidden>
+    <h2>5 · Unduh draf</h2>
+    <div id="unduh"></div>
+  </section>
+
+  <section class="dukung">
+    <h2>Gratis, dan akan tetap gratis</h2>
+    <p>Bila aplikasi ini bermanfaat, Bapak/Ibu boleh <b>mendukung pengembang seikhlasnya</b> lewat halaman <a href="../dukung/">Dukung</a> (QRIS). Mohon dari dana pribadi, <b>bukan dana BOS</b>.</p>
+    <p class="kecil">Memakai atau tidak memakai aplikasi ini, dan memberi atau tidak memberi dukungan, <b>tidak berpengaruh pada penilaian apa pun</b>.</p>
+  </section>
+</main>
+
+<footer class="wadah kaki">
+  <p>Draf dari aplikasi ini tetap dibahas bersama guru dan komite, lalu ditetapkan kepala sekolah (Permendikdasmen 26/2025 Pasal 4). Rambu anggaran merujuk Permendikdasmen 8/2026 (Juknis BOSP); untuk tenggat RKAS, ikuti arahan dinas pendidikan setempat.</p>
+  <p>Bolo Nulis · Admin WhatsApp 0811-9693-9694 · <a href="../privasi.html">Privasi</a> · <a href="../syarat.html">Syarat</a></p>
+</footer>
+
+<script>
+const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
+</script>
+<script src="../app/kunci-ai.js?v=3"></script>
+<script src="rkt.js?v=2"></script>
+</body>
+</html>
