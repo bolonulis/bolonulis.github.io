@@ -80,7 +80,7 @@
       '.ofl-pita b{color:#ffd21f}.ofl-pita span{flex:1 1 200px}.ofl-pita button{background:#ffd21f;color:#12314f;border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}' +
       '.ofl-pita button.ofl-ghost{background:transparent;color:#fff;border:1px solid #fff}' +
       '.ofl-daftar{list-style:none;padding:0;margin:8px 0}.ofl-daftar li{padding:6px 8px;border-radius:8px;margin:4px 0;background:#f1f5f9}.ofl-daftar li.bentrok{background:#fff1f0;border:1px solid #f5b5b0}' +
-      '.ofl-kunci-isi{max-width:420px}';
+      '.ofl-kunci-isi{max-width:420px}.ofl-kotak .hidden{display:none!important}';
     document.head.appendChild(st);
   }
   function jendela(html) {
@@ -117,7 +117,8 @@
       '<p>Isi berkas <b>hanya kelas/mapel Anda</b> dan terkunci kata sandi berkas yang Anda buat sendiri.</p>' +
       '<div class="ofl-harga">Berkas Offline memakai <b>kode guru</b>: <b>Rp15.000, sekali bayar, tanpa biaya tahunan</b>. Kode bisa dipakai mengunduh berkas terbaru kapan saja. ' +
       'Aplikasi online tetap <b>gratis</b> seperti biasa. Belum punya kode? <a href="' + WA_ADMIN + '" target="_blank" rel="noopener"><b>Hubungi Admin (WA 0811-9693-9694)</b></a>.</div>' +
-      '<label for="ofl-kode">Kode guru</label><input id="ofl-kode" autocomplete="off" placeholder="OFL-XXXX-XXXX" value="' + esc(kode) + '">' +
+      '<div class="ofl-msg ok hidden" id="ofl-terikat" role="status"></div>' +
+      '<div id="ofl-kode-isi"><label for="ofl-kode">Kode guru</label><input id="ofl-kode" autocomplete="off" placeholder="OFL-XXXX-XXXX" value="' + esc(kode) + '"></div>' +
       '<label for="ofl-s1">Buat kata sandi berkas (minimal 6 huruf/angka)</label><input id="ofl-s1" type="password" autocomplete="new-password">' +
       '<label for="ofl-s2">Ulangi kata sandi berkas</label><input id="ofl-s2" type="password" autocomplete="new-password">' +
       '<p class="hint" style="font-size:13px">Catat kata sandi ini. Tanpa kata sandi, berkas tidak bisa dibuka (Admin pun tidak bisa membukanya). ' +
@@ -125,9 +126,21 @@
       '<div class="ofl-tombol"><button class="btn" type="button" id="ofl-unduh">⬇️ Unduh berkas offline</button><button class="btn ghost" type="button" id="ofl-tutup">Tutup</button></div>' +
       '<div class="ofl-msg" id="ofl-msg" role="status"></div>');
     j.$('#ofl-tutup').onclick = j.tutup;
+    let terikat = false;
+    // Kode yang sudah terikat ke nama guru ini di sekolah ini tercantum otomatis (tidak perlu diketik).
+    api({ aksi: 'unduhOffline', cekSaja: true }).then((r) => {
+      if (!r || !r.ok || !r.terikat || !document.body.contains(j.el)) return;
+      terikat = true;
+      const t = j.$('#ofl-terikat');
+      t.textContent = '✅ Kode guru Anda sudah aktif (' + r.samaran + '). Cukup buat kata sandi berkas, lalu Unduh.';
+      t.classList.remove('hidden');
+      j.$('#ofl-kode-isi').classList.add('hidden');
+      j.$('.ofl-harga').classList.add('hidden');
+      setTimeout(() => j.$('#ofl-s1').focus(), 30);
+    }).catch(() => {});
     j.$('#ofl-unduh').onclick = async () => {
-      const m = j.$('#ofl-msg'), kode = j.$('#ofl-kode').value.trim(), s1 = j.$('#ofl-s1').value, s2 = j.$('#ofl-s2').value;
-      if (!kode) return msg(m, 'Masukkan kode guru. Belum punya? Hubungi Admin.', false);
+      const m = j.$('#ofl-msg'), kode = terikat ? '' : j.$('#ofl-kode').value.trim(), s1 = j.$('#ofl-s1').value, s2 = j.$('#ofl-s2').value;
+      if (!kode && !terikat) return msg(m, 'Masukkan kode guru. Belum punya? Hubungi Admin.', false);
       if (s1.length < 6) return msg(m, 'Kata sandi berkas minimal 6 huruf/angka.', false);
       if (s1 !== s2) return msg(m, 'Ulangan kata sandi tidak sama.', false);
       const tombol = j.$('#ofl-unduh'); tombol.disabled = true; tombol.textContent = 'Menyiapkan berkas…';
@@ -147,7 +160,7 @@
   async function unduhBerkas(kode, sandi) {
     const d = await api({ aksi: 'unduhOffline', kode });
     if (!d.ok) return d;
-    lsO.set('offline-kode', d.kode);
+    if (kode) lsO.set('offline-kode', d.kode);
     let html = await teksDari('index.html');
     // Skrip tambahan dimasukkan ke dalam berkas (berkas berdiri sendiri).
     const skrip = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((x) => x[1]);

@@ -126,6 +126,10 @@
     <label for="o-nama">Nama guru pemesan</label><input id="o-nama" maxlength="80">
     <label for="o-wa">Nomor WA</label><input id="o-wa" maxlength="30" inputmode="tel">
     <label for="o-cat">Catatan (sekolah, bukti bayar, "uji", dll.)</label><input id="o-cat" maxlength="200">
+    <details><summary class="kecil"><b>Langsung tercantum di Meja Guru guru itu</b> (opsional)</summary>
+      <p class="kecil">Isi NPSN sekolah dan nama guru <b>persis seperti di Meja Guru</b>. Guru tidak perlu mengetik kode: saat menekan 💾 Berkas Offline, kodenya sudah tercantum.</p>
+      <label for="o-npsn">NPSN sekolah</label><input id="o-npsn" maxlength="10" inputmode="numeric">
+      <label for="o-guru">Nama guru di Meja Guru</label><input id="o-guru" maxlength="80"></details>
     <button class="btn hijau" id="o-buat">Buat kode</button><button class="btn abu" id="o-daftar-b">📋 Daftar kode</button><div class="msg" id="o-msg"></div><div id="o-wa-box"></div><div id="o-daftar"></div></div>
   <div class="kartu"><h2>📈 Pantauan kapasitas (14 hari)</h2><button class="btn kecil abu" id="d-pan-b">Tampilkan</button><div id="d-pan"></div></div>
   <div class="kartu"><h2>⬇️ Unduhan poster dan e-book</h2><button class="btn kecil abu" id="d-und-b">Tampilkan</button><div id="d-und"></div></div>
@@ -504,12 +508,12 @@
     if (r.ok) $('d-kokd').insertAdjacentHTML('afterbegin', '<p class="kecil">Semua kode: ' + r.total + '</p>'); }); });
   $('o-buat').onclick = function () {
     var b = this; sibuk(b, true); $('o-wa-box').innerHTML = '';
-    dnd('offlineBuat', { nama: $('o-nama').value, wa: $('o-wa').value, catatan: $('o-cat').value }).then(function (r) {
+    dnd('offlineBuat', { nama: $('o-nama').value, wa: $('o-wa').value, catatan: $('o-cat').value, npsn: $('o-npsn').value, guru: $('o-guru').value }).then(function (r) {
       sibuk(b, false); msg('o-msg', r, r.ok ? 'Kode: ' + r.kode + '\n' + r.pesan : '');
       if (!r.ok) return;
       $('o-wa-box').innerHTML = '<textarea readonly style="min-height:150px">' + esc(r.pesanWa) + '</textarea>' +
         (waNomor($('o-wa').value) ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink($('o-wa').value, r.pesanWa)) + '">💬 Kirim kode lewat WhatsApp</a>' : '');
-      $('o-nama').value = ''; $('o-cat').value = '';
+      $('o-nama').value = ''; $('o-cat').value = ''; $('o-npsn').value = ''; $('o-guru').value = '';
     });
   };
   function muatOffline() { return dnd('offlineDaftar').then(function (r) {
