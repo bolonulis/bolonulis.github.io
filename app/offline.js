@@ -82,7 +82,13 @@
       '.ofl-daftar{list-style:none;padding:0;margin:8px 0}.ofl-daftar li{padding:6px 8px;border-radius:8px;margin:4px 0;background:#f1f5f9}.ofl-daftar li.bentrok{background:#fff1f0;border:1px solid #f5b5b0}' +
       '.ofl-nominal{background:#12314f;color:#fff;border-radius:12px;padding:10px;text-align:center;margin:8px 0}.ofl-nominal b{display:block;font-size:32px;color:#ffd21f;letter-spacing:.5px}.ofl-nominal small{display:block;font-size:12px;opacity:.9}' +
       '.ofl-langkah{padding-left:20px;margin:6px 0}.ofl-langkah li{font-size:14px}.ofl-qris{display:block;width:100%;max-width:230px;margin:8px auto;border-radius:10px}' +
-      '.ofl-kunci-isi{max-width:420px}.ofl-kotak .hidden{display:none!important}';
+      '.ofl-kunci-isi{max-width:420px}.ofl-kotak .hidden{display:none!important}' +
+      '.ofl-pita small{display:block;color:#dbe7f5;font-size:12.5px;margin-top:2px}.ofl-pita small b{color:#fff}' +
+      '.ofl-info{background:#eef6ff;border:1px solid #c7d7f5;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}' +
+      '.ofl-pilih{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:14px;font-weight:600;cursor:pointer}.ofl-pilih input{width:auto;margin-top:3px}' +
+      '.ofl-kunci-online{opacity:.62;filter:grayscale(.5);position:relative}' +
+      'button.ofl-kunci-online:not(.tile)::before{content:"🔒 "}' +
+      '.tile .ofl-gembok,.ofl-gembok{display:block!important;margin-top:6px;font-size:12px!important;font-weight:800;color:#7a2e0e!important;background:#fff3e8;border:1px solid #f3c7a5;border-radius:999px;padding:2px 8px;width:max-content;max-width:100%}';
     document.head.appendChild(st);
   }
   function jendela(html) {
@@ -116,6 +122,8 @@
       '<p>Unduh <b>satu berkas</b> untuk mengisi nilai, ketidakhadiran, catatan wali kelas, ekstrakurikuler, dan kokurikuler <b>tanpa internet</b>. ' +
       'Rapor bisa dilihat dan dicetak dari berkas. Saat tersambung internet, tekan <b>Unggah ke aplikasi</b>.</p>' +
       '<p>Isi berkas <b>hanya kelas/mapel Anda</b> dan terkunci kata sandi berkas yang Anda buat sendiri.</p>' +
+      '<div class="ofl-info">ℹ️ Berkas berisi data <b>saat diunduh</b>. Bila Anda mengubah isian di aplikasi online, <b>unggah dulu</b> isian offline yang belum diunggah, ' +
+      'lalu <b>unduh berkas terbaru</b> sebelum bekerja offline lagi. Satu berkas yang dipakai = data tidak tertumpuk.</div>' +
       '<div class="ofl-harga">Berkas Offline memakai <b>kode guru</b>: <b>Rp15.000, sekali bayar, tanpa biaya tahunan</b>. Kode bisa dipakai mengunduh berkas terbaru kapan saja. ' +
       'Aplikasi online tetap <b>gratis</b> seperti biasa.' +
       '<div id="ofl-pesan-area"><p style="margin:8px 0 4px"><b>Belum punya kode?</b></p>' +
@@ -222,7 +230,8 @@
   const TANDA_UNGGAH = 'dnd-unggah-tunggu';
   if (!BERKAS && location.hash === '#unggah-offline') {
     try { sessionStorage.setItem(TANDA_UNGGAH, '1'); } catch (e) { /* abaikan */ }
-    history.replaceState(null, '', location.pathname + location.search);
+    const cari = new URLSearchParams(location.search); cari.delete('u');
+    history.replaceState(null, '', location.pathname + (String(cari) ? '?' + cari : ''));
   }
   const menungguUnggah = () => { try { return sessionStorage.getItem(TANDA_UNGGAH) === '1'; } catch (e) { return false; } };
   let SEKOLAH_ONLINE = null;
@@ -274,23 +283,32 @@
       bentrok[k] = sidik(per[k], res) !== (p.dasar || {})[k];
     }
     const nBentrok = urut.filter((k) => bentrok[k]).length;
-    j.$('#ofl-daftar').innerHTML = urut.map((k) => '<li class="' + (bentrok[k] ? 'bentrok' : '') + '">' + (bentrok[k] ? '⚠️ ' : '✅ ') + esc(labelLingkup(k, rombel)) +
-      (bentrok[k] ? '<br><small>Sudah diubah di aplikasi online setelah berkas diunduh.</small>' : '') + '</li>').join('');
+    // Bagian bentrok dipilih satu per satu (centang = pakai isian offline). Bawaan TIDAK dicentang: isian online tetap.
+    j.$('#ofl-daftar').innerHTML = urut.map((k, i) => '<li class="' + (bentrok[k] ? 'bentrok' : '') + '">' + (bentrok[k] ? '⚠️ ' : '✅ ') + esc(labelLingkup(k, rombel)) +
+      (bentrok[k] ? '<br><small>Sudah diubah di aplikasi online setelah berkas diunduh.</small>' +
+        '<label class="ofl-pilih"><input type="checkbox" data-k="' + i + '"> Pakai isian offline untuk bagian ini (isian online bagian ini diganti)</label>' : '') + '</li>').join('');
     j.$('#ofl-status').innerHTML = nBentrok
-      ? '<b>' + nBentrok + ' bagian</b> sudah diubah di aplikasi online (oleh Anda atau orang lain) setelah berkas diunduh. Pilih: pakai isian offline untuk bagian itu (isian online di bagian itu diganti), atau lewati bagian itu.'
+      ? '<b>' + nBentrok + ' bagian</b> sudah diubah di aplikasi online (oleh Anda atau orang lain) setelah berkas diunduh. ' +
+        '<b>Centang</b> bagian yang ingin memakai isian offline. Bagian yang <b>tidak dicentang</b> dilewati, isian online-nya tetap. Bagian ✅ selalu diunggah.'
       : 'Semua aman. Tekan <b>Unggah</b> untuk memasukkan isian offline ke aplikasi.';
     const pilih = await new Promise((r) => {
-      j.$('#ofl-tombol').innerHTML = (nBentrok
-        ? '<button class="btn" type="button" data-p="semua">Pakai isian offline untuk semua</button><button class="btn ghost" type="button" data-p="aman">Unggah yang aman saja</button>'
-        : '<button class="btn" type="button" data-p="semua">⬆️ Unggah</button>') + '<button class="btn ghost" type="button" data-p="batal">Batal</button>';
-      j.$('#ofl-tombol').onclick = (e) => { const b = e.target.closest('[data-p]'); if (b) r(b.dataset.p); };
+      j.$('#ofl-tombol').innerHTML = '<button class="btn" type="button" data-p="unggah">⬆️ Unggah</button>' +
+        (nBentrok > 1 ? '<button class="btn ghost" type="button" data-p="centang">☑️ Centang semua</button>' : '') +
+        '<button class="btn ghost" type="button" data-p="batal">Batal</button>';
+      j.$('#ofl-tombol').onclick = (e) => {
+        const b = e.target.closest('[data-p]'); if (!b) return;
+        if (b.dataset.p === 'centang') { j.el.querySelectorAll('#ofl-daftar input[data-k]').forEach((c) => { c.checked = true; }); return; }
+        r(b.dataset.p);
+      };
     });
     if (pilih === 'batal') { j.tutup(); return balas({ jenis: 'dnd-hasil', ok: false, batal: true, terproses: 0, pesan: 'Unggahan dibatalkan.' }); }
+    const pakai = {};
+    j.el.querySelectorAll('#ofl-daftar input[data-k]').forEach((c) => { if (c.checked) pakai[urut[Number(c.dataset.k)]] = true; c.disabled = true; });
     j.$('#ofl-tombol').innerHTML = '';
     let n = 0, dilewati = 0;
     for (const x of p.entri) {
       const l = lingkup(x.req);
-      if (bentrok[l.kunci] && pilih === 'aman') { n++; dilewati++; continue; }
+      if (bentrok[l.kunci] && !pakai[l.kunci]) { n++; dilewati++; continue; }
       j.$('#ofl-status').textContent = 'Mengunggah ' + (n + 1) + ' dari ' + p.entri.length + '…';
       const res = await api(Object.assign({}, x.req));
       if (!res.ok) {
@@ -301,7 +319,7 @@
       }
       n++;
     }
-    j.$('#ofl-status').innerHTML = '✅ <b>' + (n - dilewati) + ' simpanan sudah masuk</b> ke aplikasi online' + (dilewati ? ' (' + dilewati + ' dilewati karena bentrok)' : '') + '. Silakan periksa di menu masing-masing.';
+    j.$('#ofl-status').innerHTML = '✅ <b>' + (n - dilewati) + ' simpanan sudah masuk</b> ke aplikasi online' + (dilewati ? ' (' + dilewati + ' dilewati: bagian bentrok yang tidak dicentang, isian online tetap)' : '') + '. Silakan periksa di menu masing-masing.';
     j.$('#ofl-tombol').innerHTML = '<button class="btn" type="button" id="ofl-ok">Selesai</button>'; j.$('#ofl-ok').onclick = () => { j.tutup(); };
     balas({ jenis: 'dnd-hasil', ok: true, terproses: n, dilewati });
   }
@@ -319,9 +337,43 @@
   }
   async function simpanJurnal() {
     const b = await kunciTeks(O.kunci, JSON.stringify(O.jurnal));
+    catatMeta();
     if (!lsO.set(O.kunciLs, JSON.stringify(b))) alert('Perangkat ini menolak menyimpan isian. Tekan "Simpan cadangan" di pita atas sekarang agar isian tidak hilang.');
     pita();
   }
+  /* Ringkasan TANPA isi (hanya jumlah belum diunggah) agar berkas lain dari guru yang sama bisa mengingatkan. */
+  const META = 'dnd-offline-meta:';
+  function catatMeta() {
+    lsO.set(META + O.data.kode + ':' + O.data.dibuat, JSON.stringify({ belum: O.jurnal.entri.length - O.jurnal.terunggah, dibuat: O.data.dibuat }));
+  }
+  function berkasLain() {
+    const hasil = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.indexOf(META + O.data.kode + ':') !== 0 || k === META + O.data.kode + ':' + O.data.dibuat) continue;
+        const m = JSON.parse(localStorage.getItem(k) || '{}');
+        if (m && m.dibuat) hasil.push(m);
+      }
+    } catch (e) { /* abaikan */ }
+    return hasil;
+  }
+  const tglPendek = (ms) => new Date(ms).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  function ingatkanBerkasLain() {
+    const lain = berkasLain();
+    const lamaBelum = lain.filter((m) => m.dibuat < O.data.dibuat && m.belum > 0);
+    const lebihBaru = lain.filter((m) => m.dibuat > O.data.dibuat);
+    if (!lamaBelum.length && !lebihBaru.length) return;
+    const t = [];
+    if (lamaBelum.length) t.push('<p>⚠️ <b>Berkas offline lama</b> (diunduh ' + lamaBelum.map((m) => esc(tglPendek(m.dibuat))).join(', ') + ') masih punya <b>' +
+      lamaBelum.reduce((a, m) => a + m.belum, 0) + ' simpanan yang belum diunggah</b>.</p><p>Buka berkas lama itu, tekan <b>⬆️ Unggah ke aplikasi</b>, lalu kembali ke berkas ini. ' +
+      'Isian di berkas lama tidak ikut pindah ke berkas ini.</p>');
+    if (lebihBaru.length) t.push('<p>ℹ️ Ada <b>berkas yang lebih baru</b> (diunduh ' + lebihBaru.map((m) => esc(tglPendek(m.dibuat))).join(', ') + '). ' +
+      'Sebaiknya bekerja di berkas terbaru. Bila berkas ini masih punya isian belum diunggah, unggah dulu.</p>');
+    const j = jendela('<h3>Ada berkas offline lain</h3>' + t.join('') + '<div class="ofl-tombol"><button class="btn" type="button" id="ofl-ok">Mengerti</button></div>');
+    j.$('#ofl-ok').onclick = j.tutup;
+  }
+
   async function muatJurnal() {
     const t = lsO.get(O.kunciLs);
     if (!t) return;
@@ -332,6 +384,7 @@
     const req = Object.assign({}, body); delete req.sesi;
     await tunggu(0);
     const res = O.mesin.layani(req);
+    if (res.offlineTidak) res.pesan = PESAN_ONLINE; // jendela 🔒 hanya untuk tombol di KUNCI_ONLINE (bukan muatan otomatis halaman)
     if (res.ok && AKSI_JURNAL.includes(req.aksi)) {
       O.jurnal.entri.push({ req, t: Date.now() });
       await simpanJurnal();
@@ -353,7 +406,8 @@
     }
     const belum = O.jurnal.entri.length - O.jurnal.terunggah;
     p.innerHTML = '<span>📴 <b>Berkas Offline</b> · ' + esc(O.data.peran.n) + ' · ' +
-      (belum ? '<b>' + belum + ' simpanan belum diunggah</b>' : 'semua isian sudah diunggah') + '</span>' +
+      (belum ? '<b>' + belum + ' simpanan belum diunggah</b>' : 'semua isian sudah diunggah') +
+      '<small>Data berkas: diunduh ' + esc(tglPendek(O.data.dibuat)) + '. Mengubah isian di aplikasi online? <b>Unggah dulu</b>, lalu unduh berkas terbaru.</small></span>' +
       '<button type="button" id="ofl-unggah">⬆️ Unggah ke aplikasi</button><button type="button" class="ofl-ghost" id="ofl-cadangan">💾 Simpan cadangan</button>';
   }
 
@@ -367,16 +421,20 @@
   async function unggah() {
     if (O.jurnal.entri.length <= O.jurnal.terunggah) return alert('Belum ada isian baru untuk diunggah.');
     if (navigator.onLine === false) return alert('Perangkat belum tersambung internet. Sambungkan dulu, lalu tekan Unggah lagi.');
-    const paket = await buatPaket();
-    const w = window.open(APP + '#unggah-offline', 'dnd-unggah');
+    // Jendela dibuka SEKETIKA saat tombol ditekan (sebelum menunggu apa pun) agar Safari/Firefox tidak menganggapnya pop-up.
+    // Alamat selalu baru (?u=…) agar tab aplikasi yang masih terbuka dari unggahan sebelumnya benar-benar dimuat ulang.
+    const w = window.open(APP + '?u=' + Date.now() + '#unggah-offline', 'dnd-unggah');
     if (!w) return alert('Jendela aplikasi tidak bisa dibuka (diblokir peramban). Izinkan "pop-up" untuk berkas ini, lalu tekan Unggah lagi.');
+    const paketJanji = buatPaket();
+    let paket = null;
     const j = jendela('<h3>⬆️ Unggah ke aplikasi</h3><p>Aplikasi Daftar Nilai Digital terbuka di tab baru.</p><ol><li>Bila diminta, <b>masuk</b> dengan akun sekolah.</li>' +
       '<li>Masuk <b>Meja Guru</b> sebagai <b>' + esc(O.data.peran.n) + '</b>.</li><li>Periksa daftar isian, lalu tekan <b>Unggah</b> di tab itu.</li></ol>' +
       '<p id="ofl-status">Menunggu aplikasi…</p><div class="ofl-tombol"><button class="btn ghost" type="button" id="ofl-tutup">Tutup</button></div>');
     const dengar = async (e) => {
       if (e.source !== w || !e.data) return;
-      if (e.data.jenis === 'dnd-siap') { w.postMessage(paket, ASAL); j.$('#ofl-status').textContent = 'Isian sudah dikirim ke aplikasi. Lanjutkan di tab aplikasi.'; }
+      if (e.data.jenis === 'dnd-siap') { paket = await paketJanji; w.postMessage(paket, ASAL); j.$('#ofl-status').textContent = 'Isian sudah dikirim ke aplikasi. Lanjutkan di tab aplikasi.'; }
       if (e.data.jenis === 'dnd-hasil') {
+        if (!paket) paket = await paketJanji;
         const n = Math.max(0, Math.min(Number(e.data.terproses) || 0, paket.entri.length));
         if (n) { O.jurnal.terunggah += n; await simpanJurnal(); }
         j.$('#ofl-status').textContent = e.data.ok ? '✅ Selesai: ' + n + ' simpanan diproses. Untuk bekerja offline lagi dengan data terbaru, sebaiknya unduh berkas baru.' : (e.data.pesan || 'Belum selesai.');
@@ -441,14 +499,53 @@
     setTimeout(() => j.$('#ofl-sandi').focus(), 50);
   }
 
+  /* Bagian yang hanya bisa dikerjakan online: [pemilih, nama bagian]. Klik ditahan (fase tangkap) sebelum sampai ke aplikasi. */
+  const KUNCI_ONLINE = [
+    ['#t-prog', 'Program Kokurikuler (AI)'], ['#t-lulus', 'Transkrip & SKL'], ['#t-ai', 'Kunci AI Gemini'],
+    ['#ct-rapor-word', 'Unduh rapor (Word)'], ['#ct-sampul-word', 'Unduh sampul (Word)'], ['#ct-excel-btn', 'Unduh Excel'],
+    ['#kk-er-excel', 'Unduh Excel kokurikuler'], ['#ls-excel', 'Unduh Excel kelulusan'],
+    ['#nl-erapor-berkas', 'Baca berkas format e-Rapor'], ['#wk-eks-berkas', 'Baca berkas format e-Rapor'],
+    ['#ct-kunci-btn', 'Kunci / buka kunci rapor'], ['#wk-naik-simpan', 'Simpan kenaikan kelas'], ['#kk-narasi-simpan', 'Simpan narasi kokurikuler']];
+  const PESAN_ONLINE = '🔒 Bagian ini hanya bisa dikerjakan di aplikasi online (tersambung internet). Isian offline Anda tetap aman.';
+  function kunciOnline(nama) {
+    if ($o('#ofl-kunci-jendela')) return;
+    const j = jendela('<div id="ofl-kunci-jendela"><h3>🔒 Hanya di aplikasi online</h3><p>' + (nama ? '<b>' + esc(nama) + '</b>' : 'Bagian ini') +
+      ' hanya bisa dikerjakan di <b>aplikasi online</b> (tersambung internet), tidak di Berkas Offline.</p>' +
+      '<p>Isian offline Anda tetap aman. Untuk mengerjakannya: sambungkan internet, tekan <b>⬆️ Unggah ke aplikasi</b> di pita atas, lalu kerjakan di aplikasi online.</p>' +
+      '<div class="ofl-tombol"><button class="btn" type="button" id="ofl-ok">Mengerti</button></div></div>');
+    j.$('#ofl-ok').onclick = j.tutup;
+  }
+  function pasangKunciOnline() {
+    document.addEventListener('click', (e) => {
+      for (const [sel, nama] of KUNCI_ONLINE) {
+        if (e.target.closest && e.target.closest(sel)) { e.preventDefault(); e.stopImmediatePropagation(); kunciOnline(nama); return; }
+      }
+    }, true);
+    // Cadangan: pustaka dari internet (Excel/Word) tidak dimuat di berkas.
+    if (typeof window.muatPustaka === 'function') window.muatPustaka = () => { kunciOnline(); return Promise.reject(new Error(PESAN_ONLINE)); };
+  }
+  function tandaiKunciOnline() {
+    KUNCI_ONLINE.forEach(([sel, nama]) => document.querySelectorAll(sel).forEach((el) => {
+      el.classList.add('ofl-kunci-online'); el.title = '🔒 ' + nama + ': hanya di aplikasi online';
+      if (el.classList.contains('tile') && !el.querySelector('.ofl-gembok')) {
+        const g = document.createElement('span'); g.className = 'ofl-gembok'; g.textContent = '🔒 Hanya di aplikasi online';
+        (el.querySelector('.t-ai-isi') || el).appendChild(g);
+      }
+    }));
+  }
+
   async function jalankan() {
     window.OFFLINE_API = apiOffline;
     pita();
     const css = document.createElement('style');
-    // Bagian yang hanya ada online disembunyikan di berkas.
-    css.textContent = '#b-ke-beranda,#b-keluar,#t-prog,#t-lulus,#t-ai,#saran-panduan,#ofl-kartu,#panduan-awal,#buka-panduan-awal{display:none!important}';
+    // Tombol keluar/kembali tidak berarti di berkas: disembunyikan. Bagian yang butuh internet tetap tampil, tetapi TERKUNCI.
+    css.textContent = '#b-ke-beranda,#b-keluar,#saran-panduan,#ofl-kartu,#panduan-awal,#buka-panduan-awal{display:none!important}';
     document.head.appendChild(css);
+    pasangKunciOnline();
     await masukBeranda(O.data.sekolah);
+    tandaiKunciOnline();
+    catatMeta();
+    ingatkanBerkasLain();
     window.addEventListener('beforeunload', (e) => { if (O.jurnal.entri.length > O.jurnal.terunggah && typeof adaKetikanBelumSimpan === 'function' && adaKetikanBelumSimpan()) { e.preventDefault(); e.returnValue = ''; } });
   }
 
