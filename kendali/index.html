@@ -327,10 +327,20 @@
       '<div>' + (menunggu ? '<button class="btn kecil" data-op="kirimUlang">📨 Kirim ulang aktivasi</button><button class="btn kecil hijau" data-op="aktifkan">✅ Aktifkan tanpa email</button>' : '') +
       '<button class="btn kecil merah" data-op="aturSandi">🔑 Atur ulang sandi</button><button class="btn kecil abu" data-op="formEmail">✉️ Ganti email</button>' +
       (s.status === 'Aktif' ? '<button class="btn kecil abu" data-op="nonaktif">⛔ Nonaktifkan</button>' : s.status === 'Nonaktif' ? '<button class="btn kecil hijau" data-op="aktifKembali">♻️ Aktifkan kembali</button>' : '') +
-      (s.wa ? '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, 'Yth. Operator ' + s.nama + ',\n\n')) + '">💬 WA</a>' : '') + '</div>' +
+      (s.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, pesanSekolah(s))) + '">💬 WA siap kirim</a>' : '') + '</div>' +
       '<div class="form-sel sembunyi" data-form><label>Email baru</label><input type="email" data-email placeholder="sebaiknya Gmail sekolah">' +
       '<button class="btn kecil" data-op="gantiEmail">Simpan email baru</button><div class="kecil">' + (menunggu ? 'Tautan aktivasi baru dikirim ke email baru.' : 'Tautan konfirmasi dikirim ke email baru; email berganti setelah tautan dibuka. Kata sandi tetap.') + '</div></div>' +
       '<div class="msg" data-msg></div><div data-wa></div></div>';
+  }
+  /* Pesan WA siap kirim sesuai keadaan sekolah (gaya Admin). */
+  var TTD = '\n\nTerima kasih 🙏☺️\nAdmin\nBolo Nulis';
+  function pesanSekolah(s) {
+    var buka = 'Yth. Operator ' + s.nama + ',\n\nApakah ada yang bisa kami bantu dalam pemanfaatan Daftar Nilai Digital dari Bolo Nulis?';
+    if (s.status === 'Menunggu verifikasi') return buka + '\n\nUntuk aktivasi, tautannya sudah kami kirim ke email ' + s.email + '. Mohon cek kotak masuk atau folder SPAM.' +
+      (s.kedaluwarsa ? ' Bila tautan sudah kedaluwarsa, balas pesan ini, nanti kami kirim ulang.' : '') + TTD;
+    if (s.status === 'Aktif') return buka + '\n\nAkun sekolah sudah aktif. Silakan masuk di https://bolonulis.github.io/app/ dengan email ' + s.email +
+      '.\nBuku Panduan (PDF) ada di Beranda aplikasi.' + TTD;
+    return 'Yth. Operator ' + s.nama + ',\n\nAkun Daftar Nilai Digital sekolah Bapak/Ibu sedang tidak aktif. Bila ingin memakainya kembali, silakan balas pesan ini.' + TTD;
   }
   function tampilWa(kotak, teks, nomor) {
     kotak.querySelector('[data-wa]').innerHTML = '<label>Pesan siap dikirim</label><textarea readonly>' + esc(teks) + '</textarea>' +
@@ -423,7 +433,7 @@
     if (!r.ok) { tabel('d-und', r, []); return; }
     var bag = function (judul, u) { return '<h3 style="font-size:15px;margin:12px 0 4px">' + judul + ': ' + u.total + ' unduhan (' + u.minggu + ' dalam 7 hari)</h3><table>' + u.terbaru.map(function (x) {
       return '<tr><td class="kecil">' + esc(x.waktu) + '</td><td><b>' + esc(x.nama) + '</b> · ' + esc(x.sekolah) + '<br><span class="kecil">' + esc(x.kab) + ' · ' + esc(x.judul) + '</span></td><td>' +
-        (x.wa ? '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(x.wa, 'Yth. Bapak/Ibu ' + x.nama + ',\n\n')) + '">💬</a>' : '') + '</td></tr>'; }).join('') + '</table>'; };
+        (x.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(x.wa, 'Yth. Bapak/Ibu ' + x.nama + ',\n\nTerima kasih sudah mengunduh ' + (judul.indexOf('Poster') === 0 ? 'Poster IPAS' : 'e-book') + ' dari Bolo Nulis. Semoga bermanfaat untuk pembelajaran di ' + (x.sekolah || 'sekolah') + '.\n\nApakah ada yang bisa kami bantu? Aplikasi lain yang gratis untuk guru SD ada di https://bolonulis.github.io/' + TTD)) + '">💬 WA</a>' : '') + '</td></tr>'; }).join('') + '</table>'; };
     $('d-und').innerHTML = bag('Poster IPAS', r.unduhan.poster) + bag('E-book', r.unduhan.ebook); }); });
   function muatTesti() { return dnd('testimoni').then(function (r) {
     tabel('d-tes', r, (r.testimoni || []).map(function (t) { var tampil = t.status === 'Tampil';
