@@ -168,6 +168,7 @@
 <!-- ============ APLIKASI LAIN ============ -->
 <section data-p="lain" class="sembunyi">
   <div id="l-sd"></div>
+  <div id="l-kg"></div>
   <div id="l-admin"><p class="kecil">Memuat…</p></div>
   <div class="kartu pintu"><h2>🚪 Pintu aplikasi lain</h2><div id="l-pintu"></div></div>
 </section>
@@ -186,7 +187,8 @@
       <tr><td>Daftar Nilai Digital (loket 2–5)</td><td>@54</td><td>@53</td></tr>
       <tr><td>RPP FLASH</td><td>@31</td><td>@30</td></tr>
       <tr><td>Simulasi TKA (3 loket)</td><td>@53</td><td>—</td></tr>
-      <tr><td>Si Raja</td><td>@2 (v3)</td><td>@1</td></tr>
+      <tr><td>Si Raja</td><td>@3 (nomor WA)</td><td>@2</td></tr>
+      <tr><td>Kapas Gula</td><td>@64 (pintu Kendali)</td><td>@63</td></tr>
     </table>
     <p class="kecil">Ada masalah setelah pemasangan? Cukup tulis "kembalikan &lt;nama aplikasi&gt;" di chat Claude.</p></div>
   <div class="kartu pintu"><h2>🚪 Pintu cepat</h2>
@@ -552,7 +554,7 @@
   function tampilSr(r) {
     $('s-daftar').innerHTML = r.sekolah && r.sekolah.length ? '<table><tr><th>Sekolah</th><th>Kode</th><th>Kelas</th><th></th></tr>' + r.sekolah.map(function (s, i) {
       return '<tr><td><b>' + esc(s.nama) + '</b><br><span class="kecil">' + esc(s.kab) + ' · ' + esc(s.guru) + ' · ' + esc(s.dibuat) + '</span></td><td>' + esc(s.tampil) + '</td><td>' + esc(s.kelas) +
-        '</td><td><button class="btn kecil" data-srsalin="' + i + '">📋 Balasan</button><button class="btn kecil abu" data-srganti="' + esc(s.id) + '" data-nama="' + esc(s.nama) + '">🔄 Ganti kode</button></td></tr>';
+        '</td><td>' + (s.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, (s.balasan || '') + '\n\nAdmin\nBolo Nulis')) + '">💬 WA</a>' : '') + '<button class="btn kecil" data-srsalin="' + i + '">📋 Balasan</button><button class="btn kecil abu" data-srganti="' + esc(s.id) + '" data-nama="' + esc(s.nama) + '">🔄 Ganti kode</button></td></tr>';
     }).join('') + '</table>' : '<p class="kecil">Belum ada sekolah Premium.</p>';
     $('s-daftar').onclick = function (e) {
       var a = e.target.closest('[data-srsalin]'), g = e.target.closest('[data-srganti]');
@@ -654,7 +656,7 @@
       if (!r.ok) { $('st-lain').innerHTML = '<p class="msg err">' + esc(r.pesan) + '</p>'; $('l-admin').innerHTML = ''; return; }
       LAIN = r.daftar;
       if (!LAIN.length) { $('st-lain').innerHTML = '<p class="kecil">Daftar kosong. Isi sheet "Kendali Pantau" di spreadsheet Pusat.</p>'; }
-      cekLain(); tampilPintu(); tampilAdminLain(); tampilSD(); muatKunci();
+      cekLain(); tampilPintu(); tampilAdminLain(); tampilSD(); tampilKG(); muatKunci();
     });
   }
   function kelompok(daftar, saring) { var g = {}; daftar.forEach(function (x, i) { if (saring && !saring(x)) return; (g[x.kelompok || 'Lain'] = g[x.kelompok || 'Lain'] || []).push([x, i]); }); return g; }
@@ -679,7 +681,7 @@
   var KUNCI = null;
   function muatKunci() {
     if (!LAIN || !LAIN.some(function (x) { return x.brankas; }) || KUNCI) return;
-    dnd('brankas').then(function (r) { if (r.ok) { KUNCI = {}; r.isi.forEach(function (b) { KUNCI[b.untuk] = b.sandi; }); isiOtomatisAkun(); } });
+    dnd('brankas').then(function (r) { if (r.ok) { KUNCI = {}; r.isi.forEach(function (b) { KUNCI[b.untuk] = b.sandi; }); isiOtomatisAkun(); isiKG(); } });
   }
   function sandiDari(untuk) { var v = KUNCI && KUNCI[untuk]; return v && !/^#(REF|N\/A|ERROR)/.test(v) ? v : ''; }
   function tombolPintu(x, i) {
@@ -826,6 +828,64 @@
         tampilWa(kotak, 'Yth. Bapak/Ibu orang tua ' + nama + ',\n\nSandi Pantau Belajar Anak sudah dikembalikan ke sandi awal. Silakan masuk di https://sdnbugangin.github.io/pantau/ dengan memilih kelas dan nama ananda, lalu buat sandi baru.\n\nTerima kasih 🙏\nKepala SD N Bugangin', ''); }
     });
   }
+
+  /* ---------- Kapas Gula: Admin lewat pintu Kendali (server v2.9.33) ---------- */
+  var KG = null;
+  function tampilKG() {
+    KG = LAIN.filter(function (x) { return x.cara === 'kapasgula'; })[0]; if (!KG) { $('l-kg').innerHTML = ''; return; }
+    $('l-kg').innerHTML = '<div class="kartu"><h2>🧶 Admin Kapas Gula</h2>' +
+      '<div id="kg-masuk"><p class="kecil">Username dan sandi Admin diambil dari Brankas bila sudah diisi. Tanda masuk hanya selama halaman ini terbuka.</p>' +
+      '<div class="grid2"><div><label>Username Admin</label><input id="kg-user" autocomplete="username"></div><div><label>Sandi</label><input type="password" id="kg-sandi" autocomplete="current-password"></div></div>' +
+      '<button class="btn" id="kg-b-masuk">Masuk</button></div>' +
+      '<div id="kg-isi" class="sembunyi"><p class="kecil" id="kg-siapa"></p><button class="btn" id="kg-tunggu">📥 Menunggu persetujuan</button><button class="btn abu" id="kg-keluar">Keluar</button>' +
+      '<div id="kg-daftar"></div>' +
+      '<h3 style="font-size:15px;margin:14px 0 4px">🔑 Atur ulang sandi</h3><p class="kecil">Ketik username: NIK guru, NPSN sekolah (Kepala Sekolah), atau NIP pengawas. Sandi kembali sama dengan username dan wajib diganti saat masuk.</p>' +
+      '<input id="kg-reset-u" inputmode="numeric" placeholder="NIK / NPSN / NIP"><button class="btn merah" id="kg-reset">Atur ulang sandi</button><div class="msg" id="kg-reset-m"></div><div id="kg-reset-wa"><div data-wa></div></div>' +
+      '<h3 style="font-size:15px;margin:14px 0 4px">🔎 Cari NPSN sekolah</h3><input id="kg-q" placeholder="Nama sekolah (khusus Superadmin)"><button class="btn abu" id="kg-cari">Cari</button><div id="kg-cari-h"></div></div>' +
+      '<div class="msg" id="kg-msg"></div><p class="kecil">Tanggal 7–19 Desember 2026, Senin–Sabtu pukul 07.00–15.00 WIB Kapas Gula sedang jam tenang dan tidak bisa dipakai dari sini.</p></div>';
+    var api = function (fn, args) { return kirim(KG.alamat, { fn: fn, args: args }, 60000).catch(galat).then(function (r) { if (!r.ok && /Sesi habis/.test(r.pesan || '')) { sessionStorage.removeItem('kendali-kg'); kgTampil(false); } return r; }); };
+    var tok = function () { return sessionStorage.getItem('kendali-kg') || ''; };
+    function kgTampil(ya) { $('kg-masuk').classList.toggle('sembunyi', ya); $('kg-isi').classList.toggle('sembunyi', !ya); if (!ya) $('kg-daftar').innerHTML = ''; else $('kg-siapa').textContent = '✅ Masuk sebagai ' + (sessionStorage.getItem('kendali-kg-nama') || 'Admin'); }
+    kgTampil(!!tok());
+    $('kg-b-masuk').onclick = function () { var b = this; sibuk(b, true);
+      api('masuk', [$('kg-user').value.trim(), $('kg-sandi').value]).then(function (r) { sibuk(b, false); $('kg-sandi').value = ''; msg('kg-msg', r, 'Sudah masuk.');
+        if (r.ok) { sessionStorage.setItem('kendali-kg', r.hasil.token); sessionStorage.setItem('kendali-kg-nama', r.hasil.nama + ' (' + r.hasil.peran + ')'); kgTampil(true); } }); };
+    $('kg-keluar').onclick = function () { if (tok()) api('keluar', [tok()]); sessionStorage.removeItem('kendali-kg'); kgTampil(false); msg('kg-msg', { ok: true }, 'Sudah keluar.'); };
+    $('kg-tunggu').onclick = function () { var b = this; sibuk(b, true);
+      Promise.all([api('akunDinas', [tok()]), api('usul', [tok(), 'DIAJUKAN']), api('koreksiPangkat', [tok()])]).then(function (h) {
+        sibuk(b, false); var gagal = h.filter(function (r) { return !r.ok; })[0]; if (gagal) { msg('kg-msg', gagal); return; }
+        var akun = h[0].hasil.filter(function (a) { return a.aktif === 'MENUNGGU'; }), usul = h[1].hasil.usul, kp = h[2].hasil.daftar.filter(function (x) { return x.boleh; });
+        msg('kg-msg', { ok: true }, akun.length + ' akun, ' + usul.length + ' usul mutasi/perubahan, ' + kp.length + ' koreksi pangkat menunggu.');
+        var tombol = function (jenis, id) { return '<button class="btn kecil hijau" data-kg="' + jenis + '" data-id="' + esc(id) + '" data-setuju="1">✓ Setujui</button><button class="btn kecil abu" data-kg="' + jenis + '" data-id="' + esc(id) + '">✗ Tolak</button><div class="msg" data-kgm></div>'; };
+        $('kg-daftar').innerHTML =
+          (akun.length ? '<h3 style="font-size:15px;margin:14px 0 4px">👤 Akun menunggu</h3>' + akun.map(function (a) { return '<div class="baris"><div class="nm">' + esc(a.nama) + ' <span class="lencana l-k">' + esc(a.peran) + '</span></div><div class="kecil">' + esc(a.username) + (a.jabatan ? ' · ' + esc(a.jabatan) : '') + '</div>' + tombol('akun', a.username) + '</div>'; }).join('') : '') +
+          (usul.length ? '<h3 style="font-size:15px;margin:14px 0 4px">🔁 Usul perubahan guru</h3>' + usul.map(function (u) { return '<div class="baris"><div class="nm">' + esc(u.nama) + ' <span class="lencana l-k">' + esc(u.jenisLabel) + '</span></div><div class="kecil">' + esc(u.sekolahAsal || '-') + (u.sekolahTujuan ? ' → ' + esc(u.sekolahTujuan) : '') + ' · ' + esc(u.waktu) + (u.noSk ? ' · SK ' + esc(u.noSk) : '') + '</div>' + (u.alasan ? '<div class="kecil">' + esc(u.alasan) + '</div>' : '') + (u.bukti ? '<a class="kecil" target="_blank" rel="noopener" href="' + esc(u.bukti) + '">📎 Lihat bukti</a>' : '') + tombol('usul', u.id) + '</div>'; }).join('') : '') +
+          (kp.length ? '<h3 style="font-size:15px;margin:14px 0 4px">🎖️ Koreksi pangkat</h3>' + kp.map(function (x) { return '<div class="baris"><div class="nm">' + esc(x.nama) + '</div><div class="kecil">' + esc(x.sekolah) + ' · ' + esc(x.lama) + ' → <b>' + esc(x.baru) + '</b> · SK ' + esc(x.noSk) + ' (' + esc(x.tglSk) + ')</div>' + tombol('kp', x.id) + '</div>'; }).join('') : '') ||
+          '<p class="kecil">Tidak ada yang menunggu. 👍</p>';
+      }); };
+    $('kg-daftar').onclick = function (e) {
+      var b = e.target.closest('[data-kg]'); if (!b) return;
+      var jenis = b.getAttribute('data-kg'), id = b.getAttribute('data-id'), setuju = b.hasAttribute('data-setuju'), alasan = '';
+      if (!setuju && jenis !== 'akun') { alasan = prompt('Tuliskan alasan penolakan (terlihat oleh guru/Kepala Sekolah):') || ''; if (alasan.trim().length < 5) { alert('Alasan minimal 5 huruf.'); return; } }
+      if (setuju || jenis === 'akun') { if (!confirm((setuju ? 'Setujui' : 'Tolak') + ' ini?')) return; }
+      sibuk(b, true);
+      var p = jenis === 'akun' ? api('aturAkun', [tok(), id, setuju ? 'setujui' : 'tolak']) : jenis === 'usul' ? api('prosesUsul', [tok(), id, setuju, alasan]) : api('putuskanPangkat', [tok(), id, setuju, alasan]);
+      p.then(function (r) { sibuk(b, false); var m = b.parentNode.querySelector('[data-kgm]'); m.className = 'msg ' + (r.ok ? 'ok' : 'err');
+        m.textContent = r.ok ? ((r.hasil && r.hasil.pesan) || (setuju ? 'Disetujui.' : 'Ditolak.')) : r.pesan;
+        if (r.ok) [].forEach.call(b.parentNode.querySelectorAll('[data-kg]'), function (x) { x.disabled = true; }); });
+    };
+    $('kg-reset').onclick = function () { var b = this, u = $('kg-reset-u').value.replace(/[^0-9a-zA-Z.]/g, '').toLowerCase(); if (!u) return;
+      if (!confirm('Atur ulang sandi akun ' + u + '?\n\nPastikan peminta sudah dicek lewat WA.')) return; sibuk(b, true);
+      api('aturAkun', [tok(), u, 'reset']).then(function (r) { sibuk(b, false); msg('kg-reset-m', r, 'Sandi akun ' + u + ' kembali sama dengan username.'); $('kg-reset-wa').querySelector('[data-wa]').innerHTML = '';
+        if (r.ok) tampilWa($('kg-reset-wa'), 'Yth. Bapak/Ibu,\n\nSandi akun KAPAS GULA dengan username ' + u + ' sudah diatur ulang. Silakan masuk dengan username ' + u + ' dan sandi yang sama dengan username, lalu buat sandi baru.\n\nTerima kasih 🙏\nTim Pengelola KAPAS GULA', ''); }); };
+    $('kg-cari').onclick = function () { var b = this; sibuk(b, true);
+      api('cariSekolah', [tok(), $('kg-q').value.trim()]).then(function (r) { sibuk(b, false);
+        $('kg-cari-h').innerHTML = r.ok ? '<table>' + r.hasil.map(function (x) { return '<tr><td><b>' + esc(x.npsn) + '</b></td><td>' + esc(x.nama) + '<br><span class="kecil">' + esc(x.kec) + ' · ' + esc(x.jenjang) + ' · ' + x.guru + ' guru</span></td></tr>'; }).join('') + '</table>' : '<div class="msg err">' + esc(r.pesan) + '</div>'; }); };
+    isiKG();
+  }
+  function isiKG() { if (!KG || !$('kg-user')) return;
+    var u = sandiDari('Akun Admin Kapas Gula (username)') || sandiDari('Akun Admin Kapas Gula (email)'), sd = sandiDari('Akun Admin Kapas Gula (sandi)');
+    if (u && !$('kg-user').value) $('kg-user').value = u; if (sd && !$('kg-sandi').value) { $('kg-sandi').value = sd; $('kg-b-masuk').textContent = '⚡ Masuk (dari Brankas)'; } }
 
   /* Isi otomatis email dan sandi Admin dari Brankas: baris "Akun Admin <nama> (email)" dan "(sandi)". */
   function isiOtomatisAkun() {
