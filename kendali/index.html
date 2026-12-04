@@ -227,7 +227,7 @@
     </div></div>
   <div class="kartu"><h2>🧩 Menunggu keputusan</h2>
     <ul><li>Format e-Rapor untuk <b>kenaikan kelas</b>, <b>ketidakhadiran</b>, dan <b>catatan wali kelas</b> belum ada di aplikasi: kirim berkas format unduhan e-Rapor-nya.</li>
-      <li>Si Raja di website SD N Bugangin: fitur Premium menyusul setelah Bapak mencoba di Bolo Nulis.</li></ul></div>
+      <li>Si Raja di website sekolah: fitur Premium menyusul setelah Bapak mencoba di Bolo Nulis.</li></ul></div>
 </section>
 
 </main>
@@ -919,12 +919,13 @@
     if (SD.ks) h += '<div class="kartu"><h2>🏫 Ruang Kepala Sekolah</h2><p class="kecil">Rekap terbaru dan perintah Tindak Lanjut (dikerjakan petugas pukul 12.10 dan 19.10). PIN Kepala Sekolah diambil dari Brankas.</p>' +
       '<button class="btn" id="ks-buka">📊 Buka rekap</button><button class="btn abu" id="ks-susun">🔄 Susun ulang rekap</button><div class="msg" id="ks-msg"></div><div id="ks-isi"></div></div>';
     if (SD.pantau) h += '<div class="kartu"><h2>👪 Pantau Belajar: atur ulang sandi orang tua</h2><p class="kecil">Sandi kembali ke sandi awal; orang tua wajib membuat sandi baru saat masuk. PIN Guru diambil dari Brankas.</p>' +
+      '<details><summary class="kecil">Isi pesan WA untuk orang tua (sekali saja, tersimpan di perangkat ini)</summary><label>Alamat halaman Pantau</label><input id="pt-situs" placeholder="https://…/pantau/"><label>Penanda tangan pesan</label><input id="pt-ttd" placeholder="Kepala Sekolah"></details>' +
       '<button class="btn abu" id="pt-muat">Muat daftar kelas</button><div id="pt-pilih" class="sembunyi"><label>Kelas</label><select id="pt-kelas"></select><label>Nama siswa</label><select id="pt-siswa"></select>' +
       '<button class="btn merah" id="pt-reset">🔑 Atur ulang sandi</button></div><div class="msg" id="pt-msg"></div><div id="pt-wa"></div></div>';
     $('l-sd').innerHTML = h;
     if (SD.ks) { $('ks-buka').onclick = function () { bukaKS(this); }; $('ks-susun').onclick = function () { var b = this; sibuk(b, true);
       kirim(SD.ks.alamat, { aksi: 'rekapKepsekBuat' }, 120000).catch(galat).then(function (r) { sibuk(b, false); msg('ks-msg', r, 'Rekap sudah disusun ulang. Tekan Buka rekap.'); }); }; }
-    if (SD.pantau) { $('pt-muat').onclick = muatPantau; $('pt-kelas').onchange = isiSiswa; $('pt-reset').onclick = resetOrtu; }
+    if (SD.pantau) { $('pt-situs').value = localStorage.getItem('kendali-pt-situs') || ''; $('pt-ttd').value = localStorage.getItem('kendali-pt-ttd') || ''; $('pt-situs').onchange = function () { localStorage.setItem('kendali-pt-situs', this.value.trim()); }; $('pt-ttd').onchange = function () { localStorage.setItem('kendali-pt-ttd', this.value.trim()); }; $('pt-muat').onclick = muatPantau; $('pt-kelas').onchange = isiSiswa; $('pt-reset').onclick = resetOrtu; }
   }
   function perluSandi(untuk, id) { var v = sandiDari(untuk); if (!v) msg(id, { ok: false, pesan: KUNCI ? 'Isi "' + untuk + '" di sheet Kendali Brankas dulu (atau tekan Izinkan akses).' : 'Brankas belum termuat, tunggu sebentar lalu coba lagi.' }); if (!KUNCI) muatKunci(); return v; }
   function ksApi(aksi, x) { return kirim(SD.ks.alamat, Object.assign({ aksi: aksi, sesi: SD.sesi }, x || {}), 60000).catch(galat); }
@@ -979,7 +980,7 @@
       sibuk(b, false); msg('pt-msg', r);
       $('pt-wa').innerHTML = '';
       if (r.ok) { var kotak = $('pt-wa').parentNode; kotak.querySelector('[data-wa]') || $('pt-wa').insertAdjacentHTML('beforeend', '<div data-wa></div>');
-        tampilWa(kotak, 'Yth. Bapak/Ibu orang tua ' + nama + ',\n\nSandi Pantau Belajar Anak sudah dikembalikan ke sandi awal. Silakan masuk di https://sdnbugangin.github.io/pantau/ dengan memilih kelas dan nama ananda, lalu buat sandi baru.\n\nTerima kasih 🙏\nKepala SD N Bugangin', ''); }
+        tampilWa(kotak, 'Yth. Bapak/Ibu orang tua ' + nama + ',\n\nSandi Pantau Belajar Anak sudah dikembalikan ke sandi awal. Silakan masuk di ' + (localStorage.getItem('kendali-pt-situs') || 'halaman Pantau Belajar sekolah') + ' dengan memilih kelas dan nama ananda, lalu buat sandi baru.\n\nTerima kasih 🙏\n' + (localStorage.getItem('kendali-pt-ttd') || 'Kepala Sekolah'), ''); }
     });
   }
 
