@@ -1273,6 +1273,7 @@ table.leger td.j{text-align:center;font-weight:800}
 </div>
 
 <script src="wilayah.js"></script>
+<script src="offline.js?v=1"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
 
@@ -1375,7 +1376,7 @@ const LOKET_CADANGAN = [
   'https://script.google.com/macros/s/AKfycbyzDtS5tx5u5p8b3ZTqXV1yLn-GLmFjoo98jovcSFo0K-vMD9p-JzqfErH0tHG9CEWZ/exec'   // Loket 6 (bolonulis3)
 ].filter(Boolean);
 const VERSI_KODE_MIN = 2; // 2 = peran guru: loket yang belum menjalankan kode server peran dilewati
-const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket)$/;
+const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline)$/;
 const LOKET = {
   pilihan(){
     const simpan = ls.get('loket-pilih');
@@ -1454,7 +1455,7 @@ const PESAN_MUAT = {
   lulusData: 'Menyiapkan data kelulusan', taBaruPratinjau: 'Memeriksa data tahun ajaran baru', unduhExcel: 'Menyiapkan salinan Excel',
   programInfo: 'Membuka Program Kokurikuler', programBuka: 'Membuka program',
   // Meja Guru & simpanan (2 Des 2026: cangkir kopi setiap guru menunggu, juga saat menyimpan)
-  peranInfo: 'Membuka Meja Guru', pilihPeran: 'Masuk Meja Guru', lepasPeran: 'Kembali ke Beranda Sekolah', kelengkapan: 'Menghitung kelengkapan rapor',
+  peranInfo: 'Membuka Meja Guru', pilihPeran: 'Masuk Meja Guru', lepasPeran: 'Kembali ke Beranda Sekolah', kelengkapan: 'Menghitung kelengkapan rapor', unduhOffline: 'Menyiapkan berkas offline', pesanOffline: 'Mencatat pesanan',
   simpanNilai: 'Menyimpan nilai', simpanSiswa: 'Menyimpan daftar siswa', simpanTp: 'Menyimpan TP', simpanProfil: 'Menyimpan profil sekolah',
   simpanRombel: 'Menyimpan rombel', hapusRombel: 'Menghapus rombel', simpanMapel: 'Menyimpan mata pelajaran', hapusMulok: 'Menghapus mulok',
   simpanGuruMapel: 'Menyimpan guru mapel', simpanKok: 'Menyimpan kokurikuler', simpanDimensiKok: 'Menyimpan kokurikuler',
@@ -1534,6 +1535,7 @@ const AKSI_SIMPAN_ULANG = /^(simpanRombel|hapusRombel|simpanTp|simpanProfil|simp
 const AKSI_BACA_ULANG = /^(info|cekKode|statistik|testimoni|posterPublik|ebookPublik|sesi|dataSekolah|siswaRombel|mapelSekolah|unduhExcel|tpKelas|tpBawaan|tpEkspor|tpPembaruan|nilaiRombel|kokRombel|programInfo|programBuka|waliRombel|rekapRombel|lulusData|taBaruPratinjau)$/;
 
 async function apiInti(body){
+  if (window.OFFLINE_API) return window.OFFLINE_API(body); // Berkas Offline (offline.js): dilayani mesin di perangkat
   if (!API_URL) return { ok:false, pesan:'Sistem belum tersambung ke Apps Script.' };
   const mulai = Date.now(), urut = await LOKET.urutan(body.aksi);
   let k = 0, res = await kirimKeLoket(LOKET.url(urut[0]), body);
@@ -1756,6 +1758,7 @@ async function masukBeranda(sekolah){
   }
   terapkanPeran();
   tampil('beranda');
+  if (window.OFFLINE) OFFLINE.siapOnline(sekolah); // kartu Berkas Offline di Meja Guru; terima unggahan dari berkas
   // Pemeriksaan otomatis pembaruan TP bawaan dimatikan (keputusan pemilik 1 Des 2026): membebani server di jam ramai.
   // Guru tetap bisa memuat TP bawaan sendiri dari menu Tujuan Pembelajaran. Untuk menyalakan lagi: panggil cekPembaruanTp() di sini.
 }
@@ -5130,6 +5133,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click
 }));
 
 async function mulai(){
+  if (window.OFFLINE && OFFLINE.berkas) return OFFLINE.mulai(); // Berkas Offline: layar kata sandi berkas
   if (!API_URL) $('#cfg-notice').classList.remove('hidden');
   const infoSiap = muatInfo();
   // Pengumuman/pemeliharaan baru ikut tampil tanpa memuat ulang halaman: diperiksa paling sering 30 menit sekali,

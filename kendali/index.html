@@ -121,6 +121,19 @@
   <div class="kartu"><h2>🎫 Buat kode Program Kokurikuler</h2>
     <label for="d-kok">Catatan (nama sekolah atau nomor WA pemesan)</label><input id="d-kok" maxlength="200">
     <button class="btn hijau" id="d-kok-b">Buat kode</button><button class="btn abu" id="d-kokd-b">📋 50 kode terakhir</button><div class="msg" id="d-kok-msg"></div><div id="d-kokd"></div></div>
+  <div class="kartu"><h2>🧾 Pesanan Berkas Offline</h2>
+    <p class="kecil">Guru memesan dari Meja Guru dan mendapat <b>nominal unik</b> (Rp15.000 + 3 angka tanda pesanan), lalu mengirim pesanan + bukti bayar ke WA Admin. Cocokkan nominal dengan mutasi QRIS, lalu tekan <b>✅ Sudah bayar</b>: kode dibuat dan langsung tercantum di Meja Guru guru itu. Pesanan berlaku 7 hari.</p>
+    <button class="btn abu" id="o-pes-b">📋 Tampilkan pesanan</button><div class="msg" id="o-pes-msg"></div><div id="o-pes-wa"></div><div id="o-pes"></div></div>
+  <div class="kartu"><h2>💾 Kode Berkas Offline (guru)</h2>
+    <p class="kecil">Rp15.000 sekali bayar per guru. Kode terikat ke sekolah + nama guru di Meja Guru saat pertama dipakai; dipakai di tempat lain = pindah (maks 2× per tahun). Lepas = guru boleh mengikat ulang (mis. mutasi) tanpa dihitung pindah.</p>
+    <label for="o-nama">Nama guru pemesan</label><input id="o-nama" maxlength="80">
+    <label for="o-wa">Nomor WA</label><input id="o-wa" maxlength="30" inputmode="tel">
+    <label for="o-cat">Catatan (sekolah, bukti bayar, "uji", dll.)</label><input id="o-cat" maxlength="200">
+    <details><summary class="kecil"><b>Langsung tercantum di Meja Guru guru itu</b> (opsional)</summary>
+      <p class="kecil">Isi NPSN sekolah dan nama guru <b>persis seperti di Meja Guru</b>. Guru tidak perlu mengetik kode: saat menekan 💾 Berkas Offline, kodenya sudah tercantum.</p>
+      <label for="o-npsn">NPSN sekolah</label><input id="o-npsn" maxlength="10" inputmode="numeric">
+      <label for="o-guru">Nama guru di Meja Guru</label><input id="o-guru" maxlength="80"></details>
+    <button class="btn hijau" id="o-buat">Buat kode</button><button class="btn abu" id="o-daftar-b">📋 Daftar kode</button><div class="msg" id="o-msg"></div><div id="o-wa-box"></div><div id="o-daftar"></div></div>
   <div class="kartu"><h2>📈 Pantauan kapasitas (14 hari)</h2><button class="btn kecil abu" id="d-pan-b">Tampilkan</button><div id="d-pan"></div></div>
   <div class="kartu"><h2>⬇️ Unduhan poster dan e-book</h2><button class="btn kecil abu" id="d-und-b">Tampilkan</button><div id="d-und"></div></div>
   <div class="kartu"><h2>💬 Testimoni</h2><p class="kecil">Testimoni baru berstatus Menunggu. Tekan Tampilkan agar muncul di halaman (hanya bila pengirim mengizinkan).</p><button class="btn kecil abu" id="d-tes-b">Tampilkan daftar</button><div id="d-tes"></div></div>
@@ -496,6 +509,54 @@
     tabel('d-kokd', r, (r.kode || []).map(function (k) { return '<tr><td><b>' + esc(k.kode) + '</b><br><span class="kecil">' + esc(k.status) + '</span></td><td>' + esc(k.sekolah || '–') + (k.npsn ? ' · ' + esc(k.npsn) : '') +
       '<br><span class="kecil">dibuat ' + esc(k.dibuat) + (k.dipakai ? ' · dipakai ' + esc(k.dipakai) : '') + (k.sampai ? ' · sampai ' + esc(k.sampai) : '') + (k.catatan ? ' · ' + esc(k.catatan) : '') + '</span></td></tr>'; }));
     if (r.ok) $('d-kokd').insertAdjacentHTML('afterbegin', '<p class="kecil">Semua kode: ' + r.total + '</p>'); }); });
+  $('o-buat').onclick = function () {
+    var b = this; sibuk(b, true); $('o-wa-box').innerHTML = '';
+    dnd('offlineBuat', { nama: $('o-nama').value, wa: $('o-wa').value, catatan: $('o-cat').value, npsn: $('o-npsn').value, guru: $('o-guru').value }).then(function (r) {
+      sibuk(b, false); msg('o-msg', r, r.ok ? 'Kode: ' + r.kode + '\n' + r.pesan : '');
+      if (!r.ok) return;
+      $('o-wa-box').innerHTML = '<textarea readonly style="min-height:150px">' + esc(r.pesanWa) + '</textarea>' +
+        (waNomor($('o-wa').value) ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink($('o-wa').value, r.pesanWa)) + '">💬 Kirim kode lewat WhatsApp</a>' : '');
+      $('o-nama').value = ''; $('o-cat').value = ''; $('o-npsn').value = ''; $('o-guru').value = '';
+    });
+  };
+  function rp(n) { return 'Rp' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function muatPesanan() { return dnd('offlinePesanan').then(function (r) {
+    var tunggu = (r.pesanan || []).filter(function (p) { return p.status === 'Menunggu bayar'; }).length;
+    tabel('o-pes', r, (r.pesanan || []).map(function (p) { var aktif = p.status === 'Menunggu bayar';
+      return '<tr data-pid="' + esc(p.id) + '"><td><b style="font-size:20px">' + rp(p.nominal) + '</b><br><span class="lencana ' + (aktif ? 'l-k' : p.status === 'Lunas' ? 'l-h' : 'l-m') + '">' + esc(p.status) + '</span></td>' +
+        '<td><b>' + esc(p.guru) + '</b> · ' + esc(p.sekolah) + '<br><span class="kecil">NPSN ' + esc(p.npsn) + ' · ' + esc(p.wa) + ' · ' + esc(p.id) + ' · ' + esc(p.waktu) + (p.kode ? ' · kode ' + esc(p.kode) : '') + '</span>' +
+        (aktif ? '<br><button class="btn kecil hijau" data-pop="lunas">✅ Sudah bayar</button> <button class="btn kecil abu" data-pop="batal">✖ Batalkan</button>' : '') +
+        (p.wa ? ' <a class="btn kecil" target="_blank" rel="noopener" href="' + esc(waLink(p.wa, '')) + '">💬 WA</a>' : '') + '</td></tr>'; }), 'Belum ada pesanan.');
+    if (r.ok) $('o-pes').insertAdjacentHTML('afterbegin', '<p class="kecil">Menunggu bayar: <b>' + tunggu + '</b></p>'); }); }
+  tombol('o-pes-b', muatPesanan);
+  $('o-pes').onclick = function (e) {
+    var b = e.target.closest('[data-pop]'); if (!b) return; var tr = b.closest('[data-pid]'), id = tr.getAttribute('data-pid'), lunas = b.getAttribute('data-pop') === 'lunas';
+    var nominal = tr.querySelector('b').textContent;
+    if (!confirm(lunas ? 'Pembayaran ' + nominal + ' (' + id + ') sudah masuk di mutasi QRIS? Kode akan dibuat dan langsung aktif.' : 'Batalkan pesanan ' + id + '?')) return;
+    sibuk(b, true); $('o-pes-wa').innerHTML = '';
+    dnd(lunas ? 'offlineLunas' : 'offlineBatal', { id: id }).then(function (r) {
+      sibuk(b, false); msg('o-pes-msg', r);
+      if (r.ok && r.pesanWa) $('o-pes-wa').innerHTML = '<textarea readonly style="min-height:150px">' + esc(r.pesanWa) + '</textarea>' +
+        (waNomor(r.wa) ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(r.wa, r.pesanWa)) + '">💬 Kirim ucapan terima kasih + kode lewat WhatsApp</a>' : '');
+      muatPesanan();
+    });
+  };
+  function muatOffline() { return dnd('offlineDaftar').then(function (r) {
+    tabel('o-daftar', r, (r.kode || []).map(function (k) { var blok = k.status !== 'Aktif';
+      return '<tr data-okode="' + esc(k.kode) + '"><td><b>' + esc(k.kode) + '</b><br><span class="lencana ' + (blok ? 'l-m' : 'l-h') + '">' + esc(k.status) + '</span></td><td>' + esc(k.nama) + (k.wa ? ' · ' + esc(k.wa) : '') +
+        '<br><span class="kecil">' + (k.npsn ? 'Terikat: ' + esc(k.guru) + ' · NPSN ' + esc(k.npsn) : 'Belum dipakai') + ' · pindah tahun ini ' + k.pindah + '×' +
+        '<br>dibuat ' + esc(k.dibuat) + (k.dipakai ? ' · unduh terakhir ' + esc(k.dipakai) : '') + (k.catatan ? ' · ' + esc(k.catatan) : '') + '</span>' +
+        (k.riwayat && k.riwayat.length ? '<details><summary class="kecil">Riwayat</summary><span class="kecil">' + k.riwayat.map(function (x) { return esc(x.t + ' ' + x.jenis + (x.guru ? ': ' + x.guru + ' (' + x.npsn + ')' : '') + (x.dari ? ' ← ' + x.dari : '')); }).join('<br>') + '</span></details>' : '') +
+        '<br><button class="btn kecil ' + (blok ? 'hijau' : 'abu') + '" data-oop="' + (blok ? 'Aktif' : 'Blokir') + '">' + (blok ? '✅ Aktifkan' : '⛔ Blokir') + '</button>' +
+        (k.npsn ? ' <button class="btn kecil abu" data-oop="lepas">🔓 Lepas ikatan</button>' : '') + '</td></tr>'; }), 'Belum ada kode.'); }); }
+  tombol('o-daftar-b', muatOffline);
+  $('o-daftar').onclick = function (e) {
+    var b = e.target.closest('[data-oop]'); if (!b) return; var kode = b.closest('[data-okode]').getAttribute('data-okode'), op = b.getAttribute('data-oop');
+    if (op === 'lepas' && !confirm('Lepas ikatan kode ' + kode + '? Pemakaian berikutnya akan mengikat ke sekolah dan nama guru yang baru.')) return;
+    if (op === 'Blokir' && !confirm('Blokir kode ' + kode + '? Guru tidak bisa mengunduh berkas baru sampai diaktifkan lagi.')) return;
+    sibuk(b, true);
+    dnd(op === 'lepas' ? 'offlineLepas' : 'offlineStatus', { kode: kode, status: op }).then(function (r) { sibuk(b, false); if (!r.ok) alert(r.pesan); muatOffline(); });
+  };
   tombol('d-pan-b', function () { return dnd('pantauan').then(function (r) {
     tabel('d-pan', r, (r.hari || []).map(function (h) { var buruk = h.sibuk >= 10 || h.lambat >= 30;
       return '<tr><td>' + esc(h.tanggal) + '</td><td><span class="lencana ' + (buruk ? 'l-m' : h.sibuk || h.lambat ? 'l-k' : 'l-h') + '">sibuk ' + h.sibuk + ' · lambat ' + h.lambat + '</span><br><span class="kecil">' +
