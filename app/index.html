@@ -1369,31 +1369,41 @@ const LOKET = {
     return i;   // 1.. = cadangan
   },
   url: i => (i === 0 ? API_URL : LOKET_CADANGAN[i - 1]),
+  /* 4 Des 2026 (server ramai): hasil pemeriksaan versi diingat 3 jam di perangkat (bukan per tab), keempat loket
+     diperiksa bersamaan (bukan satu per satu, batas 8 dtk), dan loket yang penuh/putus hanya dihindari 3 menit. */
   status(i){ try { return JSON.parse(sessionStorage.getItem('loket-' + i) || 'null'); } catch (e) { return null; } },
   tandai(i, sehat){ try { sessionStorage.setItem('loket-' + i, JSON.stringify({ sehat, waktu: Date.now() })); } catch (e) { /* abaikan */ } },
-  /* Loket cadangan i siap dipakai? Diperiksa (aksi "loket") paling sering 30 menit sekali per tab. */
-  async siap(i){
+  versi(i){ try { return JSON.parse(ls.get('loket-versi-' + i) || 'null'); } catch (e) { return null; } },
+  sedang: {},   // pemeriksaan yang sedang berjalan: permintaan lain menunggu hasil yang sama (tidak memeriksa dua kali)
+  siap(i){
+    if (!LOKET.sedang[i]) LOKET.sedang[i] = LOKET.periksa(i).finally(() => { delete LOKET.sedang[i]; });
+    return LOKET.sedang[i];
+  },
+  async periksa(i){
     if (i === 0) return true;
     const st = LOKET.status(i);
-    if (st && Date.now() - st.waktu < 30 * 60000) return st.sehat;
-    let sehat = false;
+    if (st && !st.sehat && Date.now() - st.waktu < 3 * 60000) return false;   // baru saja penuh/putus
+    const v = LOKET.versi(i);
+    if (v && Date.now() - v.waktu < 3 * 3600000) return v.ok;                  // versi sudah diperiksa
     try {
-      const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 20000);
+      const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 8000);
       try {
         const r = await fetch(LOKET.url(i), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, signal: henti.signal, body: JSON.stringify({ aksi:'loket' }) });
         const j = JSON.parse(await r.text());
-        sehat = !!(j.ok && Number(j.versiKode) >= VERSI_KODE_MIN);
+        const ok = !!(j.ok && Number(j.versiKode) >= VERSI_KODE_MIN);
+        ls.set('loket-versi-' + i, JSON.stringify({ ok, waktu: Date.now() }));
+        return ok;
       } finally { clearTimeout(batas); }
-    } catch (e) { sehat = false; }
-    LOKET.tandai(i, sehat);
-    return sehat;
+    } catch (e) { LOKET.tandai(i, false); return false; }                      // penuh/putus: dicoba lagi 3 menit kemudian
   },
   /* Urutan loket untuk satu permintaan: cadangan pilihan perangkat dulu (bila siap), lalu cadangan lain,
      loket utama paling akhir. */
   async urutan(aksi){
     if (!LOKET_CADANGAN.length || AKSI_LOKET_UTAMA.test(aksi || '')) return [0];
     const n = LOKET_CADANGAN.length, mulai = LOKET.pilihan() - 1, hasil = [];
-    for (let k = 0; k < n; k++) { const i = 1 + (mulai + k) % n; if (await LOKET.siap(i)) hasil.push(i); }
+    const calon = []; for (let k = 0; k < n; k++) calon.push(1 + (mulai + k) % n);
+    const siap = await Promise.all(calon.map(i => LOKET.siap(i)));
+    calon.forEach((i, k) => { if (siap[k]) hasil.push(i); });
     hasil.push(0);
     return hasil;
   }
