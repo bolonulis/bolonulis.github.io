@@ -438,6 +438,7 @@ table.leger td.j{text-align:center;font-weight:800}
 .tp-belum{display:flex;flex-direction:column;gap:6px;background:#fff1f2;border:2px solid #c0392b;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-bottom:10px}.tp-belum span{font-size:13.5px}.tp-belum .btn{align-self:flex-start}.tp-kurang{color:#b45309}
 .erapor-info{background:#eef6ff;border:1px solid #b9d6f2;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}.erapor-awas{background:#fff4e5;border:2px solid #e08a00;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}table.erapor{width:100%}table.siswa.erapor td:nth-child(n),table.siswa.erapor th:nth-child(n){position:static;left:auto;box-shadow:none}table.erapor td.angka{text-align:center;font-weight:800;font-size:16px}table.erapor td.cat-erapor{min-width:240px}table.erapor td.cat-erapor .teks{white-space:pre-wrap;font-size:14px;margin-bottom:6px}table.erapor tr.tersalin td{background:#eaf7ee}table.erapor tr.tersalin [data-salin-cat]{background:#1b7f3e}
 @media(max-width:640px){table.erapor thead{display:none}table.erapor tr{display:grid;grid-template-columns:30px 1fr repeat(3,40px);align-items:center;border-bottom:1px solid var(--line)}table.siswa.erapor td:nth-child(n){border:0;width:auto;min-width:0;max-width:none}table.erapor td.cat-erapor{padding-left:40px}table.erapor td.angka::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:#5b6b7f}table.erapor td.cat-erapor{grid-column:1/-1;min-width:0;padding-top:0}}
+.erapor-petunjuk{background:#eef6ff;border:2px solid #1f6fb2;border-radius:12px;margin:10px 0;font-size:14px}.erapor-petunjuk>summary{cursor:pointer;padding:10px 12px;list-style:none;line-height:1.45}.erapor-petunjuk>summary::-webkit-details-marker{display:none}.erapor-petunjuk .ep-tombol{display:inline-block;margin-left:6px;background:#12314f;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap}.erapor-petunjuk .ep-tombol::after{content:'📖 Lihat langkah'}.erapor-petunjuk[open] .ep-tombol::after{content:'✖ Sembunyikan'}.erapor-petunjuk ol{margin:0;padding:0 14px 12px 34px}.erapor-petunjuk li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -911,6 +912,16 @@ table.leger td.j{text-align:center;font-weight:800}
       <div id="wk-hadir" class="hidden">
         <div class="nihil-info">✅ Cukup isi siswa yang pernah <b>Sakit</b>, <b>Izin</b>, atau <b>Tanpa keterangan</b>. Kotak yang dikosongkan otomatis disimpan <b>0 (nihil)</b>.</div>
         <div class="panduan" style="margin-top:8px"><b>Enter</b> atau tombol panah <b>⬆️⬇️⬅️➡️</b> untuk pindah kotak; satu blok angka Sakit/Izin/Tanpa keterangan bisa ditempel dari Excel.</div>
+        <details class="erapor-petunjuk" id="wk-erapor-petunjuk" open>
+          <summary>📋 <b>Mengisi e-Rapor?</b> Ketidakhadiran dan catatan wali kelas diketik di layar e-Rapor (tidak ada berkas impor). Pakai tombol biru <b>📋 Lihat seperti e-Rapor</b> di bawah. <span class="ep-tombol" aria-hidden="true"></span></summary>
+          <ol>
+            <li>Isi dan <b>simpan</b> dulu ketidakhadiran dan catatan di tabel ini.</li>
+            <li>Klik <b>📋 Lihat seperti e-Rapor</b>. Urutan siswa menjadi <b>abjad nama</b>, sama persis dengan layar e-Rapor, jadi nomor 1, 2, 3 di sini = nomor 1, 2, 3 di e-Rapor.</li>
+            <li><b>Ketidakhadiran:</b> buka <b>Input Absensi Siswa</b> di e-Rapor, lalu ketik angka Sakit, Ijin, Tanpa Keterangan sesuai baris yang sama.</li>
+            <li><b>Catatan wali kelas:</b> buka <b>Input Catatan Walikelas</b> di e-Rapor. Klik <b>📋 Salin</b> pada siswa nomor 1, klik kotak catatan siswa nomor 1 di e-Rapor, lalu tempel (<b>Ctrl+V</b>, atau di HP: tekan lama → <b>Tempel</b>). Ulangi untuk siswa berikutnya.</li>
+            <li>Tombol yang sudah diklik berubah <b>hijau ✔ Tersalin</b>, jadi terlihat siswa mana yang sudah. Jangan lupa klik <b>Simpan</b> di e-Rapor.</li>
+          </ol>
+        </details>
         <div class="toolbar">
           <button class="btn" type="button" id="wk-hadir-simpan" style="width:auto">Simpan ketidakhadiran &amp; catatan</button>
           <button class="btn btn-3d small" type="button" id="wk-hadir-erapor-buka" style="width:auto">📋 Lihat seperti e-Rapor</button>
@@ -3846,6 +3857,11 @@ function renderErapor(){
           : '<span class="sub">— catatan belum diisi —</span>') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
 }
+(() => {   // petunjuk e-Rapor: terbuka sampai guru menyembunyikannya (diingat di perangkat)
+  const d = $('#wk-erapor-petunjuk');
+  try { if (localStorage.getItem('petunjuk-erapor-tutup')) d.open = false; } catch (e) {}
+  d.addEventListener('toggle', () => { try { localStorage.setItem('petunjuk-erapor-tutup', d.open ? '' : '1'); } catch (e) {} });
+})();
 $('#wk-hadir-erapor-buka').addEventListener('click', () => { WK_ERAPOR = !WK_ERAPOR; renderErapor(); if (WK_ERAPOR) $('#wk-hadir-erapor').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
 $('#wk-hadir-erapor').addEventListener('click', async e => {
   const b = e.target.closest('[data-salin-cat]'); if (!b) return;
