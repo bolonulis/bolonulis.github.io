@@ -436,6 +436,8 @@ table.leger td.j{text-align:center;font-weight:800}
   @keyframes erDenyut{50%{box-shadow:0 2px 18px rgba(99,102,241,.75)}}
   @media (prefers-reduced-motion:reduce){.er-operator>summary{animation:none}}
 .tp-belum{display:flex;flex-direction:column;gap:6px;background:#fff1f2;border:2px solid #c0392b;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-bottom:10px}.tp-belum span{font-size:13.5px}.tp-belum .btn{align-self:flex-start}.tp-kurang{color:#b45309}
+.erapor-info{background:#eef6ff;border:1px solid #b9d6f2;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}.erapor-awas{background:#fff4e5;border:2px solid #e08a00;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}table.erapor{width:100%}table.siswa.erapor td:nth-child(n),table.siswa.erapor th:nth-child(n){position:static;left:auto;box-shadow:none}table.erapor td.angka{text-align:center;font-weight:800;font-size:16px}table.erapor td.cat-erapor{min-width:240px}table.erapor td.cat-erapor .teks{white-space:pre-wrap;font-size:14px;margin-bottom:6px}table.erapor tr.tersalin td{background:#eaf7ee}table.erapor tr.tersalin [data-salin-cat]{background:#1b7f3e}
+@media(max-width:640px){table.erapor thead{display:none}table.erapor tr{display:grid;grid-template-columns:30px 1fr repeat(3,40px);align-items:center;border-bottom:1px solid var(--line)}table.siswa.erapor td:nth-child(n){border:0;width:auto;min-width:0;max-width:none}table.erapor td.cat-erapor{padding-left:40px}table.erapor td.angka::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:#5b6b7f}table.erapor td.cat-erapor{grid-column:1/-1;min-width:0;padding-top:0}}
 </style>
 </head>
 <body>
@@ -911,10 +913,12 @@ table.leger td.j{text-align:center;font-weight:800}
         <div class="panduan" style="margin-top:8px"><b>Enter</b> atau tombol panah <b>⬆️⬇️⬅️➡️</b> untuk pindah kotak; satu blok angka Sakit/Izin/Tanpa keterangan bisa ditempel dari Excel.</div>
         <div class="toolbar">
           <button class="btn" type="button" id="wk-hadir-simpan" style="width:auto">Simpan ketidakhadiran &amp; catatan</button>
+          <button class="btn btn-3d small" type="button" id="wk-hadir-erapor-buka" style="width:auto">📋 Lihat seperti e-Rapor</button>
           <span class="sub" id="wk-hadir-status"></span>
         </div>
         <div class="msg" id="wk-hadir-msg"></div>
-        <div class="tbl"><table class="siswa wk"><thead><tr><th>No. Absen</th><th style="min-width:200px">Nama</th><th class="hari">Sakit</th><th class="hari">Izin</th><th class="hari">Tanpa Ket.</th><th>Catatan wali kelas</th></tr></thead><tbody id="wk-hadir-body"></tbody></table></div>
+        <div id="wk-hadir-erapor" class="hidden"></div>
+        <div class="tbl" id="wk-hadir-tabel"><table class="siswa wk"><thead><tr><th>No. Absen</th><th style="min-width:200px">Nama</th><th class="hari">Sakit</th><th class="hari">Izin</th><th class="hari">Tanpa Ket.</th><th>Catatan wali kelas</th></tr></thead><tbody id="wk-hadir-body"></tbody></table></div>
       </div>
 
       <div id="wk-naik" class="hidden">
@@ -3815,7 +3819,41 @@ function renderHadir(){
       '<td class="cat"><textarea data-s="' + i + '" data-k="catatan" maxlength="500" rows="2" aria-label="Catatan ' + esc(s.nama) + '">' + esc(p.catatan) + '</textarea></td></tr>';
   }).join('');
   statusHadir();
+  if (wkSalinKelas !== kunciHadir()) { wkSalinSudah.clear(); wkSalinKelas = kunciHadir(); }
+  renderErapor();
 }
+/* 4 Des 2026: e-Rapor TIDAK punya berkas impor ketidakhadiran & catatan wali (diketik di layar Input Absensi /
+   Input Catatan Walikelas, urut abjad nama). Tampilan ini menyusun isian dengan urutan yang sama, angka kosong = 0,
+   dan tombol Salin per catatan. Hanya tampilan: data tidak berubah. */
+let WK_ERAPOR = false;
+const wkSalinSudah = new Set(); let wkSalinKelas = null;   // tanda hijau berlaku per kelas & semester
+function renderErapor(){
+  const box = $('#wk-hadir-erapor');
+  box.classList.toggle('hidden', !WK_ERAPOR);
+  $('#wk-hadir-tabel').classList.toggle('hidden', WK_ERAPOR);
+  $('#wk-hadir-erapor-buka').textContent = WK_ERAPOR ? '✖ Kembali ke tabel isian' : '📋 Lihat seperti e-Rapor';
+  if (!WK_ERAPOR) return;
+  const angka = v => { const t = String(v ?? '').trim(); return t === '' ? '0' : t; };
+  const daftar = urutAbjad(WK.siswa);
+  box.innerHTML = '<div class="erapor-info"><b>Urutan sama dengan layar e-Rapor (abjad nama).</b> Ketik angka Sakit, Izin, Tanpa Keterangan di <b>Input Absensi Siswa</b>, lalu klik <b>📋 Salin</b> catatan dan tempel di <b>Input Catatan Walikelas</b>. Tombol yang sudah diklik menjadi hijau agar tidak terlewat.</div>' +
+    (WK_UBAH.hadir ? '<div class="erapor-awas">⚠️ Ada isian yang <b>belum disimpan</b>. Klik <b>Simpan ketidakhadiran &amp; catatan</b> dulu agar yang Anda salin sama dengan yang tersimpan.</div>' : '') +
+    '<div class="tbl"><table class="siswa erapor"><thead><tr><th>No</th><th style="min-width:170px">Nama Siswa</th><th class="hari">Sakit</th><th class="hari">Ijin</th><th class="hari">Tanpa Ket.</th><th>Catatan wali kelas</th></tr></thead><tbody>' +
+    daftar.map((x, i) => {
+      const p = WK_HADIR[x.id], cat = String(p.catatan || '').trim(), sudah = wkSalinSudah.has(x.id);
+      return '<tr' + (sudah ? ' class="tersalin"' : '') + '><td class="no">' + (i + 1) + '</td><td>' + esc(x.nama) + '</td>' +
+        [['sakit', 'S'], ['izin', 'I'], ['alpa', 'TK']].map(([k, l]) => '<td class="angka" data-l="' + l + '">' + esc(angka(p[k])) + '</td>').join('') +
+        '<td class="cat-erapor">' + (cat ? '<div class="teks">' + esc(cat) + '</div><button class="btn small btn-3d" type="button" data-salin-cat="' + esc(x.id) + '">' + (sudah ? '✔ Tersalin' : '📋 Salin') + '</button>'
+          : '<span class="sub">— catatan belum diisi —</span>') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+}
+$('#wk-hadir-erapor-buka').addEventListener('click', () => { WK_ERAPOR = !WK_ERAPOR; renderErapor(); if (WK_ERAPOR) $('#wk-hadir-erapor').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+$('#wk-hadir-erapor').addEventListener('click', async e => {
+  const b = e.target.closest('[data-salin-cat]'); if (!b) return;
+  const p = WK_HADIR[b.dataset.salinCat]; if (!p) return;
+  if (await salinKePapan(String(p.catatan || '').trim())) {
+    wkSalinSudah.add(b.dataset.salinCat); b.textContent = '✔ Tersalin'; b.closest('tr').classList.add('tersalin');
+  } else pesan('#wk-hadir-msg', 'Gagal menyalin. Pilih teks catatan lalu salin manual.', false);
+});
 function statusHadir(){
   const ada = WK.siswa.filter(s => { const p = WK_HADIR[s.id]; return p.catatan.trim(); }).length; /* kotak hari kosong = 0 (nihil) */
   $('#wk-hadir-status').innerHTML = 'Lengkap ' + teksJumlah(ada, WK.siswa.length) + (WK_UBAH.hadir ? ' · <b>belum disimpan</b>' : '');
