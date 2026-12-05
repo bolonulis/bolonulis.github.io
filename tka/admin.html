@@ -88,7 +88,7 @@ dialog textarea{width:100%;min-height:150px;font:inherit;font-size:13.5px;paddin
 <dialog id="dlg"><h3 id="dlg-judul" style="margin:0 0 8px"></h3><div id="dlg-isi"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="dlg-tombol"></div></dialog>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=19"></script>
+<script src="tka.js?v=20"></script>
 <script src="bank/jalur.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -147,7 +147,7 @@ function gambar() {
     ['Kelas', r.kelas, '+' + r.kelasBaru7 + ' minggu ini · ' + r.guru + ' guru · ' + r.sekolah + ' sekolah'],
     ['Kelas aktif 7 hari', r.kelasAktif7, 'dari ' + r.kelas + ' kelas'],
     ['Siswa aktif 7 hari', r.siswaAktif7, r.siswaAktif30 + ' dalam 30 hari · ' + angka(r.terdaftar) + ' terdaftar'],
-    ['Pengerjaan 7 hari', r.kerja7, angka(r.kerja30) + ' dalam 30 hari · ' + angka(r.umum7) + ' dari Simulasi umum'],
+    ['Pengerjaan 7 hari', r.kerja7, angka(r.kerja30) + ' dalam 30 hari · ' + angka(r.umum7) + ' dari Try Out umum'],
     ['Premium berbayar', r.bayar, 'kelas aktif'],
     ['Masa coba', r.coba, 'kelas sedang mencoba']
   ].map(([l, n, s]) => '<div><span class="label">' + l + '</span><b>' + angka(n) + '</b><small>' + esc(s) + '</small></div>').join('');
@@ -159,7 +159,7 @@ function gambar() {
       '<text x="' + (X + w / 2) + '" y="' + (Ht - hk - hu + 20) + '" font-size="11" text-anchor="middle" fill="#16202a">' + (x.kelas + x.umum) + '</text>' +
       '<text x="' + (X + w / 2) + '" y="' + (Ht + 42) + '" font-size="10.5" text-anchor="middle" fill="#5b6b7f">' + new Date(x.mulai + 7 * H).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + '</text>' +
       (x.kelasBaru ? '<text x="' + (X + w / 2) + '" y="' + (Ht + 55) + '" font-size="10" text-anchor="middle" fill="#1b7f3e">+' + x.kelasBaru + ' kelas</text>' : '');
-  }).join('') + '</svg><p class="sub" style="margin:4px 0 0"><span style="color:#1f6fb2">■</span> dari kelas &nbsp; <span style="color:#94a3b8">■</span> Simulasi umum (tanpa kelas) &nbsp; <span style="color:#1b7f3e">+n</span> kelas baru</p>';
+  }).join('') + '</svg><p class="sub" style="margin:4px 0 0"><span style="color:#1f6fb2">■</span> dari kelas &nbsp; <span style="color:#94a3b8">■</span> Try Out umum (tanpa kelas) &nbsp; <span style="color:#1b7f3e">+n</span> kelas baru</p>';
   $('populer').innerHTML = d.populer.length ? '<table><tbody>' + d.populer.map((x, i) => '<tr><td style="width:24px;color:var(--muted)">' + (i + 1) + '</td><td>' + esc(namaItem(x.id)) + '</td><td style="text-align:right"><b>' + angka(x.n) + '</b></td></tr>').join('') + '</tbody></table>' : '<p class="kosong">Belum ada.</p>';
   const tl = tindakLanjut(d.kelas);
   $('tl').innerHTML = tl.length ? tl.map(x => '<div class="tl-item ' + x.w + '"><div class="isi"><span class="jenis">' + esc(x.jenis) + '</span><br><b>' + esc(x.k.guru) + '</b> · ' + esc(x.k.kelas) + ' · ' + esc(x.k.sekolah) +
@@ -245,7 +245,7 @@ $('f-masuk').onsubmit = async e => {
 function labelPaket(id) {
   if (TKA.jalur && TKA.jalur.info(id)) return namaItem(id);
   const m = /^(sd|lt)-(mat|bi)-(\d+)$/.exec(id); if (!m) return id;
-  return (m[1] === 'sd' ? 'Simulasi ' : 'Latihan lama ') + (m[2] === 'mat' ? 'Matematika' : 'Bahasa Indonesia') + (m[1] === 'sd' ? ' Paket ' : ' ind. ') + Number(m[3]);
+  return (m[1] === 'sd' ? 'Try Out ' : 'Latihan lama ') + (m[2] === 'mat' ? 'Matematika' : 'Bahasa Indonesia') + (m[1] === 'sd' ? ' Paket ' : ' ind. ') + Number(m[3]);
 }
 async function hitungButir() {
   $('b-butir').disabled = true; $('butir').innerHTML = '<p class="kosong">Menghitung… (dapat memakan waktu sekitar setengah menit)</p>';

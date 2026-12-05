@@ -33,7 +33,7 @@ vm.runInContext(fs.readFileSync(path.join(AKAR, 'bank/daftar.js'), 'utf8') + '\n
     await hal.pdf({
       path: keluar, format: 'A4', printBackground: true, preferCSSPageSize: true,
       displayHeaderFooter: true, headerTemplate: '<span></span>',
-      footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777;font-family:sans-serif">Simulasi TKA ' + b.jenjang + ' ' + b.mapel + ' ' + b.paket + ' · bolonulis.github.io/tka · Halaman <span class="pageNumber"></span> dari <span class="totalPages"></span></div>'
+      footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777;font-family:sans-serif">Try Out TKA ' + b.jenjang + ' ' + b.mapel + ' ' + b.paket + ' · bolonulis.github.io/tka · Halaman <span class="pageNumber"></span> dari <span class="totalPages"></span></div>'
     });
     console.log('PDF:', path.relative(process.cwd(), keluar), Math.round(fs.statSync(keluar).size / 1024) + ' KB');
   }
