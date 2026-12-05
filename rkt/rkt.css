@@ -57,7 +57,7 @@ td.total{font-weight:800;color:var(--navy);text-align:center}
 .penuh{grid-column:1/-1}
 .acc{display:flex;gap:8px;align-items:center;background:var(--amberL);border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700}
 .acc.sudah{background:var(--sageL)}
-.acc input{width:20px;height:20px}
+.acc input{width:20px;height:20px;flex-shrink:0}
 .draf-ai{font-size:12.5px;font-weight:800;color:#8a5a1c;background:var(--amberL);border-radius:99px;padding:1px 8px;margin-left:6px}
 .dukung{background:var(--krem);border-radius:16px;padding:18px;margin:24px 0}
 .kecil{font-size:13.5px;color:var(--abu)}
@@ -175,3 +175,12 @@ table.tim input,table.tim select{padding:5px 6px}
 .kand-total span{font-size:12.5px;color:var(--abu);font-weight:600}
 label.pilih{display:inline-flex;flex-wrap:nowrap;gap:8px;margin-top:8px}
 label.pilih{white-space:nowrap}
+/* Mutu: SNP, target, evaluasi tahun lalu (v4) */
+.snp{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--mist);color:var(--navy);white-space:nowrap}
+.cek-t{margin:6px 0 0;padding:7px 10px;border-radius:8px;font-size:14px}
+.cek-t.ok{background:var(--sageL)}.cek-t.rendah,.cek-t.salah{background:var(--amberL)}.cek-t.tinggi{background:var(--terraL)}
+table.evaluasi td{min-width:110px}table.evaluasi td:last-child{min-width:0}
+.demo-pita{background:var(--amberL);border:1px solid var(--amber);border-radius:12px;padding:10px 14px;margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.coba{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.acuan ul{margin:6px 0;padding-left:20px}.acuan li{margin:3px 0}
+.rambu-daftar li.saran{background:var(--amberL)}
