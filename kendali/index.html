@@ -30,6 +30,7 @@
   .msg { margin-top: 10px; font-size: 15px; white-space: pre-wrap; }
   .msg.err { color: var(--m); } .msg.ok { color: var(--h); }
   .t-kls { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin: 8px 0; } .t-jenis { font-weight: 700; margin-bottom: 2px; } .t-st { display: inline-block; font-size: 12.5px; background: #f1f5f9; border-radius: 99px; padding: 1px 8px; } .t-aksi { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; } .t-aksi .btn { margin: 0; }
+  .tab-pes { display: inline-block; margin-left: 6px; background: #dc2626; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; font-weight: 800; line-height: 18px; }
   .angka { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
   .angka div { background: #f8fafc; border-radius: 12px; padding: 10px 12px; }
   .angka b { display: block; font-size: 24px; } .angka span { font-size: 13px; color: var(--a); }
@@ -74,7 +75,7 @@
 <nav id="tab">
   <button data-t="status" class="on">🟢 Status</button>
   <button data-t="layanan">💬 Layanan</button>
-  <button data-t="dnd">🏫 Daftar Nilai</button>
+  <button data-t="dnd">🏫 Daftar Nilai<span id="tab-pes" class="tab-pes sembunyi"></span></button>
   <button data-t="rpp">⚡ RPP FLASH</button>
   <button data-t="siraja">👑 Si Raja</button>
   <button data-t="tka">📝 Kelas Intensif TKA</button>
@@ -86,6 +87,7 @@
 
 <!-- ============ STATUS ============ -->
 <section data-p="status">
+  <div class="kartu sembunyi" id="st-pes" style="border-left:5px solid #dc2626"></div>
   <div class="kartu"><h2>Lampu status aplikasi <button class="btn kecil abu" id="b-cek">🔄 Cek ulang</button></h2>
     <div id="st-server"></div></div>
   <div class="kartu"><h2>Halaman web</h2><div id="st-web"></div></div>
@@ -310,7 +312,7 @@
   }
   function bukaIsi() {
     $('masuk').classList.add('sembunyi'); $('isi').classList.remove('sembunyi'); $('b-keluar').classList.remove('sembunyi');
-    cekStatus(); muatAngka(); muatLain();
+    cekStatus(); muatAngka(); muatLain(); muatPesanan();
     if (pinSr) bukaSiraja();
   }
   $('b-masuk').onclick = function () {
@@ -331,6 +333,7 @@
     [].forEach.call(this.children, function (b) { b.classList.toggle('on', b === t); });
     [].forEach.call(document.querySelectorAll('[data-p]'), function (s) { s.classList.toggle('sembunyi', s.getAttribute('data-p') !== t.dataset.t); });
     if (t.dataset.t === 'dnd' && !$('d-baru').innerHTML) muatDnd();
+    if (t.dataset.t === 'dnd') muatPesanan();
     if (t.dataset.t === 'rpp' && !$('r-baru').innerHTML) muatRpp();
     if (t.dataset.t === 'lain' && !LAIN) muatLain();
     if (t.dataset.t === 'layanan' && !LAYANAN) muatLayanan();
@@ -550,7 +553,14 @@
         '<td><b>' + esc(p.guru) + '</b> · ' + esc(p.sekolah) + '<br><span class="kecil">NPSN ' + esc(p.npsn) + ' · ' + esc(p.wa) + ' · ' + esc(p.id) + ' · ' + esc(p.waktu) + (p.kode ? ' · kode ' + esc(p.kode) : '') + '</span>' +
         (aktif ? '<br><button class="btn kecil hijau" data-pop="lunas">✅ Sudah bayar</button> <button class="btn kecil abu" data-pop="batal">✖ Batalkan</button>' : '') +
         (p.wa ? ' <a class="btn kecil" target="_blank" rel="noopener" href="' + esc(waLink(p.wa, '')) + '">💬 WA</a>' : '') + '</td></tr>'; }), 'Belum ada pesanan.');
-    if (r.ok) $('o-pes').insertAdjacentHTML('afterbegin', '<p class="kecil">Menunggu bayar: <b>' + tunggu + '</b></p>'); }); }
+    if (r.ok) { $('o-pes').insertAdjacentHTML('afterbegin', '<p class="kecil">Menunggu bayar: <b>' + tunggu + '</b></p>'); tandaPesanan(tunggu); } }); }
+  /* Pesanan menunggu: angka merah di tab Daftar Nilai + baris di tab Status (dimuat otomatis saat masuk dan saat tab Daftar Nilai dibuka). */
+  function tandaPesanan(n) {
+    $('tab-pes').textContent = n ? '🔴' + n : ''; $('tab-pes').classList.toggle('sembunyi', !n);
+    $('st-pes').innerHTML = n ? '<b>🧾 ' + n + ' pesanan Berkas Offline menunggu bayar</b><br><span class="kecil">Cocokkan nominal dengan mutasi QRIS, lalu tekan ✅ Sudah bayar.</span> <button class="btn kecil hijau" id="st-pes-b">Buka pesanan</button>' : '';
+    $('st-pes').classList.toggle('sembunyi', !n);
+    var bp = $('st-pes-b'); if (bp) bp.onclick = function () { $('tab').querySelector('[data-t="dnd"]').click(); setTimeout(function () { $('o-pes').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200); };
+  }
   tombol('o-pes-b', muatPesanan);
   $('o-pes').onclick = function (e) {
     var b = e.target.closest('[data-pop]'); if (!b) return; var tr = b.closest('[data-pid]'), id = tr.getAttribute('data-pid'), lunas = b.getAttribute('data-pop') === 'lunas';
