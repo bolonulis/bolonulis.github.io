@@ -366,7 +366,7 @@ const TKA = (() => {
     }
     const lj = b.soal.map(q => {
       let pil;
-      if (q.tipe === 'bs') pil = q.pernyataan.map((_, i) => '<span class="bs-lj">(' + (i + 1) + ') ' + q.kolom.map(k => '<i class="kt">' + k.split(' ').map(w => w[0]).join('') + '</i>').join('') + '</span>').join('');
+      if (q.tipe === 'bs') pil = q.pernyataan.map((_, i) => '<span class="bs-lj">(' + (i + 1) + ') ' + (sk => new Set(sk).size === sk.length ? sk : q.kolom)(q.kolom.map(k => k.split(' ').map(w => w[0]).join(''))).map(k => '<i class="kt">' + k + '</i>').join('') + '</span>').join('');
       else pil = q.opsi.map((_, i) => '<i class="' + (q.tipe === 'pgk' ? 'kt' : 'bl') + '">' + HURUF[i] + '</i>').join('');
       return '<div class="lj-baris"><b>' + q.no + '</b>' + pil + '</div>';
     }).join('');
