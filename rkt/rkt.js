@@ -44,7 +44,7 @@ function kosong() {
     identifikasi: { baik: '', penguatan: '', penyebab: '', sumber: {}, evaluasi: [] },
     rambu: { buku: '', pemeliharaan: '', honor: '' },
     identitas: { pemerintah: 'PEMERINTAH KABUPATEN ', sekolah: '', alamat: '', laman: '', posel: '', npsn: '', ta: '2026/2027', tempat: '', tanggal: '', ks: '', nipks: '', komite: '', pengawas: '', nippengawas: '', logoKab: '', logoSek: '' },
-    penyerta: null, narasi: '', narasiAI: false, aktif: 'p1', selesai: {},
+    penyerta: null, narasi: '', narasiAI: false, aktif: 'p1', selesai: {}, urutPrioritas: [],
   };
 }
 function muat() { try { const t = ls.get(SIMPAN); if (!t) return null; const s = JSON.parse(t), k = kosong(); for (const x of ['profil', 'identifikasi', 'rambu', 'identitas']) s[x] = Object.assign(k[x], s[x] || {}); return Object.assign(k, s); } catch (e) { return null; } }
@@ -363,8 +363,14 @@ const KRIT = [['d', 'Dampak', 'Seberapa besar dampaknya pada capaian belajar mur
 const total = (k) => (['d', 'u', 's', 'v'].every((c) => k[c] >= 1 && k[c] <= 4) ? k.d + k.u + k.s + k.v : null);
 // Urutan prioritas mengikuti jumlah skor (tertinggi = prioritas 1); bila sama, urutan daftar tetap.
 const menurutSkor = (a, b) => (total(b) ?? -1) - (total(a) ?? -1);
-const terpilih = () => S.kandidat.filter((k) => k.pilih).sort(menurutSkor);
-const terpilihAcc = () => S.kandidat.filter((k) => k.pilih && k.acc).sort(menurutSkor);
+// Kepala sekolah boleh mengatur ulang urutan dengan tombol ↑ ↓; urutan itu disimpan di S.urutPrioritas (daftar id).
+const urutManual = () => Array.isArray(S.urutPrioritas) && S.urutPrioritas.length > 0;
+const menurutPilihan = (a, b) => {
+  if (urutManual()) { const ia = S.urutPrioritas.indexOf(a.id), ib = S.urutPrioritas.indexOf(b.id); if (ia !== ib) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }
+  return menurutSkor(a, b);
+};
+const terpilih = () => S.kandidat.filter((k) => k.pilih).sort(menurutPilihan);
+const terpilihAcc = () => S.kandidat.filter((k) => k.pilih && k.acc).sort(menurutPilihan);
 function rekDari(k) { if (!S.data) return null; const L = k.sumber === '2.2' ? S.data.rek22 : k.sumber === '2.1' ? S.data.rek21 : null; return L ? L.find((r) => r.no === k.no) : null; }
 /** Data lengkap untuk pasangan indikator–akar: utamakan baris sendiri, lengkapi dari 2.1 bila perlu. */
 function rekLengkap(k) {
@@ -397,7 +403,7 @@ function gambarPrioritas() {
     <p class="kecil">Lembar 2.1 memuat semua pasangan indikator–akar masalah, diurutkan dari skor terendah. Pilih yang paling sesuai kondisi sekolah.</p>
     <div class="tambah-baris"><select id="tambah-21"><option value="">Pilih dari rekomendasi keseluruhan…</option>${S.data.rek21.map((r) => `<option value="${r.no}">${r.no}. ${esc(r.kodeI)} ${esc(r.namaI)} ← akar ${esc(r.kodeA)} ${esc(r.namaA)}${indDari(r.kodeA) && indDari(r.kodeA).label ? ' (' + indDari(r.kodeA).label + ')' : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-21-btn">+ Tambah</button></div>
     <div class="tambah-baris"><select id="tambah-indikator"><option value="">Pilih indikator lain…</option>${S.data.ind.filter((x) => !/\.skor$/.test(x.kode)).map((x) => `<option value="${esc(x.kode)}">${esc(x.kode)} ${esc(x.nama)}${x.label ? ' · ' + x.label : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-btn">+ Tambah</button></div>`)}
-  <div id="acc-prioritas">${pil.length ? `<h3>Persetujuan kepala sekolah (${pil.length} dari maks. ${MAKS_PRIORITAS})</h3>${pil.map((k) => `<label class="acc ${k.acc ? 'sudah' : ''}"><input type="checkbox" data-acc="${k.id}" ${k.acc ? 'checked' : ''}> <span>ACC kepala sekolah: prioritas <b>${esc(k.kodeI)} ${esc(k.namaI)}</b>${k.kodeA ? ' dengan akar ' + esc(k.kodeA) + ' ' + esc(k.namaA) : ''}</span></label>`).join('')}
+  <div id="acc-prioritas">${pil.length ? `<h3>Persetujuan kepala sekolah (${pil.length} dari maks. ${MAKS_PRIORITAS})</h3><p class="urut-ket">${urutManual() ? '✋ <b>Urutan diatur kepala sekolah.</b> ' : '📊 <b>Urutan mengikuti jumlah skor tertinggi.</b> '}Kepala sekolah boleh mengubahnya: tekan <b>↑</b> untuk menaikkan atau <b>↓</b> untuk menurunkan prioritas. Nomor 1 dikerjakan lebih dulu, dan urutan ini dipakai di semua dokumen.${urutManual() ? ' <button type="button" class="btn ghost kecil" id="urut-skor">Kembalikan urutan menurut skor</button>' : ''}</p>${pil.map((k, i) => `<div class="acc-baris"><div class="urut-tombol"><b>${i + 1}</b><button type="button" class="btn ghost kecil" data-naik="${k.id}" ${i === 0 ? 'disabled' : ''} aria-label="Naikkan urutan prioritas ${esc(k.kodeI)}">↑</button><button type="button" class="btn ghost kecil" data-turun="${k.id}" ${i === pil.length - 1 ? 'disabled' : ''} aria-label="Turunkan urutan prioritas ${esc(k.kodeI)}">↓</button></div><label class="acc ${k.acc ? 'sudah' : ''}"><input type="checkbox" data-acc="${k.id}" ${k.acc ? 'checked' : ''}> <span>ACC kepala sekolah: prioritas ${i + 1} <b>${esc(k.kodeI)} ${esc(k.namaI)}</b>${k.kodeA ? ' dengan akar ' + esc(k.kodeA) + ' ' + esc(k.namaA) : ''}</span></label></div>`).join('')}
     <p class="kecil">Centang setelah disepakati bersama guru, tendik, dan komite. Hanya prioritas yang di-ACC yang masuk dokumen.</p>` : '<div class="catat">Beri skor, lalu centang <b>Jadikan prioritas</b> pada paling banyak 3 kandidat. Sedikit prioritas yang dikerjakan sungguh-sungguh lebih berdampak.</div>'}</div>`;
 }
 $('#prioritas').addEventListener('change', (e) => {
@@ -411,13 +417,23 @@ $('#prioritas').addEventListener('change', (e) => {
   if (e.target.matches('[data-pilih]') && kartu) {
     const k = S.kandidat.find((x) => x.id === kartu.dataset.id);
     if (e.target.checked && terpilih().length >= MAKS_PRIORITAS) { e.target.checked = false; alert('Paling banyak ' + MAKS_PRIORITAS + ' prioritas. Hapus centang salah satu dulu.'); return; }
-    k.pilih = e.target.checked; if (!k.pilih) k.acc = false;
+    k.pilih = e.target.checked; if (!k.pilih) { k.acc = false; if (Array.isArray(S.urutPrioritas)) S.urutPrioritas = S.urutPrioritas.filter((x) => x !== k.id); }
   }
   if (e.target.matches('[data-acc]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.acc); k.acc = e.target.checked; }
   simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
 });
 $('#prioritas').addEventListener('click', (e) => {
-  if (e.target.matches('[data-hapus]')) { const id = e.target.closest('.kand').dataset.id; S.kandidat = S.kandidat.filter((x) => x.id !== id); delete S.rencana[id]; simpan(); gambarPrioritas(); navigasi(); }
+  const naik = e.target.closest('[data-naik],[data-turun]');
+  if (naik || e.target.id === 'urut-skor') {
+    if (naik) {
+      const ids = terpilih().map((k) => k.id), id = naik.dataset.naik || naik.dataset.turun, i = ids.indexOf(id), j = naik.dataset.naik ? i - 1 : i + 1;
+      if (i < 0 || j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]]; S.urutPrioritas = ids;
+    } else S.urutPrioritas = [];
+    simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
+    return;
+  }
+  if (e.target.matches('[data-hapus]')) { const id = e.target.closest('.kand').dataset.id; S.kandidat = S.kandidat.filter((x) => x.id !== id); delete S.rencana[id]; if (Array.isArray(S.urutPrioritas)) S.urutPrioritas = S.urutPrioritas.filter((x) => x !== id); simpan(); gambarPrioritas(); navigasi(); }
   if (e.target.id === 'tambah-21-btn') {
     const no = +$('#tambah-21').value; if (!no) return; const r = S.data.rek21.find((x) => x.no === no);
     if (S.kandidat.some((k) => k.kodeI === r.kodeI && k.kodeA === r.kodeA)) { alert('Pasangan ini sudah ada di daftar kandidat.'); return; }
@@ -879,7 +895,7 @@ async function unduhWord() {
     /* V */
     judul('V. TANTANGAN NYATA'),
     par('Tantangan nyata adalah selisih antara kondisi saat ini dan kondisi yang diharapkan. Kandidat dinilai bersama dengan skor 1–4: D = dampak pada capaian belajar murid, U = urgensi, S = ketersediaan sumber daya, V = kesesuaian visi-misi.', { after: 60 }),
-    tabel(['Indikator', 'Akar masalah', 'D', 'U', 'S', 'V', 'Total', 'Keputusan'], S.kandidat.filter((k) => total(k) !== null || k.pilih).sort(menurutSkor).map((k) => [k.kodeI + ' ' + k.namaI, k.kodeA ? k.kodeA + ' ' + k.namaA : '–', String(k.d), String(k.u), String(k.s), String(k.v), String(total(k) ?? '–'), k.pilih && k.acc ? 'Prioritas (disetujui kepala sekolah)' : 'Tidak dipilih tahun ini']), [2300, 2300, 450, 450, 450, 450, 700, 2538]),
+    tabel(['Indikator', 'Akar masalah', 'D', 'U', 'S', 'V', 'Total', 'Keputusan'], S.kandidat.filter((k) => total(k) !== null || k.pilih).sort(menurutSkor).map((k) => [k.kodeI + ' ' + k.namaI, k.kodeA ? k.kodeA + ' ' + k.namaA : '–', String(k.d), String(k.u), String(k.s), String(k.v), String(total(k) ?? '–'), k.pilih && k.acc ? 'Prioritas ' + (terpilihAcc().indexOf(k) + 1) + ' (disetujui kepala sekolah)' : 'Tidak dipilih tahun ini']), [2300, 2300, 450, 450, 450, 450, 700, 2538]),
     kosongP(),
     tabel(['Tantangan (prioritas)', 'Akar masalah', 'Standar akar', 'Bukti yang diperiksa'], ks.map((k) => { const R = S.rencana[k.id]; return [k.kodeI + ' ' + k.namaI, R.akar, k.kodeA ? std(k.kodeA) : '–', R.bukti || '–']; }), [2200, 3638, 1300, 2500]),
     /* VI */
