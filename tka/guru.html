@@ -331,14 +331,14 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
           <li><b>Mode ujian serentak</b>: jadwalkan tryout, semua siswa mulai dan selesai bersamaan, satu kali kesempatan, soal dan pilihan diacak, dipantau langsung</li>
           <li>Siswa hanya melihat nilai, <b>kunci tetap di tangan guru</b>, sehingga siswa tidak sekadar menghafal jawaban</li>
           <li>Bantuan prioritas lewat WhatsApp</li>
-          <li><b>Paket tryout eksklusif</b> khusus ujian serentak: soalnya belum pernah dilihat siswa (Paket 3 Matematika dan Bahasa Indonesia)</li>
+          <li><b>Paket tryout eksklusif</b> khusus ujian serentak: soalnya belum pernah dilihat siswa (Paket 3 dan 🏆 Try Out Bersama 1, Matematika dan Bahasa Indonesia), lengkap dengan <b>🎖️ piagam beranimasi</b> yang Anda rilis untuk siswa</li>
           <li><b>Peta kemampuan per soal</b> pada tes akhir dan tryout: tabel warna setiap siswa × soal, lengkap dengan daftar siswa yang belum menguasai</li>
           <li><b>Rapor untuk orang tua</b> (cetak/PDF dan ringkasan WA) dan <b>laporan kepala sekolah</b> siap tanda tangan</li>
           <li><b>Impor hasil TKA sekolah</b> dari web TKA: bandingkan pola sekolah tahun lalu dengan nasional dan latihan tahun ini, lalu dapatkan saran indikator yang perlu dirilis lebih dulu</li>
         </ul>
         <p class="catatan" style="margin:10px 0 0">🎁 <b>Coba gratis 14 hari</b>, cukup satu klik dari dasbor kelas. Fitur yang segera hadir otomatis masuk Kelas Premium.</p>
         <p class="catatan" style="margin:6px 0 0">📋 <b>Ketentuan:</b> berlaku untuk 1 kelas sampai 31 Juli akhir tahun ajaran; coba gratis hanya sekali per kelas dan berhenti sendiri setelah 14 hari; pembayaran lewat <b>QRIS</b>, lalu bukti bayar dikirim ke WhatsApp Admin; Admin mengaktifkan kelas Anda.</p>
-        <p class="catatan" style="margin:6px 0 0">🔑 <b>Sudah punya kode akses Pembahasan (Rp50.000)?</b> Kode itu sekaligus mengaktifkan Kelas Premium untuk 1 kelas. Masukkan di dasbor kelas, tanpa biaya tambahan.</p>
+        <p class="catatan" style="margin:6px 0 0">🔑 <b>Sudah punya kode akses Pembahasan lama (Rp50.000)?</b> Kode itu sekaligus mengaktifkan Kelas Premium untuk 1 kelas. Masukkan di dasbor kelas, tanpa biaya tambahan. Kode siswa yang baru (Rp20.000) khusus untuk pembahasan siswa dan tidak mengaktifkan kelas.</p>
       </div>
     </div>
   </div>
@@ -422,6 +422,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 
   <div data-panel="ringkas">
   <div class="kartu k-baru cetak-sembunyi" id="k-baru" hidden></div>
+  <div class="kartu cetak-sembunyi" id="k-umum-piagam" hidden></div>
   <div class="kartu cetak-sembunyi" id="k-ingat" hidden></div>
   <div class="kartu cetak-sembunyi" id="k-senin" hidden></div>
   <div class="kartu cetak-sembunyi" id="k-langkah"></div>
@@ -525,11 +526,12 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
     </ul>
     <h3>F. Ujian serentak (Kelas Premium)</h3>
     <ul>
-      <li>Di tab <b>🕘 Ujian Serentak</b>, pilih paket (⭐ Paket 3 eksklusif atau 🏁 Paket edisi kelas), tanggal, jam mulai, dan durasi, lalu ketuk <b>＋ Jadwalkan</b>. Bagikan tautannya ke grup WA siswa.</li>
+      <li>Di tab <b>🕘 Ujian Serentak</b>, pilih paket (⭐ paket eksklusif: Paket 3 atau 🏆 Try Out Bersama 1, atau 🏁 Paket edisi kelas), tanggal, jam mulai, dan durasi, lalu ketuk <b>＋ Jadwalkan</b>. Bagikan tautannya ke grup WA siswa.</li>
       <li>Siswa membuka tautan sebelum jam mulai dan memilih namanya. Tombol <b>Mulai</b> aktif tepat pada jam ujian, dan semua siswa selesai bersamaan. Jawaban terkirim otomatis saat waktu habis.</li>
       <li>Setiap siswa hanya <b>satu kali</b> kesempatan. Urutan soal dan pilihan jawaban diacak per siswa agar tidak saling mencontek.</li>
       <li>Ketuk <b>👀 Pantau</b> untuk melihat siapa yang belum masuk, sedang mengerjakan, dan sudah selesai beserta nilainya.</li>
-      <li><b>⭐ Paket eksklusif</b> (Matematika dan Bahasa Indonesia Paket 3) hanya bisa dipilih untuk ujian serentak. Soalnya tidak tersedia di halaman umum, jadi belum pernah dilihat siswa. Soal baru terkirim ke HP siswa saat ujian dimulai.</li>
+      <li><b>⭐ Paket eksklusif</b> (Matematika dan Bahasa Indonesia Paket 3 serta 🏆 Try Out Bersama 1) hanya bisa dipilih untuk ujian serentak. Soalnya tidak tersedia di halaman umum, jadi belum pernah dilihat siswa. Soal baru terkirim ke HP siswa saat ujian dimulai.</li>
+      <li><b>🎖️ Piagam:</b> setelah ujian selesai, ketuk <b>🎖️ Rilis piagam</b> pada ujian itu. Setiap siswa yang mengumpulkan dapat membuka dan mengunduh piagamnya sendiri dari tautan ujian yang sama: 🥇 Bintang Emas (nilai ≥85), 🥈 Bintang Perak (≥70), 🥉 Bintang Perunggu (≥55), atau 🎖️ Pejuang Tangguh. Piagam dapat ditarik kembali dengan <b>Tarik piagam</b>.</li>
     </ul>
     <h3>Peta kemampuan (Kelas Premium)</h3>
     <ul>
@@ -558,14 +560,15 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Ada siswa baru atau nama salah ketik?</b> Buka dasbor, lalu ketuk <b>✏️ Ubah daftar</b>.</li>
       <li><b>Siswa tidak sengaja keluar saat mengerjakan V2?</b> Minta siswa membuka lagi latihan itu dari HP yang sama sebelum waktunya habis. Bila waktunya sudah habis, ketuk kotaknya di tab Analisis lalu <b>🔁 Izinkan ulang</b>.</li>
       <li><b>Mengapa soal lama tidak masuk dasbor lagi?</b> Soal di halaman umum Try Out TKA boleh dikerjakan siapa saja dan berkali-kali, sehingga tidak menggambarkan pemahaman siswa. Di kelas, gunakan latihan dari Peta Belajar.</li>
-      <li><b>Berbayar?</b> Kelas Gratis tetap gratis selamanya: semua latihan V1–V3, analisis, tes akhir Paket 1–2, dan cetak lembar soal. Kelas Premium menambah V4, ujian serentak dengan Paket 3, kunci &amp; pembahasan setiap soal untuk guru (termasuk cetak kunci), peta kemampuan, rapor orang tua, dan laporan kepala sekolah.</li>
+      <li><b>Berbayar?</b> Kelas Gratis tetap gratis selamanya: semua latihan V1–V3, analisis, tes akhir Paket 1–2, dan cetak lembar soal. Kelas Premium menambah V4, ujian serentak dengan Paket 3 dan Try Out Bersama 1 beserta piagam siswa, kunci &amp; pembahasan setiap soal untuk guru (termasuk cetak kunci), peta kemampuan, rapor orang tua, dan laporan kepala sekolah.</li>
     </ul>
   </details>
 </div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=20"></script>
-<script src="bank/daftar.js?v=6"></script>
+<script src="tka.js?v=21"></script>
+<script src="piagam.js?v=1"></script>
+<script src="bank/daftar.js?v=7"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=4"></script>
 <script src="bank/nasional.js?v=1"></script>
@@ -575,8 +578,8 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="word-soal.js?v=3"></script>
 <script src="bank/materi.js?v=1"></script>
 <script src="lipat.js?v=1"></script>
-<script src="jalur-guru.js?v=22"></script>
-<script src="rekap.js?v=4"></script>
+<script src="jalur-guru.js?v=23"></script>
+<script src="rekap.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = TKA.esc, angka = TKA.angka;
@@ -783,6 +786,7 @@ async function gambar() {
   gambarDaftar();
   gambarPremium();
   gambarUjian();
+  TKA_PIAGAM.kartuUmum($('k-umum-piagam'), 'tka-guru-piagam-1', () => JG.bukaTab('ujian', true));
   gambarLangkah();
   if (JG.tab() !== 'riwayat' && !JG.paketTab('tes').some(p => p.id === PAKET)) {
     $('d-paket').innerHTML = '';
@@ -1233,7 +1237,7 @@ function gambarUjian() {
     '<li>Jawaban terkirim <b>otomatis</b> saat waktu habis. Bila internet putus, jawaban tetap tersimpan di HP dan dapat dikirim sampai 15 menit setelah ujian berakhir.</li>' +
     '<li>Ujian hanya dapat <b>dibatalkan sebelum dimulai</b>.</li>' +
     '<li>Saran: bagikan tautan sehari sebelumnya, dan minta siswa membuka tautan 10 menit sebelum mulai dengan baterai penuh.</li></ul></details></div>' +
-    '<div class="uj-form"><label>Paket<select id="uj-paket">' + (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).concat(JG.paketKelas()).map(p => '<option value="' + p.id + '" data-durasi="' + p.durasi + '">' + (p.eksklusif ? '⭐ ' : '🏁 ') + esc(p.mapel + ' · ' + p.paket) + (p.eksklusif ? ' (eksklusif, soal belum pernah dilihat siswa)' : '') + '</option>').join('') + '</select><span class="bantu">⭐ Paket 3 eksklusif · 🏁 Paket edisi kelas. Soal keduanya tidak ada di halaman umum.</span></label>' +
+    '<div class="uj-form"><label>Paket<select id="uj-paket">' + (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).concat(JG.paketKelas()).map(p => '<option value="' + p.id + '" data-durasi="' + p.durasi + '">' + (p.eksklusif ? '⭐ ' : '🏁 ') + esc(p.mapel + ' · ' + p.paket) + (p.eksklusif ? ' (eksklusif, soal belum pernah dilihat siswa)' : '') + '</option>').join('') + '</select><span class="bantu">⭐ Paket eksklusif (Paket 3, 🏆 Try Out Bersama 1) · 🏁 Paket edisi kelas. Soalnya tidak ada di halaman umum.</span></label>' +
     '<label>Tanggal<input type="date" id="uj-tgl" value="' + tgl + '"><span class="bantu">Hari pelaksanaan</span></label><label>Jam mulai<input type="time" id="uj-jam" value="08:00"><span class="bantu">Menurut jam di perangkat Anda</span></label>' +
     '<label>Durasi (menit)<input type="number" id="uj-durasi" min="10" max="180" value="' + PAKET_TKA[0].durasi + '"><span class="bantu">TKA asli: 75 menit</span></label>' +
     '<button class="btn hijau" type="button" id="uj-buat">＋ Jadwalkan</button></div><p class="salah" id="uj-salah" style="margin:6px 0 0"></p>' +
@@ -1241,7 +1245,8 @@ function gambarUjian() {
       const [c, l] = statusUj(u, now), jam = w => new Date(w).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
       return '<div class="uj-item" data-uj="' + u.id + '"><div class="info"><b>' + esc(namaPaket(u.paket)) + '</b> <span class="uj-st ' + c + '">' + l + '</span><br><small>' +
         new Date(u.mulai).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + jam(u.mulai) + '–' + jam(u.selesai) + ' (' + u.durasi + ' menit) · kode ujian ' + u.id + '</small></div>' +
-        (c === 'batal' ? '' : '<button class="btn-mini" data-aksi="salin">🔗 Salin tautan</button><button class="btn-mini" data-aksi="wa">💬 Bagikan WA</button><button class="btn-mini" data-aksi="pantau">👀 Pantau</button>' + (c === 'akan' ? '<button class="btn-mini" data-aksi="batal">✕ Batalkan</button>' : '')) +
+        (c === 'batal' ? '' : '<button class="btn-mini" data-aksi="salin">🔗 Salin tautan</button><button class="btn-mini" data-aksi="wa">💬 Bagikan WA</button><button class="btn-mini" data-aksi="pantau">👀 Pantau</button>' + (c === 'akan' ? '<button class="btn-mini" data-aksi="batal">✕ Batalkan</button>' : '') +
+        (c === 'usai' ? (u.piagam ? '<span class="uj-st jalan">🎖️ Piagam dirilis</span><button class="btn-mini" data-aksi="tarikPiagam">Tarik piagam</button>' : '<button class="btn-mini" data-aksi="rilisPiagam" style="background:#fff7e0;border-color:#f6c445;font-weight:800">🎖️ Rilis piagam</button>') : '')) +
         '<div class="uj-pantau" hidden style="flex-basis:100%"></div></div>';
     }).join('') : '<p class="catatan" style="margin:10px 0 0">Belum ada ujian terjadwal.</p>');
   $('uj-paket').onchange = e => { $('uj-durasi').value = e.target.selectedOptions[0].dataset.durasi; };
@@ -1264,6 +1269,19 @@ function gambarUjian() {
       if (r.ok) { DATA.ujian = r.daftar; gambarUjian(); } else alert(r.pesan || 'Belum berhasil.');
     }
     if (b.dataset.aksi === 'pantau') pantauUjian(u.id, item.querySelector('.uj-pantau'));
+    if (b.dataset.aksi === 'rilisPiagam' || b.dataset.aksi === 'tarikPiagam') {
+      const buka = b.dataset.aksi === 'rilisPiagam';
+      if (!confirm(buka ? 'Rilis piagam untuk ujian ini? Setiap siswa yang mengumpulkan dapat membuka dan mengunduh piagamnya dari tautan ujian yang sama.' : 'Tarik kembali piagam ujian ini? Siswa tidak dapat membukanya lagi sampai Anda merilis ulang.')) return;
+      b.disabled = true;
+      const r = await TKA.api({ aksi: 'rilisPiagam', kode: KELAS.kode, pin: KELAS.pin, id: u.id, buka });
+      if (r.ok) {
+        DATA.ujian = r.daftar; gambarUjian();
+        if (buka && confirm('Piagam sudah dirilis. Kabari siswa lewat grup WA sekarang?')) {
+          const pesan = '🎖️ *Piagam Try Out sudah bisa dibuka!*\n' + namaPaket(u.paket) + '\n\nBuka lagi tautan ujian ini dari HP yang kamu pakai saat ujian, lalu unduh piagammu dan tunjukkan kepada orang tua 😊\n👉 ' + tautanUjian(u.id) + '\n— ' + KELAS.guru;
+          window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank', 'noopener');
+        }
+      } else { b.disabled = false; alert(r.pesan || 'Belum berhasil.'); }
+    }
   });
 }
 function kirimUjianWA(u, tanya) {

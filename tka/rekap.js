@@ -93,7 +93,7 @@ const RK = (() => {
 
   /* ---------- tes: soal → materi ---------- */
   // urutan = urutan waktu yang lazim: simulasi umum (awal) → tes akhir edisi kelas → ujian serentak Paket 3
-  const pkt = t => String(t).replace('Paket ', 'P');
+  const pkt = t => String(t).replace('Try Out Bersama ', 'TOB').replace('Paket ', 'P');
   const semuaTes = () => (typeof PAKET_TKA === 'undefined' ? [] : PAKET_TKA).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: 'Try Out ' + p.paket, atas: 'Try Out', bawah: pkt(p.paket) }))
     .concat(JALUR_TKA.paket.filter(p => p.ada).map(p => ({ id: p.id, m: p.m, nama: 'Tes akhir ' + p.paket + ' (edisi kelas)', atas: 'Tes akhir', bawah: pkt(p.paket) })))
     .concat((typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: p.paket + ' ujian serentak', atas: 'Ujian ⭐', bawah: pkt(p.paket) })));

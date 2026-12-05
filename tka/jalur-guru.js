@@ -822,7 +822,7 @@ const JG = (() => {
   function ajakPremium() {
     dialogInfo('⭐ Kunci & pembahasan khusus Kelas Premium',
       'Cetak <b>kunci jawaban dan pembahasan lengkap</b> setiap soal (latihan V1–V3, tes akhir, dan Paket 3) untuk membahas soal bersama siswa di kelas.<br><br>' +
-      '🎁 <b>Coba gratis 14 hari</b>, cukup satu klik, atau berlangganan <b>Rp50.000 per kelas per tahun ajaran</b>. Kelas Premium juga membuka ujian serentak, Paket 3 eksklusif, peta kemampuan, rapor orang tua, dan laporan kepala sekolah.<br><br>' +
+      '🎁 <b>Coba gratis 14 hari</b>, cukup satu klik, atau berlangganan <b>Rp50.000 per kelas per tahun ajaran</b>. Kelas Premium juga membuka ujian serentak, paket eksklusif (Paket 3 dan Try Out Bersama 1) beserta piagam siswa, peta kemampuan, rapor orang tua, dan laporan kepala sekolah.<br><br>' +
       '<b>Langkah berikutnya:</b> ketuk <b>⭐ Lihat Kelas Premium</b>, lalu pilih <b>🎁 Coba Premium gratis 14 hari</b> atau <b>⭐ Aktifkan Premium</b>.', []);
     const d = $('dlg-jg'), b = document.createElement('button');
     b.className = 'btn emas'; b.type = 'button'; b.textContent = '⭐ Lihat Kelas Premium';
