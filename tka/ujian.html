@@ -415,7 +415,15 @@ body.jalur .navbawah{background:#fbfaff}
     <div class="kartu">
       <h2>📊 Analisis per elemen</h2>
       <div style="overflow-x:auto" id="h-analisis"></div>
-      <div class="aksi" id="h-aksi-unduh" style="margin-top:16px">
+      <div id="h-pilih-unduh" style="margin-top:16px;font-size:14px;line-height:1.5;background:#f0f7ff;border:1px solid #cfe0f5;border-radius:12px;padding:10px 14px">
+        <b>Cukup pilih satu sesuai keperluan:</b>
+        <ul style="margin:4px 0 0;padding-left:20px">
+          <li><b>📝 Word</b> (⭐ disarankan): paling cocok di HP. Gambar pasti tampil dan bisa dibuka di WPS, Word, atau Google Docs.</li>
+          <li><b>⬇️ HTML</b>: dibuka di Chrome, tetap bisa dibaca tanpa internet.</li>
+          <li><b>🖨️ Cetak / simpan PDF</b>: bila ingin dicetak di kertas.</li>
+        </ul>
+      </div>
+      <div class="aksi" id="h-aksi-unduh" style="margin-top:10px">
         <button class="btn hijau" type="button" id="h-word">📝 Unduh pembahasan (Word)</button>
         <button class="btn" type="button" id="h-unduh">⬇️ Unduh pembahasan (HTML)</button>
         <button class="btn" type="button" id="h-cetak">🖨️ Cetak / simpan PDF</button>
@@ -972,7 +980,7 @@ function isiHasil(r, res) {
   $('h-kunci').hidden = !ada || premium || lewatKelas;
   $('h-kelas-info').hidden = !ada || premium || !lewatKelas;
   $('h-premium').hidden = !premium;
-  $('h-aksi-unduh').hidden = false; document.body.classList.remove('tanpa-cetak');
+  $('h-aksi-unduh').hidden = false; $('h-pilih-unduh').hidden = false; document.body.classList.remove('tanpa-cetak');
   if (ada && !premium) siapkanKunci(r, res);
   if (premium) isiPremium(r, res);
 }
@@ -1039,7 +1047,7 @@ function isiHasilJalur(r, res) {
     isiPremium(r, { rinci: r.rinci });
     $('h-analisis').hidden = true; $('h-analisis').previousElementSibling.hidden = true;
     // Kelas Intensif: pembahasan hanya dibaca di layar (tanpa unduh/cetak), agar soal dan kunci tidak beredar
-    $('h-aksi-unduh').hidden = true; document.body.classList.add('tanpa-cetak');
+    $('h-aksi-unduh').hidden = true; $('h-pilih-unduh').hidden = true; document.body.classList.add('tanpa-cetak');
     $('h-akses-nama').textContent = 'Pembahasan bisa kamu baca lagi kapan saja dari Peta Belajar di HP ini.';
   }
 }
