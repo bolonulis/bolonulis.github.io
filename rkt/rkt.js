@@ -45,7 +45,7 @@ function kosong() {
     rambu: { buku: '', pemeliharaan: '', honor: '' },
     identitas: { pemerintah: 'PEMERINTAH KABUPATEN ', sekolah: '', alamat: '', laman: '', posel: '', npsn: '', ta: '2026/2027', tempat: '', tanggal: '', ks: '', nipks: '', komite: '', pengawas: '', nippengawas: '', logoKab: '', logoSek: '' },
     penyerta: null, narasi: '', narasiAI: false, aktif: 'p1', selesai: {}, urutPrioritas: [],
-    rkjm: { keadaan: '', periode: '', tujuanLama: [], visi: '', misi: '', tujuanSekolah: '', lulusan: [], program: [] },
+    rkjm: { keadaan: '', periode: '', tujuanLama: [], visi: '', misi: '', tujuanSekolah: '', peluang: '', tantangan: '', lulusan: [], program: [] },
   };
 }
 function muat() { try { const t = ls.get(SIMPAN); if (!t) return null; const s = JSON.parse(t), k = kosong(); for (const x of ['profil', 'identifikasi', 'rambu', 'identitas', 'rkjm']) s[x] = Object.assign(k[x], s[x] || {}); return Object.assign(k, s); } catch (e) { return null; } }
@@ -992,7 +992,7 @@ async function unduhExcel() {
 function unduh(blob, nama) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama.replace(/[\\/:*?"<>|]/g, '-'); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 /* Dipakai berkas penyerta (penyerta.js) */
-window.RKT = { DASAR, terpilihAccRkjm: () => terpilihAcc().map((k) => ({ k, tujuan: tujuanDari(k) })), indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
+window.RKT = { DASAR, palingNaik, dataKosong, rekLengkap, cekRambu, MAKS_PRIORITAS, terpilihAccRkjm: () => terpilihAcc().map((k) => ({ k, tujuan: tujuanDari(k) })), indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
 
 /* ---------------- awal ---------------- */
 function gambar() {
