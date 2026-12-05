@@ -1,4 +1,5 @@
-/* Kelas Intensif TKA · Unduh soal sebagai Word (.docx) — KHUSUS GURU (dimuat hanya oleh guru.html).
+/* Kelas Intensif TKA · Unduh soal sebagai Word (.docx) — dimuat oleh guru.html (soal / kunci) dan ujian.html
+   (pembahasan milik siswa Premium sendiri, lewat opsi.siswa; tampil hanya bila tombol unduh pembahasan terbuka).
    Berkas dibuat di peramban dengan pustaka docx (tanpa Drive). Semua gambar soal (berkas .webp dan gambar SVG)
    diubah menjadi PNG lalu ditanam di berkas, sehingga ikut terbawa saat berkas dibuka di Word/Google Docs tanpa internet.
    Kunci & pembahasan hanya disertakan bila guru memintanya dan kelas Premium (diperiksa pemanggil dan server). */
@@ -141,10 +142,16 @@ const WordSoal = (() => {
 
   /** Satu paket soal → daftar elemen Word. */
   async function isiPaket(b, rinci, judul, ket, opsi) {
-    const D = docx, out = [];
+    const D = docx, out = [], sis = opsi.siswa;   // sis: { jawaban, nilai, terjawab, jumlah } → pembahasan pribadi siswa
     out.push(new D.Paragraph({ children: [new D.TextRun({ text: opsi.kop || 'KELAS INTENSIF TKA', size: 18, color: '5B6B7F', bold: true })] }));
-    out.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun({ text: (rinci ? 'Kunci & Pembahasan · ' : '') + judul, bold: true, size: 30, color: '12314F' })] }));
+    out.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, children: [new D.TextRun({ text: (sis ? '' : rinci ? 'Kunci & Pembahasan · ' : '') + judul, bold: true, size: 30, color: '12314F' })] }));
     if (ket) out.push(new D.Paragraph({ children: [new D.TextRun({ text: ket, size: 20, color: '5B6B7F' })], spacing: { after: 120 } }));
+    if (sis) {
+      out.push(new D.Paragraph({ children: [new D.TextRun({ text: 'Nilai: ' + TKA.angka(sis.nilai), bold: true, size: 32, color: '12314F' }), new D.TextRun({ text: '   (' + sis.terjawab + ' dari ' + sis.jumlah + ' soal dijawab)', size: 20, color: '5B6B7F' })], spacing: { after: 160 } }));
+      out.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, children: [new D.TextRun({ text: 'Analisis per elemen', bold: true })] }));
+      out.push(...await keWord(TKA.htmlAnalisis(b, rinci || {}), { ukuran: 20 }));
+      out.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_2, children: [new D.TextRun({ text: 'Soal dan pembahasan', bold: true })], spacing: { before: 200 } }));
+    }
     if (!rinci) {
       out.push(new D.Paragraph({ children: [new D.TextRun({ text: 'Nama: ........................................   Kelas: ..........   Sekolah: ..............................', size: 22 })], spacing: { after: 160 } }));
       out.push(new D.Paragraph({ children: [new D.TextRun({ text: 'Petunjuk: pilihan ganda → pilih satu jawaban; pilihan ganda kompleks → pilih semua jawaban yang benar; Benar/Salah → beri tanda centang pada kolom yang sesuai.', italics: true, size: 20 })], spacing: { after: 200 } }));
@@ -178,6 +185,10 @@ const WordSoal = (() => {
         }
         out.push(new D.Table({ rows, width: { size: 100, type: D.WidthType.PERCENTAGE } }));
       }
+      if (sis) {
+        const sk = (rinci && rinci[q.no] || {}).skor || 0, [, lbl] = TKA.statusSkor(sk);
+        out.push(new D.Paragraph({ children: [new D.TextRun({ text: 'Jawabanmu: ' + TKA.ringkasJawaban(q, sis.jawaban[q.no]) + '   ' }), new D.TextRun({ text: (sk >= 0.999 ? '✔ ' : sk > 0 ? '◐ ' : '✘ ') + lbl, bold: true, color: sk >= 0.999 ? '1B7F3E' : sk > 0 ? 'B7791F' : 'C0392B' })], spacing: { before: 80 } }));
+      }
       if (rinci && rinci[q.no]) {
         out.push(new D.Paragraph({ children: [new D.TextRun({ text: 'Kunci: ' + ringkasKunci(q, rinci[q.no].kunci), bold: true, color: '1B7F3E' })], spacing: { before: 80 }, shading: { fill: 'EEFAF2' } }));
         out.push(...await keWord(rinci[q.no].bahas || '', { paragraf: { shading: { fill: 'EEFAF2' } } }));
@@ -192,7 +203,7 @@ const WordSoal = (() => {
         out.push(new D.Paragraph({ children: [new D.TextRun({ text: q.no + '.  ', bold: true }), new D.TextRun({ text: pil })], spacing: { after: 60 } }));
       }
     }
-    out.push(new D.Paragraph({ children: [new D.TextRun({ text: rinci ? 'Dokumen guru Kelas Intensif TKA. Mohon tidak disebarkan kepada siswa sebelum mengerjakan.' : 'Soal Kelas Intensif TKA · bolonulis.github.io/tka', size: 16, color: '5B6B7F' })], spacing: { before: 240 } }));
+    out.push(new D.Paragraph({ children: [new D.TextRun({ text: sis ? 'Pembahasan Simulasi TKA · bolonulis.github.io/tka · Hasil latihan ini adalah simulasi dan bukan nilai resmi TKA.' : rinci ? 'Dokumen guru Kelas Intensif TKA. Mohon tidak disebarkan kepada siswa sebelum mengerjakan.' : 'Soal Kelas Intensif TKA · bolonulis.github.io/tka', size: 16, color: '5B6B7F' })], spacing: { before: 240 } }));
     return out;
   }
 

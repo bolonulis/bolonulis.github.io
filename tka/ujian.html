@@ -398,7 +398,7 @@ body.jalur .navbawah{background:#fbfaff}
       <li>Kunci jawaban setiap soal dan jawabanmu yang benar/salah</li>
       <li>Cara mengerjakan (pembahasan) langkah demi langkah</li>
       <li>Analisis capaian per elemen dan subelemen, seperti laporan hasil TKA</li>
-      <li>Pembahasan dapat <b>diunduh</b> (PDF/HTML) <b>tanpa batas, berulang kali</b>, untuk semua paket</li>
+      <li>Pembahasan dapat <b>diunduh</b> (Word/PDF/HTML) <b>tanpa batas, berulang kali</b>, untuk semua paket</li>
     </ul>
     <div class="harga"><b>Rp50.000</b><span>dukungan sekali untuk akses tanpa batas</span></div>
     <div class="aksi"><a class="btn wa" id="h-wa" href="#" target="_blank" rel="noopener">💬 Minta kode lewat WhatsApp</a></div>
@@ -416,7 +416,8 @@ body.jalur .navbawah{background:#fbfaff}
       <h2>📊 Analisis per elemen</h2>
       <div style="overflow-x:auto" id="h-analisis"></div>
       <div class="aksi" id="h-aksi-unduh" style="margin-top:16px">
-        <button class="btn hijau" type="button" id="h-unduh">⬇️ Unduh pembahasan (HTML)</button>
+        <button class="btn hijau" type="button" id="h-word">📝 Unduh pembahasan (Word)</button>
+        <button class="btn" type="button" id="h-unduh">⬇️ Unduh pembahasan (HTML)</button>
         <button class="btn" type="button" id="h-cetak">🖨️ Cetak / simpan PDF</button>
       </div>
       <p class="catatan" id="h-akses-nama"></p>
@@ -431,6 +432,7 @@ body.jalur .navbawah{background:#fbfaff}
 
 <script src="konfigurasi.js?v=4"></script>
 <script src="tka.js?v=19"></script>
+<script src="word-soal.js?v=2"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=4"></script>
 <script>
@@ -1101,6 +1103,19 @@ $('h-unduh').onclick = async () => {
   a.download = namaBerkas() + '.html';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+/* Word: satu kali tekan langsung jadi berkas .docx, semua gambar soal tertanam (terbuka baik di HP: Word, WPS, Google Docs). */
+$('h-word').onclick = async () => {
+  if (document.body.classList.contains('tanpa-cetak') || !hasilKini || !hasilKini.rinci) return;
+  const tb = $('h-word'), teks = tb.textContent; tb.disabled = true; tb.textContent = '⏳ Menyiapkan Word…';
+  try {
+    const ps = riwayatKini.peserta || {};
+    const blob = await WordSoal.buat([{ bank: B, rinci: hasilKini.rinci, judul: 'Pembahasan Simulasi TKA ' + B.jenjang + ' ' + B.mapel + ' ' + B.paket,
+      ket: [ps.nama, ps.sekolah, ps.kelas].filter(Boolean).join(' · ') + ' · ' + new Date(riwayatKini.waktu).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }),
+      opsi: { kop: 'SIMULASI TKA · BOLONULIS.GITHUB.IO/TKA', siswa: { jawaban: riwayatKini.jawaban || {}, nilai: hasilKini.nilai, terjawab: hasilKini.terjawab, jumlah: hasilKini.jumlah } } }]);
+    WordSoal.simpan(blob, namaBerkas());
+  } catch (e) { alert('Berkas Word belum berhasil dibuat. Periksa koneksi internet, lalu coba lagi.'); }
+  finally { tb.disabled = false; tb.textContent = teks; }
 };
 $('h-cetak').onclick = () => {
   if (document.body.classList.contains('tanpa-cetak')) return;
