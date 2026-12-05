@@ -11,7 +11,7 @@ const RK = (() => {
   const rataDari = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const bulat = v => angka(Math.round(v));
   const mapelNama = m => JALUR_TKA.mapel[m].nama;
-  let MAPEL = 'mat', SUDUT = 'materi', SUMBER = 'semua', PAKAI_NAMA = false;
+  let MAPEL = 'mat', SUDUT = 'angka', SUMBER = 'semua', PAKAI_NAMA = false;
   const PETA_TES = {};   // id paket tes -> nomor materi untuk setiap soal (urut soal), atau null bila soal tidak dapat dimuat
 
   /* ---------- kegiatan di rumah untuk orang tua (satu per materi) ---------- */
@@ -92,8 +92,11 @@ const RK = (() => {
   }
 
   /* ---------- tes: soal → materi ---------- */
-  const semuaTes = () => JALUR_TKA.paket.filter(p => p.ada).map(p => ({ id: p.id, m: p.m, nama: 'Tes akhir ' + p.paket + ' (edisi kelas)' }))
-    .concat((typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: p.paket + ' ujian serentak' })));
+  // urutan = urutan waktu yang lazim: simulasi umum (awal) → tes akhir edisi kelas → ujian serentak Paket 3
+  const pkt = t => String(t).replace('Paket ', 'P');
+  const semuaTes = () => (typeof PAKET_TKA === 'undefined' ? [] : PAKET_TKA).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: 'Simulasi ' + p.paket, atas: 'Simulasi', bawah: pkt(p.paket) }))
+    .concat(JALUR_TKA.paket.filter(p => p.ada).map(p => ({ id: p.id, m: p.m, nama: 'Tes akhir ' + p.paket + ' (edisi kelas)', atas: 'Tes akhir', bawah: pkt(p.paket) })))
+    .concat((typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: p.paket + ' ujian serentak', atas: 'Ujian ⭐', bawah: pkt(p.paket) })));
   const tesAda = m => { const ada = new Set(((DATA && DATA.baris) || []).map(b => b.paket)); return semuaTes().filter(p => (!m || p.m === m) && ada.has(p.id)); };
   function noMateri(m, q, i) {
     if (q.ind) return Number(q.ind) || null;
@@ -121,13 +124,13 @@ const RK = (() => {
     const km = I().petaKemajuan(), siswa = I().namaSiswa(), per = new Map();
     siswa.forEach(s => {
       const x = km.get(I().kn(s)), o = {};
-      const tambah = (no, n, w, kini) => { const r = o[no] || (o[no] = { w: 0, t: 0, kini: 0, j: 0 }); r.w += w; r.t += n * w; r.j++; r.kini = Math.max(r.kini, kini); };
+      const tambah = (no, n, w, kini, lat) => { const r = o[no] || (o[no] = { w: 0, t: 0, kini: 0, j: 0, lat: false }); r.w += w; r.t += n * w; r.j++; r.kini = Math.max(r.kini, kini); if (lat) r.lat = true; };
       if (x) JALUR_TKA.mapel[m].indikator.forEach(d => [1, 2, 3, 4].forEach(v => {
         if (sumber !== 'semua' && sumber !== 'v' + v) return;
         const id = J.id(m, d.no, v), k = I().keadaan(id, x.data[id]);
         if (k.k !== 'nilai') return;
         const it = J.info(id);
-        tambah(d.no, Number(k.n) || 0, it.soal || 5, Math.max(Number(k.n) || 0, Number(k.sb) || 0));
+        tambah(d.no, Number(k.n) || 0, it.soal || 5, Math.max(Number(k.n) || 0, Number(k.sb) || 0), true);
       }));
       tesAda(m).forEach(p => {
         if (sumber !== 'semua' && sumber !== p.id) return;
@@ -135,10 +138,53 @@ const RK = (() => {
         if (!b || !Array.isArray(b.skor)) return;
         peta.forEach((no, i) => { const sk = Number(b.skor[i]); if (no && b.skor[i] !== '' && b.skor[i] !== null && !isNaN(sk)) tambah(no, sk * 100, 1, 0); });   // satu soal tes tidak dihitung sebagai "setelah belajar"
       });
-      Object.keys(o).forEach(no => { const r = o[no]; r.n = r.t / r.w; r.kini = Math.max(r.kini, r.n); });
+      Object.keys(o).forEach(no => { const r = o[no]; r.n = r.t / r.w; r.kini = Math.max(r.kini, r.n); r.cukup = r.lat || r.j >= 2; });   // cukup = ada latihan atau ≥ 2 soal (satu soal tes belum cukup untuk menilai anak)
       per.set(s, o);
     });
     return { siswa, per };
+  }
+  /** Angka per materi per sumber untuk satu siswa: { no: { v1: {n, sb}, …, <id tes>: {n} } } (nilai asli; sb = setelah belajar). */
+  function angkaSiswa(m, nama, km) {
+    const x = (km || I().petaKemajuan()).get(I().kn(nama)), o = {};
+    const isi = (no, id, v) => { (o[no] || (o[no] = {}))[id] = v; };
+    if (x) JALUR_TKA.mapel[m].indikator.forEach(d => [1, 2, 3, 4].forEach(v => {
+      const id = J.id(m, d.no, v), k = I().keadaan(id, x.data[id]);
+      if (k.k === 'nilai') isi(d.no, 'v' + v, { n: Number(k.n) || 0, sb: J.info(id).sekali ? null : Number(k.sb) || 0 });
+    }));
+    tesAda(m).forEach(p => {
+      const peta = PETA_TES[p.id], b = peta && pertama(p.id, nama);
+      if (!b || !Array.isArray(b.skor)) return;
+      const jml = {};
+      peta.forEach((no, i) => { const sk = Number(b.skor[i]); if (no && b.skor[i] !== '' && b.skor[i] !== null && !isNaN(sk)) { const j = jml[no] || (jml[no] = [0, 0]); j[0] += sk * 100; j[1]++; } });
+      Object.keys(jml).forEach(no => isi(+no, p.id, { n: jml[no][0] / jml[no][1], soal: jml[no][1] }));
+    });
+    return o;
+  }
+  /** Kolom tabel angka: simulasi → V1–V4 → tes akhir → ujian (hanya yang ada nilainya). */
+  function kolomAngka(m, semua) {
+    const ada = new Set(); semua.forEach(o => Object.values(o).forEach(r => Object.keys(r).forEach(id => ada.add(id))));
+    const tes = tesAda(m).filter(p => ada.has(p.id)).map(p => ({ id: p.id, atas: p.atas, bawah: p.bawah, judul: p.nama }));
+    return tes.filter(k => /^sd-.*-[12]$/.test(k.id)).concat([1, 2, 3, 4].filter(v => ada.has('v' + v)).map(v => ({ id: 'v' + v, atas: 'Latihan', bawah: V[v].kode, judul: 'Latihan ' + V[v].kode })), tes.filter(k => !/^sd-.*-[12]$/.test(k.id)));
+  }
+  const selAngka = (r, sb) => !r ? '<td class="hm-0">–</td>' : '<td class="' + kelasWarna(r.n) + '">' + bulat(r.n) + (sb && r.sb > r.n ? '<small class="rk-sb" title="setelah belajar/mengulang">→' + bulat(r.sb) + '</small>' : '') + '</td>';
+  /** Tabel angka satu anak (satu mapel): baris = materi, kolom = latihan & simulasi/tes, + gabungan. */
+  function tabelAnak(m, nama) {
+    const o = angkaSiswa(m, nama), kol = kolomAngka(m, [o]), gab = hitung(m, 'semua').per.get(nama) || {};
+    const no = Object.keys(o).map(Number).sort((a, b) => a - b);
+    if (!no.length) return '';
+    return '<table class="rk-angka"><thead><tr><th>Materi</th>' + kol.map(k => '<th title="' + esc(k.judul) + '">' + esc(k.atas) + '<br>' + esc(k.bawah) + '</th>').join('') + '<th>Gabungan</th></tr></thead><tbody>' +
+      no.map(n => '<tr><td class="rk-materi">' + n + '. ' + esc(I().judulInd(m, n)) + '</td>' + kol.map(k => selAngka(o[n][k.id], true)).join('') + (gab[n] ? '<td class="' + kelasWarna(gab[n].n) + '"><b>' + bulat(gab[n].n) + '</b></td>' : '<td class="hm-0">–</td>') + '</tr>').join('') + '</tbody></table>';
+  }
+  /** Data tabel angka kelas: per materi, rata-rata kelas tiap kolom + per siswa. */
+  function angkaKelas(m) {
+    const km = I().petaKemajuan(), siswa = I().namaSiswa(), per = new Map(siswa.map(s => [s, angkaSiswa(m, s, km)]));
+    const kol = kolomAngka(m, [...per.values()]), gab = hitung(m, 'semua').per, a = A();
+    const baris = JALUR_TKA.mapel[m].indikator.filter(d => siswa.some(s => per.get(s)[d.no])).map(d => {
+      const sel = {}; kol.forEach(k => { const v = siswa.map(s => (per.get(s)[d.no] || {})[k.id]).filter(Boolean); sel[k.id] = v.length ? { n: rataDari(v.map(x => x.n)), j: v.length, sb: k.id === 'v1' ? rataDari(v.map(x => x.sb || x.n)) : null } : null; });
+      const g = siswa.filter(s => gab.get(s)[d.no]).map(s => gab.get(s)[d.no].n);
+      return { no: d.no, judul: d.judul, sel, gab: rataDari(g), bawah: g.filter(n => n < a).length, dinilai: g.length };
+    });
+    return { kol, baris, siswa, per, gab };
   }
   const saranUntuk = (masih, dinilai) => {
     const f = dinilai ? masih / dinilai : 0;
@@ -165,7 +211,7 @@ const RK = (() => {
     return siswa.map(s => {
       const o = per.get(s), no = Object.keys(o).map(Number);
       if (!no.length) return { s, kosong: true };
-      const lemah = no.filter(n => o[n].kini < a).sort((x, y) => o[x].n - o[y].n).slice(0, 3).map(n => ({ no: n, judul: I().judulInd(m, n), n: o[n].n }));
+      const lemah = no.filter(n => o[n].kini < a && o[n].cukup).sort((x, y) => o[x].n - o[y].n).slice(0, 3).map(n => ({ no: n, judul: I().judulInd(m, n), n: o[n].n }));
       return { s, rata: rataDari(no.map(n => o[n].n)), tuntas: no.filter(n => o[n].kini >= a).length, dinilai: no.length, lemah };
     });
   }
@@ -190,18 +236,28 @@ const RK = (() => {
       '<div class="rk-ambang-isi"><input type="number" id="rk-ambang-n" min="50" max="95" step="1" value="' + a + '" aria-label="Ambang tuntas"><button type="button" class="btn kecil" id="rk-ambang-simpan">Simpan</button><span class="catatan" id="rk-ambang-pesan">Bawaan 75 · pilihan 50–95 · tersimpan di perangkat ini</span></div></div>';
     const kepala = '<div class="kepala-kelas"><div><h2 style="margin:0">📋 Rekap Kelas</h2><p class="sub" style="margin:2px 0 0">Siapa yang belum tuntas di materi apa, dan saran tindak lanjutnya. Nilai = <b>nilai asli</b> (pengerjaan pertama) dari <b>semua latihan dan tes</b>.</p></div></div>' + kotakAmbang +
       '<div class="tab-mini" id="rk-mapel">' + Object.keys(JALUR_TKA.mapel).map(x => '<button type="button" data-m="' + x + '" class="' + (x === m ? 'aktif' : '') + '">' + esc(mapelNama(x)) + '</button>').join('') + '</div>' +
-      '<div class="rk-kendali"><label>Sumber nilai <select id="rk-sumber">' + pilihanSumber(m) + '</select></label>' +
-      '<div class="rk-sudut" role="group" aria-label="Sudut pandang"><button type="button" data-sudut="materi" class="' + (SUDUT === 'materi' ? 'aktif' : '') + '">🎯 Per materi</button><button type="button" data-sudut="siswa" class="' + (SUDUT === 'siswa' ? 'aktif' : '') + '">👩‍🎓 Per siswa</button><button type="button" data-sudut="peta">🗺️ Peta warna</button></div></div>' +
+      '<div class="rk-kendali"><label' + (SUDUT === 'angka' ? ' hidden' : '') + '>Sumber nilai <select id="rk-sumber">' + pilihanSumber(m) + '</select></label>' +
+      '<div class="rk-sudut" role="group" aria-label="Sudut pandang"><button type="button" data-sudut="angka" class="' + (SUDUT === 'angka' ? 'aktif' : '') + '">🔢 Angka per indikator</button><button type="button" data-sudut="materi" class="' + (SUDUT === 'materi' ? 'aktif' : '') + '">🎯 Per materi</button><button type="button" data-sudut="siswa" class="' + (SUDUT === 'siswa' ? 'aktif' : '') + '">👩‍🎓 Per siswa</button><button type="button" data-sudut="peta">🗺️ Peta warna</button></div></div>' +
       '<div class="rk-aksi cetak-sembunyi"><button type="button" class="btn ghost kecil" id="rk-cetak">🖨️ Cetak / PDF</button><button type="button" class="btn ghost kecil" id="rk-salin">📋 Salin ke Excel</button><button type="button" class="btn wa kecil" id="rk-wa">💬 Bagikan ke WA</button>' +
       '<label class="rk-nama"><input type="checkbox" id="rk-pakai-nama"' + (PAKAI_NAMA ? ' checked' : '') + '> Sertakan nama siswa di pesan WA</label>' +
       '<button type="button" class="btn emas kecil" id="rk-ortu-semua">📄 Buat laporan semua anak</button></div><p class="catatan" id="rk-pesan" style="margin:4px 0 0" aria-live="polite"></p>';
     let isi;
-    if (SUDUT === 'siswa') {
+    if (SUDUT === 'angka') {
+      const ak = angkaKelas(m), lebar = ak.kol.length + 3;
+      isi = ak.baris.length ? '<p class="catatan" style="margin:8px 0 4px">Angka = rata-rata kelas <b>nilai asli</b> (pengerjaan pertama) setiap latihan dan simulasi/tes, urut dari awal ke akhir. <small>→</small> = rata-rata setelah belajar/mengulang. <b>Ketuk baris materi</b> untuk melihat angka setiap siswa.</p>' +
+        '<div class="hm-wadah"><table class="rk-angka" id="rk-angka"><thead><tr><th>Materi</th>' + ak.kol.map(k => '<th title="' + esc(k.judul) + '">' + esc(k.atas) + '<br>' + esc(k.bawah) + '</th>').join('') + '<th>Gabungan</th><th>Di bawah ' + a + '</th></tr></thead><tbody>' +
+        ak.baris.map(r => '<tr class="rk-a-baris" data-no="' + r.no + '" tabindex="0"><td class="rk-materi"><span class="rk-panah">▸</span> ' + r.no + '. ' + esc(r.judul) + '</td>' +
+          ak.kol.map(k => !r.sel[k.id] ? '<td class="hm-0">–</td>' : '<td class="' + kelasWarna(r.sel[k.id].n) + '" title="' + r.sel[k.id].j + ' siswa">' + bulat(r.sel[k.id].n) + (r.sel[k.id].sb > r.sel[k.id].n + 0.5 ? '<small class="rk-sb">→' + bulat(r.sel[k.id].sb) + '</small>' : '') + '</td>').join('') +
+          '<td class="' + kelasWarna(r.gab) + '"><b>' + bulat(r.gab) + '</b></td><td>' + r.bawah + ' dari ' + r.dinilai + '</td></tr>' +
+          '<tr class="rk-a-rinci" data-rinci="' + r.no + '" hidden><td colspan="' + lebar + '"><table class="rk-angka rk-anak"><thead><tr><th>Siswa</th>' + ak.kol.map(k => '<th>' + esc(k.atas) + '<br>' + esc(k.bawah) + '</th>').join('') + '<th>Gabungan</th></tr></thead><tbody>' +
+          ak.siswa.map(s => { const o = ak.per.get(s)[r.no], g = ak.gab.get(s)[r.no]; return '<tr><td class="rk-materi">' + esc(s) + '</td>' + (o ? ak.kol.map(k => selAngka(o[k.id], true)).join('') + '<td class="' + kelasWarna(g.n) + '"><b>' + bulat(g.n) + '</b></td>' : '<td colspan="' + (ak.kol.length + 1) + '" class="hm-0">⏳ belum mengerjakan</td>') + '</tr>'; }).join('') +
+          '</tbody></table></td></tr>').join('') + '</tbody></table></div>' : kosong(m);
+    } else if (SUDUT === 'siswa') {
       const rs = rekapSiswa(m, SUMBER);
       isi = rs.some(r => !r.kosong) ? '<div class="hm-wadah"><table class="rk-tabel"><thead><tr><th>No</th><th>Nama</th><th>Rata-rata<br><small>nilai asli</small></th><th>Tuntas</th><th>Materi yang perlu dilatih (maks. 3)</th><th class="cetak-sembunyi">Orang tua</th></tr></thead><tbody>' +
         rs.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.s) + '</td>' + (r.kosong ? '<td colspan="3" class="hm-0">⏳ Belum mengerjakan ' + esc(namaSumber()) + '</td>' :
           '<td><b class="' + kelasWarna(r.rata) + '">' + bulat(r.rata) + '</b></td><td>' + r.tuntas + ' dari ' + r.dinilai + '</td><td>' + (r.lemah.length ? r.lemah.map(x => esc(x.no + '. ' + x.judul) + ' <small>(' + bulat(x.n) + ')</small>').join('<br>') : '🎉 Semua tuntas') + '</td>') +
-          '<td class="cetak-sembunyi"><button type="button" class="btn-mini" data-ortu="' + esc(r.s) + '">📄 Laporan</button></td></tr>').join('') + '</tbody></table></div>' : kosong(m);
+          '<td class="cetak-sembunyi"><button type="button" class="btn-mini" data-anak="' + esc(r.s) + '"' + (r.kosong ? ' disabled' : '') + '>🔢 Angka</button> <button type="button" class="btn-mini" data-ortu="' + esc(r.s) + '">📄 Laporan</button></td></tr>').join('') + '</tbody></table></div><div id="rk-anak" class="hm-wadah rk-anak-kotak" hidden></div>' : kosong(m);
     } else {
       const rm = rekapMateri(m, SUMBER);
       isi = rm.length ? '<p class="catatan" style="margin:8px 0 4px">Urut dari materi yang <b>paling lemah</b>. ✅ = nilai asli di bawah ' + a + ', tetapi sudah tuntas setelah belajar atau mengulang. 🤝 Tutor sebaya = nilai asli ≥ 90.</p>' +
@@ -238,6 +294,8 @@ const RK = (() => {
     $('rk-wa').onclick = bagikanWA;
     $('rk-ortu-semua').onclick = laporanSemua;
     el.querySelectorAll('[data-kirim]').forEach(b => b.onclick = () => kirimLatihan(MAPEL, +b.dataset.kirim));
+    el.querySelectorAll('tr.rk-a-baris').forEach(tr => { const buka = () => { const r = el.querySelector('[data-rinci="' + tr.dataset.no + '"]'); r.hidden = !r.hidden; tr.classList.toggle('buka', !r.hidden); }; tr.onclick = buka; tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buka(); } }; });
+    el.querySelectorAll('[data-anak]').forEach(b => b.onclick = () => { const box = $('rk-anak'), s = b.dataset.anak; box.innerHTML = '<div class="ir-kepala"><b>🔢 ' + esc(s) + ' · ' + esc(mapelNama(MAPEL)) + '</b><button type="button" class="btn ghost kecil" id="rk-anak-tutup">✖ Tutup</button></div>' + tabelAnak(MAPEL, s); box.hidden = false; $('rk-anak-tutup').onclick = () => { box.hidden = true; }; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     el.querySelectorAll('[data-ortu]').forEach(b => b.onclick = () => { if (typeof raporSiswa === 'function') raporSiswa(b.dataset.ortu); });
   }
   function bukaPeta() {
@@ -247,11 +305,19 @@ const RK = (() => {
   const pesan = t => { const p = $('rk-pesan'); if (p) p.textContent = t; };
 
   /* ---------- cetak, salin, WA ---------- */
-  function judulDok() { return 'Rekap Kelas ' + mapelNama(MAPEL) + ' (' + namaSumber() + ')'; }
+  function judulDok() { return 'Rekap Kelas ' + mapelNama(MAPEL) + ' (' + (SUDUT === 'angka' ? 'angka per indikator' : namaSumber()) + ')'; }
   function cetak() {
     const a = A(), kop = '<div class="kop"><div><small>KELAS INTENSIF TKA · REKAP KELAS</small><h1>' + esc(judulDok()) + '</h1>Ambang tuntas: ' + a + ' · nilai asli (pengerjaan pertama)</div><div style="text-align:right">' + esc(KELAS.kelas) + '<br>' + esc(KELAS.sekolah) + '<br>' + new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }) + '</div></div>';
     let isi;
-    if (SUDUT === 'siswa') {
+    if (SUDUT === 'angka') {
+      const ak = angkaKelas(MAPEL), kepalaK = ak.kol.map(k => '<th>' + esc(k.atas) + '<br>' + esc(k.bawah) + '</th>').join('');
+      const warnaC = n => n >= a ? '#dcfce7' : n >= bawahTKA() ? '#fef3c7' : '#fee2e2';
+      const td = r => !r ? '<td style="text-align:center;color:#94a3b8">–</td>' : '<td style="text-align:center;background:' + warnaC(r.n) + '">' + bulat(r.n) + '</td>';
+      isi = '<p style="font-size:12.5px;color:#475569">Rata-rata kelas nilai asli setiap latihan dan simulasi/tes, urut dari awal ke akhir.</p><table><tr><th>Materi</th>' + kepalaK + '<th>Gabungan</th><th>Di bawah ' + a + '</th></tr>' +
+        ak.baris.map(r => '<tr><td>' + r.no + '. ' + esc(r.judul) + '</td>' + ak.kol.map(k => td(r.sel[k.id])).join('') + td({ n: r.gab }) + '<td>' + r.bawah + ' dari ' + r.dinilai + '</td></tr>').join('') + '</table>' +
+        '<h2>Angka setiap siswa</h2>' + ak.siswa.map(s => { const o = ak.per.get(s), no = Object.keys(o).map(Number).sort((x, y) => x - y); return no.length ? '<section><h3>' + esc(s) + '</h3><table><tr><th>Materi</th>' + kepalaK + '<th>Gabungan</th></tr>' +
+          no.map(n => '<tr><td>' + n + '. ' + esc(I().judulInd(MAPEL, n)) + '</td>' + ak.kol.map(k => td(o[n][k.id])).join('') + td(ak.gab.get(s)[n]) + '</tr>').join('') + '</table></section>' : ''; }).join('');
+    } else if (SUDUT === 'siswa') {
       isi = '<table><tr><th>No</th><th>Nama</th><th>Rata-rata</th><th>Tuntas</th><th>Materi yang perlu dilatih</th></tr>' + rekapSiswa(MAPEL, SUMBER).map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.s) + '</td>' +
         (r.kosong ? '<td colspan="3">Belum mengerjakan</td>' : '<td>' + bulat(r.rata) + '</td><td>' + r.tuntas + ' dari ' + r.dinilai + '</td><td>' + (r.lemah.map(x => esc(x.judul) + ' (' + bulat(x.n) + ')').join('; ') || 'Semua tuntas') + '</td>') + '</tr>').join('') + '</table>';
     } else {
@@ -263,6 +329,12 @@ const RK = (() => {
   }
   function teksTabel() {
     const a = A(), sel = v => String(v).replace(/[\t\n]/g, ' ');
+    if (SUDUT === 'angka') {
+      const ak = angkaKelas(MAPEL), nil = r => r ? Math.round(r.n) : '', kep = ak.kol.map(k => k.atas + ' ' + k.bawah);
+      return [['Siswa', 'No materi', 'Materi'].concat(kep, ['Gabungan'])].concat(ak.baris.map(r => ['Rata-rata kelas', r.no, r.judul].concat(ak.kol.map(k => nil(r.sel[k.id])), [Math.round(r.gab)])))
+        .concat(...ak.siswa.map(s => { const o = ak.per.get(s); return Object.keys(o).map(Number).sort((x, y) => x - y).map(n => [s, n, I().judulInd(MAPEL, n)].concat(ak.kol.map(k => nil(o[n][k.id])), [nil(ak.gab.get(s)[n])])); }))
+        .map(b => b.map(sel).join('\t')).join('\n');
+    }
     if (SUDUT === 'siswa') return [['No', 'Nama', 'Rata-rata nilai asli', 'Materi tuntas', 'Materi dinilai', 'Materi yang perlu dilatih']].concat(rekapSiswa(MAPEL, SUMBER).map((r, i) => r.kosong ? [i + 1, r.s, '', '', '', 'Belum mengerjakan'] :
       [i + 1, r.s, Math.round(r.rata), r.tuntas, r.dinilai, r.lemah.map(x => x.judul + ' (' + Math.round(x.n) + ')').join('; ')])).map(b => b.map(sel).join('\t')).join('\n');
     return [['No materi', 'Materi', 'Capaian kelas', 'Jumlah di bawah ' + a, 'Jumlah dinilai', 'Nama (nilai asli → setelah belajar)', 'Belum mengerjakan', 'Tutor sebaya', 'Saran']].concat(rekapMateri(MAPEL, SUMBER).map(r =>
@@ -327,7 +399,7 @@ const RK = (() => {
     let dinilai = 0;
     Object.keys(JALUR_TKA.mapel).forEach(m => {
       const o = hitung(m, 'semua').per.get(nama) || {};
-      Object.keys(o).map(Number).forEach(no => {
+      Object.keys(o).map(Number).filter(no => o[no].cukup).forEach(no => {
         dinilai++;
         const x = { m, no, judul: I().judulInd(m, no), n: o[no].n, kini: o[no].kini };
         (x.kini >= a ? kuasai : latih).push(x);
@@ -349,6 +421,8 @@ const RK = (() => {
     return '<div class="kop"><div><small>KELAS INTENSIF TKA · LAPORAN UNTUK ORANG TUA</small><h1>Laporan Belajar Ananda</h1>Perkembangan latihan persiapan TKA (Matematika dan Bahasa Indonesia)</div><div style="text-align:right">' + new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }) + '</div></div>' +
       '<table class="id"><tr><td>Nama</td><td>' + esc(r.nama) + '</td><td>Kelas</td><td>' + esc(KELAS.kelas) + '</td></tr><tr><td>Sekolah</td><td>' + esc(KELAS.sekolah) + '</td><td>Guru</td><td>' + esc(KELAS.guru) + '</td></tr></table>' +
       (!r.dinilai ? '<h2>Belum ada hasil latihan</h2><p>Ananda belum mengerjakan latihan. Mohon ajak ananda membuka <b>Peta Belajar</b> dan mulai dari latihan yang paling atas.</p>' :
+        '<h2>📊 Nilai per materi</h2><p style="margin:0 0 4px;font-size:12.5px;color:#475569">Nilai pengerjaan pertama setiap latihan dan simulasi/tes, urut dari awal ke akhir (→ = setelah belajar). Hijau = sudah mencapai ' + a + '.</p>' +
+          Object.keys(JALUR_TKA.mapel).map(m => { const t = tabelAnak(m, r.nama); return t ? '<h3>' + esc(mapelNama(m)) + '</h3>' + t.replace(/ class="(hm-[bck0])"/g, (x, c) => ' style="text-align:center;background:' + ({ 'hm-b': '#dcfce7', 'hm-c': '#fef3c7', 'hm-k': '#fee2e2', 'hm-0': '#f8fafc' })[c] + '"') : ''; }).join('') +
         '<h2>🌟 Yang sudah dikuasai ananda</h2>' + (r.kuasai.length ? '<p style="margin:0 0 4px">Ananda sudah menguasai <b>' + r.kuasai.length + ' dari ' + r.dinilai + ' materi</b> yang sudah dilatih:</p>' + perMapel(r.kuasai) : '<p>Ananda sedang berproses. Setiap latihan yang dikerjakan dengan sungguh-sungguh membawa ananda makin dekat ke tujuan.</p>') +
         (r.kemajuan ? '<h2>📈 Kemajuan ananda</h2><p style="margin:0">Rata-rata nilai 3 latihan pertama <b>' + bulat(r.kemajuan.awal) + '</b> → 3 latihan terakhir <b>' + bulat(r.kemajuan.kini) + '</b>' +
           (naik > 0 ? ' (<b>naik ' + naik + ' poin</b> 🎉)' : naik < 0 ? ' (turun ' + (-naik) + ' poin; mohon bantu ananda tetap semangat berlatih)' : ' (stabil)') + '. Sudah ' + r.latihanSelesai + ' latihan dan tes dikerjakan.</p>' : '') +
@@ -357,7 +431,7 @@ const RK = (() => {
       (r.belum ? '<p style="margin:8px 0 0">📌 Ada <b>' + r.belum + ' latihan</b> dari guru yang belum dikerjakan ananda di Peta Belajar.</p>' : '') +
       '<h2>🏠 Cara mendampingi di rumah</h2><ul><li>Berikan pujian atas usaha ananda, bukan hanya pada nilainya.</li><li>Sediakan waktu belajar rutin 20–30 menit setiap hari. Sedikit tetapi teratur lebih baik.</li><li>Pastikan ananda cukup tidur dan sarapan sebelum belajar atau ujian.</li></ul>' +
       (catatan ? '<h2>Catatan guru</h2><div class="catatan">' + esc(catatan).replace(/\n/g, '<br>') + '</div>' : '') +
-      '<p style="font-size:11.5px;color:#64748b;margin-top:10px">Laporan ini berisi hasil latihan ananda sendiri, tanpa peringkat dan tanpa membandingkan dengan anak lain. "Dikuasai" = nilai minimal ' + a + ' pada latihan dan tes materi itu. Ini hasil latihan, bukan nilai resmi TKA.</p>' +
+      '<p style="font-size:11.5px;color:#64748b;margin-top:10px">Laporan ini berisi hasil latihan ananda sendiri, tanpa peringkat dan tanpa membandingkan dengan anak lain. "Dikuasai" = nilai minimal ' + a + ' pada latihan dan tes materi itu. Materi yang baru dinilai dari satu soal tes hanya tampil di tabel, belum dimasukkan ke daftar dikuasai/perlu dilatih. Ini hasil latihan, bukan nilai resmi TKA.</p>' +
       '<div class="ttd"><div><p>Orang tua/Wali</p><div class="isi"></div><p>(............................)</p></div><div><p>Guru Kelas</p><div class="isi"></div><p><b>' + esc(KELAS.guru) + '</b></p></div></div>';
   }
   function teksOrtuWA(r, catatan) {
