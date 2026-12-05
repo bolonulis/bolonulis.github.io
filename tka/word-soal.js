@@ -203,7 +203,7 @@ const WordSoal = (() => {
         out.push(new D.Paragraph({ children: [new D.TextRun({ text: q.no + '.  ', bold: true }), new D.TextRun({ text: pil })], spacing: { after: 60 } }));
       }
     }
-    out.push(new D.Paragraph({ children: [new D.TextRun({ text: sis ? 'Pembahasan Simulasi TKA · bolonulis.github.io/tka · Hasil latihan ini adalah simulasi dan bukan nilai resmi TKA.' : rinci ? 'Dokumen guru Kelas Intensif TKA. Mohon tidak disebarkan kepada siswa sebelum mengerjakan.' : 'Soal Kelas Intensif TKA · bolonulis.github.io/tka', size: 16, color: '5B6B7F' })], spacing: { before: 240 } }));
+    out.push(new D.Paragraph({ children: [new D.TextRun({ text: sis ? 'Pembahasan Try Out TKA · bolonulis.github.io/tka · Hasil latihan ini adalah simulasi dan bukan nilai resmi TKA.' : rinci ? 'Dokumen guru Kelas Intensif TKA. Mohon tidak disebarkan kepada siswa sebelum mengerjakan.' : 'Soal Kelas Intensif TKA · bolonulis.github.io/tka', size: 16, color: '5B6B7F' })], spacing: { before: 240 } }));
     return out;
   }
 

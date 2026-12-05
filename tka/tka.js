@@ -1,4 +1,4 @@
-/* Simulasi TKA: fungsi bersama halaman /tka/ dan /tka/ujian.html.
+/* Try Out TKA: fungsi bersama halaman /tka/ dan /tka/ujian.html.
    Kunci jawaban tidak ada di peramban: penilaian dan pembahasan diminta ke server (TKA_API di konfigurasi.js). */
 const TKA = (() => {
   const bank = {};
@@ -247,7 +247,7 @@ const TKA = (() => {
   /** Dokumen pembahasan utuh (HTML mandiri) untuk diunduh atau dicetak menjadi PDF. */
   function dokumenPembahasan(b, r, hasil) {
     const ps = r.peserta || {};
-    const judul = 'Pembahasan Simulasi TKA ' + b.jenjang + ' ' + b.mapel + ' ' + b.paket;
+    const judul = 'Pembahasan Try Out TKA ' + b.jenjang + ' ' + b.mapel + ' ' + b.paket;
     const tgl = new Date(r.waktu).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
     let stimTampil = {};
     let isi = b.soal.map(q => {
@@ -266,14 +266,14 @@ const TKA = (() => {
     // gambar berkas (bank/gambar/...) dijadikan alamat lengkap agar tetap tampil di berkas unduhan
     isi = gambarLengkap(isi);
     return '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(judul) + '</title><style>' + CSS_LAPORAN + '</style></head><body>' +
-      '<header class="kop"><div><small>SIMULASI TKA · BOLONULIS.GITHUB.IO/TKA</small><h1>' + esc(judul) + '</h1>' +
+      '<header class="kop"><div><small>TRY OUT TKA · BOLONULIS.GITHUB.IO/TKA</small><h1>' + esc(judul) + '</h1>' +
       '<p>' + esc(ps.nama || '-') + (ps.sekolah ? ' · ' + esc(ps.sekolah) : '') + (ps.kelas ? ' · ' + esc(ps.kelas) : '') + '<br>' + tgl + '</p></div>' +
       '<div class="nilai"><small>Nilai</small><b>' + angka(hasil.nilai) + '</b><small>' + hasil.terjawab + ' dari ' + hasil.jumlah + ' soal dijawab</small></div></header>' +
       '<h2>Analisis per elemen</h2>' + htmlAnalisis(b, hasil.rinci) +
       '<h2>Ringkasan jawaban</h2><table class="ringkas"><thead><tr><th>No</th><th>Jawabanmu</th><th>Kunci</th><th>Hasil</th></tr></thead><tbody>' +
       b.soal.map(q => { const rc = hasil.rinci[q.no] || {}; const [c, l] = statusSkor(rc.skor || 0); return '<tr><td>' + q.no + '</td><td>' + esc(ringkasJawaban(q, r.jawaban[q.no])) + '</td><td>' + esc(ringkasJawaban(q, rc.kunci)) + '</td><td class="' + c + '">' + l + '</td></tr>'; }).join('') +
       '</tbody></table><h2>Soal dan pembahasan</h2>' + isi +
-      '<footer>Soal simulasi ini disusun mengikuti kisi-kisi dan indikator TKA, bukan soal resmi. © ' + new Date().getFullYear() + ' Karya untuk Guru SD · bolonulis.github.io</footer></body></html>';
+      '<footer>Soal try out ini disusun mengikuti kisi-kisi dan indikator TKA, bukan soal resmi. © ' + new Date().getFullYear() + ' Karya untuk Guru SD · bolonulis.github.io</footer></body></html>';
   }
 
   const CSS_LAPORAN = 'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#16202a;max-width:860px;margin:auto;padding:24px 18px;line-height:1.55;background:#fff}' +
@@ -331,7 +331,7 @@ const TKA = (() => {
 
   /** opsi (Kelas Intensif): { judul, kop, petunjuk: tampilkan petunjuk V1, tanpaAjak: tanpa ajakan ke situs } */
   function dokumenSoal(b, rinci, ket, opsi = {}) {
-    const judul = (rinci ? 'Kunci & Pembahasan · ' : '') + (opsi.judul || ('Simulasi TKA ' + b.jenjang + ' ' + b.mapel + ' · ' + b.paket));
+    const judul = (rinci ? 'Kunci & Pembahasan · ' : '') + (opsi.judul || ('Try Out TKA ' + b.jenjang + ' ' + b.mapel + ' · ' + b.paket));
     const sudah = {};
     const butir = b.soal.map(q => {
       let h = '';
@@ -371,14 +371,14 @@ const TKA = (() => {
       return '<div class="lj-baris"><b>' + q.no + '</b>' + pil + '</div>';
     }).join('');
     return gambarLengkap('<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(judul) + '</title><style>' + CSS_LAPORAN + CSS_SOAL + '</style></head><body>' +
-      '<header class="kop"><div><small>' + esc(opsi.kop || 'SIMULASI TKA · BOLONULIS.GITHUB.IO/TKA') + '</small><h1>' + esc(judul) + '</h1><p>' + b.soal.length + ' soal · ' + b.durasi + ' menit · pilihan ganda, pilihan ganda kompleks, dan ' + 'benar/salah</p></div></header>' +
+      '<header class="kop"><div><small>' + esc(opsi.kop || 'TRY OUT TKA · BOLONULIS.GITHUB.IO/TKA') + '</small><h1>' + esc(judul) + '</h1><p>' + b.soal.length + ' soal · ' + b.durasi + ' menit · pilihan ganda, pilihan ganda kompleks, dan ' + 'benar/salah</p></div></header>' +
       '<table class="identitas"><tr><td>Nama</td><td></td><td>Kelas</td><td></td></tr><tr><td>Sekolah</td><td colspan="3"></td></tr></table>' +
       '<div class="petunjuk"><b>Petunjuk</b><ol><li><b>Pilihan ganda</b>: pilih satu jawaban yang paling tepat.</li><li><b>Pilihan ganda kompleks</b> (bertanda "Jawaban benar lebih dari satu"): pilih semua jawaban yang benar.</li><li><b>Benar/Salah</b> atau <b>Sesuai/Tidak Sesuai</b>: beri tanda centang pada kolom yang tepat untuk setiap pernyataan.</li><li>Tulis jawaban pada soal atau pada <b>Lembar Jawaban</b> di halaman terakhir.</li></ol></div>' +
       butir +
       '<section class="lj"><h2>Lembar Jawaban</h2><p class="lj-ket">Hitamkan lingkaran (pilihan ganda) atau centang kotak (pilihan ganda kompleks dan benar/salah). B = Benar, S = Salah, S/TS = Sesuai/Tidak Sesuai.</p>' +
       '<table class="identitas"><tr><td>Nama</td><td></td><td>Kelas</td><td></td></tr></table><div class="lj-isi">' + lj + '</div>' +
       (opsi.tanpaAjak ? '' : '<div class="ajak">🔑 <b>Ingin tahu nilai, kunci jawaban, dan pembahasannya?</b> Kerjakan versi komputer di <b>bolonulis.github.io/tka</b>: nilai langsung keluar, gratis.</div>') + '</section>' +
-      '<footer>Soal simulasi ini disusun mengikuti kisi-kisi dan indikator TKA, bukan soal resmi. © ' + new Date().getFullYear() + ' Karya untuk Guru SD · bolonulis.github.io/tka</footer></body></html>');
+      '<footer>Soal try out ini disusun mengikuti kisi-kisi dan indikator TKA, bukan soal resmi. © ' + new Date().getFullYear() + ' Karya untuk Guru SD · bolonulis.github.io/tka</footer></body></html>');
   }
   const CSS_SOAL = '.petunjuk-cetak{background:#fffbeb;border:1px dashed #f5d58a;border-radius:8px;padding:4px 10px;margin:6px 0;font-size:12.5px}@page{size:A4;margin:14mm 13mm 16mm}body{max-width:none;padding:0;font-size:13px}h1{font-size:19px}' +
     '.identitas{margin:12px 0}.identitas td{height:26px}.identitas td:nth-child(odd){width:70px;font-weight:700;background:#f8fafc}' +

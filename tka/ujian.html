@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ujian Simulasi TKA</title>
+<title>Ujian Try Out TKA</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
@@ -247,7 +247,7 @@ body.jalur .navbawah{background:#fbfaff}
 </head>
 <body>
 <header class="bar">
-  <a class="merk" href="./"><img src="logo.svg" alt=""><span><small>SIMULASI TKA</small><b id="judul-bar">Memuat…</b></span></a>
+  <a class="merk" href="./"><img src="logo.svg" alt=""><span><small>TRY OUT TKA</small><b id="judul-bar">Memuat…</b></span></a>
   <div class="siswa" id="siswa-bar" hidden><span>Peserta</span><b id="nama-bar"></b></div>
   <div class="waktu" id="waktu" hidden><small>SISA WAKTU</small><b id="sisa">00:00:00</b></div>
 </header>
@@ -439,8 +439,8 @@ body.jalur .navbawah{background:#fbfaff}
 </div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=19"></script>
-<script src="word-soal.js?v=2"></script>
+<script src="tka.js?v=20"></script>
+<script src="word-soal.js?v=3"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=4"></script>
 <script>
@@ -505,7 +505,7 @@ function pakaiBank(b) { TKA.daftarkan(b); TKA.simpan.set('tka-bank-' + b.id, b);
 
 siapUjianSerentak().then(siapJalur).then(bankAwal).then(b => {
   B = b;
-  document.title = (IT ? 'Kelas Intensif TKA · ' : 'Simulasi TKA ' + b.jenjang + ' ') + judulPaket();
+  document.title = (IT ? 'Kelas Intensif TKA · ' : 'Try Out TKA ' + b.jenjang + ' ') + judulPaket();
   $('judul-bar').textContent = IT ? judulPaket() : 'TKA ' + b.jenjang + ' · ' + judulPaket();
   if (IT) $('judul-bar').previousElementSibling.textContent = 'KELAS INTENSIF TKA';
   const lihat = par.get('lihat');
@@ -514,7 +514,7 @@ siapUjianSerentak().then(siapJalur).then(bankAwal).then(b => {
   halamanAwal();
 }).catch(e => {
   if (IT) { $('v-memuat').innerHTML = '<p style="font-size:16px">🌧️ ' + TKA.esc(e && e.message ? e.message : 'Latihan tidak dapat dibuka.') + '</p><a class="btn" href="' + petaJalur() + '">🗺️ Kembali ke Peta Belajar</a>'; return; }
-  $('v-memuat').innerHTML = TKA.esc(SERENTAK && e && e.message ? e.message : 'Paket soal tidak ditemukan.') + ' <a href="./">Kembali ke halaman Simulasi TKA</a>.';
+  $('v-memuat').innerHTML = TKA.esc(SERENTAK && e && e.message ? e.message : 'Paket soal tidak ditemukan.') + ' <a href="./">Kembali ke halaman Try Out TKA</a>.';
 });
 
 /* ---------- acak urutan (ujian serentak): soal per kelompok teks, dan pilihan jawaban ---------- */
@@ -536,7 +536,7 @@ function nomorTampil(i) { return S && S.urut ? i + 1 : B.soal[i].no; }
 function halamanAwal() {
   if (IT) return halamanJalur();
   $('aw-jenjang').textContent = 'TKA ' + B.jenjang;
-  $('aw-judul').textContent = B.latihan ? 'Latihan TKA ' + B.jenjang + ' ' + B.mapel + ': ' + B.paket.replace(/^Latihan: /, '') : 'Simulasi TKA ' + B.jenjang + ' ' + judulPaket();
+  $('aw-judul').textContent = B.latihan ? 'Latihan TKA ' + B.jenjang + ' ' + B.mapel + ': ' + B.paket.replace(/^Latihan: /, '') : 'Try Out TKA ' + B.jenjang + ' ' + judulPaket();
   if (B.latihan) { $('aw-indikator').hidden = false; $('aw-indikator').textContent = 'Indikator: ' + B.soal[0].indikator; $('aw-kunci').hidden = B.gratis || !!TKA.kode.get(); }
   $('aw-soal').textContent = B.soal.length;
   $('aw-durasi').textContent = (UJ ? UJ.ujian.durasi : B.durasi) + ' menit';
@@ -948,7 +948,7 @@ function jadwalKirimUlang(r) {
 function isiHasil(r, res) {
   if (r.item) return isiHasilJalur(r, res);
   tampil('v-hasil');
-  $('h-jenjang').textContent = 'HASIL SIMULASI TKA ' + B.jenjang;
+  $('h-jenjang').textContent = 'HASIL TRY OUT TKA ' + B.jenjang;
   $('h-judul').textContent = judulPaket();
   const ps = r.peserta || {};
   $('h-peserta').textContent = [ps.nama, ps.sekolah, ps.kelas].filter(Boolean).join(' · ');
@@ -971,8 +971,8 @@ function isiHasil(r, res) {
   if (ada && r.peserta && r.peserta.kodeKelas) langkah.push('Nilaimu sudah <b>terkirim ke dasbor gurumu</b>. Tidak perlu mengirim tangkapan layar.');
   if (saran.length) langkah.push('Kerjakan <b>Latihan untukmu</b> di bawah, mulai dari nomor 1. Setiap latihan hanya 5 soal.');
   if (ada && !B.latihan && !r.ujian) langkah.push('Setelah berlatih, <b>kerjakan ulang</b> paket ini atau coba paket lain untuk melihat kemajuanmu.');
-  if (ada && B.latihan) langkah.push(r.nilai >= 80 ? 'Hebat! Lanjutkan ke latihan indikator lain di halaman Simulasi TKA.' : 'Pelajari lagi materinya, lalu <b>ulangi latihan ini</b> sampai nilaimu minimal 80.');
-  if (ada) langkah.push('Lihat <b>📈 Grafik perkembanganku</b> di <a href="./#riwayat">halaman Simulasi TKA</a>.');
+  if (ada && B.latihan) langkah.push(r.nilai >= 80 ? 'Hebat! Lanjutkan ke latihan indikator lain di halaman Try Out TKA.' : 'Pelajari lagi materinya, lalu <b>ulangi latihan ini</b> sampai nilaimu minimal 80.');
+  if (ada) langkah.push('Lihat <b>📈 Grafik perkembanganku</b> di <a href="./#riwayat">halaman Try Out TKA</a>.');
   $('h-langkah').hidden = !langkah.length;
   $('h-langkah-isi').innerHTML = langkah.map(x => '<li>' + x + '</li>').join('');
   const premium = res.ok && res.premium;
@@ -1056,7 +1056,7 @@ $('h-ulang-kirim').onclick = () => { clearTimeout(kirimUlang.t); clearInterval(k
 
 function siapkanKunci(r, res) {
   const ps = r.peserta || {};
-  const pesan = 'Halo Admin, saya ingin mendapatkan kode akses Pembahasan Simulasi TKA (dukungan Rp50.000).\n\n' +
+  const pesan = 'Halo Admin, saya ingin mendapatkan kode akses Pembahasan Try Out TKA (dukungan Rp50.000).\n\n' +
     'Nama siswa: ' + (ps.nama || '') + '\nSekolah: ' + (ps.sekolah || '') + '\nKelas: ' + (ps.kelas || '') +
     '\nPaket yang dikerjakan: TKA ' + B.jenjang + ' ' + judulPaket() + ' (nilai ' + TKA.angka(r.nilai) + ')\n\nMohon info cara pembayarannya. Terima kasih.';
   $('h-wa').href = 'https://wa.me/6281196939694?text=' + encodeURIComponent(pesan);
@@ -1118,9 +1118,9 @@ $('h-word').onclick = async () => {
   const tb = $('h-word'), teks = tb.textContent; tb.disabled = true; tb.textContent = '⏳ Menyiapkan Word…';
   try {
     const ps = riwayatKini.peserta || {};
-    const blob = await WordSoal.buat([{ bank: B, rinci: hasilKini.rinci, judul: 'Pembahasan Simulasi TKA ' + B.jenjang + ' ' + B.mapel + ' ' + B.paket,
+    const blob = await WordSoal.buat([{ bank: B, rinci: hasilKini.rinci, judul: 'Pembahasan Try Out TKA ' + B.jenjang + ' ' + B.mapel + ' ' + B.paket,
       ket: [ps.nama, ps.sekolah, ps.kelas].filter(Boolean).join(' · ') + ' · ' + new Date(riwayatKini.waktu).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }),
-      opsi: { kop: 'SIMULASI TKA · BOLONULIS.GITHUB.IO/TKA', siswa: { jawaban: riwayatKini.jawaban || {}, nilai: hasilKini.nilai, terjawab: hasilKini.terjawab, jumlah: hasilKini.jumlah } } }]);
+      opsi: { kop: 'TRY OUT TKA · BOLONULIS.GITHUB.IO/TKA', siswa: { jawaban: riwayatKini.jawaban || {}, nilai: hasilKini.nilai, terjawab: hasilKini.terjawab, jumlah: hasilKini.jumlah } } }]);
     WordSoal.simpan(blob, namaBerkas());
   } catch (e) { alert('Berkas Word belum berhasil dibuat. Periksa koneksi internet, lalu coba lagi.'); }
   finally { tb.disabled = false; tb.textContent = teks; }

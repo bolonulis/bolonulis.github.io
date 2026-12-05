@@ -94,7 +94,7 @@ const RK = (() => {
   /* ---------- tes: soal → materi ---------- */
   // urutan = urutan waktu yang lazim: simulasi umum (awal) → tes akhir edisi kelas → ujian serentak Paket 3
   const pkt = t => String(t).replace('Paket ', 'P');
-  const semuaTes = () => (typeof PAKET_TKA === 'undefined' ? [] : PAKET_TKA).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: 'Simulasi ' + p.paket, atas: 'Simulasi', bawah: pkt(p.paket) }))
+  const semuaTes = () => (typeof PAKET_TKA === 'undefined' ? [] : PAKET_TKA).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: 'Try Out ' + p.paket, atas: 'Try Out', bawah: pkt(p.paket) }))
     .concat(JALUR_TKA.paket.filter(p => p.ada).map(p => ({ id: p.id, m: p.m, nama: 'Tes akhir ' + p.paket + ' (edisi kelas)', atas: 'Tes akhir', bawah: pkt(p.paket) })))
     .concat((typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: p.paket + ' ujian serentak', atas: 'Ujian ⭐', bawah: pkt(p.paket) })));
   const tesAda = m => { const ada = new Set(((DATA && DATA.baris) || []).map(b => b.paket)); return semuaTes().filter(p => (!m || p.m === m) && ada.has(p.id)); };
@@ -244,7 +244,7 @@ const RK = (() => {
     let isi;
     if (SUDUT === 'angka') {
       const ak = angkaKelas(m), lebar = ak.kol.length + 3;
-      isi = ak.baris.length ? '<p class="catatan" style="margin:8px 0 4px">Angka = rata-rata kelas <b>nilai asli</b> (pengerjaan pertama) setiap latihan dan simulasi/tes, urut dari awal ke akhir. <small>→</small> = rata-rata setelah belajar/mengulang. <b>Ketuk baris materi</b> untuk melihat angka setiap siswa.</p>' +
+      isi = ak.baris.length ? '<p class="catatan" style="margin:8px 0 4px">Angka = rata-rata kelas <b>nilai asli</b> (pengerjaan pertama) setiap latihan dan try out/tes, urut dari awal ke akhir. <small>→</small> = rata-rata setelah belajar/mengulang. <b>Ketuk baris materi</b> untuk melihat angka setiap siswa.</p>' +
         '<div class="hm-wadah"><table class="rk-angka" id="rk-angka"><thead><tr><th>Materi</th>' + ak.kol.map(k => '<th title="' + esc(k.judul) + '">' + esc(k.atas) + '<br>' + esc(k.bawah) + '</th>').join('') + '<th>Gabungan</th><th>Di bawah ' + a + '</th></tr></thead><tbody>' +
         ak.baris.map(r => '<tr class="rk-a-baris" data-no="' + r.no + '" tabindex="0"><td class="rk-materi"><span class="rk-panah">▸</span> ' + r.no + '. ' + esc(r.judul) + '</td>' +
           ak.kol.map(k => !r.sel[k.id] ? '<td class="hm-0">–</td>' : '<td class="' + kelasWarna(r.sel[k.id].n) + '" title="' + r.sel[k.id].j + ' siswa">' + bulat(r.sel[k.id].n) + (r.sel[k.id].sb > r.sel[k.id].n + 0.5 ? '<small class="rk-sb">→' + bulat(r.sel[k.id].sb) + '</small>' : '') + '</td>').join('') +
@@ -313,7 +313,7 @@ const RK = (() => {
       const ak = angkaKelas(MAPEL), kepalaK = ak.kol.map(k => '<th>' + esc(k.atas) + '<br>' + esc(k.bawah) + '</th>').join('');
       const warnaC = n => n >= a ? '#dcfce7' : n >= bawahTKA() ? '#fef3c7' : '#fee2e2';
       const td = r => !r ? '<td style="text-align:center;color:#94a3b8">–</td>' : '<td style="text-align:center;background:' + warnaC(r.n) + '">' + bulat(r.n) + '</td>';
-      isi = '<p style="font-size:12.5px;color:#475569">Rata-rata kelas nilai asli setiap latihan dan simulasi/tes, urut dari awal ke akhir.</p><table><tr><th>Materi</th>' + kepalaK + '<th>Gabungan</th><th>Di bawah ' + a + '</th></tr>' +
+      isi = '<p style="font-size:12.5px;color:#475569">Rata-rata kelas nilai asli setiap latihan dan try out/tes, urut dari awal ke akhir.</p><table><tr><th>Materi</th>' + kepalaK + '<th>Gabungan</th><th>Di bawah ' + a + '</th></tr>' +
         ak.baris.map(r => '<tr><td>' + r.no + '. ' + esc(r.judul) + '</td>' + ak.kol.map(k => td(r.sel[k.id])).join('') + td({ n: r.gab }) + '<td>' + r.bawah + ' dari ' + r.dinilai + '</td></tr>').join('') + '</table>' +
         '<h2>Angka setiap siswa</h2>' + ak.siswa.map(s => { const o = ak.per.get(s), no = Object.keys(o).map(Number).sort((x, y) => x - y); return no.length ? '<section><h3>' + esc(s) + '</h3><table><tr><th>Materi</th>' + kepalaK + '<th>Gabungan</th></tr>' +
           no.map(n => '<tr><td>' + n + '. ' + esc(I().judulInd(MAPEL, n)) + '</td>' + ak.kol.map(k => td(o[n][k.id])).join('') + td(ak.gab.get(s)[n]) + '</tr>').join('') + '</table></section>' : ''; }).join('');
@@ -421,7 +421,7 @@ const RK = (() => {
     return '<div class="kop"><div><small>KELAS INTENSIF TKA · LAPORAN UNTUK ORANG TUA</small><h1>Laporan Belajar Ananda</h1>Perkembangan latihan persiapan TKA (Matematika dan Bahasa Indonesia)</div><div style="text-align:right">' + new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }) + '</div></div>' +
       '<table class="id"><tr><td>Nama</td><td>' + esc(r.nama) + '</td><td>Kelas</td><td>' + esc(KELAS.kelas) + '</td></tr><tr><td>Sekolah</td><td>' + esc(KELAS.sekolah) + '</td><td>Guru</td><td>' + esc(KELAS.guru) + '</td></tr></table>' +
       (!r.dinilai ? '<h2>Belum ada hasil latihan</h2><p>Ananda belum mengerjakan latihan. Mohon ajak ananda membuka <b>Peta Belajar</b> dan mulai dari latihan yang paling atas.</p>' :
-        '<h2>📊 Nilai per materi</h2><p style="margin:0 0 4px;font-size:12.5px;color:#475569">Nilai pengerjaan pertama setiap latihan dan simulasi/tes, urut dari awal ke akhir (→ = setelah belajar). Hijau = sudah mencapai ' + a + '.</p>' +
+        '<h2>📊 Nilai per materi</h2><p style="margin:0 0 4px;font-size:12.5px;color:#475569">Nilai pengerjaan pertama setiap latihan dan try out/tes, urut dari awal ke akhir (→ = setelah belajar). Hijau = sudah mencapai ' + a + '.</p>' +
           Object.keys(JALUR_TKA.mapel).map(m => { const t = tabelAnak(m, r.nama); return t ? '<h3>' + esc(mapelNama(m)) + '</h3>' + t.replace(/ class="(hm-[bck0])"/g, (x, c) => ' style="text-align:center;background:' + ({ 'hm-b': '#dcfce7', 'hm-c': '#fef3c7', 'hm-k': '#fee2e2', 'hm-0': '#f8fafc' })[c] + '"') : ''; }).join('') +
         '<h2>🌟 Yang sudah dikuasai ananda</h2>' + (r.kuasai.length ? '<p style="margin:0 0 4px">Ananda sudah menguasai <b>' + r.kuasai.length + ' dari ' + r.dinilai + ' materi</b> yang sudah dilatih:</p>' + perMapel(r.kuasai) : '<p>Ananda sedang berproses. Setiap latihan yang dikerjakan dengan sungguh-sungguh membawa ananda makin dekat ke tujuan.</p>') +
         (r.kemajuan ? '<h2>📈 Kemajuan ananda</h2><p style="margin:0">Rata-rata nilai 3 latihan pertama <b>' + bulat(r.kemajuan.awal) + '</b> → 3 latihan terakhir <b>' + bulat(r.kemajuan.kini) + '</b>' +

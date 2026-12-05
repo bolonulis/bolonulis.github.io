@@ -245,6 +245,9 @@ table.hm{border-collapse:separate;border-spacing:0;font-size:13px;width:auto;min
 b.naik{color:#1d7a5c}b.turun{color:#c0392b}
 dialog.dlg-jg{border:0;border-radius:18px;padding:20px;max-width:min(460px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.3)}
 dialog.dlg-jg::backdrop{background:rgba(30,30,60,.45)}
+.isi-premium{background:#fff7dc;border:1px solid #f3d27a;border-radius:12px;padding:10px 12px;margin:8px 0 10px;font-size:14px;line-height:1.55}
+#dlg-bayar img{display:block;width:100%;max-width:280px;margin:8px auto;border-radius:12px;border:1px solid #e5e7eb}
+#dlg-bayar ol{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.55}
 .sn-premium{background:#faf7ff;border:1px solid #e3def5;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}.sn-premium p{margin:6px 0}.sn-premium ol,.sn-premium ul{margin:4px 0;padding-left:20px}
 .kunci-pratinjau{background:linear-gradient(135deg,#fffbea,#fff);border:2px dashed #ffd21f;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px}.kunci-pratinjau p{margin:4px 0 8px}
 .ingat-angka em{font-style:normal;white-space:nowrap;font-weight:800;margin-left:4px}.sn-naik{color:#15803d}.sn-turun{color:#b45309}
@@ -320,6 +323,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       </div>
       <div class="pr">
         <h3>⭐ Kelas Premium</h3><div class="hrg">Rp50.000 <small>/ kelas / tahun ajaran</small></div>
+        <div class="isi-premium">📦 <b>±1.800 soal</b>: 60 indikator × latihan V1–V4, ditambah 10 paket isi 30 soal.<br>📋 Ujian serentak, analisis, rekap kelas, rapor orang tua, dan laporan kepala sekolah.</div>
         <ul>
           <li>Semua fitur Kelas Gratis</li>
           <li><b>🚀 V4 Prediksi Lanjutan</b>: 10 soal per indikator untuk siswa yang ingin juara</li>
@@ -333,7 +337,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
           <li><b>Impor hasil TKA sekolah</b> dari web TKA: bandingkan pola sekolah tahun lalu dengan nasional dan latihan tahun ini, lalu dapatkan saran indikator yang perlu dirilis lebih dulu</li>
         </ul>
         <p class="catatan" style="margin:10px 0 0">🎁 <b>Coba gratis 14 hari</b>, cukup satu klik dari dasbor kelas. Fitur yang segera hadir otomatis masuk Kelas Premium.</p>
-        <p class="catatan" style="margin:6px 0 0">📋 <b>Ketentuan:</b> berlaku untuk 1 kelas sampai 31 Juli akhir tahun ajaran; coba gratis hanya sekali per kelas dan berhenti sendiri setelah 14 hari; pembayaran lewat WhatsApp Admin, lalu Admin mengaktifkan kelas Anda.</p>
+        <p class="catatan" style="margin:6px 0 0">📋 <b>Ketentuan:</b> berlaku untuk 1 kelas sampai 31 Juli akhir tahun ajaran; coba gratis hanya sekali per kelas dan berhenti sendiri setelah 14 hari; pembayaran lewat <b>QRIS</b>, lalu bukti bayar dikirim ke WhatsApp Admin; Admin mengaktifkan kelas Anda.</p>
         <p class="catatan" style="margin:6px 0 0">🔑 <b>Sudah punya kode akses Pembahasan (Rp50.000)?</b> Kode itu sekaligus mengaktifkan Kelas Premium untuk 1 kelas. Masukkan di dasbor kelas, tanpa biaya tambahan.</p>
       </div>
     </div>
@@ -517,7 +521,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li>Siswa hanya melihat nilai. <b>Kunci dan pembahasan hanya untuk guru</b>, agar siswa belajar memahami, bukan menghafal jawaban.</li>
       <li><b>Sudah membeli kode akses Pembahasan?</b> Masukkan kode itu di kartu Kelas Premium pada dasbor. Kelas Anda langsung Premium sampai 31 Juli akhir tahun ajaran (1 kode untuk 1 kelas).</li>
       <li>Di dasbor muncul kolom <b>Kunci</b> dan tombol <b>📖 Kunci &amp; pembahasan</b> untuk dicetak.</li>
-      <li>Untuk berlangganan (Rp50.000 per kelas per tahun ajaran), ketuk <b>⭐ Aktifkan Premium</b>. Admin mengaktifkan kelas Anda setelah dukungan diterima. Premium berlaku sampai 31 Juli akhir tahun ajaran.</li>
+      <li>Untuk berlangganan (Rp50.000 per kelas per tahun ajaran), ketuk <b>⭐ Aktifkan Premium</b>, pindai <b>QRIS</b> dan bayar Rp50.000, lalu ketuk <b>💬 Kirim bukti ke Admin</b> dan lampirkan tangkapan layar bukti bayar. Admin mengaktifkan kelas Anda setelah pembayaran diterima. Premium berlaku sampai 31 Juli akhir tahun ajaran.</li>
     </ul>
     <h3>F. Ujian serentak (Kelas Premium)</h3>
     <ul>
@@ -553,14 +557,14 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Lupa PIN?</b> Bila dasbor masih terbuka di HP lama, ketuk <b>🔑 Lihat &amp; simpan PIN</b>. Bila tidak, ketuk <b>📲 Lupa PIN? Hubungi Admin</b> di halaman masuk, lengkapi nama dan sekolah, lalu kirim.</li>
       <li><b>Ada siswa baru atau nama salah ketik?</b> Buka dasbor, lalu ketuk <b>✏️ Ubah daftar</b>.</li>
       <li><b>Siswa tidak sengaja keluar saat mengerjakan V2?</b> Minta siswa membuka lagi latihan itu dari HP yang sama sebelum waktunya habis. Bila waktunya sudah habis, ketuk kotaknya di tab Analisis lalu <b>🔁 Izinkan ulang</b>.</li>
-      <li><b>Mengapa soal lama tidak masuk dasbor lagi?</b> Soal di halaman umum Simulasi TKA boleh dikerjakan siapa saja dan berkali-kali, sehingga tidak menggambarkan pemahaman siswa. Di kelas, gunakan latihan dari Peta Belajar.</li>
+      <li><b>Mengapa soal lama tidak masuk dasbor lagi?</b> Soal di halaman umum Try Out TKA boleh dikerjakan siapa saja dan berkali-kali, sehingga tidak menggambarkan pemahaman siswa. Di kelas, gunakan latihan dari Peta Belajar.</li>
       <li><b>Berbayar?</b> Kelas Gratis tetap gratis selamanya: semua latihan V1–V3, analisis, tes akhir Paket 1–2, dan cetak lembar soal. Kelas Premium menambah V4, ujian serentak dengan Paket 3, kunci &amp; pembahasan setiap soal untuk guru (termasuk cetak kunci), peta kemampuan, rapor orang tua, dan laporan kepala sekolah.</li>
     </ul>
   </details>
 </div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=19"></script>
+<script src="tka.js?v=20"></script>
 <script src="bank/daftar.js?v=6"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=4"></script>
@@ -568,11 +572,11 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="impor-tka.js?v=1"></script>
 <script src="bank/pembaruan.js?v=4"></script>
 <script src="bank/jebakan.js?v=1"></script>
-<script src="word-soal.js?v=2"></script>
+<script src="word-soal.js?v=3"></script>
 <script src="bank/materi.js?v=1"></script>
 <script src="lipat.js?v=1"></script>
-<script src="jalur-guru.js?v=21"></script>
-<script src="rekap.js?v=3"></script>
+<script src="jalur-guru.js?v=22"></script>
+<script src="rekap.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = TKA.esc, angka = TKA.angka;
@@ -617,7 +621,7 @@ $('f-buat').onsubmit = async e => {
 };
 
 function waSimpanAkses(k) {
-  return 'https://wa.me/?text=' + encodeURIComponent('Catatan Dasbor Guru Simulasi TKA\n' + k.kelas + ' · ' + k.sekolah + '\nKode kelas: ' + k.kode + '\nPIN guru: ' + k.pin + '\nDasbor: ' + new URL('guru.html', location.href).href + '\nTautan siswa: ' + tautanKelas(k));
+  return 'https://wa.me/?text=' + encodeURIComponent('Catatan Dasbor Guru Kelas Intensif TKA\n' + k.kelas + ' · ' + k.sekolah + '\nKode kelas: ' + k.kode + '\nPIN guru: ' + k.pin + '\nDasbor: ' + new URL('guru.html', location.href).href + '\nTautan siswa: ' + tautanKelas(k));
 }
 $('m-lupa').onclick = () => {
   const kode = $('f-masuk').elements.kode.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -662,16 +666,15 @@ function premiumAktif() { return !!(DATA && DATA.premium && DATA.premium.aktif);
 function gambarPremium() {
   const p = (DATA && DATA.premium) || { aktif: false, cobaDipakai: false, hariCoba: 14 };
   const el = $('k-premium'), k = KELAS;
-  const waAdmin = 'https://wa.me/6281196939694?text=' + encodeURIComponent('Halo Admin, saya ingin mengaktifkan *Kelas Premium* Kelas Intensif TKA (Rp50.000 per tahun ajaran).\n\nKode kelas: ' + k.kode + '\nKelas: ' + k.kelas + '\nSekolah: ' + k.sekolah + '\nGuru: ' + k.guru + '\n\nMohon info cara pembayarannya. Terima kasih.');
   const waSekolah = 'https://wa.me/6281196939694?text=' + encodeURIComponent('Halo Admin, kami ingin mengaktifkan *Kelas Premium* Kelas Intensif TKA untuk beberapa kelas sekaligus.\n\nSekolah: ' + k.sekolah + '\nKode kelas: ' + k.kode + ' (dan kelas lain menyusul)\n\nMohon info caranya. Terima kasih.');
   const sisa = p.aktif ? Math.max(1, Math.ceil((p.sampai - Date.now()) / 864e5)) : 0;
   el.classList.toggle('aktif', p.aktif);
   el.innerHTML = p.aktif
     ? '<div><h2>⭐ Kelas Premium aktif' + (p.masaCoba ? ' (coba gratis)' : '') + '</h2><p>Berlaku sampai <b>' + tglID(p.sampai) + '</b>' + (sisa <= 31 ? ' (sisa ' + sisa + ' hari)' : '') + '. Kunci &amp; pembahasan setiap soal tersedia di dasbor Anda.</p></div>' +
-      (p.masaCoba ? '<a class="btn emas" target="_blank" rel="noopener" href="' + waAdmin + '">⭐ Lanjutkan Premium: Rp50.000/tahun ajaran</a>' : sisa <= 31 ? '<a class="btn emas" target="_blank" rel="noopener" href="' + waAdmin + '">⭐ Perpanjang Premium</a>' : '')
-    : '<div><h2>Kelas Gratis</h2><p>Buka <b>kunci &amp; pembahasan setiap soal</b> di dasbor Anda dengan <b>Kelas Premium</b> (Rp50.000 per tahun ajaran).</p></div>' +
+      (p.masaCoba ? '<button class="btn emas" type="button" data-bayar>⭐ Lanjutkan Premium: Rp50.000/tahun ajaran</button>' : sisa <= 31 ? '<button class="btn emas" type="button" data-bayar>⭐ Perpanjang Premium</button>' : '')
+    : '<div><h2>Kelas Gratis</h2><p>Buka <b>kunci &amp; pembahasan setiap soal</b> di dasbor Anda dengan <b>Kelas Premium</b> (Rp50.000 per kelas per tahun ajaran): <b>±1.800 soal</b> (60 indikator × latihan V1–V4, ditambah 10 paket isi 30 soal), ujian serentak, analisis, rekap kelas, rapor orang tua, dan laporan kepala sekolah.</p></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (p.cobaDipakai ? '' : '<button class="btn hijau" id="p-coba" type="button">🎁 Coba Premium gratis ' + (p.hariCoba || 14) + ' hari</button>') +
-      '<a class="btn emas" target="_blank" rel="noopener" href="' + waAdmin + '">⭐ Aktifkan Premium</a></div>' + (p.cobaDipakai ? '<p style="flex-basis:100%;font-size:12.5px">Masa coba gratis kelas ini sudah selesai.</p>' : '');
+      '<button class="btn emas" type="button" data-bayar>⭐ Aktifkan Premium</button></div>' + (p.cobaDipakai ? '<p style="flex-basis:100%;font-size:12.5px">Masa coba gratis kelas ini sudah selesai.</p>' : '');
   el.innerHTML += '<p style="flex-basis:100%;font-size:13.5px;margin:0">📘 ' + (p.aktif ? '<b>Baru memakai Premium?</b> ' : '') +
     '<a href="pdf/Panduan-Kelas-Premium-TKA.pdf?v=1" target="_blank" rel="noopener" download="Panduan-Kelas-Premium-TKA.pdf"><b>Unduh panduan Premium (PDF)</b></a>: mulai dari mana, strategi 8 minggu menuju TKA, dan cara memakai setiap fitur.</p>';
   if (!p.aktif || p.masaCoba) el.innerHTML += '<p style="flex-basis:100%;font-size:13px;margin:0">🏫 Kepala sekolah dapat mengaktifkan <b>beberapa kelas sekaligus</b> dengan harga yang sama, Rp50.000 per kelas per tahun ajaran. <a target="_blank" rel="noopener" href="' + waSekolah + '">Tanya Admin lewat WA</a></p>';
@@ -692,6 +695,28 @@ function gambarPremium() {
   };
   const b = $('p-coba');
   if (b) b.onclick = () => cobaPremiumKelas(b);
+  el.querySelectorAll('[data-bayar]').forEach(x => x.onclick = bayarPremium);
+}
+/** Bayar Kelas Premium: pindai QRIS dulu, lalu kirim bukti bayar ke WA Admin dengan format lengkap. */
+function bayarPremium() {
+  const k = KELAS || {};
+  const pesan = 'Halo Admin, saya sudah membayar *Kelas Premium Kelas Intensif TKA* sebesar *Rp50.000* (1 kelas, 1 tahun ajaran) lewat QRIS.\n\n' +
+    'Nama guru: ' + (k.guru || '') + '\nKelas: ' + (k.kelas || '') + '\nSekolah: ' + (k.sekolah || '') + '\nKode kelas: ' + (k.kode || '') +
+    '\n\nBukti bayar saya lampirkan setelah pesan ini. Terima kasih.';
+  let d = $('dlg-bayar');
+  if (!d) { d = document.createElement('dialog'); d.id = 'dlg-bayar'; d.className = 'dlg-jg'; document.body.appendChild(d); }
+  d.innerHTML = '<h3 style="margin:0 0 4px">⭐ Aktifkan Kelas Premium</h3>' +
+    '<p style="margin:0;font-size:14px">Harga: <b>Rp50.000</b> untuk kelas <b>' + esc(k.kelas || '') + '</b>, berlaku sampai 31 Juli akhir tahun ajaran.</p>' +
+    '<ol><li>Pindai QRIS di bawah dengan aplikasi bank atau dompet digital, lalu bayar <b>Rp50.000</b>.</li>' +
+    '<li>Simpan tangkapan layar <b>bukti bayar</b>.</li>' +
+    '<li>Ketuk <b>💬 Kirim bukti ke Admin</b>. Pesannya sudah berisi nama, kelas, sekolah, dan kode kelas Anda; lampirkan tangkapan layar bukti bayar.</li>' +
+    '<li>Admin mengaktifkan kelas Anda. Muat ulang dasbor setelah ada balasan.</li></ol>' +
+    '<img src="../dukung/qris-bolonulis.jpg" alt="QRIS Bolo Nulis Digital">' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">' +
+    '<a class="btn ghost kecil" href="../dukung/qris-bolonulis.jpg" download="QRIS-Bolo-Nulis.jpg">⬇️ Simpan gambar QRIS</a>' +
+    '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/6281196939694?text=' + encodeURIComponent(pesan) + '">💬 Kirim bukti ke Admin</a>' +
+    '<button class="btn ghost kecil" type="button" onclick="this.closest(\'dialog\').close()">Tutup</button></div>';
+  d.showModal();
 }
 /** Coba gratis Kelas Premium (sekali per kelas). Dipakai kartu Premium, Laporan Senin, dan tawaran di Analisis. */
 async function cobaPremiumKelas(b) {

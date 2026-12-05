@@ -808,7 +808,7 @@ const JG = (() => {
         let rinci = null;
         if (kunci) { rinci = await ambilPembahasan(id); if (!rinci) throw new Error('Kunci & pembahasan ' + judulCetak(id) + ' tersedia untuk Kelas Premium.'); }
         const it = J.info(id);
-        daftar.push({ bank: b, rinci, judul: it ? judulCetak(id) : 'Simulasi TKA ' + b.jenjang + ' ' + b.mapel + ' · ' + b.paket,
+        daftar.push({ bank: b, rinci, judul: it ? judulCetak(id) : 'Try Out TKA ' + b.jenjang + ' ' + b.mapel + ' · ' + b.paket,
           ket: KELAS.kelas + ' · ' + KELAS.sekolah + ' · Guru: ' + KELAS.guru,
           opsi: { kop: 'KELAS INTENSIF TKA · ' + KELAS.kelas.toUpperCase() + ' · ' + KELAS.sekolah.toUpperCase(), petunjuk: it && it.versi === 1 } });
       }
@@ -849,7 +849,7 @@ const JG = (() => {
       '<h3 style="margin:18px 0 6px">🏁 Paket soal 30 butir</h3><div class="rl-paket">' +
       JALUR_TKA.paket.filter(p => p.ada).map(p => '<div><b>' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Edisi kelas (soal hanya di Kelas Intensif) · 30 soal · 75 menit</small>' + tombol([p.id], false, '📄 Soal + lembar jawaban') + tombol([p.id], true, '🔑 Kunci') + '</div>').join('') +
       (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => '<div><b>⭐ ' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Eksklusif ujian serentak · Kelas Premium</small>' + (premium ? tombol([p.id], false, '📄 Soal + lembar jawaban') + tombol([p.id], true, '🔑 Kunci') : '<span class="rl-segera">⭐ Kelas Premium</span>') + '</div>').join('') +
-      PAKET_TKA.map(p => '<div><b>' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Paket umum (juga terbuka di halaman Simulasi TKA)</small><a class="btn-mini" href="pdf/' + p.id + '.pdf?v=3" target="_blank" rel="noopener">📄 Unduh PDF</a></div>').join('') + '</div>' +
+      PAKET_TKA.map(p => '<div><b>' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Paket umum (juga terbuka di halaman Try Out TKA)</small><a class="btn-mini" href="pdf/' + p.id + '.pdf?v=3" target="_blank" rel="noopener">📄 Unduh PDF</a></div>').join('') + '</div>' +
       (premium ? '<p class="catatan" style="margin:10px 0 0">⭐ Kelas Premium aktif: semua kunci &amp; pembahasan dapat dicetak.</p>' : '<div class="ajak-premium"><b>🔒 Kunci &amp; pembahasan khusus Kelas Premium.</b> Lembar soal tetap gratis. Ingin mencetak kunci untuk membahas soal di kelas? <button type="button" class="btn emas kecil" id="ct-premium">🎁 Coba gratis 14 hari / ⭐ Aktifkan Premium</button></div>');
     el.querySelector('.tab-mini').onclick = e => { const b = e.target.closest('button'); if (!b) return; MCETAK = b.dataset.m; gambarCetak(); };
     el.querySelectorAll('[data-cetak]').forEach(b => b.onclick = () => cetak(b.dataset.cetak.split(','), !!b.dataset.kunci));
