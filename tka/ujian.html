@@ -398,7 +398,7 @@ body.jalur .navbawah{background:#fbfaff}
       <li>Kunci jawaban setiap soal dan jawabanmu yang benar/salah</li>
       <li>Cara mengerjakan (pembahasan) langkah demi langkah</li>
       <li>Analisis capaian per elemen dan subelemen, seperti laporan hasil TKA</li>
-      <li>Pembahasan dapat <b>diunduh</b> (PDF/HTML) <b>tanpa batas, berulang kali</b>, untuk semua paket</li>
+      <li>Pembahasan dapat <b>diunduh</b> (Word/PDF/HTML) <b>tanpa batas, berulang kali</b>, untuk semua paket</li>
     </ul>
     <div class="harga"><b>Rp50.000</b><span>dukungan sekali untuk akses tanpa batas</span></div>
     <div class="aksi"><a class="btn wa" id="h-wa" href="#" target="_blank" rel="noopener">💬 Minta kode lewat WhatsApp</a></div>
@@ -415,8 +415,17 @@ body.jalur .navbawah{background:#fbfaff}
     <div class="kartu">
       <h2>📊 Analisis per elemen</h2>
       <div style="overflow-x:auto" id="h-analisis"></div>
-      <div class="aksi" id="h-aksi-unduh" style="margin-top:16px">
-        <button class="btn hijau" type="button" id="h-unduh">⬇️ Unduh pembahasan (HTML)</button>
+      <div id="h-pilih-unduh" style="margin-top:16px;font-size:14px;line-height:1.5;background:#f0f7ff;border:1px solid #cfe0f5;border-radius:12px;padding:10px 14px">
+        <b>Cukup pilih satu sesuai keperluan:</b>
+        <ul style="margin:4px 0 0;padding-left:20px">
+          <li><b>📝 Word</b> (⭐ disarankan): paling cocok di HP. Gambar pasti tampil dan bisa dibuka di WPS, Word, atau Google Docs.</li>
+          <li><b>⬇️ HTML</b>: dibuka di Chrome, tetap bisa dibaca tanpa internet.</li>
+          <li><b>🖨️ Cetak / simpan PDF</b>: bila ingin dicetak di kertas.</li>
+        </ul>
+      </div>
+      <div class="aksi" id="h-aksi-unduh" style="margin-top:10px">
+        <button class="btn hijau" type="button" id="h-word">📝 Unduh pembahasan (Word)</button>
+        <button class="btn" type="button" id="h-unduh">⬇️ Unduh pembahasan (HTML)</button>
         <button class="btn" type="button" id="h-cetak">🖨️ Cetak / simpan PDF</button>
       </div>
       <p class="catatan" id="h-akses-nama"></p>
@@ -431,6 +440,7 @@ body.jalur .navbawah{background:#fbfaff}
 
 <script src="konfigurasi.js?v=4"></script>
 <script src="tka.js?v=19"></script>
+<script src="word-soal.js?v=2"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=4"></script>
 <script>
@@ -970,7 +980,7 @@ function isiHasil(r, res) {
   $('h-kunci').hidden = !ada || premium || lewatKelas;
   $('h-kelas-info').hidden = !ada || premium || !lewatKelas;
   $('h-premium').hidden = !premium;
-  $('h-aksi-unduh').hidden = false; document.body.classList.remove('tanpa-cetak');
+  $('h-aksi-unduh').hidden = false; $('h-pilih-unduh').hidden = false; document.body.classList.remove('tanpa-cetak');
   if (ada && !premium) siapkanKunci(r, res);
   if (premium) isiPremium(r, res);
 }
@@ -1037,7 +1047,7 @@ function isiHasilJalur(r, res) {
     isiPremium(r, { rinci: r.rinci });
     $('h-analisis').hidden = true; $('h-analisis').previousElementSibling.hidden = true;
     // Kelas Intensif: pembahasan hanya dibaca di layar (tanpa unduh/cetak), agar soal dan kunci tidak beredar
-    $('h-aksi-unduh').hidden = true; document.body.classList.add('tanpa-cetak');
+    $('h-aksi-unduh').hidden = true; $('h-pilih-unduh').hidden = true; document.body.classList.add('tanpa-cetak');
     $('h-akses-nama').textContent = 'Pembahasan bisa kamu baca lagi kapan saja dari Peta Belajar di HP ini.';
   }
 }
@@ -1101,6 +1111,19 @@ $('h-unduh').onclick = async () => {
   a.download = namaBerkas() + '.html';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+/* Word: satu kali tekan langsung jadi berkas .docx, semua gambar soal tertanam (terbuka baik di HP: Word, WPS, Google Docs). */
+$('h-word').onclick = async () => {
+  if (document.body.classList.contains('tanpa-cetak') || !hasilKini || !hasilKini.rinci) return;
+  const tb = $('h-word'), teks = tb.textContent; tb.disabled = true; tb.textContent = '⏳ Menyiapkan Word…';
+  try {
+    const ps = riwayatKini.peserta || {};
+    const blob = await WordSoal.buat([{ bank: B, rinci: hasilKini.rinci, judul: 'Pembahasan Simulasi TKA ' + B.jenjang + ' ' + B.mapel + ' ' + B.paket,
+      ket: [ps.nama, ps.sekolah, ps.kelas].filter(Boolean).join(' · ') + ' · ' + new Date(riwayatKini.waktu).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' }),
+      opsi: { kop: 'SIMULASI TKA · BOLONULIS.GITHUB.IO/TKA', siswa: { jawaban: riwayatKini.jawaban || {}, nilai: hasilKini.nilai, terjawab: hasilKini.terjawab, jumlah: hasilKini.jumlah } } }]);
+    WordSoal.simpan(blob, namaBerkas());
+  } catch (e) { alert('Berkas Word belum berhasil dibuat. Periksa koneksi internet, lalu coba lagi.'); }
+  finally { tb.disabled = false; tb.textContent = teks; }
 };
 $('h-cetak').onclick = () => {
   if (document.body.classList.contains('tanpa-cetak')) return;
