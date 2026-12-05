@@ -784,7 +784,8 @@ function gambarUnduh() {
   ${lipat(`<b>Pengantar dan gambaran kondisi</b>${S.narasiAI ? ' <span class="draf-ai">draf AI, tinjau</span>' : ''}`, `
     <textarea id="narasi" style="min-height:160px">${esc(S.narasi || narasiTemplat())}</textarea>
     <p><button type="button" class="btn ghost kecil" id="narasi-ai">✨ Susun ulang dengan AI</button> <button type="button" class="btn ghost kecil" id="narasi-templat">Kembalikan ke kalimat bawaan</button></p>`, terbuka[1] ?? false)}
-  <div class="catat">Format dokumen: kertas A4, margin 2 cm di semua sisi, huruf Arial 11, spasi 1,5, huruf hitam; tabel bergaris tipis dengan kepala tabel abu-abu muda.</div>
+  <div class="catat">Format dokumen: kertas A4, margin 2 cm di semua sisi, huruf Arial 11, spasi 1,5, huruf hitam; tabel bergaris tipis dengan kepala tabel abu-abu muda. Dokumen memuat sampul, kata pengantar, daftar isi, uraian setiap bagian, dan lampiran.</div>
+  <p class="kecil">Daftar isi: saat dibuka di Microsoft Word, bila muncul pertanyaan untuk memperbarui isian (<i>update fields</i>), pilih <b>Ya</b> agar nomor halaman terisi. Bila tidak muncul, klik kanan daftar isi lalu pilih <i>Update Field</i>.</p>
   <div class="salah" id="unduh-blok" ${blok ? '' : 'hidden'}>Dokumen belum bisa diunduh: lengkapi butir bertanda ✗ di atas.</div>
   <div class="unduh-tombol"><button type="button" class="btn besar" id="unduh-word" ${blok ? 'disabled' : ''}>⬇️ Unduh draf RKT (Word .docx)</button>
      <button type="button" class="btn besar sage" id="unduh-excel" ${blok ? 'disabled' : ''}>⬇️ Unduh Lembar RKJP dan ARKAS (Excel)</button></div>
@@ -847,8 +848,17 @@ function alatWord(D) {
   const LEBAR = 9638; // 21 cm - 2 x 2 cm, dalam twip
   const tanpaGaris = { top: TANPA, bottom: TANPA, left: TANPA, right: TANPA, insideHorizontal: TANPA, insideVertical: TANPA };
   const run = (t, o = {}) => new D.TextRun({ text: String(t ?? ''), font: F, size: o.size || 22, bold: !!o.bold, italics: !!o.italics, underline: o.underline ? {} : undefined, color: HITAM });
-  const par = (t, o = {}) => new D.Paragraph({ alignment: o.align || (String(t ?? '').includes('\n') ? D.AlignmentType.LEFT : D.AlignmentType.JUSTIFIED), spacing: { line: o.line || 360, lineRule: D.LineRuleType.AUTO, after: o.after ?? 0, before: o.before ?? 0 }, indent: o.indent, keepNext: o.keepNext, pageBreakBefore: o.halamanBaru,
-    children: Array.isArray(t) ? t : String(t ?? '').split('\n').flatMap((s, i) => (i ? [new D.TextRun({ break: 1 }), run(s, o)] : [run(s, o)])) });
+  const par = (t, o = {}) => { const kids = Array.isArray(t) ? t : String(t ?? '').split('\n').flatMap((s, i) => (i ? [new D.TextRun({ break: 1 }), run(s, o)] : [run(s, o)]));
+    return new D.Paragraph({ alignment: o.align || (String(t ?? '').includes('\n') ? D.AlignmentType.LEFT : D.AlignmentType.JUSTIFIED), spacing: { line: o.line || 360, lineRule: D.LineRuleType.AUTO, after: o.after ?? 0, before: o.before ?? 0 }, indent: o.indent, keepNext: o.keepNext, pageBreakBefore: o.halamanBaru,
+      children: o.tanda ? [new D.Bookmark({ id: o.tanda, children: kids })] : kids }); };
+  /* Daftar isi: judul yang dicatat diberi penanda; nomor halaman diisi lewat kolom PAGEREF (Word memperbaruinya saat dibuka). */
+  const catatanIsi = [];
+  const tandai = (t, lv, o) => { const id = 'isi' + (catatanIsi.length + 1); catatanIsi.push({ t: String(t).replace(/\n/g, ' '), id, lv }); return Object.assign({}, o, { tanda: id }); };
+  const babIsi = (t, o = {}) => par(t, tandai(t, 1, Object.assign({ bold: true, align: D.AlignmentType.CENTER, halamanBaru: true, after: 160, size: 24 }, o)));
+  const subIsi = (t, o = {}) => par(t, tandai(t, 2, Object.assign({ bold: true, before: 120, after: 40, align: D.AlignmentType.LEFT, keepNext: true }, o)));
+  const judulIsi = (t, o = {}) => par(t, tandai(t, 1, Object.assign({ bold: true, before: 240, after: 60, align: D.AlignmentType.LEFT, keepNext: true }, o)));
+  const daftarIsi = () => catatanIsi.map((e) => new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: LEBAR, leader: 'dot' }], indent: e.lv === 2 ? { left: 440 } : undefined, spacing: { line: 300, lineRule: D.LineRuleType.AUTO, before: e.lv === 1 ? 80 : 0 },
+    children: [run(e.t + '\t', { bold: e.lv === 1 }), new D.PageReference(e.id)] }));
   const tengah = (t, o = {}) => par(t, Object.assign({ align: D.AlignmentType.CENTER }, o));
   const judul = (t) => par(t, { bold: true, before: 240, after: 60, align: D.AlignmentType.LEFT, keepNext: true });
   const sub = (t) => par(t, { bold: true, before: 120, after: 40, align: D.AlignmentType.LEFT, keepNext: true });
@@ -877,12 +887,12 @@ function alatWord(D) {
       ] })] }), ...(S.demo ? [par('CONTOH DENGAN DATA FIKTIF, BUKAN DOKUMEN SEKOLAH MANA PUN', { bold: true, align: D.AlignmentType.CENTER, before: 60, size: 20 })] : []), kosongP()];
   }
   function dokumen(bagian, judulDok) {
-    return new D.Document({ creator: 'RKT Berbasis Data', title: judulDok,
+    return new D.Document({ creator: 'RKT Berbasis Data', title: judulDok, features: catatanIsi.length ? { updateFields: true } : undefined,
       styles: { default: { document: { run: { font: F, size: 22, color: HITAM }, paragraph: { spacing: { line: 360, lineRule: D.LineRuleType.AUTO } } } } },
       sections: bagian.map((children) => ({ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1134, header: 567, footer: 567 } } },
         footers: { default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.RIGHT, children: [run('Halaman ', { size: 18 }), new D.TextRun({ children: [D.PageNumber.CURRENT], font: F, size: 18, color: HITAM })] })] }) }, children })) });
   }
-  return { D, LEBAR, run, par, tengah, judul, sub, sel, tabel, daftarTitik, kosongP, ttd, blokTtd, kop, dokumen };
+  return { D, LEBAR, run, par, tengah, judul, sub, sel, tabel, daftarTitik, kosongP, ttd, blokTtd, kop, dokumen, babIsi, subIsi, judulIsi, daftarIsi };
 }
 /** RKT bagian I.E: keterkaitan dengan RKJM (Permendikdasmen 26/2025 Ps. 5 ayat (4)). */
 function bagianRkjm(W) {
@@ -895,83 +905,212 @@ function bagianRkjm(W) {
   return out;
 }
 async function unduhWord() {
-  const D = await pustakaDocx(), W = alatWord(D), { par, tengah, judul, sub, tabel, kosongP, LEBAR } = W;
+  const D = await pustakaDocx(), W = alatWord(D), { par, tengah, tabel, kosongP, LEBAR } = W;
   const I = S.identitas, d = S.data, ks = terpilihAcc(), c = cekRambu(), P = S.profil, Id = S.identifikasi;
+  const sekolah = I.sekolah || 'sekolah', ta = I.ta || '…';
   const butir = (L) => L.map((x, i) => par(`${i + 1}. ${x}`, { indent: { left: 360, hanging: 360 } }));
+  const p = (t, o = {}) => par(t, Object.assign({ after: 80 }, o));
   const std = (kode) => M.PENDEK[M.snp(kode)] || '–';
+  const f1 = (n) => fmt(n, 1);
+  const judul = (t) => W.judulIsi(t, { halamanBaru: true });
+  let hrfN = 0; const hrf = () => 'ABCDEFGHIJKLMN'[hrfN++];
+  const sub = (t) => W.subIsi(`${hrf()}. ${t}`);
+  const mulai = (t) => { hrfN = 0; return judul(t); };
+  const lebel = (x) => `${x.label ? 'berlabel ' + x.label : 'belum berlabel'}${x.skor !== null ? ' (' + skorTampil(x) + ')' : ''}`;
+  const sebut = (L, n = 5) => L.slice(0, n).map((x) => `${x.kode} ${x.nama} (${x.label || '–'})`).join('; ') + (L.length > n ? `; dan ${L.length - n} indikator lain` : '');
+  const kalimatInd = (x) => { const b = [`${x.kode} ${x.nama} ${lebel(x)}`];
+    if (x.ubah !== null && x.lalu) b.push(`${x.ubah < 0 ? 'turun' : x.ubah > 0 ? 'naik' : 'tetap'}${x.ubah ? ' ' + fmt(Math.abs(x.ubah)) + ' poin' : ''} dibanding tahun lalu (${x.lalu})`);
+    if (x.kab) b.push(`peringkat kabupaten/kota ${NAMA_TINGKAT[x.kab]}`);
+    return b.join('; ') + '.'; };
   const angkaT = (k) => { const R = S.rencana[k.id], t = M.cekTarget(indDari(k.kodeI), R.targetAngka, pesertaAN()); return String(R.targetAngka || '').trim() ? `${R.targetAngka}${t && t.tingkat === 'tinggi' ? ' (di atas saran; lihat alasan)' : ''}` : '–'; };
+  const biayaR = (R) => (R.arkas || []).reduce((s, a) => s + num(a.jumlah) * num(a.harga), 0);
   const ev = Id.evaluasi.filter((v) => String(v.program).trim());
+  const hit = { Kurang: 0, Sedang: 0, Baik: 0 }; d.ind.forEach((x) => { if (x.label) hit[x.label]++; });
+  const pp = perluPerhatian(), turun = palingTurun(), kuat = sudahBaik(), peta = petaSNP();
+  const tanggal = `${I.tempat || '……'}, ${I.tanggal || '……………… 20…'}`;
+
+  /* ---- sampul ---- */
+  const sampul = [
+    ...(S.demo ? [tengah('CONTOH DENGAN DATA FIKTIF, BUKAN DOKUMEN SEKOLAH MANA PUN', { bold: true, size: 20 })] : []),
+    ...Array.from({ length: 6 }, () => kosongP()),
+    tengah('RENCANA KERJA TAHUNAN', { bold: true, size: 36 }), tengah('(RKT)', { bold: true, size: 32 }), tengah('RENCANA KERJA JANGKA PENDEK', { bold: true, size: 24, after: 240 }),
+    tengah('TAHUN AJARAN ' + ta, { bold: true, size: 28 }), ...Array.from({ length: 6 }, () => kosongP()),
+    tengah(sekolah.toUpperCase(), { bold: true, size: 32 }), tengah('NPSN: ' + (I.npsn || '…'), { size: 24 }), tengah(I.alamat || '', { size: 22 }),
+    ...Array.from({ length: 6 }, () => kosongP()),
+    tengah((I.pemerintah || '').toUpperCase(), { bold: true, size: 24 }), tengah('TAHUN ' + (/^(\d{4})/.exec(ta) || ['', '…'])[1], { bold: true, size: 24 }),
+  ];
+
+  /* ---- kop, kata pengantar, daftar isi ---- */
   const isi = [...await W.kop(),
     tengah('RENCANA KERJA TAHUNAN', { bold: true }), tengah('(RENCANA KERJA JANGKA PENDEK)', { bold: true }),
-    tengah('TAHUN AJARAN ' + (I.ta || '…'), { bold: true }), tengah('NPSN: ' + (I.npsn || '…'), { after: 120 }),
-    /* I */
-    judul('I. PENDAHULUAN'), sub('A. Latar belakang'), ...(S.narasi || narasiTemplat()).split(/\n+/).filter((x) => x.trim()).map((x) => par(x, { after: 80 })),
-    sub('B. Dasar'), ...butir([...DASAR, `Rencana Kerja Jangka Menengah (RKJM) sekolah${S.rkjm.keadaan && periodeRkjm() ? ' periode ' + periodeRkjm() : ''}.`, `Rapor Pendidikan tahun ${d.tahun}${d.diperbarui ? ' (' + d.diperbarui + ')' : ''}.`]),
-    sub('C. Tujuan'), par('Rencana kerja ini menetapkan sasaran mutu dan program prioritas satu tahun ajaran, menjadi dasar penyusunan Rencana Kegiatan dan Anggaran Sekolah (RKAS), serta menjadi acuan pemantauan, evaluasi, dan pengendalian oleh tim penjaminan mutu sekolah.', { after: 80 }),
-    sub('D. Kaitan dengan sistem penjaminan mutu internal'),
-    par('Penyusunan RKT ini adalah bagian dari siklus penjaminan mutu internal sekolah (Permendikdasmen 21/2026 Pasal 8) yang dilaksanakan oleh tim penjaminan mutu (Pasal 11). Tahapan siklus dan letaknya dalam dokumen ini:', { after: 60 }),
-    tabel(['Tahap siklus', 'Isi dalam dokumen ini'], [['1. Menetapkan standar', 'Standar Nasional Pendidikan sebagai acuan (bagian I.B)'], ['2. Memetakan mutu', 'Pemetaan mutu per 8 standar dari Rapor Pendidikan dan evaluasi tahun lalu (bagian III)'], ['3. Merencanakan', 'Tantangan, sasaran, langkah pemecahan, program dan anggaran (bagian IV–VIII)'], ['4. Melaksanakan', 'Jadwal dan penanggung jawab tiap rincian kegiatan (bagian VIII)'], ['5. Mengevaluasi', 'Target proses yang dicek setiap bulan (bagian IX)'], ['6. Mengendalikan', 'Tindakan korektif, preventif, atau pemeliharaan (bagian IX)']], [3000, LEBAR - 3000]),
-    ...bagianRkjm(W),
-    /* II */
-    judul('II. ANALISIS LINGKUNGAN OPERASIONAL SEKOLAH'),
-    tabel(['Uraian', 'Keterangan'], [['Status / letak', `${P.status} / ${P.lokasi}`], ['Jumlah murid / rombel', `${P.murid || '…'} murid / ${P.rombel || '…'} rombel`], ['Guru ASN / non-ASN', `${P.guruAsn || 0} / ${P.guruNon || 0} orang`], ['Tenaga kependidikan', `${P.tendik || 0} orang`], ['Murid berkebutuhan khusus', `${P.abk || 0} orang`], ['Alokasi BOS Reguler', P.alokasi ? rp(P.alokasi) : '…'], ...(P.catatan ? [['Karakteristik', P.catatan]] : []), ['Data yang dipakai', ['Rapor Pendidikan ' + d.tahun, ...SUMBER_MANDIRI.filter(([k]) => Id.sumber[k]).map(([, t]) => t)].join('; ')]], [3200, LEBAR - 3200]),
-    /* III */
-    judul('III. ANALISIS PENDIDIKAN SAAT INI'),
-    sub('A. Pemetaan mutu per 8 Standar Nasional Pendidikan'),
-    par('Indikator Rapor Pendidikan dikelompokkan ke standar yang paling dekat; aspek input, proses, dan output mengikuti Kepmendikdasmen 63/2026.', { after: 60 }),
-    tabel(['Standar', 'Aspek', 'Jumlah', 'Kurang', 'Sedang', 'Baik', 'Perlu perhatian'], petaSNP().map((r) => ['Standar ' + r.nama, r.aspek || '–', String(r.n), String(r.kurang.length), String(r.sedang.length), String(r.baik.length), r.n ? sebutKode([...r.kurang, ...r.sedang], 8) || '–' : 'tidak ada indikator Rapor; dievaluasi dengan data sekolah']), [2400, 850, 850, 900, 900, 700, 3038]),
-    sub('B. Indikator yang perlu perhatian'), tabel(['Kode', 'Indikator', 'Standar', 'Label', 'Skor', 'Perubahan', 'Peringkat kab/kota'], perluPerhatian().map((x) => [x.kode, x.nama, std(x.kode), x.label || '–', skorTampil(x), ubahTampil(x), x.kab ? NAMA_TINGKAT[x.kab] : '–']), [800, 2338, 1250, 1000, 800, 1700, 1750]),
-    sub('C. Indikator yang paling turun'), tabel(['Kode', 'Indikator', 'Standar', 'Tahun lalu', 'Sekarang', 'Perubahan'], palingTurun().map((x) => [x.kode, x.nama, std(x.kode), x.lalu, skorTampil(x), fmt(x.ubah)]), [800, 3738, 1100, 1300, 1300, 1400]),
-    sub('D. Kekuatan sekolah'), tabel(['Kode', 'Indikator', 'Standar', 'Label', 'Peringkat kab/kota'], sudahBaik().map((x) => [x.kode, x.nama, std(x.kode), x.label, NAMA_TINGKAT[x.kab]]), [800, 4038, 1100, 1200, 2500]),
-    ...(dataKosong().length ? [sub('E. Data yang belum tersedia dan perlu dilengkapi'), tabel(['Kode', 'Indikator', 'Sumber data'], dataKosong().map((x) => [x.kode, x.nama, x.sumber]), [900, 4738, 4000])] : []),
-    sub((dataKosong().length ? 'F' : 'E') + '. Hasil diskusi warga sekolah'),
-    tabel(['Pertanyaan pemantik', 'Hasil diskusi'], [['Kinerja yang sudah berjalan baik', Id.baik || '–'], ['Kinerja yang perlu penguatan', Id.penguatan || '–'], ['Penyebab dari kegiatan tahun lalu', Id.penyebab || '–']], [3200, LEBAR - 3200]),
-    sub((dataKosong().length ? 'G' : 'F') + '. Evaluasi program tahun lalu'),
-    ev.length ? tabel(['Program/kegiatan', 'Target', 'Capaian', 'Sebab utama', 'Tindak lanjut'], ev.map((v) => [v.program, v.target || '–', v.capaian, v.sebab || '–', v.lanjut]), [2400, 1700, 1100, 3138, 1300]) : par('Belum ada catatan evaluasi program tahun lalu; mulai tahun ini hasil evaluasi bagian IX menjadi bahan evaluasi tahun berikutnya.'),
-    /* IV */
-    judul('IV. ANALISIS PENDIDIKAN SATU TAHUN KE DEPAN'),
-    par('Kondisi yang diharapkan pada akhir tahun ajaran untuk setiap prioritas, sebagai gambaran arah perbaikan satu tahun ke depan:', { after: 60 }),
-    tabel(['Prioritas', 'Standar', 'Kondisi saat ini', 'Kondisi yang diharapkan'], ks.map((k) => { const R = S.rencana[k.id]; return [namaPrio(k), std(k.kodeI) + (k.kodeA ? ' / akar: ' + std(k.kodeA) : ''), R.baseline, R.hasil]; }), [2600, 1500, 2700, 2838]),
-    /* V */
-    judul('V. TANTANGAN NYATA'),
-    par('Tantangan nyata adalah selisih antara kondisi saat ini dan kondisi yang diharapkan. Kandidat dinilai bersama dengan skor 1–4: D = dampak pada capaian belajar murid, U = urgensi, S = ketersediaan sumber daya, V = kesesuaian visi-misi.', { after: 60 }),
-    tabel(['Indikator', 'Akar masalah', 'D', 'U', 'S', 'V', 'Total', 'Keputusan'], S.kandidat.filter((k) => total(k) !== null || k.pilih).sort(menurutSkor).map((k) => [k.kodeI + ' ' + k.namaI, k.kodeA ? k.kodeA + ' ' + k.namaA : '–', String(k.d), String(k.u), String(k.s), String(k.v), String(total(k) ?? '–'), k.pilih && k.acc ? 'Prioritas ' + (terpilihAcc().indexOf(k) + 1) + ' (disetujui kepala sekolah)' : 'Tidak dipilih tahun ini']), [2300, 2300, 450, 450, 450, 450, 700, 2538]),
-    kosongP(),
-    tabel(['Tantangan (prioritas)', 'Akar masalah', 'Standar akar', 'Bukti yang diperiksa'], ks.map((k) => { const R = S.rencana[k.id]; return [k.kodeI + ' ' + k.namaI, R.akar, k.kodeA ? std(k.kodeA) : '–', R.bukti || '–']; }), [2200, 3638, 1300, 2500]),
-    /* VI */
-    judul('VI. SASARAN (TUJUAN SITUASIONAL)'),
-    tabel(['Prioritas', 'Kondisi awal', 'Target hasil (Rapor berikutnya)', 'Target angka', 'Target proses (bulanan)'], ks.map((k) => { const R = S.rencana[k.id]; return [namaPrio(k), R.baseline, R.hasil, angkaT(k), R.proses]; }), [2000, 2100, 2100, 1138, 2300]),
-    par('Target angka disarankan naik 3–10 poin per tahun (skala 0–100): cukup menantang, tetapi masih dapat dicapai dalam satu tahun ajaran.', { before: 60 }),
-    /* VII */
-    judul('VII. ALTERNATIF LANGKAH PEMECAHAN'),
+    tengah('TAHUN AJARAN ' + ta, { bold: true }), tengah('NPSN: ' + (I.npsn || '…'), { after: 200 }),
+    W.babIsi('KATA PENGANTAR', { halamanBaru: false }),
+    p(`Puji syukur kami panjatkan ke hadirat Tuhan Yang Maha Esa, karena atas rahmat-Nya Rencana Kerja Tahunan (RKT) ${sekolah} tahun ajaran ${ta} dapat diselesaikan.`),
+    p(`RKT ini disusun dari evaluasi diri sekolah, terutama data Rapor Pendidikan tahun ${d.tahun || '…'}, refleksi bersama warga sekolah, dan evaluasi program tahun lalu. Isinya bukan sekadar daftar kegiatan dan angka, tetapi alur berpikir yang utuh: kondisi saat ini, tantangan nyata, akar masalah, sasaran, langkah pemecahan, rincian kegiatan dan anggaran, sampai cara memantau dan mengendalikannya.`),
+    p('Terima kasih kami sampaikan kepada pendidik, tenaga kependidikan, komite sekolah, dan semua pihak yang telah memberikan data, gagasan, dan waktu. Semoga RKT ini menjadi pegangan bersama untuk meningkatkan mutu pembelajaran dan hasil belajar murid.'),
+    kosongP(), W.ttd([[{ t: '' }], W.blokTtd([tanggal], 'Kepala Sekolah', I.ks, I.nipks)]),
+    W.babIsi('DAFTAR ISI'),
   ];
+  const badan = [];
+  const tambah = (...x) => badan.push(...x);
+
+  /* I */
+  tambah(mulai('I. PENDAHULUAN'), sub('Latar belakang'),
+    p('Permendikdasmen 26/2025 tentang Standar Pengelolaan menetapkan bahwa perencanaan kegiatan pendidikan dituangkan dalam rencana kerja satuan pendidikan, yang terdiri atas rencana kerja jangka menengah 4 tahun dan rencana kerja jangka pendek 1 tahun (Pasal 5 ayat (1) dan (2)). Rencana kerja tahunan (RKT) merupakan penjabaran rinci dari rencana kerja jangka menengah (Pasal 5 ayat (4)).'),
+    p('Perencanaan bertujuan meningkatkan kualitas proses pembelajaran dan hasil belajar murid secara berkelanjutan, dan disusun berdasarkan evaluasi diri yang meliputi data kualitas pengelolaan, proses pembelajaran, dan hasil belajar murid (Pasal 4 ayat (1) dan (3)). Karena itu RKT ini berangkat dari data, bukan dari kebiasaan tahun-tahun sebelumnya.'),
+    ...(S.narasi || narasiTemplat()).split(/\n+/).filter((x) => x.trim()).map((x) => p(x)),
+    sub('Dasar'), ...butir([...DASAR, `Rencana Kerja Jangka Menengah (RKJM) sekolah${S.rkjm.keadaan && periodeRkjm() ? ' periode ' + periodeRkjm() : ''}.`, `Rapor Pendidikan tahun ${d.tahun}${d.diperbarui ? ' (' + d.diperbarui + ')' : ''}.`]),
+    sub('Tujuan'), p('Rencana kerja ini menetapkan sasaran mutu dan program prioritas satu tahun ajaran, menjadi dasar penyusunan Rencana Kegiatan dan Anggaran Sekolah (RKAS), serta menjadi acuan pemantauan, evaluasi, dan pengendalian oleh tim penjaminan mutu sekolah. Secara rinci, RKT ini bertujuan:'),
+    ...butir(['menetapkan prioritas perbaikan berdasarkan data Rapor Pendidikan dan refleksi warga sekolah;', 'menetapkan sasaran hasil dan target proses yang dapat dipantau setiap bulan;', 'menetapkan langkah pemecahan, rincian kegiatan, penanggung jawab, waktu, dan anggaran;', 'menjadi dasar penyusunan RKAS dan pengisian ARKAS;', 'menjadi pegangan tim penjaminan mutu dalam evaluasi dan pengendalian.']),
+    sub('Kaitan dengan sistem penjaminan mutu internal'),
+    p('Penyusunan RKT ini adalah bagian dari siklus penjaminan mutu internal sekolah (Permendikdasmen 21/2026 Pasal 8) yang dilaksanakan oleh tim penjaminan mutu (Pasal 11). Tahapan siklus dan letaknya dalam dokumen ini:', { after: 60 }),
+    tabel(['Tahap siklus', 'Isi dalam dokumen ini'], [['1. Menetapkan standar', 'Standar Nasional Pendidikan sebagai acuan (bagian I.B)'], ['2. Memetakan mutu', 'Pemetaan mutu per 8 standar dari Rapor Pendidikan dan evaluasi tahun lalu (bagian III)'], ['3. Merencanakan', 'Tantangan, sasaran, langkah pemecahan, program dan anggaran (bagian IV–VIII)'], ['4. Melaksanakan', 'Jadwal dan penanggung jawab tiap rincian kegiatan (bagian VIII)'], ['5. Mengevaluasi', 'Target proses yang dicek setiap bulan (bagian IX)'], ['6. Mengendalikan', 'Tindakan korektif, preventif, atau pemeliharaan (bagian IX)']], [3000, LEBAR - 3000]));
+  hrfN++; tambah(...bagianRkjm(Object.assign({}, W, { sub: W.subIsi })));
+  tambah(sub('Manfaat'), ...butir(['Bagi murid: mendapat layanan belajar yang lebih sesuai dengan kebutuhannya.', 'Bagi pendidik: memiliki arah perbaikan pembelajaran yang jelas dan terukur.', 'Bagi kepala sekolah: memiliki pedoman pengambilan keputusan dan penggunaan anggaran.', 'Bagi komite dan orang tua: dapat mengetahui, mendukung, dan memantau program sekolah.', 'Bagi pengawas dan dinas: memiliki bahan pembinaan yang berbasis data sekolah.']),
+    sub('Sistematika'), p('Dokumen ini disusun dalam sepuluh bagian:'),
+    ...butir(['Pendahuluan', 'Analisis lingkungan operasional sekolah', 'Analisis pendidikan saat ini', 'Analisis pendidikan satu tahun ke depan', 'Tantangan nyata', 'Sasaran (tujuan situasional)', 'Alternatif langkah pemecahan', 'Rencana program dan kegiatan', 'Evaluasi dan pengendalian', 'Pengesahan']));
+
+  /* II */
+  const guruN = guru(), murid = num(P.murid), al = num(P.alokasi);
+  tambah(mulai('II. ANALISIS LINGKUNGAN OPERASIONAL SEKOLAH'),
+    p('Bagian ini menggambarkan keadaan sekolah yang menjadi batas dan modal pelaksanaan program: jumlah murid, pendidik, tenaga kependidikan, anggaran, dan karakteristik lingkungan.'),
+    sub('Profil sekolah'),
+    tabel(['Uraian', 'Keterangan'], [['Status / letak', `${P.status} / ${P.lokasi}`], ['Jumlah murid / rombel', `${P.murid || '…'} murid / ${P.rombel || '…'} rombel`], ['Guru ASN / non-ASN', `${P.guruAsn || 0} / ${P.guruNon || 0} orang`], ['Tenaga kependidikan', `${P.tendik || 0} orang`], ['Murid berkebutuhan khusus', `${P.abk || 0} orang`], ['Alokasi BOS Reguler', P.alokasi ? rp(P.alokasi) : '…'], ...(P.catatan ? [['Karakteristik', P.catatan]] : [])], [3200, LEBAR - 3200]),
+    sub('Uraian kondisi'),
+    p(`${sekolah} berstatus ${String(P.status || '').toLowerCase()} dan berada di wilayah ${String(P.lokasi || '').toLowerCase()}, dengan ${P.murid || '…'} murid dalam ${P.rombel || '…'} rombongan belajar${murid && num(P.rombel) ? ` (rata-rata ${f1(murid / num(P.rombel))} murid per rombel)` : ''}. Sekolah didukung ${guruN} pendidik (${P.guruAsn || 0} ASN dan ${P.guruNon || 0} non-ASN) dan ${P.tendik || 0} tenaga kependidikan${murid && guruN ? `, sehingga satu pendidik rata-rata melayani sekitar ${f1(murid / guruN)} murid` : ''}.`),
+    p(num(P.abk) ? `Terdapat ${P.abk} murid berkebutuhan khusus. Program pembelajaran perlu memberi akomodasi yang sesuai, misalnya penyesuaian tugas, waktu, dan pendampingan.` : 'Sekolah tidak mencatat murid berkebutuhan khusus. Bila kelak ada, program pembelajaran perlu memberi akomodasi yang sesuai.'),
+    p(al ? `Alokasi BOS Reguler tahun ini sebesar ${rp(al)}${murid ? `, atau sekitar ${rp(Math.round(al / murid))} per murid` : ''}. Anggaran ini menjadi batas utama program; kegiatan prioritas diusahakan murah dan langsung menyasar akar masalah.` : 'Alokasi BOS Reguler belum diisi; besarnya perlu dicantumkan agar kelayakan anggaran program dapat diperiksa.'),
+    ...(P.catatan ? [p(`Karakteristik lingkungan yang perlu diperhatikan: ${P.catatan}`)] : []),
+    sub('Data yang dipakai'), p('Penyusunan RKT ini memakai data berikut:'), ...butir(['Rapor Pendidikan ' + d.tahun, ...SUMBER_MANDIRI.filter(([k]) => Id.sumber[k]).map(([, t]) => t)]));
+
+  /* III */
+  const A1 = indDari('A.1'), A2 = indDari('A.2');
+  tambah(mulai('III. ANALISIS PENDIDIKAN SAAT INI'),
+    p(`Dari ${d.ind.length} indikator Rapor Pendidikan tahun ${d.tahun} yang terbaca, ${hit.Kurang} berlabel Kurang, ${hit.Sedang} berlabel Sedang, dan ${hit.Baik} berlabel Baik. Label dibaca lebih dulu daripada angka, karena batas setiap indikator berbeda.`),
+    sub('Pemetaan mutu per 8 Standar Nasional Pendidikan'),
+    p('Indikator Rapor Pendidikan dikelompokkan ke standar yang paling dekat; aspek input, proses, dan output mengikuti Kepmendikdasmen 63/2026.', { after: 60 }),
+    tabel(['Standar', 'Aspek', 'Jumlah', 'Kurang', 'Sedang', 'Baik', 'Perlu perhatian'], peta.map((r) => ['Standar ' + r.nama, r.aspek || '–', String(r.n), String(r.kurang.length), String(r.sedang.length), String(r.baik.length), r.n ? sebutKode([...r.kurang, ...r.sedang], 8) || '–' : 'tidak ada indikator Rapor; dievaluasi dengan data sekolah']), [2400, 850, 850, 900, 900, 700, 3038]),
+    p('Uraian setiap standar:', { before: 80 }),
+    ...peta.flatMap((r, i) => [par(`${i + 1}. Standar ${r.nama}`, { bold: true, before: 60, keepNext: true }),
+      p(!r.n ? 'Tidak ada indikator Rapor yang langsung mewakili standar ini. Mutunya dievaluasi dengan data sekolah sendiri, misalnya dokumen, hasil observasi, dan catatan pelaksanaan.'
+        : `Standar ini diwakili ${r.n} indikator: ${r.kurang.length} Kurang, ${r.sedang.length} Sedang, dan ${r.baik.length} Baik.${r.kurang.length + r.sedang.length ? ' Yang perlu perhatian: ' + sebut([...r.kurang, ...r.sedang]) + '.' : ' Seluruh indikatornya sudah berlabel Baik dan perlu dipertahankan.'}${r.baik.length && r.kurang.length + r.sedang.length ? ' Yang sudah baik antara lain ' + sebut(r.baik, 3) + '.' : ''}`, { indent: { left: 360 } })]));
+  const prop = ['A.1', 'A.2'].filter((k) => d.proporsi && d.proporsi[k] && indDari(k));
+  if (A1 || A2) {
+    tambah(sub('Kemampuan literasi dan numerasi murid'), ...[A1, A2].filter(Boolean).map((x) => p(kalimatInd(x))));
+    prop.forEach((k) => { const L = d.proporsi[k], x = indDari(k), bawah = L.filter((q) => /dasar|intervensi/i.test(q.tingkat)).reduce((a, q) => a + (q.nilai || 0), 0);
+      tambah(par('Sebaran ' + x.nama.toLowerCase(), { bold: true, keepNext: true }), tabel(['Tingkat kemampuan', 'Persentase murid'], L.map((q) => [q.tingkat, q.teks || '–']), [5000, LEBAR - 5000]),
+        p(`Sebanyak ${fmt(bawah)}% murid masih berada pada tingkat Dasar atau Perlu Intervensi Khusus untuk ${x.nama.toLowerCase()}. Murid pada kelompok ini memerlukan pendampingan yang lebih intensif.`, { before: 60 })); });
+  }
+  tambah(sub('Indikator yang perlu perhatian'),
+    p(pp.length ? `Terdapat ${pp.length} indikator yang perlu perhatian, diurutkan dari label Kurang, lalu Sedang, lalu peringkat kabupaten/kota yang bawah. Yang paling mendesak: ${sebut(pp, 4)}.` : 'Tidak ada indikator yang berlabel Kurang atau Sedang.'),
+    tabel(['Kode', 'Indikator', 'Standar', 'Label', 'Skor', 'Perubahan', 'Peringkat kab/kota'], pp.map((x) => [x.kode, x.nama, std(x.kode), x.label || '–', skorTampil(x), ubahTampil(x), x.kab ? NAMA_TINGKAT[x.kab] : '–']), [1000, 2138, 1250, 1000, 800, 1700, 1750]),
+    sub('Indikator yang paling turun'),
+    tabel(['Kode', 'Indikator', 'Standar', 'Tahun lalu', 'Sekarang', 'Perubahan'], turun.map((x) => [x.kode, x.nama, std(x.kode), x.lalu, skorTampil(x), fmt(x.ubah)]), [1000, 3538, 1100, 1300, 1300, 1400]),
+    p(turun.length ? `Penurunan terbesar terjadi pada ${sebut(turun, 3)}. Penurunan ini perlu ditelusuri penyebabnya, misalnya perubahan guru, cara mengajar, atau kebiasaan murid, sebelum menetapkan program.` : 'Tidak ada indikator yang turun dibanding tahun lalu.', { before: 60 }),
+    sub('Kekuatan sekolah'),
+    p(kuat.length ? `Sekolah memiliki ${kuat.length} indikator yang sudah baik dan berperingkat atas di kabupaten/kota. Kekuatan ini menjadi modal pelaksanaan program dan perlu dipertahankan.` : 'Belum ada indikator yang menonjol di kabupaten/kota; kekuatan sekolah digali dari hasil diskusi warga sekolah.'),
+    tabel(['Kode', 'Indikator', 'Standar', 'Label', 'Peringkat kab/kota'], kuat.map((x) => [x.kode, x.nama, std(x.kode), x.label, NAMA_TINGKAT[x.kab]]), [1000, 3838, 1100, 1200, 2500]));
+  if (dataKosong().length) tambah(sub('Data yang belum tersedia dan perlu dilengkapi'), p('Indikator berikut belum memiliki data di Rapor sehingga perlu dilengkapi dari sumber lain:'), tabel(['Kode', 'Indikator', 'Sumber data'], dataKosong().map((x) => [x.kode, x.nama, x.sumber]), [1000, 4638, 4000]));
+  tambah(sub('Hasil diskusi warga sekolah'),
+    p('Data Rapor dibahas bersama pendidik, tenaga kependidikan, dan komite dengan tiga pertanyaan pemantik. Hasilnya:'),
+    tabel(['Pertanyaan pemantik', 'Hasil diskusi'], [['Kinerja yang sudah berjalan baik', Id.baik || '–'], ['Kinerja yang perlu penguatan', Id.penguatan || '–'], ['Penyebab dari kegiatan tahun lalu', Id.penyebab || '–']], [3200, LEBAR - 3200]),
+    sub('Evaluasi program tahun lalu'),
+    ...(ev.length ? [p(`Sebanyak ${ev.length} program tahun lalu dievaluasi untuk melihat apa yang berhasil, apa yang belum, dan sebabnya. Hasil evaluasi ini menjadi bahan penentuan prioritas tahun ini.`), tabel(['Program/kegiatan', 'Target', 'Capaian', 'Sebab utama', 'Tindak lanjut'], ev.map((v) => [v.program, v.target || '–', v.capaian, v.sebab || '–', v.lanjut]), [2400, 1700, 1100, 3138, 1300])]
+      : [p('Belum ada catatan evaluasi program tahun lalu; mulai tahun ini hasil evaluasi bagian IX menjadi bahan evaluasi tahun berikutnya.')]),
+    sub('Kesimpulan'),
+    p(`Berdasarkan analisis di atas, perbaikan ${sekolah} tahun ini diarahkan pada ${ks.length ? ks.map((k) => k.namaI.toLowerCase()).join(', ') : '…'}, dengan membenahi akar masalah pada proses pembelajaran dan pengelolaan sekolah.${kuat.length ? ' Kekuatan seperti ' + kuat.slice(0, 2).map((x) => x.nama.toLowerCase()).join(' dan ') + ' dimanfaatkan sebagai modal.' : ''}`));
+
+  /* IV */
+  tambah(mulai('IV. ANALISIS PENDIDIKAN SATU TAHUN KE DEPAN'),
+    p('Bagian ini menggambarkan kondisi yang diharapkan pada akhir tahun ajaran untuk setiap prioritas, sebagai arah perbaikan satu tahun ke depan.', { after: 60 }),
+    tabel(['Prioritas', 'Standar', 'Kondisi saat ini', 'Kondisi yang diharapkan'], ks.map((k) => { const R = S.rencana[k.id]; return [namaPrio(k), std(k.kodeI) + (k.kodeA ? ' / akar: ' + std(k.kodeA) : ''), R.baseline, R.hasil]; }), [2600, 1500, 2700, 2838]),
+    ...ks.flatMap((k, n) => { const R = S.rencana[k.id], i = indDari(k.kodeI);
+      return [par(`Prioritas ${n + 1}: ${k.kodeI} ${k.namaI}`, { bold: true, before: 120, keepNext: true }),
+        p(`${i ? 'Saat ini ' + kalimatInd(i) : 'Kondisi saat ini: ' + (R.baseline || '–')} Indikator ini termasuk Standar ${std(k.kodeI)}${k.kodeA ? `, dengan akar masalah pada ${k.kodeA} ${k.namaA} (Standar ${std(k.kodeA)})` : ''}.`),
+        p(`Pada akhir tahun ajaran ${ta} diharapkan: ${R.hasil || '…'}`)]; }));
+
+  /* V */
+  const dinilai = S.kandidat.filter((k) => total(k) !== null || k.pilih).sort(menurutSkor);
+  tambah(mulai('V. TANTANGAN NYATA'),
+    p('Tantangan nyata adalah selisih antara kondisi saat ini dan kondisi yang diharapkan. Kandidat dinilai bersama dengan skor 1–4: D = dampak pada capaian belajar murid, U = urgensi, S = ketersediaan sumber daya, V = kesesuaian visi-misi.', { after: 60 }),
+    sub('Penilaian kandidat prioritas'),
+    tabel(['Indikator', 'Akar masalah', 'D', 'U', 'S', 'V', 'Total', 'Keputusan'], dinilai.map((k) => [k.kodeI + ' ' + k.namaI, k.kodeA ? k.kodeA + ' ' + k.namaA : '–', String(k.d), String(k.u), String(k.s), String(k.v), String(total(k) ?? '–'), k.pilih && k.acc ? 'Prioritas ' + (ks.indexOf(k) + 1) + ' (disetujui kepala sekolah)' : 'Tidak dipilih tahun ini']), [2300, 2300, 450, 450, 450, 450, 700, 2538]),
+    p(`Dari ${dinilai.length} kandidat yang dinilai, kepala sekolah menyetujui ${ks.length} prioritas. Kandidat yang tidak dipilih tahun ini tetap dicatat dan dapat menjadi prioritas tahun berikutnya. Membatasi jumlah prioritas membuat sekolah dapat fokus dan anggaran tidak terpecah.`, { before: 60 }),
+    sub('Tantangan dan akar masalah'),
+    tabel(['Tantangan (prioritas)', 'Akar masalah', 'Standar akar', 'Bukti yang diperiksa'], ks.map((k) => { const R = S.rencana[k.id]; return [k.kodeI + ' ' + k.namaI, R.akar, k.kodeA ? std(k.kodeA) : '–', R.bukti || '–']; }), [2200, 3638, 1300, 2500]),
+    ...ks.flatMap((k, n) => { const R = S.rencana[k.id], a = indDari(k.kodeA);
+      return [par(`Tantangan ${n + 1}: ${k.kodeI} ${k.namaI}`, { bold: true, before: 120, keepNext: true }),
+        p(`Skor penilaian: dampak ${k.d}, urgensi ${k.u}, sumber daya ${k.s}, dan kesesuaian visi-misi ${k.v} (total ${total(k) ?? '–'}).${a ? ' Akar masalahnya ' + kalimatInd(a) : ''}`),
+        p(`Uraian akar masalah: ${R.akar || '…'}`), p(`Untuk memastikan akar masalah ini benar, sekolah memeriksa bukti berikut: ${R.bukti || '… (observasi kelas, wawancara murid/guru, atau dokumen)'}`)]; }));
+
+  /* VI */
+  tambah(mulai('VI. SASARAN (TUJUAN SITUASIONAL)'),
+    p('Sasaran dirumuskan dalam dua jenis target: target hasil yang dilihat pada Rapor berikutnya, dan target proses yang dicek setiap bulan oleh tim penjaminan mutu.', { after: 60 }),
+    tabel(['Prioritas', 'Kondisi awal', 'Target hasil (Rapor berikutnya)', 'Target angka', 'Target proses (bulanan)'], ks.map((k) => { const R = S.rencana[k.id]; return [namaPrio(k), R.baseline, R.hasil, angkaT(k), R.proses]; }), [2000, 2100, 2100, 1138, 2300]),
+    p('Target angka disarankan naik 3–10 poin per tahun (skala 0–100): cukup menantang, tetapi masih dapat dicapai dalam satu tahun ajaran.', { before: 60 }),
+    ...ks.flatMap((k, n) => { const R = S.rencana[k.id], i = indDari(k.kodeI), sr = i ? M.saranTarget(i.kode, i.skor) : null, t = num(String(R.targetAngka).replace(',', '.'));
+      return [par(`Sasaran ${n + 1}: ${k.kodeI} ${k.namaI}`, { bold: true, before: 120, keepNext: true }),
+        p(`Target hasil: ${R.hasil || '…'}`),
+        p(String(R.targetAngka || '').trim() && i && i.skor !== null ? `Target angka ${R.targetAngka} dari skor awal ${skorTampil(i)}, berarti naik ${fmt(t - i.skor)} poin.${sr ? ` Rentang saran aplikasi ${fmt(sr.bawah)}–${fmt(sr.atas)}.` : ''}` : 'Target angka tidak diisi; ketercapaian dilihat dari target hasil dan target proses.'),
+        p(`Target proses yang dicek setiap bulan: ${R.proses || '…'}`)]; }));
+
+  /* VII */
+  tambah(mulai('VII. ALTERNATIF LANGKAH PEMECAHAN'),
+    p('Untuk setiap prioritas, sekolah menimbang beberapa pilihan langkah, terutama dari inspirasi benahi pada Rapor Pendidikan, lalu memilih langkah yang paling langsung menyasar akar masalah dan sesuai kemampuan sekolah.'));
   ks.forEach((k, n) => {
-    const R = S.rencana[k.id], r = rekLengkap(k), pil = r ? r.inspirasi.map((x, j) => `${j + 1}. ${x.pendek}`).join('\n') : '';
-    isi.push(sub(`Prioritas ${n + 1}: ${namaPrio(k)}`), tabel(['Unsur', 'Uraian'], [['Akar masalah', R.akar], ['Pilihan yang dipertimbangkan (inspirasi Rapor)', pil || '–'], ['Langkah pemecahan yang dipilih', R.kegiatan]], [2600, LEBAR - 2600]));
+    const R = S.rencana[k.id], r = rekLengkap(k), L = r ? r.inspirasi : [], pil = L.map((x, j) => `${j + 1}. ${x.pendek}`).join('\n');
+    tambah(W.subIsi(`Prioritas ${n + 1}: ${k.kodeI} ${k.namaI}`), tabel(['Unsur', 'Uraian'], [['Akar masalah', R.akar], ['Pilihan yang dipertimbangkan (inspirasi Rapor)', pil || '–'], ['Langkah pemecahan yang dipilih', R.kegiatan]], [2600, LEBAR - 2600]),
+      p(`${L.length ? `Dari ${L.length} pilihan yang dipertimbangkan, sekolah` : 'Sekolah'} memilih langkah: ${R.kegiatan || '…'} Langkah ini dipilih karena langsung menyasar akar masalah${k.kodeA ? ' ' + k.kodeA + ' ' + k.namaA : ''}, dapat dilaksanakan dengan sumber daya sekolah, dan hasilnya dapat dipantau setiap bulan melalui target proses.`, { before: 60 }));
   });
-  isi.push(judul('VIII. RENCANA PROGRAM DAN KEGIATAN'), sub('A. Rincian kegiatan'));
+
+  /* VIII */
+  const ark = semuaArkas(), cb = cakupanBidang();
+  tambah(mulai('VIII. RENCANA PROGRAM DAN KEGIATAN'),
+    p('Langkah pemecahan dijabarkan menjadi rincian kegiatan yang memuat aspek, standar, waktu, penanggung jawab, dan biaya. Rincian ini menjadi dasar penyusunan RKAS dan pengisian ARKAS.'),
+    sub('Rincian kegiatan'));
   ks.forEach((k, n) => {
-    const R = S.rencana[k.id];
-    isi.push(par(`Prioritas ${n + 1}: ${namaPrio(k)}. Kegiatan benahi: ${R.kegiatan}`, { bold: true, before: 80, after: 40, align: D.AlignmentType.LEFT, keepNext: true }),
-      tabel(['No', 'Rincian implementasi', 'Aspek', 'Standar', 'Waktu', 'Penanggung jawab', 'Biaya'], R.impl.map((m, j) => [String(j + 1), m.uraian, m.aspek, M.PENDEK[M.snpRincian(m, k.kodeA)], m.waktu, m.pj, m.biaya]), [450, 3088, 1400, 1100, 1200, 1600, 800]));
+    const R = S.rencana[k.id], pj = [...new Set(R.impl.map((m) => String(m.pj || '').trim()).filter(Boolean))], b = biayaR(R);
+    tambah(par(`Prioritas ${n + 1}: ${namaPrio(k)}. Kegiatan benahi: ${R.kegiatan}`, { bold: true, before: 80, after: 40, align: D.AlignmentType.LEFT, keepNext: true }),
+      p(`Kegiatan ini terdiri atas ${R.impl.length} rincian${pj.length ? ' dengan penanggung jawab ' + pj.join(', ') : ''}. ${b ? 'Perkiraan biaya dari BOSP sebesar ' + rp(b) + '.' : 'Kegiatan ini dilaksanakan tanpa biaya BOSP.'}`),
+      tabel(['No', 'Rincian implementasi', 'Aspek', 'Standar', 'Waktu', 'Penanggung jawab', 'Biaya'], R.impl.map((m, j) => [String(j + 1), m.uraian, m.aspek, M.PENDEK[M.snpRincian(m, k.kodeA)], m.waktu, m.pj, m.biaya]), [520, 3018, 1400, 1100, 1200, 1600, 800]));
   });
-  const ark = semuaArkas();
-  isi.push(sub('B. Rancangan anggaran (Lembar ARKAS)'));
-  if (ark.length) isi.push(tabel(['No', 'Kegiatan ARKAS', 'Uraian', 'Bulan', 'Volume', 'Harga satuan (Rp)', 'Total (Rp)'], [...ark.map((x, j) => [String(j + 1), x.a.padanan, x.a.uraian, x.a.bulan, `${fmt(num(x.a.jumlah), 0)} ${x.a.satuan}`, fmt(num(x.a.harga), 0), fmt(num(x.a.jumlah) * num(x.a.harga), 0)]), ['', 'JUMLAH', '', '', '', '', fmt(c.totPrioritas, 0)]], [520, 2100, 2080, 1000, 1200, 1300, 1438]));
-  else isi.push(par('Seluruh kegiatan prioritas dilaksanakan tanpa biaya BOSP.'));
-  isi.push(sub('C. Cek rambu BOS Reguler (Permendikdasmen 8/2026)'), tabel(['Rambu', '% dari alokasi', 'Batas', 'Status'], c.hasil.map((h) => [h.nama, h.persen === null ? 'belum diisi' : fmt(h.persen * 100, 1) + '%', h.teks + ', ' + h.dasar, h.ok === null ? 'belum diisi' : h.ok ? 'sesuai' : 'perlu disesuaikan']), [3000, 1600, 3238, 1800]));
-  if (c.kata.length || c.hargaContoh) isi.push(par('Catatan untuk dibahas:', { bold: true, before: 80 }), ...c.kata.map((m) => par('• ' + m)), ...(c.hargaContoh ? [par(`• ${c.hargaContoh} baris anggaran masih memakai harga contoh dan perlu disesuaikan dengan SSH kabupaten/kota.`)] : []));
-  const cb = cakupanBidang();
-  isi.push(sub('D. Cakupan bidang perencanaan (Permendikdasmen 26/2025 Pasal 6)'), tabel(['Bidang', 'Kegiatan yang mencakup'], M.BIDANG.map(([kk, nama]) => [nama, cb[kk].length ? cb[kk].join('\n') : 'Belum ada kegiatan khusus tahun ini']), [3000, LEBAR - 3000]));
-  isi.push(judul('IX. EVALUASI DAN PENGENDALIAN'),
-    par('Tim penjaminan mutu sekolah bersama komite mengevaluasi pelaksanaan setiap akhir bulan dengan memakai target proses, lalu melakukan pengendalian berupa tindakan korektif, preventif, atau pemeliharaan (Permendikdasmen 21/2026 Pasal 8 ayat (8)). Rencana juga disesuaikan bila terjadi perubahan jumlah atau karakteristik murid, dinamika pembelajaran, anggaran, atau umpan balik murid, orang tua, dan pihak luar. Hasil evaluasi akhir tahun menjadi bahan evaluasi program tahun lalu pada RKT berikutnya.', { after: 80 }),
+  tambah(sub('Rancangan anggaran (Lembar ARKAS)'));
+  if (ark.length) tambah(p(`Seluruh kegiatan prioritas memerlukan anggaran ${rp(c.totPrioritas)}${c.persenPrioritas !== null ? `, atau ${fmt(c.persenPrioritas * 100, 1)}% dari alokasi BOS Reguler` : ''}, yang terbagi dalam ${ark.length} baris belanja. ${ks.map((k, n) => `Prioritas ${n + 1}: ${rp(biayaR(S.rencana[k.id]))}`).join('; ')}.`),
+    tabel(['No', 'Kegiatan ARKAS', 'Uraian', 'Bulan', 'Volume', 'Harga satuan (Rp)', 'Total (Rp)'], [...ark.map((x, j) => [String(j + 1), x.a.padanan, x.a.uraian, x.a.bulan, `${fmt(num(x.a.jumlah), 0)} ${x.a.satuan}`, fmt(num(x.a.harga), 0), fmt(num(x.a.jumlah) * num(x.a.harga), 0)]), ['', 'JUMLAH', '', '', '', '', fmt(c.totPrioritas, 0)]], [520, 2100, 2080, 1000, 1200, 1300, 1438]));
+  else tambah(p('Seluruh kegiatan prioritas dilaksanakan tanpa biaya BOSP.'));
+  const belum = c.hasil.filter((h) => h.ok === false), kosongR = c.hasil.filter((h) => h.ok === null);
+  tambah(sub('Cek rambu BOS Reguler (Permendikdasmen 8/2026)'),
+    p(`Rencana belanja sekolah diperiksa terhadap rambu penggunaan BOS Reguler. ${belum.length ? 'Yang perlu disesuaikan: ' + belum.map((h) => h.nama.toLowerCase()).join(', ') + '.' : kosongR.length === c.hasil.length ? 'Angka rambu belum diisi, sehingga perlu diperiksa saat penyusunan RKAS.' : 'Rambu yang sudah diisi telah sesuai.'}`),
+    tabel(['Rambu', '% dari alokasi', 'Batas', 'Status'], c.hasil.map((h) => [h.nama, h.persen === null ? 'belum diisi' : fmt(h.persen * 100, 1) + '%', h.teks + ', ' + h.dasar, h.ok === null ? 'belum diisi' : h.ok ? 'sesuai' : 'perlu disesuaikan']), [3000, 1600, 3238, 1800]));
+  if (c.kata.length || c.hargaContoh) tambah(par('Catatan untuk dibahas:', { bold: true, before: 80 }), ...c.kata.map((m) => par('• ' + m)), ...(c.hargaContoh ? [par(`• ${c.hargaContoh} baris anggaran masih memakai harga contoh dan perlu disesuaikan dengan SSH kabupaten/kota.`)] : []));
+  const bidKosong = M.BIDANG.filter(([kk]) => !cb[kk].length).map(([, nama]) => nama.split(' (')[0].toLowerCase());
+  tambah(sub('Cakupan bidang perencanaan (Permendikdasmen 26/2025 Pasal 6)'),
+    p(`Perencanaan sekolah mencakup empat bidang: kurikulum dan pembelajaran, tenaga kependidikan, sarana dan prasarana, serta penganggaran. ${bidKosong.length ? 'Bidang yang belum memiliki kegiatan khusus tahun ini: ' + bidKosong.join(', ') + '.' : 'Keempat bidang sudah tercakup oleh kegiatan prioritas.'}`),
+    tabel(['Bidang', 'Kegiatan yang mencakup'], M.BIDANG.map(([kk, nama]) => [nama, cb[kk].length ? cb[kk].join('\n') : 'Belum ada kegiatan khusus tahun ini']), [3000, LEBAR - 3000]));
+
+  /* IX */
+  tambah(mulai('IX. EVALUASI DAN PENGENDALIAN'),
+    p('Tim penjaminan mutu sekolah bersama komite mengevaluasi pelaksanaan setiap akhir bulan dengan memakai target proses, lalu melakukan pengendalian berupa tindakan korektif, preventif, atau pemeliharaan (Permendikdasmen 21/2026 Pasal 8 ayat (8)). Rencana juga disesuaikan bila terjadi perubahan jumlah atau karakteristik murid, dinamika pembelajaran, anggaran, atau umpan balik murid, orang tua, dan pihak luar. Hasil evaluasi akhir tahun menjadi bahan evaluasi program tahun lalu pada RKT berikutnya.'),
+    sub('Mekanisme'), ...butir(['Setiap akhir bulan, penanggung jawab kegiatan melaporkan pelaksanaan dan bukti kepada tim penjaminan mutu.', 'Tim penjaminan mutu membandingkan pelaksanaan dengan target proses bulan itu.', 'Bila belum tercapai, sebabnya dibahas dalam rapat refleksi lalu ditetapkan tindakan korektif.', 'Bila tercapai, praktiknya dipertahankan dan dibakukan (pemeliharaan).', 'Risiko yang mungkin muncul diantisipasi lebih awal (preventif).', 'Pada akhir semester dan akhir tahun, hasil dibandingkan dengan target hasil dan dilaporkan kepada komite.']),
+    sub('Pembagian peran'),
+    tabel(['Pihak', 'Peran'], [['Kepala sekolah', 'Memimpin pelaksanaan, menyetujui penyesuaian, dan melaporkan kepada komite dan dinas.'], ['Tim penjaminan mutu', 'Mengumpulkan data bulanan, mengevaluasi, dan mengusulkan tindakan pengendalian.'], ['Pendidik', 'Melaksanakan kegiatan di kelas, mencatat perkembangan murid, dan mengikuti rapat refleksi.'], ['Komite sekolah', 'Ikut memantau, memberi masukan, dan mendukung pelaksanaan.'], ['Pengawas sekolah', 'Membina dan memberi umpan balik atas pelaksanaan RKT.']], [3000, LEBAR - 3000]),
+    sub('Target yang dievaluasi'),
     tabel(['Prioritas', 'Yang dievaluasi (target proses)', 'Korektif / pemeliharaan', 'Preventif (risiko dan antisipasi)'], ks.map((k) => { const R = S.rencana[k.id]; return [namaPrio(k), R.proses, M.KOREKTIF + '\n' + M.PEMELIHARAAN, R.risiko || '–']; }), [2100, 2600, 2638, 2300]),
-    kosongP(), par('Lembar catatan evaluasi bulanan:', { bold: true, keepNext: true }),
-    tabel(['Bulan', 'Prioritas', 'Tercapai?', 'Sebab bila belum', 'Tindakan (korektif/preventif/pemeliharaan)'], [...BULAN.slice(6), ...BULAN.slice(0, 6)].map((b) => [b, '', '', '', '']), [1200, 2200, 1100, 2400, 2738], { tinggi: 420 }),
-    judul('X. PENGESAHAN'), par('Rencana kerja ini disusun bersama komite sekolah dan ditetapkan oleh kepala sekolah.', { after: 120 }),
-    W.ttd([W.blokTtd(['Menyetujui,'], 'Ketua Komite Sekolah', I.komite), W.blokTtd([`${I.tempat || '……'}, ${I.tanggal || '……………… 20…'}`], 'Kepala Sekolah', I.ks, I.nipks)]));
-  if (I.pengawas) isi.push(kosongP(), W.ttd([W.blokTtd(['Mengetahui,'], 'Pengawas Sekolah', I.pengawas, I.nippengawas)]));
-  unduh(await D.Packer.toBlob(W.dokumen([isi], 'Rencana Kerja Tahunan')), `RKT ${I.sekolah || 'Sekolah'} ${String(I.ta || '').replace('/', '-')}.docx`);
+    sub('Lembar catatan evaluasi bulanan'),
+    tabel(['Bulan', 'Prioritas', 'Tercapai?', 'Sebab bila belum', 'Tindakan (korektif/preventif/pemeliharaan)'], [...BULAN.slice(6), ...BULAN.slice(0, 6)].map((b) => [b, '', '', '', '']), [1200, 2200, 1100, 2400, 2738], { tinggi: 420 }));
+
+  /* X */
+  tambah(mulai('X. PENGESAHAN'),
+    p(`Rencana Kerja Tahunan ini menjadi pegangan bersama warga ${sekolah} selama tahun ajaran ${ta}. Keberhasilannya bergantung pada kesungguhan semua pihak dalam melaksanakan, memantau, dan memperbaiki program setiap bulan.`),
+    p('Rencana kerja ini disusun bersama komite sekolah dan ditetapkan oleh kepala sekolah.', { after: 120 }),
+    W.ttd([W.blokTtd(['Menyetujui,'], 'Ketua Komite Sekolah', I.komite), W.blokTtd([tanggal], 'Kepala Sekolah', I.ks, I.nipks)]));
+  if (I.pengawas) tambah(kosongP(), W.ttd([W.blokTtd(['Mengetahui,'], 'Pengawas Sekolah', I.pengawas, I.nippengawas)]));
+
+  /* Lampiran */
+  tambah(W.babIsi('LAMPIRAN\nDAFTAR INDIKATOR RAPOR PENDIDIKAN ' + d.tahun),
+    tabel(['Kode', 'Indikator', 'Standar', 'Label', 'Skor', 'Perubahan'], d.ind.filter((x) => !/\.skor$/.test(x.kode)).map((x) => [x.kode, x.nama, std(x.kode), x.label || '–', skorTampil(x), x.ubah === null ? '–' : x.ubahTeks]), [1000, 3538, 1400, 1100, 1300, 1300]));
+
+  unduh(await D.Packer.toBlob(W.dokumen([sampul, [...isi, ...W.daftarIsi(), ...badan]], 'Rencana Kerja Tahunan')), `RKT ${I.sekolah || 'Sekolah'} ${String(I.ta || '').replace('/', '-')}.docx`);
 }
 async function unduhExcel() {
   const XLSX = await pustakaXlsx(), I = S.identitas, ks = terpilihAcc();

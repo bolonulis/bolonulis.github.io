@@ -140,7 +140,8 @@ function gambarUnduh() {
     isi = `<p>Dokumen RKJM periode <b>${esc(R.periodeRkjm() || '…')}</b>, memakai kop yang sama dengan RKT. ${esc(USULAN)}</p>
       ${kurang.length ? `<div class="awas">Lengkapi dulu di langkah 2 (bagian RKJM): ${esc(kurang.join(', '))}.</div>` : ''}
       <div class="unduh-tombol"><button type="button" class="btn besar" id="unduh-rkjm" ${siapUnduh() ? '' : 'disabled'}>⬇️ Unduh RKJM 4 tahun (Word .docx)</button></div>
-      <p id="rkjm-pesan" class="pesan" role="status"></p>`;
+      <p id="rkjm-pesan" class="pesan" role="status"></p>
+      <p class="kecil">Daftar isi: di Microsoft Word pilih <b>Ya</b> bila ditanya untuk memperbarui isian (<i>update fields</i>) agar nomor halaman terisi.</p>`;
   } else if (j.keadaan === 'ada') {
     isi = '<p>Sekolah memakai RKJM yang sudah ada, jadi tidak perlu mengunduh RKJM baru. Kaitan RKT dengan RKJM tercatat di RKT bagian I.E.</p>';
   } else {
@@ -217,14 +218,15 @@ const JADWAL = [
 ];
 async function unduhWord() {
   if (!siapUnduh()) throw new Error('Lengkapi dulu bagian RKJM di langkah 2.');
-  const D = await R.pustakaDocx(), W = R.alatWord(D), { par, tengah, sub, tabel, kosongP, LEBAR } = W;
+  const D = await R.pustakaDocx(), W = R.alatWord(D), { par, tengah, tabel, kosongP, LEBAR } = W;
+  const sub = (t) => (/^[A-Z]\. /.test(t) ? W.subIsi(t) : W.sub(t));
   const S = R.S(), j = J(), I = S.identitas, d = S.data, P = S.profil, Id = S.identifikasi, periode = R.periodeRkjm() || '…';
   const sekolah = I.sekolah || 'sekolah', tahunR = d.tahun || '…';
   const butir = (L, huruf) => L.map((x, i) => par(`${huruf ? 'abcdefghij'[i] + '.' : i + 1 + '.'} ${x}`, { indent: { left: 360, hanging: 360 } }));
   const baris = (t) => String(t || '').split(/\n+/).map((x) => x.replace(/^\s*(\d+[.)]|[-•])\s*/, '').trim()).filter(Boolean);
   const std = (kode) => M.PENDEK[M.snp(kode)] || '–';
   const p = (t, o = {}) => par(t, Object.assign({ after: 80 }, o));
-  const bab = (t) => par(t, { bold: true, align: D.AlignmentType.CENTER, halamanBaru: true, after: 160, size: 24 });
+  const bab = (t) => W.babIsi(t);
   const skorT = (x) => (x.skor === null ? (x.skorTeks || '–') : `${f(x.skor)}${x.persen ? '%' : ''}`);
   const NT = R.NAMA_TINGKAT;
   /** Kalimat keadaan satu indikator. */
@@ -257,7 +259,7 @@ async function unduhWord() {
   ];
   /* ---- pengesahan, kata pengantar, daftar isi ---- */
   const awal = [...await W.kop(),
-    tengah('LEMBAR PENGESAHAN', { bold: true, after: 120 }),
+    W.babIsi('LEMBAR PENGESAHAN', { halamanBaru: false, size: 22, after: 120 }),
     p(`Rencana Kerja Jangka Menengah (RKJM) ${sekolah} tahun ajaran ${periode} telah disusun bersama komite sekolah dan ditetapkan oleh kepala sekolah sesuai Permendikdasmen 26/2025 Pasal 4 ayat (4) dan (5).`),
     W.daftarTitik([['Nama sekolah', sekolah], ['NPSN', I.npsn || '…'], ['Alamat', I.alamat || '…'], ['Periode', periode], ['Ditetapkan di', I.tempat || '…'], ['Tanggal', I.tanggal || '…']]), kosongP(),
     W.ttd([W.blokTtd(['Menyetujui,'], 'Ketua Komite Sekolah', I.komite), W.blokTtd([`${I.tempat || '……'}, ${I.tanggal || '……………… 20…'}`], 'Kepala Sekolah', I.ks, I.nipks)]),
@@ -268,7 +270,6 @@ async function unduhWord() {
     p('Penyusunan RKJM melibatkan kepala sekolah, pendidik, tenaga kependidikan, dan komite sekolah. Terima kasih kami sampaikan kepada semua pihak yang telah memberikan data, gagasan, dan waktu. Kami menyadari dokumen ini masih dapat disempurnakan; karena itu RKJM akan ditinjau setiap tahun setelah Rapor Pendidikan terbaru terbit.'),
     kosongP(), W.ttd([[{ t: '' }], W.blokTtd([`${I.tempat || '……'}, ${I.tanggal || '……………… 20…'}`], 'Kepala Sekolah', I.ks, I.nipks)]),
     bab('DAFTAR ISI'),
-    ...['Lembar Pengesahan', 'Kata Pengantar', 'BAB I Pendahuluan', 'BAB II Kondisi Awal Sekolah (Evaluasi Diri)', 'BAB III Visi, Misi, dan Tujuan Sekolah', 'BAB IV Tujuan Pencapaian Mutu Lulusan', 'BAB V Perbaikan Komponen Pendukung', 'BAB VI Rencana Pelaksanaan per Tahun', 'BAB VII Pembiayaan', 'BAB VIII Pemantauan, Evaluasi, dan Peninjauan', 'BAB IX Penutup', 'Lampiran 1 Daftar Indikator Rapor Pendidikan', 'Lampiran 2 Matriks Program RKJM'].map((t) => par(t, { line: 360 })),
   ];
 
   /* ---- BAB I ---- */
@@ -433,7 +434,7 @@ async function unduhWord() {
     p('Kolom 1–4 adalah tahun ke-1 sampai ke-4: ' + [0, 1, 2, 3].map(tahunKe).join(', ') + '.'),
     tabel(['Bidang', 'Program', '1', '2', '3', '4', 'Dana'], progAktif.map((q) => [namaBidang(q.bidang), q.uraian, ...q.tahun.map((v) => (v ? '✓' : '')), q.dana]), [1700, 4138, 600, 600, 600, 600, 1400]),
   ];
-  const isi = [...awal, ...bab1, ...bab2, ...bab3, ...bab4, ...bab5, ...bab6, ...bab7, ...bab8, ...bab9, ...lamp];
+  const isi = [...awal, ...W.daftarIsi(), ...bab1, ...bab2, ...bab3, ...bab4, ...bab5, ...bab6, ...bab7, ...bab8, ...bab9, ...lamp];
   R.unduh(await D.Packer.toBlob(W.dokumen([sampul, isi], 'Rencana Kerja Jangka Menengah')), `RKJM ${I.sekolah || 'Sekolah'} ${periode.replace(/\//g, '-')}.docx`);
 }
 window.RKT_RKJM = { unduhWord, cekKelengkapan, tahunKe };
