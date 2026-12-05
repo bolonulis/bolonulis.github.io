@@ -361,8 +361,10 @@ $('#ringkasan').addEventListener('click', (e) => {
 /* ---------------- 3. refleksi & prioritas ---------------- */
 const KRIT = [['d', 'Dampak', 'Seberapa besar dampaknya pada capaian belajar murid?'], ['u', 'Urgensi', 'Seberapa mendesak? Apa risikonya bila tidak dibenahi tahun depan?'], ['s', 'Sumber daya', 'Seberapa mampu sekolah (guru, waktu, anggaran) mengerjakannya?'], ['v', 'Visi-misi', 'Seberapa sesuai dengan visi-misi sekolah?']];
 const total = (k) => (['d', 'u', 's', 'v'].every((c) => k[c] >= 1 && k[c] <= 4) ? k.d + k.u + k.s + k.v : null);
-const terpilih = () => S.kandidat.filter((k) => k.pilih);
-const terpilihAcc = () => S.kandidat.filter((k) => k.pilih && k.acc);
+// Urutan prioritas mengikuti jumlah skor (tertinggi = prioritas 1); bila sama, urutan daftar tetap.
+const menurutSkor = (a, b) => (total(b) ?? -1) - (total(a) ?? -1);
+const terpilih = () => S.kandidat.filter((k) => k.pilih).sort(menurutSkor);
+const terpilihAcc = () => S.kandidat.filter((k) => k.pilih && k.acc).sort(menurutSkor);
 function rekDari(k) { if (!S.data) return null; const L = k.sumber === '2.2' ? S.data.rek22 : k.sumber === '2.1' ? S.data.rek21 : null; return L ? L.find((r) => r.no === k.no) : null; }
 /** Data lengkap untuk pasangan indikator–akar: utamakan baris sendiri, lengkapi dari 2.1 bila perlu. */
 function rekLengkap(k) {
@@ -877,7 +879,7 @@ async function unduhWord() {
     /* V */
     judul('V. TANTANGAN NYATA'),
     par('Tantangan nyata adalah selisih antara kondisi saat ini dan kondisi yang diharapkan. Kandidat dinilai bersama dengan skor 1–4: D = dampak pada capaian belajar murid, U = urgensi, S = ketersediaan sumber daya, V = kesesuaian visi-misi.', { after: 60 }),
-    tabel(['Indikator', 'Akar masalah', 'D', 'U', 'S', 'V', 'Total', 'Keputusan'], S.kandidat.filter((k) => total(k) !== null || k.pilih).map((k) => [k.kodeI + ' ' + k.namaI, k.kodeA ? k.kodeA + ' ' + k.namaA : '–', String(k.d), String(k.u), String(k.s), String(k.v), String(total(k) ?? '–'), k.pilih && k.acc ? 'Prioritas (disetujui kepala sekolah)' : 'Tidak dipilih tahun ini']), [2300, 2300, 450, 450, 450, 450, 700, 2538]),
+    tabel(['Indikator', 'Akar masalah', 'D', 'U', 'S', 'V', 'Total', 'Keputusan'], S.kandidat.filter((k) => total(k) !== null || k.pilih).sort(menurutSkor).map((k) => [k.kodeI + ' ' + k.namaI, k.kodeA ? k.kodeA + ' ' + k.namaA : '–', String(k.d), String(k.u), String(k.s), String(k.v), String(total(k) ?? '–'), k.pilih && k.acc ? 'Prioritas (disetujui kepala sekolah)' : 'Tidak dipilih tahun ini']), [2300, 2300, 450, 450, 450, 450, 700, 2538]),
     kosongP(),
     tabel(['Tantangan (prioritas)', 'Akar masalah', 'Standar akar', 'Bukti yang diperiksa'], ks.map((k) => { const R = S.rencana[k.id]; return [k.kodeI + ' ' + k.namaI, R.akar, k.kodeA ? std(k.kodeA) : '–', R.bukti || '–']; }), [2200, 3638, 1300, 2500]),
     /* VI */
