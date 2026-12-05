@@ -6,7 +6,7 @@
 <title>RKT Berbasis Data · Bolo Nulis</title>
 <meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan, susun prioritas bersama, pilih kegiatan dari inspirasi resmi, cek rambu BOS Reguler, lalu unduh draf RKT, Lembar RKJP/ARKAS, dan berkas penyerta. Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
 <link rel="icon" href="../logo.svg">
-<link rel="stylesheet" href="rkt.css?v=3">
+<link rel="stylesheet" href="rkt.css?v=4">
 </head>
 <body>
 <header class="atas">
@@ -33,6 +33,9 @@
           <li><b>Benahi.</b> Untuk tiap prioritas: pilih kegiatan dari inspirasi Rapor, tambahkan rincian dari contoh, isi target dan anggaran, lalu ACC.</li>
           <li><b>Unduh.</b> Isi kop surat, lalu unduh RKT (Word), Lembar RKJP/ARKAS (Excel), dan berkas penyerta (SK tim, undangan, daftar hadir, notulen, berita acara, SK penetapan).</li>
         </ol>
+        <div class="coba"><button type="button" class="btn ghost" id="coba-contoh">🧪 Coba dengan data contoh</button></div>
+        <p class="kecil">Belum punya berkas Rapor di tangan? Tombol di atas memuat data <b>fiktif</b> agar bisa mencoba semua langkah. Pekerjaan sekolah Anda (bila ada) disimpan dulu dan dikembalikan saat keluar dari contoh.</p>
+        <p><b>Lihat contoh hasil</b> (sekolah fiktif): <a href="contoh/RKT-Contoh.pdf" target="_blank" rel="noopener">RKT (PDF)</a> · <a href="contoh/RKT-Contoh.docx">RKT (Word)</a> · <a href="contoh/RKJP-ARKAS-Contoh.xlsx">Lembar RKJP/ARKAS (Excel)</a> · <a href="contoh/Berkas-Penyerta-Contoh.pdf" target="_blank" rel="noopener">Berkas penyerta (PDF)</a></p>
         <ul class="janji">
           <li>📄 Berkas Excel dibaca <b>di perangkat ini</b>, tidak diunggah ke server mana pun. Pekerjaan tersimpan otomatis di browser ini.</li>
           <li>📋 Setiap tombol <b>"Pakai contoh, lalu ubah"</b> mengisi contoh kalimat. Ubah sesuai kondisi sekolah; tanda <b>[ … ]</b> wajib diganti.</li>
@@ -43,6 +46,7 @@
     </details>
   </section>
 
+  <div id="pita-demo"></div>
   <nav class="langkah" id="langkah" aria-label="Langkah"></nav>
 
   <!-- 1. UNGGAH & PROFIL -->
@@ -55,6 +59,7 @@
       <span class="unggah-isi"><b>📂 Klik untuk memilih berkas .xlsx</b><br><small>atau seret berkas ke sini</small></span>
     </label>
     <p id="unggah-pesan" class="pesan" role="status"></p>
+    <p class="kecil">Hanya ingin mencoba? <button type="button" class="btn ghost kecil" id="coba-contoh-2">🧪 Coba dengan data contoh</button></p>
     <div id="unggah-info"></div>
     <div id="profil" hidden>
       <h3>Profil sekolah</h3>
@@ -106,6 +111,25 @@
     <div class="bawah"></div>
   </section>
 
+  <section class="panel acuan">
+    <h2>Acuan dan pembaruan</h2>
+    <p class="kecil">Terakhir diperbarui: <b>5 Desember 2026</b>. Aplikasi ini diperbarui bila ada aturan baru; untuk hal yang belum jelas, ikuti arahan dinas pendidikan setempat.</p>
+    <details class="lipat"><summary><span class="bk">▸ Lihat</span><span class="tt">▾ Sembunyikan</span> <b>peraturan yang dipakai dan untuk apa</b></summary><div class="lipat-isi"><ul>
+      <li><b>Permendikdasmen 26/2025</b> (Standar Pengelolaan): RKT disusun dari evaluasi diri bersama komite (Ps. 4), tahapan identifikasi–refleksi–program dan RKT sebagai dasar RKAS (Ps. 5), empat bidang perencanaan (Ps. 6).</li>
+      <li><b>Permendikdasmen 21/2026</b> (Sistem Penjaminan Mutu Pendidikan): siklus menetapkan, memetakan, merencanakan, melaksanakan, mengevaluasi, mengendalikan (Ps. 8) dan tim penjaminan mutu sekolah (Ps. 11).</li>
+      <li><b>Permendikdasmen 1/2026</b> (Standar Proses): dasar pengelompokan indikator iklim aman, nyaman, dan inklusif ke Standar Proses.</li>
+      <li><b>Kepmendikdasmen 63/2026</b> (Indikator Rapor Pendidikan): aspek input, proses, output dan rentang label; dasar saran kenaikan target 3–10 poin per tahun.</li>
+      <li><b>Permendikdasmen 8/2026</b> (Juknis BOSP): rambu belanja buku, pemeliharaan, honor, dan larangan.</li>
+      <li><b>Instrumen akreditasi 2024</b>, butir 2.6.4: rencana tahunan berdasarkan evaluasi, melibatkan berbagai pihak, mencakup pembelajaran, PTK, dan sarana prasarana.</li>
+    </ul></div></details>
+    <details class="lipat"><summary><span class="bk">▸ Lihat</span><span class="tt">▾ Sembunyikan</span> <b>catatan jujur</b> (yang belum pasti)</summary><div class="lipat-isi"><ul>
+      <li>Juknis BOSP 2027 <b>belum terbit</b>. Rambu anggaran masih memakai Permendikdasmen 8/2026 dan akan disesuaikan setelah aturan baru keluar.</li>
+      <li>Naskah Permendikdasmen 26/2025 dan 21/2026 yang kami baca bertanda "rancangan". Cocokkan nomor pasal dengan salinan resmi di JDIH Kemendikdasmen.</li>
+      <li>Pengelompokan indikator Rapor ke 8 standar adalah alat bantu aplikasi, bukan tabel resmi.</li>
+      <li>Saran target angka hanya pegangan. Sekolah kecil (peserta AN sedikit) bisa naik-turun besar karena satu-dua murid.</li>
+    </ul></div></details>
+  </section>
+
   <section class="dukung">
     <h2>Gratis, dan akan tetap gratis</h2>
     <p>Bila aplikasi ini bermanfaat, Bapak/Ibu boleh <b>mendukung pengembang seikhlasnya</b> lewat halaman <a href="../dukung/">Dukung</a> (QRIS). Mohon dari dana pribadi, <b>bukan dana BOS</b>.</p>
@@ -122,8 +146,9 @@
 const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
 </script>
 <script src="../app/kunci-ai.js?v=3"></script>
-<script src="contoh.js?v=3"></script>
-<script src="rkt.js?v=3"></script>
-<script src="penyerta.js?v=3"></script>
+<script src="contoh.js?v=4"></script>
+<script src="mutu.js?v=4"></script>
+<script src="rkt.js?v=4"></script>
+<script src="penyerta.js?v=4"></script>
 </body>
 </html>
