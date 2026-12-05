@@ -29,6 +29,7 @@
   .btn:disabled { opacity: .5; }
   .msg { margin-top: 10px; font-size: 15px; white-space: pre-wrap; }
   .msg.err { color: var(--m); } .msg.ok { color: var(--h); }
+  .t-kls { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin: 8px 0; } .t-jenis { font-weight: 700; margin-bottom: 2px; } .t-st { display: inline-block; font-size: 12.5px; background: #f1f5f9; border-radius: 99px; padding: 1px 8px; } .t-aksi { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; } .t-aksi .btn { margin: 0; }
   .angka { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
   .angka div { background: #f8fafc; border-radius: 12px; padding: 10px 12px; }
   .angka b { display: block; font-size: 24px; } .angka span { font-size: 13px; color: var(--a); }
@@ -76,6 +77,7 @@
   <button data-t="dnd">🏫 Daftar Nilai</button>
   <button data-t="rpp">⚡ RPP FLASH</button>
   <button data-t="siraja">👑 Si Raja</button>
+  <button data-t="tka">📝 Kelas Intensif TKA</button>
   <button data-t="lain">🧭 Peran lain</button>
   <button data-t="brankas">🔐 Brankas</button>
   <button data-t="catatan">📅 Catatan</button>
@@ -186,6 +188,22 @@
   </div>
 </section>
 
+<!-- ============ KELAS INTENSIF TKA ============ -->
+<section data-p="tka" class="sembunyi">
+  <div class="kartu" id="t-kunci-k"><h2>🔑 Kunci admin Simulasi TKA</h2>
+    <p class="kecil">Diambil otomatis dari Brankas (baris <b>Simulasi TKA: kunci admin</b>). Bila belum ada di Brankas, ketik di sini; tersimpan selama halaman ini terbuka.</p>
+    <input id="t-kunci" type="password" autocomplete="off"><button class="btn" id="t-kunci-b">Buka</button><div class="msg" id="t-kunci-msg"></div></div>
+  <div id="t-isi" class="sembunyi">
+    <div class="kartu"><h2>📊 Ringkasan <button class="btn kecil abu" id="t-muat">Muat ulang</button></h2><div class="angka" id="t-angka"></div><p class="kecil" id="t-waktu"></p></div>
+    <div class="kartu"><h2>⭐ ACC Kelas Premium</h2>
+      <p class="kecil">Guru mengirim WA berisi <b>kode kelas</b> dan bukti dukungan Rp50.000. Cari kodenya di sini, cocokkan, lalu tekan <b>⭐ ACC Premium</b>. Premium berlaku sampai akhir tahun ajaran; pesan balasan untuk guru langsung disiapkan.</p>
+      <input id="t-cari" placeholder="Kode kelas, nama guru, atau sekolah" autocomplete="off"><button class="btn" id="t-cari-b">🔎 Cari</button>
+      <div class="msg" id="t-acc-msg"></div><div id="t-balas"></div><div id="t-hasil"></div></div>
+    <div class="kartu"><h2>💬 Perlu disapa</h2><p class="kecil">Masa coba hampir/sudah berakhir, Premium hampir berakhir, kelas gratis yang aktif, dan kelas baru yang belum merilis latihan. Pesan WA sudah disiapkan.</p><div id="t-sapa"></div></div>
+    <div class="kartu"><h2>🏫 Semua kelas</h2><input id="t-saring" placeholder="Saring: kode, guru, sekolah, kelas" autocomplete="off"><div id="t-kelas" style="overflow-x:auto"></div></div>
+  </div>
+</section>
+
 <!-- ============ APLIKASI LAIN ============ -->
 <section data-p="lain" class="sembunyi">
   <div id="l-sd"></div>
@@ -240,7 +258,8 @@
   var API = {
     dnd: ex('AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ'),
     rpp: ex('AKfycbyIqhmej0QdEedB0DisrnUsfUW4g0W5ubCQPhLavHAk-EWb_QTozx7Xu9f-t2vIRTpcAQ'),
-    siraja: ex('AKfycbzacDCWWMUwIPyArvy8C9A2jMgYfwnFqxfaFTRjtYZycvMzmhiYE9aHOfBsF-OB5Uv8mw')
+    siraja: ex('AKfycbzacDCWWMUwIPyArvy8C9A2jMgYfwnFqxfaFTRjtYZycvMzmhiYE9aHOfBsF-OB5Uv8mw'),
+    tka: ex('AKfycbyLEra5MKyC4hqt1MBNjFoSOkBaf4X223lt7Ty53PMXdzxS3Ia80w1gQlDD-FB7nldv')
   };
   var SERVER = [
     ['Daftar Nilai Digital — loket utama', API.dnd, { aksi: 'loket' }],
@@ -260,7 +279,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var pin = sessionStorage.getItem('kendali-pin') || '', pinSr = sessionStorage.getItem('kendali-pin-siraja') || '';
+  var pin = sessionStorage.getItem('kendali-pin') || '', pinSr = sessionStorage.getItem('kendali-pin-siraja') || '', kunciTka = sessionStorage.getItem('kendali-kunci-tka') || '';
 
   function kirim(url, data, ms) {
     var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, ms || 45000);
@@ -285,7 +304,7 @@
 
   /* ---------- masuk ---------- */
   function keluar(pesan) {
-    pin = ''; pinSr = ''; sessionStorage.removeItem('kendali-pin'); sessionStorage.removeItem('kendali-pin-siraja');
+    pin = ''; pinSr = ''; kunciTka = ''; TKAD = null; sessionStorage.removeItem('kendali-pin'); sessionStorage.removeItem('kendali-pin-siraja'); sessionStorage.removeItem('kendali-kunci-tka');
     $('isi').classList.add('sembunyi'); $('masuk').classList.remove('sembunyi'); $('b-keluar').classList.add('sembunyi');
     $('masuk-msg').textContent = pesan || ''; $('pin').value = ''; BRANKAS = []; KUNCI = null; $('b-isi').innerHTML = '';
   }
@@ -315,6 +334,7 @@
     if (t.dataset.t === 'rpp' && !$('r-baru').innerHTML) muatRpp();
     if (t.dataset.t === 'lain' && !LAIN) muatLain();
     if (t.dataset.t === 'layanan' && !LAYANAN) muatLayanan();
+    if (t.dataset.t === 'tka' && !TKAD) bukaTka();
     window.scrollTo(0, 0);
   };
 
@@ -798,6 +818,109 @@
       });
     });
   }
+  /* ---------- Kelas Intensif TKA: ringkasan, ACC Premium + WA balasan, perlu disapa (server TKA yang sudah ada: aksi admin & adminPremium) ---------- */
+  var TKAD = null, HARI = 864e5, DASBOR_TKA = 'https://bolonulis.github.io/tka/guru.html', BRANKAS_TKA = 'Simulasi TKA: kunci admin';
+  function tka(aksi, x) { return kirim(API.tka, Object.assign({ aksi: aksi, kunci: kunciTka, perangkat: 'kendali' }, x || {}), 60000).catch(galat); }
+  var tglT = function (w) { return w ? new Date(w).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'; };
+  var laluT = function (w) { if (!w) return 'belum pernah'; var d = Math.floor((Date.now() - w) / HARI); return d <= 0 ? 'hari ini' : d === 1 ? 'kemarin' : d + ' hari lalu'; };
+  var sapaT = function (k) { return 'Assalamu’alaikum/Salam sejahtera, ' + k.guru + ' 🙏\n\n'; };
+  var tutupT = '\n\nAdmin\nBolo Nulis';
+  function statusT(k) {
+    var now = Date.now();
+    if (k.sampai > now) return k.masaCoba ? '🎁 Coba s.d. ' + tglT(k.sampai) : '⭐ Premium s.d. ' + tglT(k.sampai);
+    if (k.sampai) return '⌛ ' + (k.masaCoba ? 'Coba' : 'Premium') + ' berakhir ' + tglT(k.sampai);
+    return 'Gratis';
+  }
+  var premiumAktifT = function (k) { return k.sampai > Date.now() && !k.masaCoba; };
+  function sapaanT(kelas) {
+    var now = Date.now(), d = [];
+    kelas.forEach(function (k) {
+      var sisa = (k.sampai - now) / HARI;
+      if (k.sampai > now && k.masaCoba && sisa <= 4) d.push({ k: k, jenis: '🔴 Masa coba berakhir ' + (sisa < 1 ? 'hari ini' : Math.ceil(sisa) + ' hari lagi'), urut: sisa,
+        pesan: sapaT(k) + 'Masa coba gratis Kelas Premium ' + k.kelas + ' (' + k.sekolah + ') berakhir ' + tglT(k.sampai) + '. ' + (k.aktif7 ? k.aktif7 + ' siswa aktif berlatih minggu ini. ' : '') + 'Agar V4, kunci & pembahasan, rapor orang tua, dan ujian serentak tetap terbuka, Bapak/Ibu dapat melanjutkan Premium dengan dukungan Rp50.000 per tahun ajaran.\n\nBalas pesan ini bila ingin melanjutkan. Terima kasih.' });
+      else if (k.sampai && k.sampai <= now && k.masaCoba && now - k.sampai <= 21 * HARI) d.push({ k: k, jenis: '⌛ Masa coba sudah berakhir ' + laluT(k.sampai), urut: 10 + (now - k.sampai) / HARI,
+        pesan: sapaT(k) + 'Terima kasih sudah mencoba Kelas Premium di ' + k.kelas + ' (' + k.sekolah + '). Masa cobanya sudah berakhir. Bila bermanfaat, Premium dapat dilanjutkan dengan dukungan Rp50.000 per tahun ajaran: V4 Prediksi Lanjutan, kunci & pembahasan, rapor orang tua, dan ujian serentak.\n\nBalas pesan ini bila ingin melanjutkan.' });
+      else if (k.sampai > now && !k.masaCoba && sisa <= 30) d.push({ k: k, jenis: '🔵 Premium berakhir ' + Math.ceil(sisa) + ' hari lagi', urut: 30 + sisa,
+        pesan: sapaT(k) + 'Kelas Premium ' + k.kelas + ' (' + k.sekolah + ') berlaku sampai ' + tglT(k.sampai) + '. Terima kasih atas dukungannya. Bila ingin memperpanjang untuk tahun ajaran berikutnya, balas pesan ini.' });
+      else if (!(k.sampai > now) && !k.coba && k.aktif7 >= 5) d.push({ k: k, jenis: '🟢 Kelas gratis aktif (' + k.aktif7 + ' siswa), belum mencoba Premium', urut: 60 - k.aktif7,
+        pesan: sapaT(k) + 'Senang melihat ' + k.aktif7 + ' siswa ' + k.kelas + ' aktif berlatih minggu ini 👏\n\nBapak/Ibu dapat mencoba Kelas Premium gratis 14 hari: V4 Prediksi Lanjutan, kunci & pembahasan setiap soal, rapor orang tua, dan ujian serentak. Caranya: buka dasbor, lalu ketuk "🎁 Coba Premium gratis 14 hari".\n👉 ' + DASBOR_TKA });
+      else if (!k.rilis && now - k.dibuat <= 14 * HARI && now - k.dibuat >= HARI) d.push({ k: k, jenis: '🆕 Kelas baru, belum merilis latihan', urut: 80,
+        pesan: sapaT(k) + 'Terima kasih sudah membuat kelas ' + k.kelas + ' di Kelas Intensif TKA. Langkah awalnya:\n1. Buka tab 📋 Atur Rilis\n2. Centang V1 untuk 2–4 indikator\n3. Ketuk Simpan, lalu bagikan tautan ke WA siswa\n\n👉 ' + DASBOR_TKA + '\nBila ada kendala, balas pesan ini.' });
+    });
+    return d.sort(function (a, b) { return a.urut - b.urut; });
+  }
+  function aksiT(k, pesan) {
+    var wa = waNomor(k.wa);
+    return (wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(k.wa, (pesan || sapaT(k)) + tutupT)) + '">💬 WA</a>' : '<span class="kecil">No. WA tidak diisi</span> ') +
+      (pesan ? '<button class="btn kecil abu" data-tsalin="' + esc(pesan + tutupT) + '">📋 Salin</button>' : '') +
+      (premiumAktifT(k) ? '' : '<button class="btn kecil" data-tacc="' + esc(k.kode) + '">⭐ ACC Premium</button>');
+  }
+  function barisT(k, pesan, jenis) {
+    return '<div class="t-kls">' + (jenis ? '<div class="t-jenis">' + esc(jenis) + '</div>' : '') + '<b>' + esc(k.kelas) + '</b> · ' + esc(k.guru) + ' <span class="t-st">' + esc(statusT(k)) + '</span><br><span class="kecil">' + esc(k.sekolah) + ' · kode <b>' + esc(k.kode) + '</b> · ' + k.aktif7 + ' siswa aktif minggu ini · ' + k.terdaftar + ' terdaftar · terakhir aktif ' + laluT(k.terakhir) + '</span>' +
+      '<div class="t-aksi">' + aksiT(k, pesan) + '</div></div>';
+  }
+  function gambarTka() {
+    var r = TKAD.ringkas || {};
+    angka('t-angka', [['Kelas', r.kelas || 0], ['Kelas aktif 7 hari', r.kelasAktif7 || 0], ['Siswa aktif 7 hari', r.siswaAktif7 || 0], ['Premium berbayar', r.bayar || 0], ['Masa coba', r.coba || 0], ['Pengerjaan 7 hari', r.kerja7 || 0]]);
+    $('t-waktu').textContent = 'Data ' + new Date(TKAD.waktu || Date.now()).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    var sp = sapaanT(TKAD.kelas || []);
+    $('t-sapa').innerHTML = sp.length ? sp.map(function (x) { return barisT(x.k, x.pesan, x.jenis); }).join('') : '<p class="kecil">🎉 Tidak ada yang perlu disapa saat ini.</p>';
+    saringTka(); cariTka(true);
+  }
+  function cocokT(q) { q = q.trim().toLowerCase(); return (TKAD.kelas || []).filter(function (k) { return !q || (k.kode + ' ' + k.guru + ' ' + k.sekolah + ' ' + k.kelas).toLowerCase().indexOf(q) >= 0; }); }
+  function saringTka() {
+    var isi = cocokT($('t-saring').value);
+    $('t-kelas').innerHTML = isi.length ? isi.map(function (k) { return barisT(k); }).join('') : '<p class="kecil">Tidak ada kelas yang cocok.</p>';
+  }
+  function cariTka(diam) {
+    var q = $('t-cari').value.trim();
+    if (!q) { $('t-hasil').innerHTML = ''; return; }
+    var isi = cocokT(q);
+    $('t-hasil').innerHTML = isi.length ? isi.slice(0, 20).map(function (k) { return barisT(k); }).join('') : (diam ? '' : '<p class="msg err">Kelas dengan kode/nama itu tidak ditemukan. Periksa kode kelas di WA guru.</p>');
+  }
+  function bukaTka() {
+    if (!kunciTka && !KUNCI && pin) { $('t-kunci-msg').className = 'msg'; $('t-kunci-msg').textContent = '⏳ Mengambil kunci dari Brankas…';
+      dnd('brankas').then(function (r) { if (r.ok) { KUNCI = {}; r.isi.forEach(function (b) { KUNCI[b.untuk] = b.sandi; }); } kunciTka = sandiDari(BRANKAS_TKA); $('t-kunci-msg').textContent = kunciTka ? '' : 'Kunci admin TKA belum ada di Brankas. Ketik di kotak lalu tekan Buka, atau tambahkan baris "' + BRANKAS_TKA + '" di sheet Kendali Brankas.'; if (kunciTka) muatTka(); });
+      return; }
+    if (!kunciTka) kunciTka = sandiDari(BRANKAS_TKA);
+    if (kunciTka) muatTka();
+  }
+  function muatTka(segar) {
+    var b = $('t-muat'); sibuk(b, true);
+    return tka('admin', { segar: !!segar }).then(function (r) {
+      sibuk(b, false);
+      if (!r.ok) { $('t-kunci-msg').className = 'msg err'; $('t-kunci-msg').textContent = r.pesan || 'Gagal memuat.'; kunciTka = ''; sessionStorage.removeItem('kendali-kunci-tka'); $('t-isi').classList.add('sembunyi'); $('t-kunci-k').classList.remove('sembunyi'); return; }
+      sessionStorage.setItem('kendali-kunci-tka', kunciTka);
+      TKAD = r; $('t-kunci-k').classList.add('sembunyi'); $('t-isi').classList.remove('sembunyi'); gambarTka();
+    });
+  }
+  function accTka(kode, tombolnya) {
+    var k = (TKAD.kelas || []).filter(function (x) { return x.kode === kode; })[0]; if (!k) return;
+    if (!confirm('ACC Kelas Premium?\n\n' + k.guru + ' · ' + k.kelas + ' · ' + k.sekolah + ' (kode ' + k.kode + ')\n\nLakukan setelah dukungan Rp50.000 diterima. Premium berlaku sampai akhir tahun ajaran.')) return;
+    sibuk(tombolnya, true); $('t-balas').innerHTML = '';
+    tka('adminPremium', { kode: kode }).then(function (r) {
+      sibuk(tombolnya, false); msg('t-acc-msg', r, r.ok ? '✅ ' + k.kelas + ' (' + k.sekolah + ') kini Premium sampai ' + tglT(r.sampai) + '.' : '');
+      if (!r.ok) return;
+      var pesan = 'Terima kasih atas dukungannya, ' + r.guru + ' 🙏\n\nKelas Intensif TKA ' + r.kelas + ' (' + r.sekolah + ') kini *Premium* sampai ' + tglT(r.sampai) + '.\nV4 Prediksi Lanjutan, kunci & pembahasan setiap soal, rapor orang tua, laporan kepala sekolah, dan ujian serentak kini terbuka.\n\nBuka dasbor: ' + DASBOR_TKA + tutupT;
+      $('t-balas').innerHTML = '<label>Pesan balasan untuk guru</label><textarea readonly style="min-height:170px">' + esc(pesan) + '</textarea>' +
+        (waNomor(k.wa) ? '<a class="btn hijau" target="_blank" rel="noopener" href="' + esc(waLink(k.wa, pesan)) + '">💬 Kirim ke WA guru</a>' : '<span class="kecil">Nomor WA guru tidak diisi; salin pesan lalu kirim manual. </span>') +
+        '<button class="btn" data-tsalin="' + esc(pesan) + '">📋 Salin pesan</button>';
+      $('t-balas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      muatTka(true);
+    });
+  }
+  $('t-isi').onclick = function (e) {
+    var a = e.target.closest('[data-tacc]'), c = e.target.closest('[data-tsalin]');
+    if (a) accTka(a.getAttribute('data-tacc'), a);
+    if (c) salin(c.getAttribute('data-tsalin'), c);
+  };
+  $('t-kunci-b').onclick = function () { kunciTka = $('t-kunci').value.trim(); $('t-kunci').value = ''; if (kunciTka) muatTka(); };
+  $('t-kunci').onkeydown = function (e) { if (e.key === 'Enter') $('t-kunci-b').click(); };
+  $('t-muat').onclick = function () { muatTka(true); };
+  $('t-cari-b').onclick = function () { cariTka(false); };
+  $('t-cari').onkeydown = function (e) { if (e.key === 'Enter') cariTka(false); };
+  $('t-saring').oninput = saringTka;
+
   /* Masuk admin sekali ketuk: sandi dari Brankas disalin, lalu halaman admin dibuka. Tinggal tempel di kotak sandi. */
   var KUNCI = null;
   function muatKunci() {
