@@ -45,9 +45,10 @@ function kosong() {
     rambu: { buku: '', pemeliharaan: '', honor: '' },
     identitas: { pemerintah: 'PEMERINTAH KABUPATEN ', sekolah: '', alamat: '', laman: '', posel: '', npsn: '', ta: '2026/2027', tempat: '', tanggal: '', ks: '', nipks: '', komite: '', pengawas: '', nippengawas: '', logoKab: '', logoSek: '' },
     penyerta: null, narasi: '', narasiAI: false, aktif: 'p1', selesai: {}, urutPrioritas: [],
+    rkjm: { keadaan: '', periode: '', tujuanLama: [], visi: '', misi: '', tujuanSekolah: '', lulusan: [], program: [] },
   };
 }
-function muat() { try { const t = ls.get(SIMPAN); if (!t) return null; const s = JSON.parse(t), k = kosong(); for (const x of ['profil', 'identifikasi', 'rambu', 'identitas']) s[x] = Object.assign(k[x], s[x] || {}); return Object.assign(k, s); } catch (e) { return null; } }
+function muat() { try { const t = ls.get(SIMPAN); if (!t) return null; const s = JSON.parse(t), k = kosong(); for (const x of ['profil', 'identifikasi', 'rambu', 'identitas', 'rkjm']) s[x] = Object.assign(k[x], s[x] || {}); return Object.assign(k, s); } catch (e) { return null; } }
 let S = muat() || kosong();
 let tunda = null;
 function simpan() { clearTimeout(tunda); tunda = setTimeout(() => { try { localStorage.setItem(SIMPAN, JSON.stringify(S)); } catch (e) { pesanSimpan(); } }, 250); }
@@ -193,7 +194,7 @@ async function terimaBerkas(f) {
     const XLSX = await pustakaXlsx();
     const data = olah(XLSX, XLSX.read(await f.arrayBuffer(), { type: 'array' }));
     const lama = S.demo ? (() => { try { return Object.assign(kosong(), JSON.parse(ls.get(CADANGAN))); } catch (e) { return kosong(); } })() : S; ls.del(CADANGAN); S = kosong();
-    S.data = data; S.profil = Object.assign(S.profil, lama.profil); S.identitas = Object.assign(S.identitas, lama.identitas); S.rambu = Object.assign(S.rambu, lama.rambu); S.penyerta = lama.penyerta; S.identifikasi.evaluasi = (lama.identifikasi || {}).evaluasi || [];
+    S.data = data; S.profil = Object.assign(S.profil, lama.profil); S.identitas = Object.assign(S.identitas, lama.identitas); S.rambu = Object.assign(S.rambu, lama.rambu); S.rkjm = Object.assign(S.rkjm, lama.rkjm || {}); S.penyerta = lama.penyerta; S.identifikasi.evaluasi = (lama.identifikasi || {}).evaluasi || [];
     if (data.sekolah && !S.identitas.sekolah) S.identitas.sekolah = data.sekolah;
     S.kandidat = data.rek22.map((r) => kandidatDari(r, '2.2'));
     S.aktif = 'p1'; simpan(); pesan.textContent = ''; gambar();
@@ -371,6 +372,25 @@ const menurutPilihan = (a, b) => {
 };
 const terpilih = () => S.kandidat.filter((k) => k.pilih).sort(menurutPilihan);
 const terpilihAcc = () => S.kandidat.filter((k) => k.pilih && k.acc).sort(menurutPilihan);
+/* RKJM 4 tahun (Permendikdasmen 26/2025 Ps. 5 ayat (2)–(4)); isian ada di rkjm.js. */
+function periodeRkjm() {
+  const J = S.rkjm || {}; if (String(J.periode || '').trim()) return J.periode.trim();
+  const m = /^(\d{4})\s*\/\s*(\d{4})$/.exec(String(S.identitas.ta || '').trim());
+  return m ? `${m[1]}/${m[2]}–${+m[1] + 3}/${+m[2] + 3}` : '';
+}
+const akhirPeriode = () => { const p = periodeRkjm().split('–'); return p[1] || p[0] || ''; };
+function tujuanRkjm() {
+  const J = S.rkjm || {};
+  if (J.keadaan === 'ada') return (J.tujuanLama || []).map((t) => String(t || '').trim()).filter(Boolean);
+  if (J.keadaan === 'baru') return (J.lulusan || []).map((l) => {
+    const x = indDari(l.kode); if (!x) return '';
+    const t4 = [...(l.target || [])].reverse().find((v) => String(v || '').trim());
+    const awal = x.skor === null ? (x.label || 'kondisi sekarang') : fmt(x.skor, x.persen ? 0 : 2) + (x.persen ? '%' : '');
+    return `Meningkatkan ${x.kode} ${x.nama} dari ${awal} menjadi ${t4 ? String(t4).trim() + (x.persen && !/%/.test(t4) ? '%' : '') : '…'} pada akhir ${akhirPeriode() || 'periode RKJM'}`;
+  }).filter(Boolean);
+  return [];
+}
+const tujuanDari = (k) => { const L = tujuanRkjm(), n = parseInt(k.rkjmNo, 10); return n >= 1 && n <= L.length ? `${n}. ${L[n - 1]}` : ''; };
 function rekDari(k) { if (!S.data) return null; const L = k.sumber === '2.2' ? S.data.rek22 : k.sumber === '2.1' ? S.data.rek21 : null; return L ? L.find((r) => r.no === k.no) : null; }
 /** Data lengkap untuk pasangan indikator–akar: utamakan baris sendiri, lengkapi dari 2.1 bila perlu. */
 function rekLengkap(k) {
@@ -952,12 +972,13 @@ async function unduhExcel() {
 function unduh(blob, nama) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama.replace(/[\\/:*?"<>|]/g, '-'); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 /* Dipakai berkas penyerta (penyerta.js) */
-window.RKT = { demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
+window.RKT = { indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
 
 /* ---------------- awal ---------------- */
 function gambar() {
   pitaDemo(); navigasi(); gambarUnggah();
   if (S.data) { gambarRingkasan(); gambarPrioritas(); gambarRambu(); gambarRencana(); gambarUnduh(); }
+  document.dispatchEvent(new CustomEvent('rkt-digambar'));
 }
 $('#berkas').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) terimaBerkas(f); e.target.value = ''; });
 const area = $('#unggah-area');
