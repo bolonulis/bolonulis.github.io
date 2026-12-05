@@ -19,7 +19,8 @@ var PENGATURAN = {
   WA_ADMIN: '6281196939694',
   HARI_COBA_PREMIUM: 14,      // coba gratis Kelas Premium (sekali per kelas)
   COBA_ULANG_SEJAK: '2026-11-12T22:10:00Z',   // coba gratis yang dipakai sebelum tanggal ini dianggap belum dipakai (reset)
-  KELAS_PER_KODE: 1,          // satu kode akses Pembahasan dapat mengaktifkan Kelas Premium untuk berapa kelas
+  KELAS_PER_KODE: 1,          // satu kode akses Pembahasan LAMA (Rp50.000) dapat mengaktifkan Kelas Premium untuk berapa kelas
+  TANDA_KODE_SISWA: 'Kode siswa Rp20.000',   // isi kolom Catatan kode baru: khusus siswa pribadi, tidak mengaktifkan Kelas Premium
   JALUR_AKTIF: true,          // Jalur Belajar Bertahap: true = soal lama tidak lagi tercatat ke dasbor kelas (semua soal kelas lewat rilis guru)
   JEDA_KUMPUL_MENIT: 15       // tenggang pengumpulan setelah waktu mengerjakan habis (koneksi lambat)
 };
@@ -30,7 +31,7 @@ var KEPALA_AKSES = ['Kode', 'Nama', 'No. WA', 'Dibuat', 'Aktif', 'Perangkat', 'D
 var KEPALA_NILAI = ['Waktu', 'Nama', 'Sekolah', 'Kelas', 'Paket', 'Nilai', 'Terjawab', 'Kode akses', 'Perangkat', 'Provinsi', 'Kabupaten/Kota', 'Kecamatan', 'Kode kelas', 'Skor per soal', 'Ujian serentak', 'Jawaban'];
 var LEMBAR_KELAS = 'Kelas';
 var LEMBAR_UJIAN = 'Ujian';
-var KEPALA_UJIAN = ['ID ujian', 'Kode kelas', 'Paket', 'Mulai', 'Selesai', 'Durasi (menit)', 'Dibuat', 'Status'];
+var KEPALA_UJIAN = ['ID ujian', 'Kode kelas', 'Paket', 'Mulai', 'Selesai', 'Durasi (menit)', 'Dibuat', 'Status', 'Piagam dirilis'];
 var LEMBAR_PESERTA = 'Peserta Ujian';
 var KEPALA_PESERTA = ['ID ujian', 'Nama', 'Mulai mengerjakan', 'Selesai', 'Nilai'];
 var LEMBAR_RILIS = 'Rilis';
@@ -60,7 +61,7 @@ function kunciTka_() {
 function doGet(e) {
   if (e && e.parameter && e.parameter.aksi === 'statistik') return json_(statistik_());
   if (e && e.parameter && e.parameter.aksi === 'loket') return json_(loket_());
-  return json_({ ok: true, layanan: 'Simulasi TKA', paket: Object.keys(kunciTka_()) });
+  return json_({ ok: true, layanan: 'Try Out TKA', paket: Object.keys(kunciTka_()) });
 }
 
 function doPost(e) {
@@ -83,6 +84,8 @@ function doPost(e) {
     if (req.aksi === 'cekUjian') return json_(cekUjian_(req));
     if (req.aksi === 'mulaiUjian') return json_(mulaiUjian_(req));
     if (req.aksi === 'statusUjian') return json_(statusUjian_(req));
+    if (req.aksi === 'rilisPiagam') return json_(rilisPiagam_(req));
+    if (req.aksi === 'piagam') return json_(piagam_(req));
     if (req.aksi === 'bankGuru') return json_(bankGuru_(req));
     if (req.aksi === 'pembahasanGuru') return json_(pembahasanGuru_(req));
     if (req.aksi === 'simpanRilis') return json_(simpanRilis_(req));
@@ -547,6 +550,7 @@ function cobaPremium_(req) {
 function premiumDenganKode_(req) {
   var k = dataKelas_(req.kode);
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
+  if (kodeKhususSiswa_(req.kodeAkses)) return { ok: false, pesan: 'Kode ini adalah kode Pembahasan khusus siswa (Rp20.000), jadi tidak dapat mengaktifkan Kelas Premium. Kelas Premium Rp50.000 per kelas per tahun ajaran dapat diaktifkan lewat tombol ⭐ Aktifkan Premium.' };
   var a = periksaKode_(req.kodeAkses, 'kelas-' + k.kode);
   if (!a.ok) return { ok: false, pesan: a.pesan };
   var dipakai = 0, sh = lembar_(LEMBAR_KELAS, KEPALA_KELAS);
@@ -565,6 +569,18 @@ function premiumDenganKode_(req) {
   });
   if (!h.ok) return h;
   return { ok: true, premium: infoPremium_(dataKelas_(k.kode)) };
+}
+
+/** Kode akses baru (sejak harga Rp20.000) ditandai di kolom Catatan lembar Akses: khusus siswa pribadi.
+ *  Kode lama (tanpa tanda) tetap boleh mengaktifkan Kelas Premium seperti janji saat dibeli. */
+function kodeKhususSiswa_(kode) {
+  var dicari = rapikanKode_(kode);
+  if (dicari.length < 6) return false;
+  var data = lembar_(LEMBAR_AKSES, KEPALA_AKSES).getDataRange().getValues();
+  for (var r = 1; r < data.length; r++) {
+    if (rapikanKode_(data[r][0]) === dicari) return String(data[r][8] || '').indexOf(PENGATURAN.TANDA_KODE_SISWA) === 0;
+  }
+  return false;
 }
 
 /** Kunci & pembahasan satu paket untuk guru Kelas Premium. */
@@ -618,7 +634,7 @@ function menuAktifkanPremium() {
 
 function barisUjian_(b) {
   var mulai = waktu_(b[3]), selesai = waktu_(b[4]);
-  return { id: String(b[0]), kode: rapikanKode_(b[1]), paket: String(b[2]), mulai: mulai, selesai: selesai, durasi: Number(b[5]) || 0, status: String(b[7] || 'AKTIF') };
+  return { id: String(b[0]), kode: rapikanKode_(b[1]), paket: String(b[2]), mulai: mulai, selesai: selesai, durasi: Number(b[5]) || 0, status: String(b[7] || 'AKTIF'), piagam: waktu_(b[8]) || 0 };
 }
 
 function daftarUjian_(kode) {
@@ -764,6 +780,36 @@ function catatPesertaUjian_(id, nama, nilai) {
     if (p.baris) p.sh.getRange(p.baris, 4, 1, 2).setValues([[new Date(), nilai]]);
     else p.sh.appendRow([id, String(nama).slice(0, 60), '', new Date(), nilai]);
   } catch (err) { /* abaikan */ } finally { kunci.releaseLock(); }
+}
+
+/* ---------- Piagam hasil ujian serentak ----------
+ * Guru merilis piagam setelah ujian selesai (kolom "Piagam dirilis" di lembar Ujian). Sesudah itu setiap siswa yang
+ * mengumpulkan dapat membuka dan mengunduh piagamnya sendiri dari tautan ujian yang sama. Guru boleh menarik kembali. */
+function rilisPiagam_(req) {
+  var k = dataKelas_(req.kode);
+  if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
+  var sh = lembar_(LEMBAR_UJIAN, KEPALA_UJIAN), data = sh.getDataRange().getValues();
+  for (var r = 1; r < data.length; r++) {
+    if (String(data[r][0]) !== String(req.id) || rapikanKode_(data[r][1]) !== k.kode) continue;
+    if (String(data[r][7] || '') === 'BATAL') return { ok: false, pesan: 'Ujian ini dibatalkan.' };
+    if (Date.now() < waktu_(data[r][4])) return { ok: false, pesan: 'Piagam dapat dirilis setelah waktu ujian selesai.' };
+    sh.getRange(r + 1, 9).setValue(req.buka === false ? '' : new Date());
+    CacheService.getScriptCache().remove('uj_' + req.id);
+    return { ok: true, daftar: daftarUjian_(k.kode) };
+  }
+  return { ok: false, pesan: 'Ujian tidak ditemukan.' };
+}
+
+/** Siswa membuka piagamnya sendiri (hanya bila guru sudah merilis dan namanya tercatat mengumpulkan). */
+function piagam_(req) {
+  var u = dataUjian_(req.id);
+  if (!u || u.status === 'BATAL') return { ok: false, pesan: 'Ujian tidak ditemukan.' };
+  if (!u.piagam) return { ok: true, rilis: false, pesan: 'Piagam belum dirilis oleh gurumu. Coba lagi nanti, ya.' };
+  var p = cariPeserta_(u.id, req.nama);
+  if (!p.baris || !p.data[3]) return { ok: false, pesan: 'Namamu belum tercatat mengumpulkan ujian ini.' };
+  var k = dataKelas_(u.kode) || {}, bx = bankEksklusif_(u.paket);
+  return { ok: true, rilis: true, nama: String(p.data[1]), nilai: Number(p.data[4]) || 0, paket: u.paket, judul: bx ? bx.mapel + ' · ' + bx.paket : '',
+    kelas: k.kelas || '', sekolah: k.sekolah || '', guru: k.guru || '', tanggal: u.mulai };
 }
 
 /** Pantauan guru: siapa yang sedang mengerjakan, sudah selesai, atau belum masuk. */
@@ -1088,7 +1134,7 @@ function statistik_() {
 /* ============================ MENU ADMIN DI SPREADSHEET ============================ */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Simulasi TKA')
+  SpreadsheetApp.getUi().createMenu('Try Out TKA')
     .addItem('Buat kode akses baru…', 'menuBuatKode')
     .addItem('Aktifkan Kelas Premium…', 'menuAktifkanPremium')
     .addItem('Siapkan lembar Akses & Nilai', 'menuSiapkan')
@@ -1104,7 +1150,7 @@ function menuSiapkan() {
 /** Admin: setelah siswa/orang tua mengirim dukungan, buat kode akses lewat menu ini. */
 function menuBuatKode() {
   var ui = SpreadsheetApp.getUi();
-  var r1 = ui.prompt('Kode akses baru', 'Nama siswa (dan sekolah):', ui.ButtonSet.OK_CANCEL);
+  var r1 = ui.prompt('Kode akses siswa baru (Rp20.000)', 'Nama siswa (dan sekolah):', ui.ButtonSet.OK_CANCEL);
   if (r1.getSelectedButton() !== ui.Button.OK || !r1.getResponseText().trim()) return;
   var r2 = ui.prompt('Kode akses baru', 'Nomor WhatsApp (contoh 08123456789):', ui.ButtonSet.OK_CANCEL);
   if (r2.getSelectedButton() !== ui.Button.OK) return;
@@ -1125,14 +1171,14 @@ function buatKode(nama, wa) {
     for (var i = 0; i < 8; i++) s += huruf.charAt(Math.floor(Math.random() * huruf.length));
     kode = 'TKA-' + s.slice(0, 4) + '-' + s.slice(4);
   } while (ada[rapikanKode_(kode)]);
-  sh.appendRow([kode, nama || '', "'" + String(wa || ''), new Date(), 'YA', '', 0, '', '']);
+  sh.appendRow([kode, nama || '', "'" + String(wa || ''), new Date(), 'YA', '', 0, '', PENGATURAN.TANDA_KODE_SISWA]);
   lupakanAkses_(rapikanKode_(kode));
   return kode;
 }
 
 function pesanKode_(nama, kode) {
   return 'Terima kasih atas dukungannya, ' + nama + ' 🙏\n\n' +
-    'Kode akses Pembahasan Simulasi TKA: ' + kode + '\n\n' +
+    'Kode akses Pembahasan Try Out TKA (khusus siswa): ' + kode + '\n\n' +
     'Cara memakai:\n1. Buka https://bolonulis.github.io/tka/\n2. Masukkan kode di kotak "Kode akses Pembahasan"\n' +
     '3. Kerjakan soal; setelah selesai, kunci jawaban, pembahasan, dan analisis per elemen langsung tampil dan bisa diunduh.\n\n' +
     'Kode berlaku tanpa batas waktu untuk semua paket, dan dapat dipakai di ' + PENGATURAN.MAKS_PERANGKAT + ' perangkat.';
@@ -1218,7 +1264,7 @@ function admin_(req) {
  * batas proses serentak dihitung per akun. VERSI_PASANG ditulis otomatis oleh GitHub Actions (berkas Versi.gs);
  * peramban hanya memakai loket cadangan yang versinya sama persis dengan loket utama. */
 function versiServer_() { return typeof VERSI_PASANG !== 'undefined' ? String(VERSI_PASANG) : 'lokal'; }
-function loket_() { return { ok: true, layanan: 'Simulasi TKA', versi: versiServer_() }; }
+function loket_() { return { ok: true, layanan: 'Try Out TKA', versi: versiServer_() }; }
 
 /** Laporan kejadian penuh/sibuk/lambat/putus dari perangkat (dikirim paling sering 10 menit sekali). */
 function laporSibuk_(req) {

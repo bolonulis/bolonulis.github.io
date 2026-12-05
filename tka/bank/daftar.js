@@ -10,5 +10,7 @@ const PAKET_TKA = [
    dikirim ke siswa tepat saat ujian dimulai (tidak ada berkas bank/<id>.js publik). */
 const PAKET_EKSKLUSIF = [
   { id: 'sd-mat-3', jenjang: 'SD', mapel: 'Matematika', paket: 'Paket 3', soal: 30, durasi: 75, warna: '#7c3aed', ikon: '⭐', eksklusif: true },
-  { id: 'sd-bi-3', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Paket 3', soal: 30, durasi: 75, warna: '#7c3aed', ikon: '⭐', eksklusif: true }
+  { id: 'sd-bi-3', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Paket 3', soal: 30, durasi: 75, warna: '#7c3aed', ikon: '⭐', eksklusif: true },
+  { id: 'sd-mat-4', jenjang: 'SD', mapel: 'Matematika', paket: 'Try Out Bersama 1', soal: 30, durasi: 75, warna: '#b45309', ikon: '🏆', eksklusif: true, baru: '2026-12-20' },
+  { id: 'sd-bi-4', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Try Out Bersama 1', soal: 30, durasi: 75, warna: '#b45309', ikon: '🏆', eksklusif: true, baru: '2026-12-20' }
 ];

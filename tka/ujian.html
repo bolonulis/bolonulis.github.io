@@ -377,6 +377,7 @@ body.jalur .navbawah{background:#fbfaff}
     </div>
     <div class="peringatan" id="h-tertunda" hidden style="margin-top:14px"><b>Nilai belum dapat dihitung.</b> <span id="h-tertunda-teks"></span> Jawaban sudah tersimpan di perangkat ini. <button class="btn" type="button" id="h-ulang-kirim" style="margin-top:8px">Hitung nilai sekarang</button></div>
     <div class="aksi" style="margin-top:16px"><a class="btn ghost" id="h-ulang" href="#">↻ Kerjakan ulang</a><a class="btn ghost" href="./">Daftar paket soal</a></div>
+    <div id="h-piagam" hidden></div>
     <p class="catatan" style="margin:12px 0 0">🆕 <b>Paket soal lainnya segera hadir</b> dalam waktu dekat. <a href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">Gabung grup WhatsApp</a> agar tidak ketinggalan kabarnya.</p>
   </div>
 
@@ -400,8 +401,10 @@ body.jalur .navbawah{background:#fbfaff}
       <li>Analisis capaian per elemen dan subelemen, seperti laporan hasil TKA</li>
       <li>Pembahasan dapat <b>diunduh</b> (Word/PDF/HTML) <b>tanpa batas, berulang kali</b>, untuk semua paket</li>
     </ul>
-    <div class="harga"><b>Rp50.000</b><span>dukungan sekali untuk akses tanpa batas</span></div>
-    <div class="aksi"><a class="btn wa" id="h-wa" href="#" target="_blank" rel="noopener">💬 Minta kode lewat WhatsApp</a></div>
+    <div class="harga"><b>Rp20.000</b><span>dukungan sekali per siswa untuk akses tanpa batas</span></div>
+    <ol style="margin:8px 0;padding-left:20px;line-height:1.55;font-size:14px"><li>Pindai QRIS di bawah, lalu bayar <b>Rp20.000</b>. Simpan tangkapan layar bukti bayar.</li><li>Ketuk <b>💬 Kirim bukti ke Admin</b> dan lampirkan tangkapan layar bukti bayar.</li><li>Admin mengirimkan kode akses lewat WhatsApp. Masukkan kodenya di kotak di bawah.</li></ol>
+    <div style="text-align:center"><img src="../dukung/qris-bolonulis.jpg" alt="QRIS Bolo Nulis Digital" style="width:100%;max-width:240px;border-radius:12px;border:1px solid var(--line)" loading="lazy"></div>
+    <div class="aksi"><a class="btn ghost" href="../dukung/qris-bolonulis.jpg" download="QRIS-Bolo-Nulis.jpg">⬇️ Simpan gambar QRIS</a><a class="btn wa" id="h-wa" href="#" target="_blank" rel="noopener">💬 Kirim bukti ke Admin</a></div>
     <div class="kode-in"><input id="h-kode" placeholder="TKA-XXXX-XXXX" maxlength="20" autocomplete="off" aria-label="Kode akses"><button class="btn hijau" type="button" id="h-kode-btn">Buka pembahasan</button></div>
     <p class="salah" id="h-kode-salah"></p>
   </div>
@@ -439,7 +442,8 @@ body.jalur .navbawah{background:#fbfaff}
 </div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=20"></script>
+<script src="tka.js?v=21"></script>
+<script src="piagam.js?v=1"></script>
 <script src="word-soal.js?v=3"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=4"></script>
@@ -679,6 +683,12 @@ function siapkanAwalSerentak() {
     $('aw-mulai').disabled = now < u.mulai - 60000 || now >= u.selesai;
   };
   gambar(); clearInterval(siapkanAwalSerentak.t); siapkanAwalSerentak.t = setInterval(gambar, 1000);
+  // Piagam sudah dirilis guru: tampilkan langsung untuk siswa yang mengumpulkan dari perangkat ini.
+  if (sudah && sudah.nama && u.piagam && window.TKA_PIAGAM) {
+    let el = $('aw-piagam');
+    if (!el) { el = document.createElement('div'); el.id = 'aw-piagam'; box.insertAdjacentElement('afterend', el); }
+    TKA_PIAGAM.cek(el, SERENTAK, sudah.nama);
+  }
 }
 
 /* Kode kelas: terisi dari tautan guru (?kelas=) atau simpanan, lalu diperiksa ke server. */
@@ -957,6 +967,8 @@ function isiHasil(r, res) {
   $('h-ulang').hidden = !!r.ujian;
   if (r.ujian) $('h-jenjang').textContent = 'HASIL UJIAN SERENTAK TKA ' + B.jenjang;
   const ada = typeof r.nilai === 'number' && !r.tertunda;
+  $('h-piagam').hidden = true;
+  if (r.ujian && ada && r.peserta && r.peserta.nama && window.TKA_PIAGAM) TKA_PIAGAM.cek($('h-piagam'), r.ujian, r.peserta.nama);
   $('h-nilai').textContent = ada ? TKA.angka(r.nilai) : '–';
   $('h-bulat').style.setProperty('--p', ada ? r.nilai : 0);
   $('h-bulat').style.setProperty('--warna', !ada ? '#c9d3de' : r.nilai >= 70 ? '#1b7f3e' : r.nilai >= 50 ? '#e0a400' : '#c0392b');
@@ -1056,9 +1068,9 @@ $('h-ulang-kirim').onclick = () => { clearTimeout(kirimUlang.t); clearInterval(k
 
 function siapkanKunci(r, res) {
   const ps = r.peserta || {};
-  const pesan = 'Halo Admin, saya ingin mendapatkan kode akses Pembahasan Try Out TKA (dukungan Rp50.000).\n\n' +
-    'Nama siswa: ' + (ps.nama || '') + '\nSekolah: ' + (ps.sekolah || '') + '\nKelas: ' + (ps.kelas || '') +
-    '\nPaket yang dikerjakan: TKA ' + B.jenjang + ' ' + judulPaket() + ' (nilai ' + TKA.angka(r.nilai) + ')\n\nMohon info cara pembayarannya. Terima kasih.';
+  const pesan = 'Halo Admin, saya sudah membayar *Kode Pembahasan Try Out TKA* sebesar *Rp20.000* lewat QRIS.\n\n' +
+    'Nama siswa: ' + (ps.nama || '') + '\nKelas: ' + (ps.kelas || '') + '\nSekolah: ' + (ps.sekolah || '') + '\nNomor WA: ' +
+    '\nPaket yang dikerjakan: TKA ' + B.jenjang + ' ' + judulPaket() + ' (nilai ' + TKA.angka(r.nilai) + ')\n\nBukti bayar saya lampirkan setelah pesan ini. Terima kasih.';
   $('h-wa').href = 'https://wa.me/6281196939694?text=' + encodeURIComponent(pesan);
   $('h-kode-salah').textContent = res.pesanKode || '';
 }

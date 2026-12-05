@@ -203,7 +203,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
       </div>
       <div class="versi premium">
         <h3>Dengan Pembahasan</h3>
-        <div class="harga">Rp50.000 <span>· dukungan sekali, tanpa batas</span></div>
+        <div class="harga">Rp20.000 <span>· dukungan sekali per siswa, tanpa batas</span></div>
         <ul>
           <li>Semua fitur versi gratis</li>
           <li>Kunci jawaban setiap soal, lengkap dengan jawabanmu</li>
@@ -211,7 +211,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           <li>Analisis capaian per elemen dan subelemen seperti laporan hasil TKA</li>
           <li>Unduh pembahasan (Word/PDF/HTML) <b>berulang kali tanpa batas</b></li>
           <li>Berlaku untuk semua paket, termasuk paket baru dan semua latihan per indikator</li>
-          <li><b>Untuk guru:</b> kode yang sama sekaligus mengaktifkan <b>Kelas Premium</b> untuk 1 kelas di <a href="guru.html">Kelas Intensif TKA</a></li>
+          <li><b>Untuk guru:</b> Kelas Premium (Rp50.000 per kelas per tahun ajaran) diaktifkan terpisah dari dasbor <a href="guru.html">Kelas Intensif TKA</a></li>
         </ul>
         <a class="btn wa" href="#akses">Dapatkan kode akses</a>
       </div>
@@ -220,22 +220,25 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 
   <section id="akses">
     <h2>Kode akses Pembahasan</h2>
-    <p class="sub">Kode dikirim Admin lewat WhatsApp setelah dukungan diterima.</p>
+    <p class="sub">Bayar dulu lewat QRIS, lalu kirim bukti bayar ke Admin. Kode dikirim Admin lewat WhatsApp.</p>
     <div class="akses">
       <div>
-        <h3>1. Minta kode lewat WhatsApp</h3>
+        <h3>1. Bayar lewat QRIS, lalu kirim bukti</h3>
         <ol class="langkah">
-          <li>Isi data di bawah, lalu ketuk <b>Kirim ke WhatsApp</b>.</li>
-          <li>Admin membalas dengan info pembayaran dukungan <b>Rp50.000</b>.</li>
-          <li>Setelah dukungan diterima, Admin mengirimkan kode akses (contoh: <b>TKA-7KQ4-M2XP</b>).</li>
+          <li>Pindai QRIS di bawah dengan aplikasi bank atau dompet digital, lalu bayar <b>Rp20.000</b>. Simpan tangkapan layar bukti bayar.</li>
+          <li>Isi data di bawah, lalu ketuk <b>💬 Kirim bukti ke Admin</b>. Lampirkan tangkapan layar bukti bayar di WhatsApp.</li>
+          <li>Admin mengirimkan kode akses (contoh: <b>TKA-7KQ4-M2XP</b>) lewat WhatsApp.</li>
         </ol>
+        <div style="text-align:center;margin:8px 0 12px"><img src="../dukung/qris-bolonulis.jpg" alt="QRIS Bolo Nulis Digital" style="width:100%;max-width:260px;border-radius:12px;border:1px solid var(--line)" loading="lazy"><br>
+          <a class="btn ghost" style="margin-top:6px" href="../dukung/qris-bolonulis.jpg" download="QRIS-Bolo-Nulis.jpg">⬇️ Simpan gambar QRIS</a></div>
         <form class="form-wa" id="form-kode" novalidate>
           <label>Nama siswa<input name="nama" required data-label="nama siswa" maxlength="60"></label>
           <label>Kelas<select name="kelas"><option>Kelas 6</option><option>Kelas 5</option><option>Kelas 4</option><option>Lainnya</option></select></label>
           <label class="penuh">Asal sekolah<input name="sekolah" required data-label="asal sekolah" maxlength="80" placeholder="Contoh: SD N 1 Sukamaju"></label>
           <label class="penuh">Kabupaten/Kota<input name="kab" maxlength="60" placeholder="Contoh: Kabupaten Kendal"></label>
+          <label class="penuh">Nomor WA untuk menerima kode<input name="wa" maxlength="20" inputmode="tel" placeholder="Contoh: 08123456789"></label>
           <p class="salah penuh"></p>
-          <div class="penuh"><button class="btn wa" type="submit">💬 Kirim ke WhatsApp</button></div>
+          <div class="penuh"><button class="btn wa" type="submit">💬 Kirim bukti ke Admin</button></div>
         </form>
       </div>
       <div>
@@ -281,8 +284,8 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 </div>
 <script src="../bersama.js?v=2"></script>
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=20"></script>
-<script src="bank/daftar.js?v=6"></script>
+<script src="tka.js?v=21"></script>
+<script src="bank/daftar.js?v=7"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/materi.js?v=1"></script>
 <script>
@@ -356,8 +359,9 @@ $('kode-btn').onclick = async () => {
   tampilKode();
 };
 $('kode-lepas').onclick = () => { if (confirm('Lepas kode akses dari perangkat ini? Kode masih bisa dimasukkan lagi nanti.')) { TKA.kode.hapus(); tampilKode(); } };
-pasangFormWa('form-kode', d => 'Halo Admin, saya ingin mendapatkan kode akses Pembahasan Try Out TKA (dukungan Rp50.000).\n\n' +
-  'Nama siswa: ' + d.nama + '\nKelas: ' + d.kelas + '\nSekolah: ' + d.sekolah + (d.kab ? '\nKabupaten/Kota: ' + d.kab : '') + '\n\nMohon info cara pembayarannya. Terima kasih.');
+pasangFormWa('form-kode', d => 'Halo Admin, saya sudah membayar *Kode Pembahasan Try Out TKA* sebesar *Rp20.000* lewat QRIS.\n\n' +
+  'Nama siswa: ' + d.nama + '\nKelas: ' + d.kelas + '\nSekolah: ' + d.sekolah + (d.kab ? '\nKabupaten/Kota: ' + d.kab : '') + (d.wa ? '\nNomor WA: ' + d.wa : '') +
+  '\n\nBukti bayar saya lampirkan setelah pesan ini. Terima kasih.');
 
 /* ---------- kisi-kisi dari bank soal (dimuat saat bagiannya hampir terlihat, agar halaman awal ringan) ---------- */
 function muatKisi() { Promise.all(PAKET_TKA.map(p => TKA.muatBank(p.id).catch(() => null))).then(semua => {

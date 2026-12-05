@@ -88,7 +88,13 @@ a{color:var(--ungu)}
 .target .bintang span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#eef1f6;color:#94a3b8;font-weight:900}
 .target .bintang span.ok{background:#fde68a;color:#92400e}
 .hari5{display:flex;gap:6px;margin:6px 0}.hari5 span{min-width:38px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:#eef1f6;color:#94a3b8}.hari5 span.ok{background:#ffedd5;color:#9a3412;font-size:16px}.hari5 span.kini{outline:2px dashed #fb923c;color:#9a3412}
-.lencana-baris{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.lencana-baris span{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;background:#f1f5f9;color:#94a3b8;filter:grayscale(1)}.lencana-baris span.dapat{background:#fef3c7;color:#92400e;filter:none}
+.lencana-baris{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.lencana-baris span{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;background:#f1f5f9;color:#94a3b8;filter:grayscale(1)}.lencana-baris span.dapat{color:#92400e;filter:none;background:linear-gradient(110deg,#fef3c7 40%,#fffbeb 50%,#fef3c7 60%);background-size:250% 100%;animation:lc-kilau 3.2s linear infinite;box-shadow:0 1px 0 #f6d77a}
+.lencana-baris span.dapat.baru{animation:lc-muncul .9s cubic-bezier(.2,1.6,.4,1) both,lc-kilau 3.2s linear .9s infinite}
+.lencana-baris i.e{display:inline-block;font-style:normal}.lencana-baris span.dapat i.e{animation:lc-goyang 2.6s ease-in-out infinite}
+@keyframes lc-kilau{from{background-position:120% 0}to{background-position:-130% 0}}
+@keyframes lc-muncul{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes lc-goyang{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-14deg) scale(1.15)}86%{transform:rotate(12deg) scale(1.15)}94%{transform:rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.lencana-baris span.dapat,.lencana-baris span.dapat.baru,.lencana-baris span.dapat i.e{animation:none}}
 .misi-pita{height:14px;background:#fff;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:6px 0}.misi-pita i{display:block;height:100%;background:linear-gradient(90deg,#fde68a,#fb923c);border-radius:99px;transition:width .6s}
 .target .api{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:6px 10px;font-weight:800;color:#9a3412;font-size:13.5px}
 .tg:hover{border-color:currentColor}
@@ -215,7 +221,7 @@ a{color:var(--ungu)}
 <div class="dialog-latar" id="dlg" hidden><div class="dialog"><h3 id="dlg-judul"></h3><p id="dlg-isi" style="margin:0 0 14px;font-size:14.5px"></p><div style="display:flex;gap:8px;flex-wrap:wrap" id="dlg-aksi"></div></div></div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=20"></script>
+<script src="tka.js?v=21"></script>
 <script src="bank/jalur.js?v=4"></script>
 <script src="bank/materi.js?v=1"></script>
 <script src="lipat.js?v=1"></script>
@@ -362,17 +368,32 @@ function runtunTerbaik(hari) {
   for (let d = a; d <= b; d++) { if (ada.has(d)) best = Math.max(best, ++n); else if (hariKerja(d)) n = 0; }
   return best;
 }
-const LENCANA = [['🔥', '3 hari', o => o.runtun >= 3], ['🔥', '5 hari', o => o.runtun >= 5], ['🌟', '10 hari', o => o.runtun >= 10],
-  ['📘', '5 latihan', o => o.total >= 5], ['📗', '15 latihan', o => o.total >= 15], ['🏆', '30 latihan', o => o.total >= 30]];
+/* Lencana: Rajin berlatih (runtunan hari & banyak latihan), Tuntas (nilai terbaik ≥ 75), Nilai naik (terbaik − pertama ≥ 20). */
+const AMBANG_TUNTAS = 75;
+const LENCANA = [['🔥', 'Rajin 3 hari', o => o.runtun >= 3], ['🔥', 'Rajin 5 hari', o => o.runtun >= 5], ['🌟', 'Rajin 10 hari', o => o.runtun >= 10],
+  ['📘', '5 latihan', o => o.total >= 5], ['📗', '15 latihan', o => o.total >= 15], ['🏆', '30 latihan', o => o.total >= 30],
+  ['✅', 'Tuntas 3', o => o.tuntas >= 3], ['🏅', 'Tuntas 10', o => o.tuntas >= 10], ['👑', 'Tuntas 25', o => o.tuntas >= 25],
+  ['📈', 'Nilai naik', o => o.naik >= 1], ['🚀', 'Nilai naik 5×', o => o.naik >= 5]];
+function lencanaBaru(dapat) {   // lencana yang baru didapat sejak kunjungan terakhir di perangkat ini: diberi animasi muncul
+  const kunci = 'tka-lencana-' + KODE + '-' + NAMA.toLowerCase();
+  let lama = null; try { lama = JSON.parse(localStorage.getItem(kunci) || 'null'); } catch (e) { lama = null; }
+  try { localStorage.setItem(kunci, JSON.stringify(dapat)); } catch (e) { /* abaikan */ }
+  return n => Array.isArray(lama) && !lama.includes(n);
+}
 function gambarRuntun(dibuka) {
   const el = $('k-runtun'), hari = PETA.hari;
   if (!Array.isArray(hari) || (!hari.length && !dibuka.length)) { el.hidden = true; return; }
   const kini = hariWib(sekarang()), runtun = runtunHari(hari, kini), sudah = hari.includes(kini), senin = kini - (kini + 3) % 7;
-  const o = { runtun: Math.max(runtunTerbaik(hari), runtun), total: Object.values(PETA.milik || {}).filter(m => m.j > 0).length };
+  const milik = Object.values(PETA.milik || {}).filter(m => m.j > 0);
+  const o = { runtun: Math.max(runtunTerbaik(hari), runtun), total: milik.length, tuntas: milik.filter(m => Number(m.b) >= AMBANG_TUNTAS).length,
+    naik: milik.filter(m => typeof m.p === 'number' && Number(m.b) - m.p >= 20).length };
+  const dapat = LENCANA.filter(([, , f]) => f(o)).map(([, n]) => n), baru = lencanaBaru(dapat);
   el.innerHTML = '<div class="ikon">' + (runtun ? '🔥' : '🌱') + '</div><div class="isi"><h2>' + (runtun ? runtun + ' hari berlatih berturut-turut' : 'Ayo mulai runtunan belajarmu') + '</h2>' +
     '<div class="hari5">' + ['Sen', 'Sel', 'Rab', 'Kam', 'Jum'].map((n, i) => { const d = senin + i, ok = hari.includes(d); return '<span class="' + (ok ? 'ok' : d === kini ? 'kini' : '') + '" title="' + n + '">' + (ok ? '🔥' : n) + '</span>'; }).join('') + '</div>' +
     '<p class="sub" style="margin:0">' + (sudah ? '✅ Hari ini kamu sudah berlatih. Hebat!' : !hariKerja(kini) ? 'Hari ini libur. Runtunanmu aman, tetapi kalau mau berlatih juga boleh 😊' : 'Target hari ini: <b>1 latihan</b> (±5 soal) agar 🔥 tetap menyala.') + ' Sabtu dan Minggu tidak memutus runtunan.</p>' +
-    '<div class="lencana-baris" aria-label="Lencana">' + LENCANA.map(([e, n, f]) => '<span class="' + (f(o) ? 'dapat' : '') + '" title="' + (f(o) ? 'Lencana didapat: ' : 'Belum: ') + n + '">' + e + ' ' + n + '</span>').join('') + '</div></div>';
+    '<p class="sub" style="margin:10px 0 0;font-weight:800">🎖️ Lencanamu (' + dapat.length + ' dari ' + LENCANA.length + ')</p>' +
+    '<div class="lencana-baris" aria-label="Lencana">' + LENCANA.map(([e, n, f]) => '<span class="' + (f(o) ? 'dapat' + (baru(n) ? ' baru' : '') : '') + '" title="' + (f(o) ? 'Lencana didapat: ' : 'Belum: ') + n + '"><i class="e">' + e + '</i> ' + n + '</span>').join('') + '</div>' +
+    '<p class="sub" style="margin:6px 0 0;font-size:12px">✅ Tuntas = nilai terbaik minimal ' + AMBANG_TUNTAS + '. 📈 Nilai naik = nilai terbaikmu naik minimal 20 dari percobaan pertama.</p></div>';
   el.hidden = false;
 }
 function gambarMisi() {
