@@ -256,6 +256,20 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 .ct-baru{display:inline-block;font-size:12px;line-height:1;padding:2px 3px;border-radius:6px;background:#fff7ed;border:1px solid #fdba74;vertical-align:middle}
 .ct-baru.pasti{background:#fee2e2;border-color:#f87171}
 .info-riwayat{background:#f6f4fd;border:1px dashed #d8d1ff;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+/* Menu kiri (laptop/komputer, seperti e-Kendali). Di HP menu tetap di atas. */
+@media(min-width:900px){
+  .wadah:has(> #v-dasbor:not([hidden])){max-width:1320px}
+  #v-dasbor:not([hidden]){display:grid;grid-template-columns:224px minmax(0,1fr);column-gap:18px;align-items:start}
+  #v-dasbor>*{grid-column:2;min-width:0}
+  #v-dasbor>.tab-dasbor{grid-column:1;grid-row:1 / span 40;align-self:start;position:sticky;top:12px;display:flex;flex-direction:column;gap:2px;margin:0;padding:12px 10px 14px;
+    border-radius:18px;background:linear-gradient(180deg,#12314f 0%,#0b2036 100%);box-shadow:0 10px 26px -14px rgba(18,49,79,.7);max-height:calc(100vh - 24px);overflow-y:auto;z-index:5}
+  #v-dasbor>.tab-dasbor::before{content:"MENU KELAS";display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--kuning);padding:2px 12px 8px;border-bottom:2px solid rgba(255,210,31,.45);margin-bottom:6px}
+  #v-dasbor>.tab-dasbor button{width:100%;text-align:left;background:transparent;border:0;color:#fff;border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:700;box-shadow:none;cursor:pointer;line-height:1.3}
+  #v-dasbor>.tab-dasbor button:hover{background:rgba(255,255,255,.12)}
+  #v-dasbor>.tab-dasbor button.aktif{background:linear-gradient(90deg,rgba(255,210,31,.30),rgba(255,210,31,.07));color:#fff;box-shadow:inset 5px 0 0 var(--kuning)}
+  #v-dasbor>.tab-dasbor button small{color:var(--kuning)}
+}
+.dr-baru{margin-top:14px;padding:10px 12px;border:1px dashed #9db8f2;border-radius:12px;background:#f5f8ff}.dr-baru b{display:block;font-size:14px;color:#1e3a8a}.dr-baru small{color:var(--muted);font-size:12.5px}
 @media print{.tab-dasbor{display:none!important}}
 @media print{.bar,.bagikan,.pilih-paket button:not(.aktif),.cetak-sembunyi{display:none!important}body{background:#fff}.kartu{box-shadow:none;break-inside:avoid}}
 </style>
@@ -1023,7 +1037,7 @@ function jmlJalur(jl) { return jl.reduce((a, x) => a + x.baris.reduce((b, y) => 
 function bagianJalur(jl) {
   if (!jl.some(x => x.baris.length || x.tes.length)) return '<h2>Jalur Belajar Bertahap</h2><p>Belum ada latihan Jalur Belajar yang dikerjakan.' + (jl.some(x => x.belum.length) ? ' Latihan yang sudah dibuka guru dapat dikerjakan dari Peta Belajar.' : '') + '</p>';
   const sel = v => v === undefined ? '<td style="color:#94a3b8;text-align:center">–</td>' : '<td style="text-align:center;font-weight:700;background:' + (v >= ambangTKA() ? '#dcfce7' : v >= bawahTKA() ? '#fef3c7' : '#fee2e2') + '">' + angka(v) + '</td>';
-  return '<h2>Jalur Belajar Bertahap</h2><p style="margin:0 0 6px;font-size:12.5px;color:#475569">Latihan per indikator TKA: 🌱 V1 Pemahaman → 🧩 V2 Model TKA → 🎯 V3 Prediksi TKA → 🚀 V4 Prediksi Lanjutan. Warna: hijau ≥ 80 (dikuasai), kuning 60–79 (hampir), merah &lt; 60 (perlu bimbingan).</p>' +
+  return '<h2>Jalur Belajar Bertahap</h2><p style="margin:0 0 6px;font-size:12.5px;color:#475569">Latihan per indikator TKA: 🌱 V1 Pemahaman → 🧩 V2 Model TKA → 🎯 V3 Prediksi TKA → 🚀 V4 Prediksi Lanjutan. Warna: hijau ≥ ' + ambangTKA() + ' (dikuasai), kuning ' + bawahTKA() + '–' + (ambangTKA() - 1) + ' (hampir), merah &lt; ' + bawahTKA() + ' (perlu bimbingan).</p>' +
     jl.map(x => !x.baris.length && !x.tes.length ? '<h3>' + x.mapel + '</h3><p>Belum mengerjakan latihan ' + x.mapel + '.' + (x.belum.length ? ' Sudah dibuka guru: ' + x.belum.slice(0, 6).map(b => esc(b.nama)).join(', ') + '.' : '') + '</p>' :
       '<section><h3>' + x.mapel + ' <span style="font-weight:400;color:#5b6b7f">(' + x.baris.length + ' indikator dilatih, ' + x.tuntas + ' dikuasai)</span></h3>' +
       (x.baris.length ? '<table><tr><th>Indikator</th><th style="width:52px">V1</th><th style="width:52px">V2</th><th style="width:52px">V3</th><th style="width:52px">V4</th></tr>' + x.baris.map(b => '<tr><td>' + b.no + '. ' + esc(b.judul) + '</td>' + [1, 2, 3, 4].map(v => sel(b.sel[v])).join('') + '</tr>').join('') + '</table>' : '') +
@@ -1035,15 +1049,19 @@ function mintaCatatan(nama, lanjut) {
   let d = $('dlg-rapor');
   if (!d) {
     d = document.createElement('dialog'); d.id = 'dlg-rapor'; d.style.cssText = 'border:0;border-radius:16px;padding:18px;max-width:460px;width:92%';
-    d.innerHTML = '<h2 style="margin:0 0 4px">📄 Laporan untuk orang tua</h2><p class="sub" id="dr-nama" style="margin:0 0 10px"></p>' +
+    d.innerHTML = '<h2 style="margin:0 0 4px">📄 Rapor untuk orang tua</h2><p class="sub" id="dr-nama" style="margin:0 0 10px"></p>' +
       '<label style="font-weight:700;font-size:14px">Catatan guru <span style="font-weight:400;color:var(--muted)">(opsional, tampil di rapor)</span></label>' +
       '<textarea id="dr-catatan" rows="4" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:10px;margin-top:4px" placeholder="Contoh: Andi sudah rajin berlatih. Mohon dampingi saat mengerjakan latihan pecahan di rumah."></textarea>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn hijau" id="dr-buat" type="button">📄 Buat laporan (1 halaman, cetak/PDF)</button><button class="btn wa" id="dr-wa" type="button">💬 Kirim ringkasan ke WA</button><button class="btn ghost" type="button" onclick="this.closest(\'dialog\').close()">Batal</button></div>';
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn hijau" id="dr-buat" type="button">📄 Buat rapor (cetak/PDF)</button><button class="btn wa" id="dr-wa" type="button">💬 Kirim ringkasan ke WA</button><button class="btn ghost" type="button" onclick="this.closest(\'dialog\').close()">Batal</button></div>' +
+      '<div class="dr-baru"><b>✨ Baru: laporan ringkas 1 halaman</b><small>Bahasa orang tua: yang sudah dikuasai, kemajuan ananda, maks. 3 materi + kegiatan di rumah. Tanpa peringkat dan tanpa nama anak lain.</small>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn kecil" id="dr-ringkas" type="button">📄 Laporan ringkas (cetak/PDF)</button><button class="btn wa kecil" id="dr-ringkas-wa" type="button">💬 Ringkas ke WA</button></div></div>';
     document.body.appendChild(d);
   }
   $('dr-nama').textContent = 'Siswa: ' + nama;
   $('dr-buat').onclick = () => { d.close(); lanjut('dok', $('dr-catatan').value.trim()); };
   $('dr-wa').onclick = () => { d.close(); lanjut('wa', $('dr-catatan').value.trim()); };
+  $('dr-ringkas').onclick = () => { d.close(); RK.laporanOrtu(nama, 'dok', $('dr-catatan').value.trim()); };
+  $('dr-ringkas-wa').onclick = () => { d.close(); RK.laporanOrtu(nama, 'wa', $('dr-catatan').value.trim()); };
   d.showModal();
 }
 function saranOrtu(r) {
@@ -1053,7 +1071,7 @@ function saranOrtu(r) {
     if (sisa.length) s.push('Dampingi anak mengerjakan latihan <b>' + h.mapel + '</b>: ' + sisa.map(x => esc(x.L.judul)).join(', ') + '. Setiap latihan hanya 5 soal (15 menit) dan dapat dibuka dari tautan kelas.');
   });
   (r.jalur || []).forEach(x => {
-    if (x.perlu.length) s.push('Dampingi anak mengulang materi <b>' + x.mapel + '</b> yang nilainya masih di bawah 60: ' + x.perlu.slice(0, 4).map(b => esc(b.judul)).join(', ') + '.');
+    if (x.perlu.length) s.push('Dampingi anak mengulang materi <b>' + x.mapel + '</b> yang nilainya masih di bawah ' + ambangTKA() + ': ' + x.perlu.slice(0, 4).map(b => esc(b.judul)).join(', ') + '.');
     if (x.belum.length) s.push('Ingatkan anak mengerjakan latihan <b>' + x.mapel + '</b> yang sudah dibuka guru di <b>Peta Belajar</b> (' + x.belum.length + ' latihan). Setiap latihan 5–10 soal.');
   });
   const nilai = r.hasil.filter(h => !h.kosong).map(h => h.akhir.nilai);
@@ -1063,9 +1081,31 @@ function saranOrtu(r) {
   return s;
 }
 async function raporSiswa(nama) {
-  if (!cekPremiumUntuk('Laporan untuk orang tua')) return;
-  // Laporan baru (Rekap Kelas): bahasa orang tua, yang dikuasai dulu, maks. 3 materi + kegiatan di rumah, kemajuan ananda sendiri.
-  mintaCatatan(nama, (mode, catatan) => RK.laporanOrtu(nama, mode, catatan));
+  if (!cekPremiumUntuk('Rapor untuk orang tua')) return;
+  mintaCatatan(nama, async (mode, catatan) => {
+    const r = await ringkasSiswa(nama); r.jalur = JG.raporJalur(nama);
+    if (mode === 'wa') return kirimRaporWA(r, catatan);
+    const isiMapel = r.hasil.map(h => h.kosong ? '<h3>' + h.mapel + '</h3><p>Belum mengerjakan tryout ' + h.mapel + '.</p>' :
+      '<section><h3>' + h.mapel + ' <span style="font-weight:400;color:#5b6b7f">(' + esc(namaPaket(h.akhir.paket)) + ', ' + tglID(waktuMs(h.akhir.waktu)) + ')</span></h3>' +
+      '<table><tr><th>Elemen</th><th>Capaian</th></tr>' + h.elemen.map(([n, v]) => '<tr><td>' + esc(n) + '</td><td>' + batangR(v) + '</td></tr>').join('') + '</table>' +
+      (h.lemah.length ? '<p style="margin:8px 0 2px"><b>Perlu ditingkatkan:</b></p><ul>' + h.lemah.map(x => '<li>' + esc(x.q.indikator) + '</li>').join('') + '</ul>' : '<p>🎉 Semua soal dijawab benar.</p>') +
+      (h.remedial.length ? '<p style="margin:8px 0 2px"><b>Latihan remedial:</b></p><ul>' + h.remedial.map(x => '<li>' + esc(x.L.judul) + ' — ' + (x.terbaik >= ambangTKA() ? '✔ tuntas (' + angka(x.terbaik) + ')' : x.terbaik != null ? 'sudah dicoba, nilai ' + angka(x.terbaik) : x.dibuka ? 'belum dikerjakan' : 'akan dibuka guru') + '</li>').join('') + '</ul>' : '') + '</section>').join('');
+    const titik = r.milik.map(b => ({ waktu: waktuMs(b.waktu), nilai: b.nilai, label: namaPaket(b.paket), latihan: /^(lt|jb)-/.test(b.paket) }));
+    const isi = '<div class="kop"><div><small>KELAS INTENSIF TKA · RAPOR LATIHAN</small><h1>Rapor Latihan TKA</h1>Laporan perkembangan belajar untuk orang tua/wali</div><div style="text-align:right">' + tglID(Date.now()) + '</div></div>' +
+      '<table class="id"><tr><td>Nama siswa</td><td>' + esc(nama) + '</td><td>Kelas</td><td>' + esc(KELAS.kelas) + '</td></tr><tr><td>Sekolah</td><td>' + esc(KELAS.sekolah) + '</td><td>Guru</td><td>' + esc(KELAS.guru) + '</td></tr></table>' +
+      '<h2>Ringkasan</h2><div class="kotak">' + r.hasil.map(h => '<div><small>' + h.mapel + ' (terakhir)</small><b>' + (h.kosong ? '–' : angka(h.akhir.nilai)) + '</b>' + (h.kosong ? '<small>belum mengerjakan</small>' : lencanaPred(h.akhir.nilai) +
+        (h.jumlah > 1 ? '<br><small>' + (h.akhir.nilai >= h.awal.nilai ? '▲ naik ' : '▼ turun ') + angka(Math.abs(Math.round((h.akhir.nilai - h.awal.nilai) * 10) / 10)) + ' poin dari tryout pertama</small>' : '')) + '</div>').join('') +
+      '<div><small>Jalur Belajar</small><b>' + jmlJalur(r.jalur) + '</b><small>latihan selesai · ' + r.jalur.reduce((a, x) => a + x.tuntas, 0) + ' indikator dikuasai</small></div>' +
+      (r.latihan.length ? '<div><small>Latihan per indikator (lama)</small><b>' + r.latihan.length + '</b><small>kali dikerjakan</small></div>' : '') + '</div>' +
+      (titik.length > 1 ? '<h2>Grafik perkembangan</h2>' + TKA.grafikNilai(titik) : '') +
+      bagianJalur(r.jalur) +
+      '<h2>Tryout paket</h2>' + isiMapel +
+      '<h2>Saran untuk orang tua</h2><ul>' + saranOrtu(r).map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      (catatan ? '<h2>Catatan guru</h2><div class="catatan">' + esc(catatan).replace(/\n/g, '<br>') + '</div>' : '') +
+      '<p style="font-size:12px;color:#64748b;margin-top:12px">Predikat: Sangat baik (85–100), Baik (70–84), Cukup (55–69), Perlu bimbingan (di bawah 55).</p>' +
+      '<div class="ttd"><div><p>Orang tua/Wali</p><div class="isi"></div><p>(............................)</p></div><div><p>Guru Kelas</p><div class="isi"></div><p><b>' + esc(KELAS.guru) + '</b></p></div></div>';
+    bukaDokumen('Rapor TKA ' + nama, isi);
+  });
 }
 function kirimRaporWA(r, catatan) {
   const baris = r.hasil.map(h => h.kosong ? '• ' + h.mapel + ': belum mengerjakan' : '• ' + h.mapel + ': nilai terakhir *' + angka(h.akhir.nilai) + '* (' + predikat(h.akhir.nilai)[0] + ')' +

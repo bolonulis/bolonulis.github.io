@@ -70,7 +70,10 @@ const JG = (() => {
       if (!daftar.some(p => p.id === PAKET) && daftar.length) PAKET = daftar[0].id;
       if (typeof gambar === 'function' && DATA) gambar();
     }
-    if (gulir) $('tab-dasbor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (gulir) {   // menu kiri (layar lebar): gulir ke isi menu; menu atas (HP): gulir ke menu
+      const kiri = window.matchMedia && matchMedia('(min-width: 900px)').matches, panel = document.querySelector('[data-panel="' + t + '"]');
+      (kiri && panel ? panel : $('tab-dasbor')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     if (t === 'analisis') setTimeout(tawarCoba, 700);
     if (t === 'rekap' && typeof RK !== 'undefined' && DATA) RK.gambar();
   }
