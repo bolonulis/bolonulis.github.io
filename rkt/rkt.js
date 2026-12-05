@@ -972,7 +972,7 @@ async function unduhExcel() {
 function unduh(blob, nama) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama.replace(/[\\/:*?"<>|]/g, '-'); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 /* Dipakai berkas penyerta (penyerta.js) */
-window.RKT = { indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
+window.RKT = { DASAR, terpilihAccRkjm: () => terpilihAcc().map((k) => ({ k, tujuan: tujuanDari(k) })), indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
 
 /* ---------------- awal ---------------- */
 function gambar() {

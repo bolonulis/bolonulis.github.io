@@ -223,3 +223,19 @@ details.lipat>summary .bk{background:var(--mist);border-color:#C9D6EE}
 .urut-tombol button{min-width:36px;padding:2px 8px}
 .urut-tombol button:disabled{opacity:.35;cursor:not-allowed}
 .urut-ket{margin:8px 0 0;background:var(--lila);border-radius:10px;padding:8px 12px;font-size:.95em}
+
+/* RKJM 4 tahun */
+.rkjm{margin-top:22px;padding-top:6px;border-top:2px dashed var(--garis)}
+.rj-keadaan{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.rj-keadaan label{background:var(--lila);border-radius:10px;padding:8px 12px}
+.rj-target input{width:100%;min-width:84px}
+.rj-target td{vertical-align:top}
+.rj-target small{display:block;font-size:12px;color:var(--abu)}
+.rj-target small.rj-cek{color:var(--terra);font-weight:600}
+.rj-bidang{background:var(--krem);border-radius:12px;padding:10px 12px;margin:10px 0}
+.rj-bidang h4{margin:4px 0 8px}
+.rj-program{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:10px;margin:8px 0}
+.rj-tahun{display:flex;gap:12px;flex-wrap:wrap;padding-top:6px}
+.rj-tahun label{font-weight:600;display:flex;gap:4px;align-items:center}
+.rj-aksi{margin-top:6px}
+.rkjm-unduh{margin-top:24px}
