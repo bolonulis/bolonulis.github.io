@@ -239,3 +239,7 @@ details.lipat>summary .bk{background:var(--mist);border-color:#C9D6EE}
 .rj-tahun label{font-weight:600;display:flex;gap:4px;align-items:center}
 .rj-aksi{margin-top:6px}
 .rkjm-unduh{margin-top:24px}
+.rj-kait{margin:4px 0 4px 52px;font-size:14px}
+.rj-kait select{max-width:100%;margin-top:4px}
+.rj-kait label{font-weight:700;color:var(--navy)}
+@media (max-width:700px){.rj-kait{margin-left:0}}

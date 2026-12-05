@@ -412,6 +412,11 @@ function kartuKandidat(k, rk) {
       ${k.sumber === '2.2' ? '' : '<button type="button" class="btn ghost kecil" data-hapus>Hapus</button>'}</div>
   </div>`;
 }
+function pilihRkjm(k) {
+  const L = tujuanRkjm(), n = parseInt(k.rkjmNo, 10);
+  if (!L.length) return `<p class="kecil rj-kait">Tujuan RKJM yang dijabarkan: belum ada. <a href="#" data-ke-rkjm>Isi bagian RKJM di langkah 2</a>.</p>`;
+  return `<div class="rj-kait"><label for="rj-no-${k.id}">Prioritas ini menjabarkan tujuan RKJM:</label> <select id="rj-no-${k.id}" data-rkjm-no="${k.id}"><option value="">– pilih tujuan RKJM –</option>${L.map((t, i) => `<option value="${i + 1}" ${n === i + 1 ? 'selected' : ''}>${i + 1}. ${esc(t)}</option>`).join('')}</select></div>`;
+}
 function gambarPrioritas() {
   if (!S.data) return;
   const rk = urutan(), pil = terpilih();
@@ -423,7 +428,7 @@ function gambarPrioritas() {
     <p class="kecil">Lembar 2.1 memuat semua pasangan indikator–akar masalah, diurutkan dari skor terendah. Pilih yang paling sesuai kondisi sekolah.</p>
     <div class="tambah-baris"><select id="tambah-21"><option value="">Pilih dari rekomendasi keseluruhan…</option>${S.data.rek21.map((r) => `<option value="${r.no}">${r.no}. ${esc(r.kodeI)} ${esc(r.namaI)} ← akar ${esc(r.kodeA)} ${esc(r.namaA)}${indDari(r.kodeA) && indDari(r.kodeA).label ? ' (' + indDari(r.kodeA).label + ')' : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-21-btn">+ Tambah</button></div>
     <div class="tambah-baris"><select id="tambah-indikator"><option value="">Pilih indikator lain…</option>${S.data.ind.filter((x) => !/\.skor$/.test(x.kode)).map((x) => `<option value="${esc(x.kode)}">${esc(x.kode)} ${esc(x.nama)}${x.label ? ' · ' + x.label : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-btn">+ Tambah</button></div>`)}
-  <div id="acc-prioritas">${pil.length ? `<h3>Persetujuan kepala sekolah (${pil.length} dari maks. ${MAKS_PRIORITAS})</h3><p class="urut-ket">${urutManual() ? '✋ <b>Urutan diatur kepala sekolah.</b> ' : '📊 <b>Urutan mengikuti jumlah skor tertinggi.</b> '}Kepala sekolah boleh mengubahnya: tekan <b>↑</b> untuk menaikkan atau <b>↓</b> untuk menurunkan prioritas. Nomor 1 dikerjakan lebih dulu, dan urutan ini dipakai di semua dokumen.${urutManual() ? ' <button type="button" class="btn ghost kecil" id="urut-skor">Kembalikan urutan menurut skor</button>' : ''}</p>${pil.map((k, i) => `<div class="acc-baris"><div class="urut-tombol"><b>${i + 1}</b><button type="button" class="btn ghost kecil" data-naik="${k.id}" ${i === 0 ? 'disabled' : ''} aria-label="Naikkan urutan prioritas ${esc(k.kodeI)}">↑</button><button type="button" class="btn ghost kecil" data-turun="${k.id}" ${i === pil.length - 1 ? 'disabled' : ''} aria-label="Turunkan urutan prioritas ${esc(k.kodeI)}">↓</button></div><label class="acc ${k.acc ? 'sudah' : ''}"><input type="checkbox" data-acc="${k.id}" ${k.acc ? 'checked' : ''}> <span>ACC kepala sekolah: prioritas ${i + 1} <b>${esc(k.kodeI)} ${esc(k.namaI)}</b>${k.kodeA ? ' dengan akar ' + esc(k.kodeA) + ' ' + esc(k.namaA) : ''}</span></label></div>`).join('')}
+  <div id="acc-prioritas">${pil.length ? `<h3>Persetujuan kepala sekolah (${pil.length} dari maks. ${MAKS_PRIORITAS})</h3><p class="urut-ket">${urutManual() ? '✋ <b>Urutan diatur kepala sekolah.</b> ' : '📊 <b>Urutan mengikuti jumlah skor tertinggi.</b> '}Kepala sekolah boleh mengubahnya: tekan <b>↑</b> untuk menaikkan atau <b>↓</b> untuk menurunkan prioritas. Nomor 1 dikerjakan lebih dulu, dan urutan ini dipakai di semua dokumen.${urutManual() ? ' <button type="button" class="btn ghost kecil" id="urut-skor">Kembalikan urutan menurut skor</button>' : ''}</p>${pil.map((k, i) => `<div class="acc-baris"><div class="urut-tombol"><b>${i + 1}</b><button type="button" class="btn ghost kecil" data-naik="${k.id}" ${i === 0 ? 'disabled' : ''} aria-label="Naikkan urutan prioritas ${esc(k.kodeI)}">↑</button><button type="button" class="btn ghost kecil" data-turun="${k.id}" ${i === pil.length - 1 ? 'disabled' : ''} aria-label="Turunkan urutan prioritas ${esc(k.kodeI)}">↓</button></div><label class="acc ${k.acc ? 'sudah' : ''}"><input type="checkbox" data-acc="${k.id}" ${k.acc ? 'checked' : ''}> <span>ACC kepala sekolah: prioritas ${i + 1} <b>${esc(k.kodeI)} ${esc(k.namaI)}</b>${k.kodeA ? ' dengan akar ' + esc(k.kodeA) + ' ' + esc(k.namaA) : ''}</span></label></div>${pilihRkjm(k)}`).join('')}
     <p class="kecil">Centang setelah disepakati bersama guru, tendik, dan komite. Hanya prioritas yang di-ACC yang masuk dokumen.</p>` : '<div class="catat">Beri skor, lalu centang <b>Jadikan prioritas</b> pada paling banyak 3 kandidat. Sedikit prioritas yang dikerjakan sungguh-sungguh lebih berdampak.</div>'}</div>`;
 }
 $('#prioritas').addEventListener('change', (e) => {
@@ -440,9 +445,11 @@ $('#prioritas').addEventListener('change', (e) => {
     k.pilih = e.target.checked; if (!k.pilih) { k.acc = false; if (Array.isArray(S.urutPrioritas)) S.urutPrioritas = S.urutPrioritas.filter((x) => x !== k.id); }
   }
   if (e.target.matches('[data-acc]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.acc); k.acc = e.target.checked; }
+  if (e.target.matches('[data-rkjm-no]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.rkjmNo); k.rkjmNo = e.target.value; simpan(); gambarUnduh(); return; }
   simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
 });
 $('#prioritas').addEventListener('click', (e) => {
+  if (e.target.matches('[data-ke-rkjm]')) { e.preventDefault(); ke('p2'); setTimeout(() => { const r = $('#rkjm'); if (r) r.scrollIntoView(); }, 80); return; }
   const naik = e.target.closest('[data-naik],[data-turun]');
   if (naik || e.target.id === 'urut-skor') {
     if (naik) {
@@ -752,6 +759,8 @@ function daftarPeriksa() {
   const cb = cakupanBidang(), kurang = M.BIDANG.filter(([kk]) => !cb[kk].length).map(([, n]) => n.split(' (')[0].toLowerCase());
   L.push([!kurang.length, kurang.length ? `Bidang perencanaan yang belum tersentuh: ${kurang.join(', ')}` : 'Keempat bidang perencanaan tercakup (26/2025 Ps. 6)']);
   L.push([S.identifikasi.evaluasi.some((v) => String(v.program).trim()), 'Evaluasi program tahun lalu diisi (langkah 2; dinilai pada akreditasi butir 2.6.4)']);
+  const tanpaRkjm = ks.filter((k) => !tujuanDari(k));
+  L.push([ks.length > 0 && !tanpaRkjm.length, !tujuanRkjm().length ? 'Tujuan RKJM belum diisi (langkah 2, bagian RKJM); RKT perlu menjabarkan RKJM (26/2025 Ps. 5 ayat (4))' : tanpaRkjm.length ? `Prioritas belum dikaitkan dengan tujuan RKJM: ${tanpaRkjm.map((k) => k.kodeI).join(', ')} (langkah 3)` : 'Setiap prioritas dikaitkan dengan tujuan RKJM (26/2025 Ps. 5 ayat (4))']);
   return L;
 }
 const bisaUnduh = () => !daftarPeriksa().some(([ok, , wajib]) => wajib && !ok);
@@ -875,6 +884,16 @@ function alatWord(D) {
   }
   return { D, LEBAR, run, par, tengah, judul, sub, sel, tabel, daftarTitik, kosongP, ttd, blokTtd, kop, dokumen };
 }
+/** RKT bagian I.E: keterkaitan dengan RKJM (Permendikdasmen 26/2025 Ps. 5 ayat (4)). */
+function bagianRkjm(W) {
+  const { par, sub, tabel, LEBAR } = W, L = tujuanRkjm(), ks = terpilihAcc();
+  const out = [sub('E. Keterkaitan dengan RKJM')];
+  if (!S.rkjm.keadaan || !L.length) return [...out, par('Keterkaitan dengan RKJM sekolah perlu dilengkapi: sebutkan tujuan RKJM yang dijabarkan oleh setiap prioritas (Permendikdasmen 26/2025 Ps. 5 ayat (4)).', { after: 80 })];
+  out.push(par(`RKT ini menjabarkan RKJM sekolah periode ${periodeRkjm() || '…'}${S.rkjm.keadaan === 'baru' ? ' (disusun bersamaan dengan RKT ini)' : ''} (Permendikdasmen 26/2025 Ps. 5 ayat (4)). Tujuan RKJM:`, { after: 40 }),
+    ...L.map((t, i) => par(`${i + 1}. ${t}`, { indent: { left: 360, hanging: 360 } })));
+  if (ks.length) out.push(par('', { line: 240 }), tabel(['Prioritas RKT', 'Tujuan RKJM yang dijabarkan'], ks.map((k, n) => [`Prioritas ${n + 1}: ${namaPrio(k)}`, tujuanDari(k) || '–']), [4200, LEBAR - 4200]));
+  return out;
+}
 async function unduhWord() {
   const D = await pustakaDocx(), W = alatWord(D), { par, tengah, judul, sub, tabel, kosongP, LEBAR } = W;
   const I = S.identitas, d = S.data, ks = terpilihAcc(), c = cekRambu(), P = S.profil, Id = S.identifikasi;
@@ -887,11 +906,12 @@ async function unduhWord() {
     tengah('TAHUN AJARAN ' + (I.ta || '…'), { bold: true }), tengah('NPSN: ' + (I.npsn || '…'), { after: 120 }),
     /* I */
     judul('I. PENDAHULUAN'), sub('A. Latar belakang'), ...(S.narasi || narasiTemplat()).split(/\n+/).filter((x) => x.trim()).map((x) => par(x, { after: 80 })),
-    sub('B. Dasar'), ...butir([...DASAR, 'Rencana Kerja Jangka Menengah (RKJM) sekolah.', `Rapor Pendidikan tahun ${d.tahun}${d.diperbarui ? ' (' + d.diperbarui + ')' : ''}.`]),
+    sub('B. Dasar'), ...butir([...DASAR, `Rencana Kerja Jangka Menengah (RKJM) sekolah${S.rkjm.keadaan && periodeRkjm() ? ' periode ' + periodeRkjm() : ''}.`, `Rapor Pendidikan tahun ${d.tahun}${d.diperbarui ? ' (' + d.diperbarui + ')' : ''}.`]),
     sub('C. Tujuan'), par('Rencana kerja ini menetapkan sasaran mutu dan program prioritas satu tahun ajaran, menjadi dasar penyusunan Rencana Kegiatan dan Anggaran Sekolah (RKAS), serta menjadi acuan pemantauan, evaluasi, dan pengendalian oleh tim penjaminan mutu sekolah.', { after: 80 }),
     sub('D. Kaitan dengan sistem penjaminan mutu internal'),
     par('Penyusunan RKT ini adalah bagian dari siklus penjaminan mutu internal sekolah (Permendikdasmen 21/2026 Pasal 8) yang dilaksanakan oleh tim penjaminan mutu (Pasal 11). Tahapan siklus dan letaknya dalam dokumen ini:', { after: 60 }),
     tabel(['Tahap siklus', 'Isi dalam dokumen ini'], [['1. Menetapkan standar', 'Standar Nasional Pendidikan sebagai acuan (bagian I.B)'], ['2. Memetakan mutu', 'Pemetaan mutu per 8 standar dari Rapor Pendidikan dan evaluasi tahun lalu (bagian III)'], ['3. Merencanakan', 'Tantangan, sasaran, langkah pemecahan, program dan anggaran (bagian IV–VIII)'], ['4. Melaksanakan', 'Jadwal dan penanggung jawab tiap rincian kegiatan (bagian VIII)'], ['5. Mengevaluasi', 'Target proses yang dicek setiap bulan (bagian IX)'], ['6. Mengendalikan', 'Tindakan korektif, preventif, atau pemeliharaan (bagian IX)']], [3000, LEBAR - 3000]),
+    ...bagianRkjm(W),
     /* II */
     judul('II. ANALISIS LINGKUNGAN OPERASIONAL SEKOLAH'),
     tabel(['Uraian', 'Keterangan'], [['Status / letak', `${P.status} / ${P.lokasi}`], ['Jumlah murid / rombel', `${P.murid || '…'} murid / ${P.rombel || '…'} rombel`], ['Guru ASN / non-ASN', `${P.guruAsn || 0} / ${P.guruNon || 0} orang`], ['Tenaga kependidikan', `${P.tendik || 0} orang`], ['Murid berkebutuhan khusus', `${P.abk || 0} orang`], ['Alokasi BOS Reguler', P.alokasi ? rp(P.alokasi) : '…'], ...(P.catatan ? [['Karakteristik', P.catatan]] : []), ['Data yang dipakai', ['Rapor Pendidikan ' + d.tahun, ...SUMBER_MANDIRI.filter(([k]) => Id.sumber[k]).map(([, t]) => t)].join('; ')]], [3200, LEBAR - 3200]),
