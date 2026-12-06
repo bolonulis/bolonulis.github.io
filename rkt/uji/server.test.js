@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const { muatGas } = require('./muat-gas');
 const { buatPalsu } = require('./palsu-gas');
+const zlib = require('zlib');
+const uraiIsi = (s) => (s.startsWith('GZ1:') ? zlib.gunzipSync(Buffer.from(s.slice(4), 'base64')).toString('utf8') : s);
 
 const KLIEN = 'klien-uji.apps.googleusercontent.com';
 const KS = 'ks@guru.sd.belajar.id';
@@ -275,7 +277,7 @@ test('simpanDokumen: versi naik, BENTROK, timpa pemilik, buka kembali', () => {
   assert.ok(f);
 });
 
-test('simpanDokumen: riwayat berisi isi lama; setelah 25 simpanan tersisa tepat 20', () => {
+test('simpanDokumen: riwayat berisi isi lama; setelah 25 simpanan tersisa tepat 5', () => {
   const t = siap();
   const a = t.masuk(KS);
   t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD X' });
@@ -286,13 +288,33 @@ test('simpanDokumen: riwayat berisi isi lama; setelah 25 simpanan tersisa tepat 
   const folder = t.p.semuaFolder[t.p.props.getProperty('FOLDER_ID')];
   const riwayat = folder.anak.find((x) => x.nama === 'riwayat');
   const hidup = riwayat.berkas.filter((f) => !f.sampah);
-  assert.equal(hidup.length, 20);
+  assert.equal(hidup.length, 5);
   const nama = hidup.map((f) => f.nama).sort();
   assert.ok(nama.includes(NPSN + '_2026-2027_v24.json'));
-  assert.ok(nama.includes(NPSN + '_2026-2027_v5.json'));
-  assert.ok(!nama.includes(NPSN + '_2026-2027_v4.json'));
+  assert.ok(nama.includes(NPSN + '_2026-2027_v20.json'));
+  assert.ok(!nama.includes(NPSN + '_2026-2027_v19.json'));
   const v24 = hidup.find((f) => f.nama === NPSN + '_2026-2027_v24.json');
-  assert.equal(JSON.parse(v24.isi).aktif, 'p23');
+  assert.equal(JSON.parse(uraiIsi(v24.isi)).aktif, 'p23');
+});
+
+test('simpanDokumen: isi disimpan padat (GZ1:) dan jauh lebih kecil; berkas lama tanpa padat tetap terbaca', () => {
+  const t = siap();
+  const a = t.masuk(KS);
+  t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD X' });
+  const isi = isiContoh('p2');
+  isi.catatan = Array.from({ length: 2000 }, (_, i) => 'Indikator ' + (i % 40) + ': capaian literasi membaca murid kelas ' + (i % 6 + 1)).join('\n');
+  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: TA, versiDasar: 0, isi }).versi, 1);
+  const f = Object.values(t.p.semuaFile).find((x) => x.nama === NPSN + '_2026-2027.json');
+  assert.ok(f.isi.startsWith('GZ1:'), 'isi tidak dipadatkan');
+  assert.ok(f.isi.length * 4 < JSON.stringify(isi).length, 'pemadatan kurang: ' + f.isi.length + ' vs ' + JSON.stringify(isi).length);
+  const b = t.panggil({ aksi: 'bukaDokumen', sesi: a, npsn: NPSN, ta: TA });
+  assert.equal(b.isi.catatan, isi.catatan);
+  assert.equal(b.isi.aktif, 'p2');
+  // berkas lama (JSON biasa) tetap terbaca, dan riwayatnya disalin apa adanya
+  f.isi = JSON.stringify(Object.assign(isiContoh('p3'), { catatan: 'lama' }));
+  assert.equal(t.panggil({ aksi: 'bukaDokumen', sesi: a, npsn: NPSN, ta: TA }).isi.catatan, 'lama');
+  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: TA, versiDasar: 1, isi: isiContoh('p4') }).versi, 2);
+  assert.equal(t.panggil({ aksi: 'bukaDokumen', sesi: a, npsn: NPSN, ta: TA }).isi.aktif, 'p4');
 });
 
 test('simpanDokumen: DATA_CONTOH, TERLALU_BESAR, tipe tidak sah', () => {

@@ -1,5 +1,6 @@
 // Tiruan layanan Apps Script di memori, untuk menguji rkt/server/*.gs di Node.
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 function buatPalsu() {
   const waktu = { geser: 0, sekarang() { return Date.now() + waktu.geser; }, maju(ms) { waktu.geser += ms; } };
@@ -120,6 +121,10 @@ function buatPalsu() {
     },
   };
 
+  function blobTiruan(buf, jenis) {
+    return { _buf: buf, getContentType: () => jenis || 'application/octet-stream', getDataAsString: () => buf.toString('utf8'),
+      getBytes: () => Array.from(buf).map((x) => (x > 127 ? x - 256 : x)) };
+  }
   // ---- Utilities ----
   const Utilities = {
     DigestAlgorithm: { SHA_256: 'SHA_256' },
@@ -129,6 +134,11 @@ function buatPalsu() {
       return Array.from(crypto.createHash('sha256').update(String(s), 'utf8').digest()).map((b) => (b > 127 ? b - 256 : b));
     },
     base64Encode(x) { return Buffer.from(typeof x === 'string' ? x : Uint8Array.from(x.map((b) => b & 255))).toString('base64'); },
+    // Blob tiruan: byte bertanda (-128..127) seperti Apps Script.
+    newBlob(data, jenis) { return blobTiruan(typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(Uint8Array.from(data.map((x) => x & 255))), jenis); },
+    base64Decode(s) { return Array.from(Buffer.from(String(s), 'base64')).map((x) => (x > 127 ? x - 256 : x)); },
+    gzip(blob) { return blobTiruan(zlib.gzipSync(blob._buf), 'application/x-gzip'); },
+    ungzip(blob) { return blobTiruan(zlib.gunzipSync(blob._buf), 'application/octet-stream'); },
   };
 
   // ---- CacheService (TTL mengikuti jam tiruan) ----

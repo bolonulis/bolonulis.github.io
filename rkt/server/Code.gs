@@ -5,7 +5,7 @@ var LAYANAN = 'RKT Berbasis Data';
 var TOKENINFO = 'https://oauth2.googleapis.com/tokeninfo?id_token=';
 var MASA_SESI_MS = 30 * 24 * 3600 * 1000;
 var CACHE_SESI_DETIK = 600;
-var RIWAYAT_MAKS = 20;
+var RIWAYAT_MAKS = 5;   // versi lama yang disimpan per dokumen (keputusan pemilik 6 Des 2026: hemat ruang Drive)
 var NAMA_FOLDER = 'RKT Proyek';
 var NAMA_RIWAYAT = 'riwayat';
 var UNDANGAN_TUNGGU = 'menunggu';
@@ -370,8 +370,20 @@ function dokumenDi_(npsn, ta) {
   return null;
 }
 
+// Isi dokumen disimpan padat: 'GZ1:' + base64(gzip(JSON)). Ukurannya sekitar seperlima JSON biasa,
+// sehingga akun Drive Admin yang kecil cukup untuk ratusan sekolah. Berkas lama tanpa 'GZ1:' tetap terbaca.
+var AWALAN_PADAT = 'GZ1:';
+function padat_(teks) {
+  return AWALAN_PADAT + Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(teks, 'application/json')).getBytes());
+}
+function urai_(s) {
+  s = String(s);
+  if (s.indexOf(AWALAN_PADAT) !== 0) return s;
+  return Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(s.slice(AWALAN_PADAT.length)), 'application/x-gzip')).getDataAsString();
+}
+
 function bacaIsi_(fileId) {
-  return JSON.parse(DriveApp.getFileById(fileId).getBlob().getDataAsString());
+  return JSON.parse(urai_(DriveApp.getFileById(fileId).getBlob().getDataAsString()));
 }
 
 function aksiBukaDokumen_(b, s) {
@@ -435,12 +447,12 @@ function aksiSimpanDokumen_(b, s) {
     var langkah = /^p[1-5]$/.test(isi.aktif) ? isi.aktif : '';  // jangan salin teks bebas ke sel (batas 50.000 huruf)
     if (d) {
       arsipkanVersi_(d, b.npsn, b.ta);
-      DriveApp.getFileById(String(d.fileId)).setContent(teks);
+      DriveApp.getFileById(String(d.fileId)).setContent(padat_(teks));
       // kolom versi..langkah bersebelahan: satu setValues agar baris tidak setengah jadi
       var k = SKEMA.Dokumen.indexOf('versi') + 1;
       lembar_('Dokumen').getRange(d._baris, k, 1, 4).setValues([[versi + 1, tulis_(s.email), now, langkah]]);
     } else {
-      var berkas = folderUtama_().createFile(namaDasar_(b.npsn, b.ta) + '.json', teks);
+      var berkas = folderUtama_().createFile(namaDasar_(b.npsn, b.ta) + '.json', padat_(teks));
       tambahBaris_('Dokumen', [b.npsn, b.ta, berkas.getId(), 1, s.email, now, langkah]);
     }
     if (b.timpa === true && b.versiDasar !== versi) catat_(s.email, 'timpaDokumen', b.npsn, b.ta + ' v' + versi);
