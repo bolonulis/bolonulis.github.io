@@ -50,7 +50,23 @@ function buatPalsu() {
     getSheetByName: (n) => lembarLembar[n] || null,
     insertSheet(n) { lembarLembar[n] = buatLembar(n); return lembarLembar[n]; },
   };
-  const SpreadsheetApp = { getActive: () => ss, getActiveSpreadsheet: () => ss };
+  // Menu tiruan: SpreadsheetApp.getUi().createMenu(n).addItem(l, fn).addToUi() dicatat di menu.daftar.
+  const menu = { daftar: [] };
+  const ui = {
+    createMenu(nama) {
+      const m = { nama, item: [] };
+      const b = { addItem(label, fn) { m.item.push({ label, fn }); return b; }, addSeparator() { return b; }, addToUi() { menu.daftar.push(m); return b; } };
+      return b;
+    },
+  };
+  const SpreadsheetApp = { getActive: () => ss, getActiveSpreadsheet: () => ss, getUi: () => ui };
+  // Browser tiruan: jawaban inputBox diambil dari antrean browser.jawaban.
+  const browser = { jawaban: [], pesan: [], prompt: [] };
+  const Browser = {
+    Buttons: { OK: 'OK' },
+    inputBox(p) { browser.prompt.push(p); return browser.jawaban.length ? browser.jawaban.shift() : 'cancel'; },
+    msgBox(t) { browser.pesan.push(t); return 'ok'; },
+  };
 
   // ---- Drive ----
   let idBerikut = 1;
@@ -140,8 +156,8 @@ function buatPalsu() {
   const konsol = { error() {}, log() {}, warn() {} };
 
   return {
-    globals: { SpreadsheetApp, DriveApp, UrlFetchApp, Utilities, CacheService, LockService, PropertiesService, ContentService, console: konsol },
-    waktu, ss, lembar: lembarLembar, akar, semuaFile, semuaFolder, props, kunci, cache, UrlFetchApp, DriveApp,
+    globals: { Browser, SpreadsheetApp, DriveApp, UrlFetchApp, Utilities, CacheService, LockService, PropertiesService, ContentService, console: konsol },
+    waktu, menu, browser, ss, lembar: lembarLembar, akar, semuaFile, semuaFolder, props, kunci, cache, UrlFetchApp, DriveApp,
   };
 }
 

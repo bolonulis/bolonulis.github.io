@@ -374,6 +374,410 @@ function aksiSimpanDokumen_(b, s) {
   });
 }
 
+// ---------- Anggota, berbagi, serah terima ----------
+
+var MASA_UNDANGAN_MS = 30 * 24 * 3600 * 1000;
+var MASA_KODE_PINDAH_MS = 14 * 24 * 3600 * 1000;
+var URUTAN_PERAN = { pembaca: 1, penyusun: 2, pemilik: 3 };
+
+function npsnDari_(b) {
+  if (typeof b.npsn !== 'string' || !npsnSah(b.npsn)) galat_('TIDAK_VALID', 'NPSN harus 8 angka.');
+  return b.npsn;
+}
+
+// Email dari permintaan: harus teks, bentuk wajar, tanpa apostrof/tanda kutip di depan bagian lokal.
+function emailDari_(v) {
+  var e = typeof v === 'string' ? normalEmail(v) : '';
+  if (!e || e.length > 254 || !/^[^\s@'"]+@[^\s@]+\.[^\s@]+$/.test(e)) galat_('TIDAK_VALID', 'Alamat email tidak sah.');
+  return e;
+}
+
+function peranDari_(v) {
+  if (v !== 'penyusun' && v !== 'pembaca') galat_('TIDAK_VALID', 'Peran harus Penyusun atau Pembaca.');
+  return v;
+}
+
+function idDari_(v) {
+  if (typeof v !== 'string' || !/^[0-9a-f]{32}$/.test(v)) galat_('TIDAK_VALID', 'Kode undangan tidak sah.');
+  return v;
+}
+
+function idBaru_() { return Utilities.getUuid().replace(/-/g, ''); }
+
+// Dipanggil di dalam kunci: sekolah harus ada dan pelaku adalah pemilik.
+function wajibPemilik_(npsn, email) {
+  if (!sekolahDi_(npsn) || peranDi_(npsn, email) !== 'pemilik') galat_('TIDAK_BOLEH', 'Hanya pemilik sekolah yang boleh melakukan ini.');
+}
+
+function barisAnggota_(npsn, email) {
+  var baris = baca_('Anggota');
+  for (var i = 0; i < baris.length; i++) {
+    if (String(baris[i].npsn) === npsn && normalEmail(baris[i].email) === email) return baris[i];
+  }
+  return null;
+}
+
+// Tambah anggota, atau naikkan perannya bila sudah ada dan yang baru lebih kuat (tanpa baris ganda).
+function jadikanAnggota_(npsn, email, peran, oleh) {
+  var ada = barisAnggota_(npsn, email);
+  if (!ada) { tambahBaris_('Anggota', [npsn, email, peran, oleh, sekarang_()]); return; }
+  if (URUTAN_PERAN[peran] > (URUTAN_PERAN[ada.peran] || 0)) ubahSel_('Anggota', ada._baris, 'peran', peran);
+}
+
+function undanganTunggu_(npsn, email, jenis) {
+  var now = sekarang_(), u = baca_('Undangan'), hasil = [];
+  for (var i = 0; i < u.length; i++) {
+    if (String(u[i].npsn) !== npsn || u[i].status !== UNDANGAN_TUNGGU || Number(u[i].berlakuSampai) <= now) continue;
+    if (email && normalEmail(u[i].email) !== email) continue;
+    if (jenis && u[i].jenis !== jenis) continue;
+    hasil.push(u[i]);
+  }
+  return hasil;
+}
+
+function aksiAnggota_(b, s) {
+  var npsn = npsnDari_(b);
+  if (!sekolahDi_(npsn) || peranDi_(npsn, s.email) !== 'pemilik') galat_('TIDAK_BOLEH', 'Hanya pemilik sekolah yang boleh melihat anggota.');
+  var anggota = [], a = baca_('Anggota'), i;
+  for (i = 0; i < a.length; i++) if (String(a[i].npsn) === npsn) anggota.push({ email: normalEmail(a[i].email), peran: String(a[i].peran) });
+  var tertunda = undanganTunggu_(npsn).map(function (u) {
+    return { id: String(u.id), jenis: String(u.jenis), email: normalEmail(u.email), peran: String(u.peran) };
+  });
+  return { anggota: anggota, tertunda: tertunda };
+}
+
+function aksiBagikan_(b, s) {
+  var npsn = npsnDari_(b), email = emailDari_(b.email), peran = peranDari_(b.peran);
+  return denganKunci_(function () {
+    wajibPemilik_(npsn, s.email);
+    if (barisAnggota_(npsn, email)) galat_('SUDAH_ADA', 'Email ini sudah menjadi anggota sekolah.');
+    if (undanganTunggu_(npsn, email).length) galat_('SUDAH_ADA', 'Email ini sudah diundang dan belum menjawab. Batalkan undangan lama bila ingin mengubahnya.');
+    var now = sekarang_(), id = idBaru_();
+    tambahBaris_('Undangan', [id, 'berbagi', npsn, email, peran, s.email, now, now + MASA_UNDANGAN_MS, UNDANGAN_TUNGGU]);
+    catat_(s.email, 'bagikan', npsn, email + ' ' + peran);
+    return { undanganId: id };
+  });
+}
+
+function aksiUbahPeran_(b, s) {
+  var npsn = npsnDari_(b), email = emailDari_(b.email), peran = peranDari_(b.peran);
+  return denganKunci_(function () {
+    wajibPemilik_(npsn, s.email);
+    if (email === s.email) galat_('TIDAK_BOLEH', 'Peran pemilik hanya berubah lewat serah terima.');
+    var m = barisAnggota_(npsn, email);
+    if (!m) galat_('TIDAK_ADA', 'Email ini bukan anggota sekolah.');
+    if (m.peran === 'pemilik') galat_('TIDAK_BOLEH', 'Peran pemilik hanya berubah lewat serah terima.');
+    ubahSel_('Anggota', m._baris, 'peran', peran);
+    catat_(s.email, 'ubahPeran', npsn, email + ' ' + m.peran + '>' + peran);
+    return {};
+  });
+}
+
+function aksiCabut_(b, s) {
+  var npsn = npsnDari_(b), email = emailDari_(b.email);
+  return denganKunci_(function () {
+    wajibPemilik_(npsn, s.email);
+    if (email === s.email) galat_('TIDAK_BOLEH', 'Pemilik tidak bisa mencabut dirinya sendiri.');
+    var m = barisAnggota_(npsn, email);
+    if (!m) galat_('TIDAK_ADA', 'Email ini bukan anggota sekolah.');
+    if (m.peran === 'pemilik') galat_('TIDAK_BOLEH', 'Pemilik tidak bisa dicabut.');
+    lembar_('Anggota').deleteRow(m._baris);
+    catat_(s.email, 'cabut', npsn, email);
+    return {};
+  });
+}
+
+function aksiSerahkan_(b, s) {
+  var npsn = npsnDari_(b), email = emailDari_(b.email);
+  return denganKunci_(function () {
+    wajibPemilik_(npsn, s.email);
+    if (email === s.email) galat_('TIDAK_VALID', 'Pilih email penerus yang berbeda dari email Anda.');
+    var lama = undanganTunggu_(npsn, null, 'serah');
+    for (var i = 0; i < lama.length; i++) ubahSel_('Undangan', lama[i]._baris, 'status', 'batal');
+    var now = sekarang_(), id = idBaru_();
+    tambahBaris_('Undangan', [id, 'serah', npsn, email, 'pemilik', s.email, now, now + MASA_UNDANGAN_MS, UNDANGAN_TUNGGU]);
+    catat_(s.email, 'serahkan', npsn, email);
+    return { undanganId: id };
+  });
+}
+
+function aksiBatalUndangan_(b, s) {
+  var id = idDari_(b.id);
+  return denganKunci_(function () {
+    var u = baca_('Undangan'), x = null;
+    for (var i = 0; i < u.length; i++) if (u[i].id === id && u[i].status === UNDANGAN_TUNGGU) { x = u[i]; break; }
+    if (!x) galat_('TIDAK_ADA', 'Undangan tidak ditemukan.');
+    wajibPemilik_(String(x.npsn), s.email);
+    ubahSel_('Undangan', x._baris, 'status', 'batal');
+    catat_(s.email, 'batalUndangan', String(x.npsn), normalEmail(x.email));
+    return {};
+  });
+}
+
+function aksiJawabUndangan_(b, s) {
+  var id = idDari_(b.id);
+  if (typeof b.terima !== 'boolean') galat_('TIDAK_VALID', 'Jawaban undangan tidak sah.');
+  return denganKunci_(function () {
+    var u = baca_('Undangan'), x = null, now = sekarang_();
+    for (var i = 0; i < u.length; i++) {
+      if (u[i].id === id && u[i].status === UNDANGAN_TUNGGU && normalEmail(u[i].email) === s.email) { x = u[i]; break; }
+    }
+    if (!x) galat_('TIDAK_ADA', 'Undangan tidak ditemukan.');
+    var npsn = String(x.npsn);
+    if (Number(x.berlakuSampai) <= now) {
+      ubahSel_('Undangan', x._baris, 'status', 'kedaluwarsa');
+      galat_('KEDALUWARSA', 'Undangan sudah kedaluwarsa. Minta pemilik mengirim ulang.');
+    }
+    if (!b.terima) {
+      ubahSel_('Undangan', x._baris, 'status', 'ditolak');
+      catat_(s.email, 'jawabUndangan', npsn, 'tolak ' + x.jenis);
+      return {};
+    }
+    // Undangan hanya berlaku bila pengundang masih pemilik sekolah yang masih ada.
+    if (!sekolahDi_(npsn) || peranDi_(npsn, normalEmail(x.dari)) !== 'pemilik') {
+      ubahSel_('Undangan', x._baris, 'status', 'batal');
+      galat_('TIDAK_ADA', 'Undangan ini sudah tidak berlaku.');
+    }
+    if (x.jenis === 'serah') {
+      var lama = barisAnggota_(npsn, normalEmail(x.dari));
+      ubahSel_('Anggota', lama._baris, 'peran', 'pembaca');
+      var sudah = barisAnggota_(npsn, s.email);
+      if (sudah) { ubahSel_('Anggota', sudah._baris, 'peran', 'pemilik'); ubahSel_('Anggota', sudah._baris, 'olehEmail', normalEmail(x.dari)); }
+      else tambahBaris_('Anggota', [npsn, s.email, 'pemilik', normalEmail(x.dari), now]);
+    } else {
+      jadikanAnggota_(npsn, s.email, String(x.peran), normalEmail(x.dari));
+    }
+    ubahSel_('Undangan', x._baris, 'status', 'diterima');
+    catat_(s.email, 'jawabUndangan', npsn, 'terima ' + x.jenis);
+    return {};
+  });
+}
+
+// ---------- Pindah akun ----------
+
+// Pindahkan semua anggota, undangan tertunda, dan sesi dari lama ke baru. Dipanggil di dalam kunci.
+// Mengembalikan jumlah sekolah yang dipindahkan.
+function pindahkanAkun_(lama, baru) {
+  var jumlah = 0, m, ada;
+  while ((m = (function () {
+    var a = baca_('Anggota');
+    for (var i = 0; i < a.length; i++) if (normalEmail(a[i].email) === lama) return a[i];
+    return null;
+  })())) {
+    jumlah++;
+    ada = barisAnggota_(String(m.npsn), baru);
+    if (ada) {
+      if ((URUTAN_PERAN[m.peran] || 0) > (URUTAN_PERAN[ada.peran] || 0)) ubahSel_('Anggota', ada._baris, 'peran', m.peran);
+      lembar_('Anggota').deleteRow(m._baris);
+    } else {
+      ubahSel_('Anggota', m._baris, 'email', baru);
+    }
+  }
+  var u = baca_('Undangan');
+  for (var j = 0; j < u.length; j++) {
+    if (u[j].status !== UNDANGAN_TUNGGU) continue;
+    if (normalEmail(u[j].email) === lama) ubahSel_('Undangan', u[j]._baris, 'email', baru);
+    if (normalEmail(u[j].dari) === lama) ubahSel_('Undangan', u[j]._baris, 'dari', baru);
+  }
+  var p = baca_('Pindah');
+  for (var q = 0; q < p.length; q++) {
+    if (p[q].status === UNDANGAN_TUNGGU && normalEmail(p[q].emailLama) === lama) ubahSel_('Pindah', p[q]._baris, 'status', 'batal');
+  }
+  var pg = penggunaDi_(lama);
+  if (pg) ubahSel_('Pengguna', pg._baris, 'status', 'pindah:' + baru);
+  hapusSesiEmail_(lama);
+  return jumlah;
+}
+
+// Hapus semua sesi suatu email dari lembar dan dari cache (agar langsung SESI_HABIS).
+function hapusSesiEmail_(email) {
+  var sesi = baca_('Sesi'), cache = CacheService.getScriptCache();
+  for (var i = sesi.length - 1; i >= 0; i--) {
+    if (normalEmail(sesi[i].email) !== email) continue;
+    cache.remove('sesi:' + sesi[i].hash);
+    lembar_('Sesi').deleteRow(sesi[i]._baris);
+  }
+}
+
+function aksiBuatKodePindah_(b, s) {
+  var baru = emailDari_(b.emailBaru);
+  if (baru === s.email) galat_('TIDAK_VALID', 'Pilih email baru yang berbeda dari email Anda.');
+  return denganKunci_(function () {
+    var p = baca_('Pindah'), kode, i, dipakai = {};
+    for (i = 0; i < p.length; i++) {
+      dipakai[String(p[i].kode)] = true;
+      if (p[i].status === UNDANGAN_TUNGGU && normalEmail(p[i].emailLama) === s.email) ubahSel_('Pindah', p[i]._baris, 'status', 'batal');
+    }
+    do { kode = buatKode(Math.random); } while (dipakai[kode]);
+    var now = sekarang_(), sampai = now + MASA_KODE_PINDAH_MS;
+    tambahBaris_('Pindah', [kode, s.email, baru, now, sampai, UNDANGAN_TUNGGU]);
+    catat_(s.email, 'buatKodePindah', '', baru);
+    return { kode: kode, berlakuSampai: iso_(sampai) };
+  });
+}
+
+function aksiPakaiKodePindah_(b, s) {
+  var kode = typeof b.kode === 'string' ? b.kode.trim().toUpperCase() : '';
+  if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/.test(kode)) galat_('TIDAK_VALID', 'Kode pindah harus 8 huruf/angka.');
+  return denganKunci_(function () {
+    var p = baca_('Pindah'), x = null, now = sekarang_();
+    for (var i = 0; i < p.length; i++) if (String(p[i].kode) === kode && p[i].status === UNDANGAN_TUNGGU) { x = p[i]; break; }
+    if (!x) galat_('TIDAK_ADA', 'Kode pindah tidak ditemukan atau sudah dipakai.');
+    if (normalEmail(x.emailBaru) !== s.email) galat_('TIDAK_BOLEH', 'Kode ini bukan untuk akun Anda.');
+    if (Number(x.berlakuSampai) <= now) {
+      ubahSel_('Pindah', x._baris, 'status', 'kedaluwarsa');
+      galat_('KEDALUWARSA', 'Kode pindah sudah kedaluwarsa. Buat kode baru dari akun lama.');
+    }
+    var lama = normalEmail(x.emailLama);
+    if (lama === s.email) galat_('TIDAK_VALID', 'Akun lama dan baru sama.');
+    var jumlah = pindahkanAkun_(lama, s.email);
+    ubahSel_('Pindah', x._baris, 'status', 'dipakai');
+    catat_(s.email, 'pakaiKodePindah', '', lama + ' > ' + s.email + ' (' + jumlah + ' sekolah)');
+    return { jumlahSekolah: jumlah };
+  });
+}
+
+// ---------- Menu Admin ----------
+// Fungsi berakhiran _ tidak muncul di menu Run; pembungkus tanpa _ memanggil Browser lalu fungsi _-nya.
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('RKT')
+    .addItem('Cari sekolah…', 'adminCari')
+    .addItem('Pindahkan pemilik…', 'adminPindahPemilik')
+    .addItem('Pindahkan akun…', 'adminPindahAkun')
+    .addItem('Hapus sekolah…', 'adminHapusSekolah')
+    .addItem('Siapkan', 'siapkan')
+    .addToUi();
+}
+
+function wajibNpsnAdmin_(npsn) {
+  if (typeof npsn !== 'string' || !npsnSah(npsn)) throw new Error('NPSN harus 8 angka.');
+  return npsn;
+}
+
+function wajibEmailAdmin_(email) {
+  var e = typeof email === 'string' ? normalEmail(email) : '';
+  if (!e || e.length > 254 || !/^[^\s@'"]+@[^\s@]+\.[^\s@]+$/.test(e)) throw new Error('Alamat email tidak sah.');
+  return e;
+}
+
+function adminCari_(kata) {
+  if (typeof kata !== 'string' || !kata.trim()) throw new Error('Kata kunci kosong.');
+  var q = kata.trim().toLowerCase(), hasil = [], s = baca_('Sekolah');
+  for (var i = 0; i < s.length; i++) {
+    var npsn = String(s[i].npsn), nama = String(s[i].nama);
+    if (npsn.indexOf(q) < 0 && nama.toLowerCase().indexOf(q) < 0) continue;
+    hasil.push({ npsn: npsn, nama: nama, pemilik: pemilikDi_(npsn), status: String(s[i].status) });
+    if (hasil.length >= 50) break;
+  }
+  denganKunci_(function () { catat_('ADMIN', 'cari', '', q.slice(0, 60) + ' (' + hasil.length + ')'); });
+  return hasil;
+}
+
+function adminPindahPemilik_(npsn, email) {
+  wajibNpsnAdmin_(npsn);
+  var baru = wajibEmailAdmin_(email);
+  return denganKunci_(function () {
+    if (!sekolahDi_(npsn)) throw new Error('Sekolah dengan NPSN ini tidak ada.');
+    var lama = pemilikDi_(npsn);
+    if (lama === baru) throw new Error('Email itu sudah menjadi pemilik.');
+    var a = baca_('Anggota'), i;
+    for (i = 0; i < a.length; i++) if (String(a[i].npsn) === npsn && a[i].peran === 'pemilik') ubahSel_('Anggota', a[i]._baris, 'peran', 'pembaca');
+    var ada = barisAnggota_(npsn, baru);
+    if (ada) ubahSel_('Anggota', ada._baris, 'peran', 'pemilik');
+    else tambahBaris_('Anggota', [npsn, baru, 'pemilik', 'ADMIN', sekarang_()]);
+    var t = undanganTunggu_(npsn, null, 'serah');
+    for (i = 0; i < t.length; i++) ubahSel_('Undangan', t[i]._baris, 'status', 'batal');
+    catat_('ADMIN', 'pindahPemilik', npsn, (lama || '-') + ' > ' + baru);
+    return { npsn: npsn, lama: lama, baru: baru };
+  });
+}
+
+function adminPindahAkun_(lama, baru) {
+  var l = wajibEmailAdmin_(lama), n = wajibEmailAdmin_(baru);
+  if (l === n) throw new Error('Akun lama dan baru sama.');
+  return denganKunci_(function () {
+    var pb = penggunaDi_(n);
+    if (pb && String(pb.status).indexOf('pindah:') === 0) throw new Error('Akun baru sendiri sudah dipindahkan.');
+    var jumlah = pindahkanAkun_(l, n);
+    catat_('ADMIN', 'pindahAkun', '', l + ' > ' + n + ' (' + jumlah + ' sekolah)');
+    return jumlah;
+  });
+}
+
+function adminHapusSekolah_(npsn) {
+  wajibNpsnAdmin_(npsn);
+  return denganKunci_(function () {
+    if (!sekolahDi_(npsn)) throw new Error('Sekolah dengan NPSN ini tidak ada.');
+    var i, ada = 0;
+    var d = baca_('Dokumen');
+    for (i = 0; i < d.length; i++) {
+      if (String(d[i].npsn) !== npsn) continue;
+      try { DriveApp.getFileById(String(d[i].fileId)).setTrashed(true); } catch (e) { /* berkas sudah hilang */ }
+      ada++;
+    }
+    var it = riwayat_().getFiles();
+    while (it.hasNext()) {
+      var f = it.next();
+      if (f.getName().indexOf(npsn + '_') === 0) f.setTrashed(true);
+    }
+    var hapus = function (nama, sah) {
+      var b = baca_(nama);
+      for (var k = b.length - 1; k >= 0; k--) if (sah(b[k])) lembar_(nama).deleteRow(b[k]._baris);
+    };
+    hapus('Dokumen', function (r) { return String(r.npsn) === npsn; });
+    hapus('Undangan', function (r) { return String(r.npsn) === npsn; });  // terbuka maupun sudah dijawab
+    hapus('Anggota', function (r) { return String(r.npsn) === npsn; });
+    hapus('Sekolah', function (r) { return String(r.npsn) === npsn; });
+    catat_('ADMIN', 'hapusSekolah', npsn, ada + ' dokumen');
+    return ada;
+  });
+}
+
+function tanyaAdmin_(label) {
+  var j = Browser.inputBox(label);
+  return (j === 'cancel' || j === null || j === undefined) ? null : String(j).trim();
+}
+
+function jalankanMenu_(fn) {
+  try { fn(); } catch (e) { Browser.msgBox('Gagal: ' + (e && e.message ? e.message : e)); }
+}
+
+function adminCari() {
+  jalankanMenu_(function () {
+    var k = tanyaAdmin_('Cari sekolah (NPSN atau sebagian nama):');
+    if (k === null) return;
+    var h = adminCari_(k);
+    Browser.msgBox(h.length ? h.map(function (x) { return x.npsn + ' | ' + x.nama + ' | ' + (x.pemilik || '-'); }).join('\\n') : 'Tidak ada hasil.');
+  });
+}
+
+function adminPindahPemilik() {
+  jalankanMenu_(function () {
+    var n = tanyaAdmin_('NPSN sekolah:'); if (n === null) return;
+    var e = tanyaAdmin_('Email pemilik baru:'); if (e === null) return;
+    var h = adminPindahPemilik_(n, e);
+    Browser.msgBox('Selesai. Pemilik ' + h.npsn + ' kini ' + h.baru + '.');
+  });
+}
+
+function adminPindahAkun() {
+  jalankanMenu_(function () {
+    var l = tanyaAdmin_('Email akun lama:'); if (l === null) return;
+    var n = tanyaAdmin_('Email akun baru:'); if (n === null) return;
+    Browser.msgBox('Selesai. ' + adminPindahAkun_(l, n) + ' sekolah dipindahkan.');
+  });
+}
+
+function adminHapusSekolah() {
+  jalankanMenu_(function () {
+    var n = tanyaAdmin_('NPSN sekolah yang dihapus:'); if (n === null) return;
+    var y = tanyaAdmin_('Menghapus sekolah ' + n + ' beserta dokumen dan riwayatnya. Ketik HAPUS untuk melanjutkan:');
+    if (y !== 'HAPUS') { Browser.msgBox('Dibatalkan.'); return; }
+    Browser.msgBox('Selesai. ' + adminHapusSekolah_(n) + ' dokumen dihapus.');
+  });
+}
+
 // ---------- Pintu masuk ----------
 
 // Tugas berikutnya menambah aksi di sini. Tiap fungsi menerima (badan, sesi) dan
@@ -385,7 +789,16 @@ var AKSI = {
   daftarSekolah: aksiDaftarSekolah_,
   tambahSekolah: aksiTambahSekolah_,
   bukaDokumen: aksiBukaDokumen_,
-  simpanDokumen: aksiSimpanDokumen_
+  simpanDokumen: aksiSimpanDokumen_,
+  anggota: aksiAnggota_,
+  bagikan: aksiBagikan_,
+  ubahPeran: aksiUbahPeran_,
+  cabut: aksiCabut_,
+  serahkan: aksiSerahkan_,
+  batalUndangan: aksiBatalUndangan_,
+  jawabUndangan: aksiJawabUndangan_,
+  buatKodePindah: aksiBuatKodePindah_,
+  pakaiKodePindah: aksiPakaiKodePindah_
 };
 var AKSI_TANPA_SESI = { masuk: true };
 
