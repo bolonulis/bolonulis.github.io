@@ -77,3 +77,14 @@ test('penyusun: urutPrioritas', () => {
 test('penyusun: lama null tanpa acc ok', () => {
   assert.equal(peran(null, { kandidat: [{ id: 'a' }], rencana: {}, urutPrioritas: [] }, 'penyusun').ok, true);
 });
+
+test('penyusun: id bernama properti Object tidak lolos', () => {
+  for (const id of ['constructor', 'toString', '__proto__']) {
+    assert.equal(peran({ kandidat: [] }, { kandidat: [{ id, acc: true }] }, 'penyusun').ok, false, id);
+  }
+  const lama = JSON.parse('{"rencana":{}}');
+  for (const id of ['constructor', '__proto__']) {
+    const baru = JSON.parse('{"rencana":{"' + id + '":{"acc":true}}}');
+    assert.equal(peran(lama, baru, 'penyusun').ok, false, 'rencana ' + id);
+  }
+});

@@ -42,12 +42,12 @@ function periksaSimpanPeran(lama, baru, peran) {
   lama = lama || {}; baru = baru || {};
   var i, id;
   // kandidat: acc baru tidak boleh bertambah
-  var lamaAcc = {};
+  var lamaAcc = new Map();
   var kl = Array.isArray(lama.kandidat) ? lama.kandidat : [];
-  for (i = 0; i < kl.length; i++) if (kl[i] && kl[i].acc === true) lamaAcc[kl[i].id] = true;
+  for (i = 0; i < kl.length; i++) if (kl[i] && kl[i].acc === true) lamaAcc.set(kl[i].id, true);
   var kb = Array.isArray(baru.kandidat) ? baru.kandidat : [];
   for (i = 0; i < kb.length; i++) {
-    if (kb[i] && kb[i].acc === true && !lamaAcc[kb[i].id]) return { ok: false, alasan: 'Penyusun tidak boleh menyetujui kandidat.' };
+    if (kb[i] && kb[i].acc === true && !lamaAcc.has(kb[i].id)) return { ok: false, alasan: 'Penyusun tidak boleh menyetujui kandidat.' };
   }
   // rencana: acc baru tidak boleh bertambah
   var rb = baru.rencana || {}, rl = lama.rencana || {};
