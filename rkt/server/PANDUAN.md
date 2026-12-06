@@ -105,6 +105,10 @@ Akun dinyalakan bertahap:
 2. Bila uji berhasil, ubah di `rkt/konfigurasi.js`: `const WAJIB_AKUN = true;`, lalu commit dan push.
 3. **Jangan** mengubah `WAJIB_AKUN` atau memasang ulang server selama minggu rapor.
 
+Periksa sekali di spreadsheet sungguhan sebelum membuka untuk umum: daftarkan sekolah ber-NPSN diawali angka 0 lewat
+`?akun=uji`, lalu lihat lembar **Sekolah**. NPSN harus tetap utuh (teks, bukan angka tanpa 0 di depan). Bila berubah,
+hubungi pengembang: format teks pada baris baru perlu disesuaikan.
+
 Bila ada yang bertanya atau ada kendala, hubungi Admin, WA 0811-9693-9694.
 
 ## Mengubah server nanti

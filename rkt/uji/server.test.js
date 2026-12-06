@@ -25,7 +25,11 @@ function siap() {
   };
   const ctx = {
     g, p, tabel,
+    // Batas laju simpanDokumen (1 per 3 detik per email) memakai jam tiruan: tes lain memajukan jam
+    // 3,1 detik sebelum tiap simpan, kecuali ctx.laju = true (tes yang justru menguji batas itu).
+    laju: false,
     panggil(body) {
+      if (!ctx.laju && body && typeof body === 'object' && body.aksi === 'simpanDokumen') p.waktu.maju(3100);
       const o = g.doPost({ postData: { contents: typeof body === 'string' ? body : JSON.stringify(body) } });
       return JSON.parse(o.getContent());
     },
@@ -146,7 +150,7 @@ test('sesi: buruk, kosong, kedaluwarsa, dan cache 600 detik', () => {
   assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: 'salah' }).kode, 'SESI_HABIS');
   assert.equal(t.panggil({ aksi: 'daftarSekolah' }).kode, 'SESI_HABIS');
   assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: s }).ok, true);
-  assert.deepEqual(t.p.cache.putLog.map((x) => x.detik), [600]);
+  assert.deepEqual(t.p.cache.putLog.filter((x) => x.k.startsWith('sesi:')).map((x) => x.detik), [600]);
   t.p.waktu.maju(31 * HARI);
   const r = t.panggil({ aksi: 'daftarSekolah', sesi: s });
   assert.equal(r.ok, false);
@@ -212,6 +216,7 @@ test('sel dari masukan pengguna yang diawali = + - @ diberi awalan apostrof', ()
   const a = t.masuk(KS);
   for (const [i, nama] of ['=HYPERLINK("x")', '+1', '-1', '@SUM(A1)'].entries()) {
     const npsn = String(10000000 + i);
+    t.p.waktu.maju(9 * 3600 * 1000);  // batas 3 sekolah per hari per akun
     assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn, nama }).ok, true);
     const baris = t.baris('Sekolah').find((x) => x[0] === npsn);
     assert.equal(baris[1], "'" + nama);
@@ -1018,4 +1023,149 @@ test('M8: baris yang ditambahkan diberi format teks polos ("@")', () => {
     const l = t.p.lembar[nama];
     for (let r = 2; r <= l.baris.length; r++) assert.equal(l.formatBaris[r], '@', nama + ' baris ' + r);
   }
+});
+
+// ---------- Tinjauan keamanan: I4, I5, M5 ----------
+
+const JAM = 3600 * 1000;
+const PESAN_LAJU = 'Terlalu sering. Coba lagi sebentar.';
+
+test('I4: simpanDokumen paling sering 1 per 3 detik per email, ditolak sebelum mengambil kunci', () => {
+  const t = siap();
+  t.laju = true;
+  const a = sekolahA(t);
+  const simpan = (versiDasar, sesi) => t.panggil({ aksi: 'simpanDokumen', sesi: sesi || a, npsn: NPSN, ta: TA, versiDasar, isi: isiContoh() });
+  assert.equal(simpan(0).versi, 1);
+  const tunggu = t.p.kunci.jumlahWait, drive = Object.keys(t.p.semuaFile).length;
+  const r = simpan(1);
+  assert.deepEqual(r, { ok: false, kode: 'GAGAL', pesan: PESAN_LAJU });
+  assert.equal(t.p.kunci.jumlahWait, tunggu, 'LockService tidak dipanggil');
+  assert.equal(Object.keys(t.p.semuaFile).length, drive, 'Drive tidak disentuh');
+  t.p.waktu.maju(2900);
+  assert.equal(simpan(1).kode, 'GAGAL');
+  t.p.waktu.maju(200);
+  assert.equal(simpan(1).versi, 2);
+  // email lain tidak terkena; simpanan yang gagal validasi tidak memakai jatah
+  const op = bagikanDan(t, a, OP, 'penyusun');
+  assert.equal(simpan(2, op).versi, 3);
+  t.p.waktu.maju(3100);
+  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: TA, versiDasar: -1, isi: isiContoh() }).kode, 'TIDAK_VALID');
+  assert.equal(simpan(3).versi, 4);
+});
+
+test('I4: masuk paling banyak 10 per jam per email', () => {
+  const t = siap();
+  for (let i = 0; i < 10; i++) t.masuk(KS);
+  const tunggu = t.p.kunci.jumlahWait;
+  const r = t.panggil({ aksi: 'masuk', idToken: t.token(KS) });
+  assert.deepEqual(r, { ok: false, kode: 'GAGAL', pesan: PESAN_LAJU });
+  assert.equal(t.p.kunci.jumlahWait, tunggu, 'ditolak sebelum kunci');
+  assert.equal(t.panggil({ aksi: 'masuk', idToken: t.token(B) }).ok, true, 'email lain tidak terkena');
+  t.p.waktu.maju(JAM + 1000);
+  assert.equal(t.panggil({ aksi: 'masuk', idToken: t.token(KS) }).ok, true);
+});
+
+test('M5: pakaiKodePindah paling banyak 10 percobaan per jam per email', () => {
+  const t = siap();
+  const a = sekolahA(t);
+  const k2 = t.panggil({ aksi: 'buatKodePindah', sesi: a, emailBaru: AB, idToken: t.token(A) });
+  const lain = t.masuk(B);
+  const tidakAda = t.panggil({ aksi: 'pakaiKodePindah', sesi: lain, kode: 'AAAAAAAA' });
+  assert.equal(tidakAda.kode, 'TIDAK_ADA');
+  // percobaan ke-2 .. ke-10 lolos, ke-11 ditolak
+  for (let i = 0; i < 9; i++) assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: lain, kode: 'AAAAAAAA' }).kode, 'TIDAK_ADA', 'percobaan ' + (i + 2));
+  const ke11 = t.panggil({ aksi: 'pakaiKodePindah', sesi: lain, kode: 'AAAAAAAA' });
+  assert.equal(ke11.kode, 'GAGAL');
+  assert.equal(ke11.pesan, 'Terlalu sering. Coba lagi sebentar.');
+  assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: lain, kode: k2.kode }).kode, 'GAGAL', 'kode benar pun ditolak saat melewati batas');
+  t.p.waktu.maju(3601 * 1000);
+  const lain2 = t.masuk(B);
+  assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: lain2, kode: 'AAAAAAAA' }).kode, 'TIDAK_ADA');
+  // kode salah format tidak memakai jatah
+  assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: lain2, kode: 'abc' }).kode, 'TIDAK_VALID');
+});
+
+
+test('I5: Sesi paling banyak 10 per email; yang tertua dibuang', () => {
+  const t = siap();
+  const daftar = [];
+  for (let i = 0; i < 12; i++) {
+    daftar.push(t.masuk(KS));
+    t.p.waktu.maju(JAM + 1000);  // batas masuk 10 per jam
+  }
+  assert.equal(t.baris('Sesi').filter((x) => x[1] === KS).length, 10);
+  assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: daftar[0] }).kode, 'SESI_HABIS');
+  assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: daftar[1] }).kode, 'SESI_HABIS');
+  assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: daftar[2] }).ok, true);
+  assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: daftar[11] }).ok, true);
+  // sesi email lain tidak ikut terbuang
+  const b = t.masuk(B);
+  for (let i = 0; i < 11; i++) { t.masuk(KS); t.p.waktu.maju(JAM + 1000); }
+  assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: b }).ok, true);
+});
+
+test('I5: buatKodePindah paling banyak 5 per 24 jam per email', () => {
+  const t = siap();
+  const a = sekolahA(t);
+  const buat = () => t.panggil({ aksi: 'buatKodePindah', sesi: a, emailBaru: AB, idToken: t.token(A) });
+  for (let i = 0; i < 5; i++) assert.equal(buat().ok, true, 'kode ' + (i + 1));
+  const r = buat();
+  assert.equal(r.kode, 'TIDAK_BOLEH');
+  assert.match(r.pesan, /Admin, WA 0811-9693-9694/);
+  assert.equal(t.baris('Pindah').length, 6);
+  t.p.waktu.maju(25 * JAM);
+  const a2 = t.masuk(A);
+  assert.equal(t.panggil({ aksi: 'buatKodePindah', sesi: a2, emailBaru: AB, idToken: t.token(A) }).ok, true);
+});
+
+test('I5: undangan menunggu paling banyak 50 per sekolah', () => {
+  const t = siap();
+  const a = sekolahA(t);
+  for (let i = 0; i < 50; i++) assert.equal(t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u' + i + '@gmail.com', peran: 'pembaca' }).ok, true, 'undangan ' + i);
+  const r = t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u50@gmail.com', peran: 'pembaca' });
+  assert.equal(r.kode, 'TIDAK_BOLEH');
+  assert.equal(t.baris('Undangan').length, 51);
+  // undangan yang dibatalkan membebaskan satu tempat
+  const id = t.baris('Undangan')[1][0];
+  assert.equal(t.panggil({ aksi: 'batalUndangan', sesi: a, id }).ok, true);
+  assert.equal(t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u50@gmail.com', peran: 'pembaca' }).ok, true);
+});
+
+test('I5: tambahSekolah paling banyak 3 per hari dan 20 per akun', () => {
+  const t = siap();
+  const a = t.masuk(KS);
+  const tambah = (i) => t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: String(20000000 + i), nama: 'SD X' + i });
+  for (let i = 0; i < 3; i++) assert.equal(tambah(i).ok, true);
+  const r = tambah(3);
+  assert.equal(r.kode, 'TIDAK_BOLEH');
+  assert.match(r.pesan, /Admin, WA 0811-9693-9694/);
+  assert.equal(t.baris('Sekolah').length, 4);
+  assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: t.masuk(B), npsn: '20000099', nama: 'SD Z' }).ok, true, 'akun lain tidak terkena');
+  t.p.waktu.maju(25 * JAM);
+  for (let i = 3; i < 20; i++) {
+    assert.equal(tambah(i).ok, true, 'sekolah ' + (i + 1));
+    if (i % 3 === 2) t.p.waktu.maju(25 * JAM);
+  }
+  t.p.waktu.maju(25 * JAM);
+  const r21 = tambah(20);
+  assert.equal(r21.kode, 'TIDAK_BOLEH');
+  assert.match(r21.pesan, /Admin, WA 0811-9693-9694/);
+  assert.equal(t.baris('Sekolah').filter((x) => x[3] === KS).length, 20);
+});
+
+test('I5: ta hanya dalam jendela tahun berjalan -2 .. +1', () => {
+  const t = siap();
+  let a = sekolahA(t);
+  const tahun = new Date(t.p.waktu.sekarang()).getUTCFullYear();
+  const ta = (y) => y + '/' + (y + 1);
+  const buka = (y) => t.panggil({ aksi: 'bukaDokumen', sesi: a, npsn: NPSN, ta: ta(y) });
+  for (const y of [tahun - 2, tahun - 1, tahun, tahun + 1]) assert.equal(buka(y).ok, true, ta(y));
+  for (const y of [tahun - 3, tahun + 2, 1990, 9998]) assert.equal(buka(y).kode, 'TIDAK_VALID', ta(y));
+  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: '1990/1991', versiDasar: 0, isi: isiContoh() }).kode, 'TIDAK_VALID');
+  assert.equal(t.baris('Dokumen').length, 1);
+  // jendela mengikuti jam
+  t.p.waktu.maju(400 * 24 * JAM);
+  a = t.masuk(A);  // sesi lama sudah habis
+  assert.equal(buka(tahun + 2).ok, true);
+  assert.equal(buka(tahun - 2).kode, 'TIDAK_VALID');
 });

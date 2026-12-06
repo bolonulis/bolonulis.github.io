@@ -9,6 +9,11 @@ var RIWAYAT_MAKS = 20;
 var NAMA_FOLDER = 'RKT Proyek';
 var NAMA_RIWAYAT = 'riwayat';
 var UNDANGAN_TUNGGU = 'menunggu';
+var SESI_MAKS = 10;              // sesi per email
+var KODE_PINDAH_MAKS = 5;        // kode pindah per 24 jam per email
+var UNDANGAN_MAKS = 50;          // undangan menunggu per sekolah
+var SEKOLAH_PER_HARI = 3;        // tambahSekolah per hari per akun
+var SEKOLAH_MAKS = 20;           // sekolah per akun
 
 var SKEMA = {
   Pengguna: ['email', 'nama', 'belajarId', 'setujuPrivasi', 'dibuat', 'terakhirMasuk', 'status', 'sub'],
@@ -36,6 +41,17 @@ function json_(obj) {
 }
 
 function iso_(ms) { return ms ? new Date(Number(ms)).toISOString() : ''; }
+
+// Batas laju per kunci lewat CacheService, dipanggil SEBELUM mengambil kunci skrip.
+// Jendela tetap: n panggilan per `detik` sejak panggilan pertama; jam lewat sekarang_() agar bisa diuji.
+function batasiLaju_(kunci, maks, detik) {
+  var cache = CacheService.getScriptCache(), now = sekarang_(), k = 'laju:' + hashHex_(kunci), e = null, v = cache.get(k);
+  if (v) { try { e = JSON.parse(v); } catch (x) { e = null; } }
+  if (!e || !(Number(e.t0) + detik * 1000 > now)) e = { n: 0, t0: now };
+  if (e.n >= maks) galat_('GAGAL', 'Terlalu sering. Coba lagi sebentar.');
+  e.n++;
+  cache.put(k, JSON.stringify(e), Math.max(1, Math.ceil((e.t0 + detik * 1000 - now) / 1000)));
+}
 
 function denganKunci_(fn) {
   var kunci = LockService.getScriptLock();
@@ -158,6 +174,7 @@ function periksaToken_(idToken) {
 function aksiMasuk_(b) {
   if (typeof b.idToken !== 'string' || !b.idToken || b.idToken.length > 8192) galat_('TIDAK_VALID', 'Token masuk tidak ada.');
   var akun = periksaToken_(b.idToken);
+  batasiLaju_('masuk:' + akun.email, 10, 3600);
   return denganKunci_(function () {
     var now = sekarang_(), p = null, baris = baca_('Pengguna');
     for (var i = 0; i < baris.length; i++) if (normalEmail(baris[i].email) === akun.email) { p = baris[i]; break; }
@@ -174,6 +191,15 @@ function aksiMasuk_(b) {
     // buang sesi kedaluwarsa agar lembar tidak membengkak
     var sesi = baca_('Sesi');
     for (var k = sesi.length - 1; k >= 0; k--) if (Number(sesi[k].berlakuSampai) <= now) lembar_('Sesi').deleteRow(sesi[k]._baris);
+    // paling banyak SESI_MAKS sesi per email: buang yang tertua
+    for (;;) {
+      var milik = baca_('Sesi').filter(function (x) { return normalEmail(x.email) === akun.email; });
+      if (milik.length < SESI_MAKS) break;
+      var tua = milik[0];
+      for (var m = 1; m < milik.length; m++) if (Number(milik[m].dibuat) < Number(tua.dibuat)) tua = milik[m];
+      matikanCache_(tua.hash);
+      lembar_('Sesi').deleteRow(tua._baris);
+    }
     var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
     tambahBaris_('Sesi', [hashHex_(token), akun.email, now, now + MASA_SESI_MS]);
     return {
@@ -274,7 +300,15 @@ function aksiTambahSekolah_(b, s) {
       var pemilik = pemilikDi_(b.npsn);
       galat_('SUDAH_ADA', 'Sekolah dengan NPSN ini sudah terdaftar.', { pemilikSamar: pemilik ? samarkanEmail(pemilik) : '' });
     }
-    var now = sekarang_();
+    var now = sekarang_(), semua = baca_('Sekolah'), milik = 0, hariIni = 0;
+    for (var q = 0; q < semua.length; q++) {
+      if (normalEmail(semua[q].olehEmail) !== s.email) continue;
+      milik++;
+      if (Number(semua[q].dibuat) > now - 24 * 3600 * 1000) hariIni++;
+    }
+    if (milik >= SEKOLAH_MAKS || hariIni >= SEKOLAH_PER_HARI) {
+      galat_('TIDAK_BOLEH', 'Batas pendaftaran sekolah per akun tercapai. Untuk menambah, hubungi Admin, WA 0811-9693-9694.');
+    }
     tambahBaris_('Sekolah', [b.npsn, nama, now, s.email, 'aktif']);
     tambahBaris_('Anggota', [b.npsn, s.email, 'pemilik', s.email, now]);
     catat_(s.email, 'tambahSekolah', b.npsn, nama);
@@ -316,6 +350,9 @@ function periksaNpsnTa_(b) {
   if (typeof b.npsn !== 'string' || typeof b.ta !== 'string') galat_('TIDAK_VALID', 'NPSN dan tahun ajaran harus berupa teks.');
   if (!npsnSah(b.npsn)) galat_('TIDAK_VALID', 'NPSN harus 8 angka.');
   if (!taSah(b.ta)) galat_('TIDAK_VALID', 'Tahun ajaran tidak sah (contoh 2026/2027).');
+  // hanya tahun berjalan -2 .. +1 (menurut tahun mulai), agar tidak ada dokumen sembarang tahun
+  var mulai = Number(b.ta.slice(0, 4)), tahun = new Date(sekarang_()).getUTCFullYear();
+  if (mulai < tahun - 2 || mulai > tahun + 1) galat_('TIDAK_VALID', 'Tahun ajaran di luar rentang yang bisa dipakai.');
 }
 
 function namaDasar_(npsn, ta) { return npsn + '_' + ta.replace('/', '-'); }
@@ -376,6 +413,7 @@ function aksiSimpanDokumen_(b, s) {
     galat_(cek.kode, cek.kode === 'DATA_CONTOH' ? 'Data contoh tidak disimpan ke akun.' :
       cek.kode === 'TERLALU_BESAR' ? 'Dokumen terlalu besar. Perkecil logo lalu coba lagi.' : 'Isi dokumen tidak sah.');
   }
+  batasiLaju_('simpan:' + s.email, 1, 3);
   return denganKunci_(function () {
     // Peran dan status sekolah dibaca ulang di dalam kunci: pemeriksaan di luar bisa sudah basi.
     var peran = peranDi_(b.npsn, s.email);
@@ -482,6 +520,7 @@ function aksiBagikan_(b, s) {
     wajibPemilik_(npsn, s.email);
     if (barisAnggota_(npsn, email)) galat_('SUDAH_ADA', 'Email ini sudah menjadi anggota sekolah.');
     if (undanganTunggu_(npsn, email).length) galat_('SUDAH_ADA', 'Email ini sudah diundang dan belum menjawab. Batalkan undangan lama bila ingin mengubahnya.');
+    if (undanganTunggu_(npsn).length >= UNDANGAN_MAKS) galat_('TIDAK_BOLEH', 'Terlalu banyak undangan yang belum dijawab. Batalkan sebagian dulu.');
     var now = sekarang_(), id = idBaru_();
     tambahBaris_('Undangan', [id, 'berbagi', npsn, email, peran, s.email, now, now + MASA_UNDANGAN_MS, UNDANGAN_TUNGGU]);
     catat_(s.email, 'bagikan', npsn, email + ' ' + peran);
@@ -647,7 +686,9 @@ function aksiBuatKodePindah_(b, s) {
   if (akun.email !== s.email) galat_('TIDAK_BOLEH', 'Masuk ulang harus dengan akun Google yang sama.');
   if (!(akun.iat * 1000 >= sekarang_() - IAT_MAKS_MS)) galat_('SESI_HABIS', 'Masuk ulang dengan Google, lalu buat kodenya segera.');
   return denganKunci_(function () {
-    var p = baca_('Pindah'), kode, i, dipakai = {};
+    var p = baca_('Pindah'), kode, i, dipakai = {}, awal = sekarang_() - 24 * 3600 * 1000, baruDibuat = 0;
+    for (i = 0; i < p.length; i++) if (normalEmail(p[i].emailLama) === s.email && Number(p[i].dibuat) > awal) baruDibuat++;
+    if (baruDibuat >= KODE_PINDAH_MAKS) galat_('TIDAK_BOLEH', 'Terlalu banyak kode pindah hari ini. Coba lagi besok atau hubungi Admin, WA 0811-9693-9694.');
     for (i = 0; i < p.length; i++) {
       dipakai[String(p[i].kode)] = true;
       if (p[i].status === UNDANGAN_TUNGGU && normalEmail(p[i].emailLama) === s.email) ubahSel_('Pindah', p[i]._baris, 'status', 'batal');
@@ -663,6 +704,7 @@ function aksiBuatKodePindah_(b, s) {
 function aksiPakaiKodePindah_(b, s) {
   var kode = typeof b.kode === 'string' ? b.kode.trim().toUpperCase() : '';
   if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/.test(kode)) galat_('TIDAK_VALID', 'Kode pindah harus 8 huruf/angka.');
+  batasiLaju_('pakai:' + s.email, 10, 3600);
   return denganKunci_(function () {
     var p = baca_('Pindah'), x = null, now = sekarang_();
     for (var i = 0; i < p.length; i++) if (String(p[i].kode) === kode && p[i].status === UNDANGAN_TUNGGU) { x = p[i]; break; }
