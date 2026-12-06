@@ -93,6 +93,7 @@ function tampilMasukUlang(pesan) {
     ${pesan ? `<p class="pesan buruk" role="alert">${esc(pesan)}</p>` : ''}
     <p><button type="button" class="btn ghost kecil" id="sinkron-masuk-nanti">Nanti saja</button></p>`);
   $('#sinkron-masuk-nanti').addEventListener('click', tutupMasuk);
+  if (pulihGsi) { pulihGsi(); pulihGsi = null; }   // tampil ulang (mis. masuk gagal): kembalikan dulu, lalu daftarkan lagi
   A.pakaiGsi(diKredensial).then((pulih) => {
     if (!document.getElementById('sinkron-masuk')) { pulih(); return; }   // overlay sudah ditutup selagi GSI dimuat
     if (pulihGsi) pulihGsi();

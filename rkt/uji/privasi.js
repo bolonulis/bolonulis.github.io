@@ -38,7 +38,7 @@ async function halaman(b) {
     cek(r && r.status() === 200, 'privasi.html tidak ditemukan');
     const t = await p.innerText('body');
     cek(/UU 27\/2022|Nomor 27 Tahun 2022/.test(t), 'tidak ada rujukan UU 27/2022');
-    for (const k of ['24 bulan', '0811-9693-9694', 'tidak dikirim', 'Kebijakan Privasi', '[tanggal]', 'seikhlasnya'.slice(0, 0)]) cek(t.includes(k), 'teks tidak ada: ' + k);
+    for (const k of ['24 bulan', '0811-9693-9694', 'tidak dikirim', 'Kebijakan Privasi', '[tanggal]']) cek(t.includes(k), 'teks tidak ada: ' + k);
     cek(!/\b(beli|bayar|langganan|jual)\b/i.test(t.replace(/tidak dijual/gi, '')), 'kata terlarang: ' + (t.match(/\b(beli|bayar|langganan|jual)\b/i) || [])[0]);
     const html = await p.content();
     cek(!/drive\.file/i.test(html) && !/Simpan salinan/i.test(html), 'menyebut drive.file / Simpan salinan');

@@ -157,7 +157,7 @@ async function masukUlang(p, email, wadah) {
       await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
       await sampai(() => p.api.filter((x) => x.aksi === 'bukaDokumen').length === b0 + 1, 'pageshow persisted memeriksa ulang');
       await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }))); await tidur(200);
-      cek(p.api.filter((x) => x.aksi === 'bukaDokumen').length === b0 + 1, 'pageshow biasa memeriksa ulang'); }
+      cek(p.api.filter((x) => x.aksi === 'bukaDokumen').length === b0 + 1, 'pageshow biasa tidak boleh memeriksa ulang'); }
     // muatUlang dengan simpan tertunda rkt.js: tidak ada simpan palsu
     await p.evaluate(() => { RKT.S().profil.murid = 'zzz'; RKT.simpan(); RKT.muatUlang(); });
     await p.clock.runFor(12000); await tidur(400);
@@ -237,6 +237,12 @@ async function masukUlang(p, email, wadah) {
     cek(!(await lihat(p, '#sinkron-masuk')) && await sinkStatus(p) === 'belum' && await status(p) === 'Sesi habis: masuk lagi untuk menyimpan', 'Escape tidak menutup overlay masuk / status berubah');
     await p.click('#akun-kepala .status button');
     await p.waitForSelector('#sinkron-masuk', { state: 'visible', timeout: 5000 });
+    // masuk ulang gagal sekali: overlay tampil lagi dengan pesan, dan percobaan berikutnya tetap ke sinkron
+    let gagalSekali = 0;
+    p.jawab = (x) => (x && x.aksi === 'masuk' && gagalSekali++ === 0 ? { ok: false, kode: 'GAGAL', pesan: 'Masuk gagal (uji).' } : null);
+    await masukUlang(p, PEMILIK, '#sinkron-masuk');
+    await sampai(async () => /Masuk gagal \(uji\)/.test(await p.evaluate(() => (document.getElementById('sinkron-masuk') || {}).textContent || '')), 'pesan gagal masuk ulang');
+    p.jawab = null;
     await masukUlang(p, PEMILIK, '#sinkron-masuk');
     await sampai(() => p.evaluate(() => !!localStorage.getItem('rkt-akun-sesi')), 'sesi baru tersimpan');
     await p.clock.runFor(3600);
