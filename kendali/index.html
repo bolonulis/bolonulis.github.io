@@ -79,6 +79,7 @@
   <button data-t="rpp">⚡ RPP FLASH</button>
   <button data-t="siraja">👑 Si Raja</button>
   <button data-t="tka">📝 Kelas Intensif TKA</button>
+  <button data-t="rkt">📋 RKT</button>
   <button data-t="lain">🧭 Peran lain</button>
   <button data-t="brankas">🔐 Brankas</button>
   <button data-t="catatan">📅 Catatan</button>
@@ -207,6 +208,22 @@
 </section>
 
 <!-- ============ APLIKASI LAIN ============ -->
+<!-- ============ RKT ============ -->
+<section data-p="rkt" class="sembunyi">
+  <div class="kartu"><h2>📋 RKT Berbasis Data <button class="btn kecil abu" id="rk-muat">🔄 Muat ulang</button></h2>
+    <p class="kecil">Akun sekolah di aplikasi RKT (bolonulis.github.io/rkt). Data dari spreadsheet <b>Server RKT</b> di akun bolonulis.</p>
+    <div class="angka" id="rk-angka"></div><div class="msg" id="rk-msg"></div></div>
+  <div class="kartu"><h2>🔎 Cari sekolah</h2>
+    <input id="rk-q" placeholder="NPSN atau sebagian nama sekolah"><button class="btn" id="rk-cari">Cari</button>
+    <div id="rk-hasil"></div></div>
+  <div class="kartu"><h2>🏫 Sekolah terbaru</h2><div id="rk-baru"></div></div>
+  <div class="kartu"><h2>🔁 Pindahkan akun</h2>
+    <p class="kecil">Untuk guru yang ganti email. Semua sekolah dan peran di email lama dipindah ke email baru. Pastikan peminta sudah dicek lewat WA.</p>
+    <div class="grid2"><div><label for="rk-lama">Email lama</label><input id="rk-lama" type="email"></div><div><label for="rk-baru-email">Email baru</label><input id="rk-baru-email" type="email"></div></div>
+    <button class="btn merah" id="rk-pindah">Pindahkan akun</button><div class="msg" id="rk-pindah-msg"></div></div>
+  <div class="kartu"><h2>🕘 Catatan terbaru</h2><div id="rk-log"></div></div>
+</section>
+
 <section data-p="lain" class="sembunyi">
   <div id="l-sd"></div>
   <div id="l-kg"></div>
@@ -261,7 +278,8 @@
     dnd: ex('AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ'),
     rpp: ex('AKfycbyIqhmej0QdEedB0DisrnUsfUW4g0W5ubCQPhLavHAk-EWb_QTozx7Xu9f-t2vIRTpcAQ'),
     siraja: ex('AKfycbzacDCWWMUwIPyArvy8C9A2jMgYfwnFqxfaFTRjtYZycvMzmhiYE9aHOfBsF-OB5Uv8mw'),
-    tka: ex('AKfycbyLEra5MKyC4hqt1MBNjFoSOkBaf4X223lt7Ty53PMXdzxS3Ia80w1gQlDD-FB7nldv')
+    tka: ex('AKfycbyLEra5MKyC4hqt1MBNjFoSOkBaf4X223lt7Ty53PMXdzxS3Ia80w1gQlDD-FB7nldv'),
+    rkt: ex('AKfycbzkaHY_k7gE-KWDzX4kGj8Z9Fo9cqfX4nBQ-cksqhWrP_kyAzFFqDD-Ca0f7-U5aIqW')
   };
   var SERVER = [
     ['Daftar Nilai Digital — loket utama', API.dnd, { aksi: 'loket' }],
@@ -274,9 +292,10 @@
     ['Try Out TKA — loket 2', ex('AKfycbwhrbUFmemIr74LeiFBxMdf8x-HkQr-7SQLXHgQtHdX2WW1CuGUxE-Yaj3u3HZ-Ks2a'), { aksi: 'cek' }],
     ['Try Out TKA — loket 3', ex('AKfycbyPOXiErVw55OsQZDdJTbDnfhHZ2wl0SZbR4j7ndjBNVEZ92koPLBZ-bLULHpKBwssc'), { aksi: 'cek' }],
     ['RPP FLASH', API.rpp + '?aksi=statistik', null],
-    ['Si Raja', API.siraja, null]
+    ['Si Raja', API.siraja, null],
+    ['RKT Berbasis Data — server akun', API.rkt, null]
   ];
-  var WEB = [['Beranda', '../'], ['Daftar Nilai Digital', '../app/'], ['RPP FLASH', '../rpp-flash/'], ['Try Out TKA', '../tka/'], ['Si Raja', '../si-raja/'],
+  var WEB = [['Beranda', '../'], ['Daftar Nilai Digital', '../app/'], ['RPP FLASH', '../rpp-flash/'], ['Try Out TKA', '../tka/'], ['Si Raja', '../si-raja/'], ['RKT Berbasis Data', '../rkt/'],
     ['Poster IPAS', '../poster/'], ['E-book', '../ebook/'], ['Halaman QRIS', '../dukung/']];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -338,6 +357,7 @@
     if (t.dataset.t === 'lain' && !LAIN) muatLain();
     if (t.dataset.t === 'layanan' && !LAYANAN) muatLayanan();
     if (t.dataset.t === 'tka' && !TKAD) bukaTka();
+    if (t.dataset.t === 'rkt' && !$('rk-baru').innerHTML) muatRkt();
     window.scrollTo(0, 0);
   };
 
@@ -1225,6 +1245,83 @@
   })();
 
   if (pin) bukaIsi();
+  /* ---------- RKT Berbasis Data (server akun RKT, PIN = Properti skrip PIN_KENDALI di Apps Script RKT) ---------- */
+  function rkt(op, x) { return kirim(API.rkt, Object.assign({ aksi: 'kendali', pin: pin, op: op }, x || {})).catch(galat).then(function (r) {
+    if (r && r.pinSalah) r.pesan = 'PIN di server RKT (Apps Script → Setelan proyek → Properti skrip PIN_KENDALI) belum sama dengan PIN Kendali. Samakan, lalu muat ulang.';
+    return r; }); }
+  function rkCatat(tindakan, rincian) { dnd('catatLuar', { aplikasi: 'RKT Berbasis Data', tindakan: tindakan, rincian: rincian }); }
+  function rkTgl(iso) { if (!iso) return '–'; var d = new Date(iso); return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }
+  var RK_PERAN = { pemilik: 'l-h', penyusun: 'l-k', pembaca: 'l-a' };
+  function rkKartu(x, rinci) {
+    var h = '<div class="baris" data-rk="' + esc(x.npsn) + '"><div class="nm">' + esc(x.nama) + '</div><div class="kecil">NPSN ' + esc(x.npsn) + ' · pemilik ' + esc(x.pemilik || '–') +
+      (x.dibuat ? ' · dibuat ' + esc(rkTgl(x.dibuat)) : '') + (x.diubah ? ' · terakhir disimpan ' + esc(rkTgl(x.diubah)) : '') + '</div>';
+    if (rinci) {
+      h += '<div class="kecil">' + (x.anggota || []).map(function (a) { return esc(a.email) + '<span class="lencana ' + (RK_PERAN[a.peran] || 'l-a') + '">' + esc(a.peran) + '</span>'; }).join('<br>') + '</div>';
+      if ((x.undangan || []).length) h += '<div class="kecil">Undangan menunggu: ' + x.undangan.map(function (u) { return esc(u.email) + ' (' + esc(u.jenis === 'serah' ? 'serah terima' : u.peran) + ')'; }).join(', ') + '</div>';
+      h += '<div class="kecil">' + ((x.dokumen || []).length ? x.dokumen.map(function (d) { return '📄 TA ' + esc(d.ta) + ' · versi ' + esc(d.versi) + ' · langkah ' + esc(String(d.langkah).replace(/^p/, '')) + ' · ' + esc(rkTgl(d.diubah)) + (d.diubahOleh ? ' oleh ' + esc(d.diubahOleh) : ''); }).join('<br>') : 'Belum ada dokumen tersimpan.') + '</div>';
+      h += '<div class="form-sel"><label>Pindahkan pemilik ke email</label><input type="email" data-rk-email placeholder="email pemilik baru">' +
+        '<button class="btn kecil" data-rkop="pemilik">👤 Jadikan pemilik</button><button class="btn kecil merah" data-rkop="hapus">🗑️ Hapus sekolah</button><div class="msg" data-rk-msg></div></div>';
+    } else h += '<button class="btn kecil abu" data-rkop="rinci">Lihat rincian</button>';
+    return h + '</div>';
+  }
+  function muatRkt() {
+    $('rk-baru').innerHTML = '<p class="kecil">Memuat…</p>'; $('rk-msg').textContent = '';
+    angka('rk-angka', [['Sekolah', '…'], ['Akun', '…'], ['Dokumen', '…'], ['Sekolah baru 7 hari', '…'], ['Aktif 7 hari', '…']]);
+    rkt('ringkas').then(function (r) {
+      if (!r.ok) { $('rk-baru').innerHTML = ''; msg('rk-msg', r); angka('rk-angka', []); return; }
+      var h = r.hitung;
+      angka('rk-angka', [['Sekolah', h.sekolah], ['Akun', h.akun], ['Dokumen', h.dokumen], ['Sekolah baru 7 hari', h.sekolahBaru], ['Aktif 7 hari', h.aktif7]]);
+      $('rk-baru').innerHTML = r.terbaru.map(function (x) { return rkKartu(x, false); }).join('') || '<p class="kecil">Belum ada sekolah.</p>';
+      $('rk-log').innerHTML = r.log.length ? '<div style="overflow-x:auto"><table><tr><th>Waktu</th><th>Siapa</th><th>Aksi</th><th>NPSN</th><th>Rincian</th></tr>' + r.log.map(function (l) {
+        return '<tr><td>' + esc(rkTgl(l.waktu)) + '</td><td>' + esc(l.email) + '</td><td>' + esc(l.aksi) + '</td><td>' + esc(l.npsn) + '</td><td>' + esc(l.rincian) + '</td></tr>'; }).join('') + '</table>' + '</div>' : '<p class="kecil">Belum ada catatan.</p>';
+    });
+  }
+  function rkCari(kata) {
+    var b = $('rk-cari'); if (!kata) return;
+    sibuk(b, true); $('rk-hasil').innerHTML = '<p class="kecil">Mencari…</p>';
+    rkt('cari', { kata: kata }).then(function (r) {
+      sibuk(b, false);
+      if (!r.ok) { $('rk-hasil').innerHTML = '<p class="msg err">' + esc(r.pesan) + '</p>'; return; }
+      $('rk-hasil').innerHTML = r.hasil.map(function (x) { return rkKartu(x, true); }).join('') || '<p class="kecil">Tidak ada hasil.</p>';
+    });
+  }
+  $('rk-muat').onclick = muatRkt;
+  $('rk-cari').onclick = function () { rkCari($('rk-q').value.trim()); };
+  $('rk-q').onkeydown = function (e) { if (e.key === 'Enter') $('rk-cari').click(); };
+  document.querySelector('[data-p="rkt"]').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rkop]'); if (!b) return;
+    var k = b.closest('[data-rk]'), npsn = k.getAttribute('data-rk'), op = b.getAttribute('data-rkop'), m = k.querySelector('[data-rk-msg]');
+    if (op === 'rinci') { $('rk-q').value = npsn; rkCari(npsn); $('rk-q').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    var tulis = function (r, ok) { m.className = 'msg ' + (r.ok ? 'ok' : 'err'); m.textContent = r.ok ? ok : (r.pesan || 'Gagal.'); };
+    if (op === 'pemilik') {
+      var email = k.querySelector('[data-rk-email]').value.trim();
+      if (!email) { tulis({ ok: false, pesan: 'Isi email pemilik baru.' }); return; }
+      if (!confirm('Jadikan ' + email + ' pemilik sekolah NPSN ' + npsn + '?\n\nPemilik lama menjadi pembaca. Pastikan peminta sudah dicek lewat WA.')) return;
+      sibuk(b, true);
+      rkt('pindahPemilik', { npsn: npsn, email: email }).then(function (r) {
+        sibuk(b, false); tulis(r, 'Pemilik kini ' + (r.baru || email) + '.');
+        if (r.ok) { rkCatat('pindah pemilik', npsn + ': ' + (r.lama || '-') + ' → ' + r.baru); setTimeout(function () { rkCari(npsn); muatRkt(); }, 600); }
+      });
+    } else if (op === 'hapus') {
+      var y = prompt('Menghapus sekolah NPSN ' + npsn + ' beserta semua dokumen dan riwayatnya. Tidak bisa dibatalkan.\n\nKetik HAPUS untuk melanjutkan:');
+      if (y !== 'HAPUS') { if (y !== null) tulis({ ok: false, pesan: 'Dibatalkan (harus diketik HAPUS).' }); return; }
+      sibuk(b, true);
+      rkt('hapusSekolah', { npsn: npsn, konfirmasi: 'HAPUS' }).then(function (r) {
+        sibuk(b, false); tulis(r, 'Sekolah dihapus (' + r.dokumen + ' dokumen).');
+        if (r.ok) { rkCatat('hapus sekolah', npsn + ' (' + r.dokumen + ' dokumen)'); setTimeout(muatRkt, 600); }
+      });
+    }
+  });
+  $('rk-pindah').onclick = function () {
+    var b = this, lama = $('rk-lama').value.trim(), baru = $('rk-baru-email').value.trim();
+    if (!lama || !baru) { msg('rk-pindah-msg', { ok: false, pesan: 'Isi email lama dan email baru.' }); return; }
+    if (!confirm('Pindahkan semua sekolah dari ' + lama + ' ke ' + baru + '?\n\nPastikan peminta sudah dicek lewat WA.')) return;
+    sibuk(b, true);
+    rkt('pindahAkun', { lama: lama, baru: baru }).then(function (r) {
+      sibuk(b, false); msg('rk-pindah-msg', r, r.jumlah + ' sekolah dipindahkan ke ' + baru + '.');
+      if (r.ok) { rkCatat('pindah akun', lama + ' → ' + baru + ' (' + r.jumlah + ' sekolah)'); $('rk-lama').value = ''; $('rk-baru-email').value = ''; muatRkt(); }
+    });
+  };
 })();
 </script>
 </body>
