@@ -8,7 +8,7 @@ function buatPalsu() {
   function buatLembar(nama) {
     const baris = [];
     const lembar = {
-      nama, baris,
+      nama, baris, formatBaris: {},
       getName: () => nama,
       getLastRow: () => baris.length,
       getLastColumn: () => baris.reduce((m, b) => Math.max(m, b.length), 0),
@@ -36,7 +36,7 @@ function buatPalsu() {
             return this;
           },
           setValue(v) { return this.setValues([[v]]); },
-          setNumberFormat() { return this; },
+          setNumberFormat(f) { for (let i = 0; i < nr; i++) lembar.formatBaris[r + i] = f; return this; },
         };
       },
       setNumberFormat() { return lembar; },

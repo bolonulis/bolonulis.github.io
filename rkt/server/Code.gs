@@ -11,7 +11,7 @@ var NAMA_RIWAYAT = 'riwayat';
 var UNDANGAN_TUNGGU = 'menunggu';
 
 var SKEMA = {
-  Pengguna: ['email', 'nama', 'belajarId', 'setujuPrivasi', 'dibuat', 'terakhirMasuk', 'status'],
+  Pengguna: ['email', 'nama', 'belajarId', 'setujuPrivasi', 'dibuat', 'terakhirMasuk', 'status', 'sub'],
   Sekolah: ['npsn', 'nama', 'dibuat', 'olehEmail', 'status'],
   Anggota: ['npsn', 'email', 'peran', 'olehEmail', 'tanggal'],
   Undangan: ['id', 'jenis', 'npsn', 'email', 'peran', 'dari', 'dibuat', 'berlakuSampai', 'status'],
@@ -60,8 +60,11 @@ function lembar_(nama) {
   return l;
 }
 
+// Baris baru diberi format teks polos lebih dulu (NPSN berawalan 0, hash, TA tidak boleh jadi angka/tanggal).
+// Perlu diperiksa di Sheets sungguhan saat pemasangan (lihat PANDUAN.md).
 function tambahBaris_(nama, nilai) {
-  lembar_(nama).appendRow(nilai.map(tulis_));
+  var l = lembar_(nama), baris = l.getLastRow() + 1;
+  l.getRange(baris, 1, 1, nilai.length).setNumberFormat('@').setValues([nilai.map(tulis_)]);
 }
 
 // Semua baris data sebagai objek berkunci nama kolom; _baris = nomor baris di lembar.
@@ -147,7 +150,9 @@ function periksaToken_(idToken) {
     (info.iss === 'accounts.google.com' || info.iss === 'https://accounts.google.com') &&
     typeof info.email === 'string' && info.email;
   if (!sah) galat_('TIDAK_VALID', 'Masuk dengan Google gagal. Coba masuk lagi.');
-  return { email: normalEmail(info.email), nama: String(info.name || '').slice(0, 120) };
+  // sub = identitas akun Google yang tetap; email bisa diberikan ulang oleh admin domain
+  if (typeof info.sub !== 'string' || !info.sub || info.sub.length > 255) galat_('TIDAK_VALID', 'Masuk dengan Google gagal. Coba masuk lagi.');
+  return { email: normalEmail(info.email), nama: String(info.name || '').slice(0, 120), sub: info.sub, iat: Number(info.iat) };
 }
 
 function aksiMasuk_(b) {
@@ -158,11 +163,13 @@ function aksiMasuk_(b) {
     for (var i = 0; i < baris.length; i++) if (normalEmail(baris[i].email) === akun.email) { p = baris[i]; break; }
     if (p) {
       if (String(p.status).indexOf('pindah:') === 0) galat_('TIDAK_BOLEH', 'Akun ini sudah dipindahkan ke akun lain.');
+      if (p.sub && String(p.sub) !== akun.sub) galat_('TIDAK_BOLEH', 'Email ini terdaftar atas akun Google yang berbeda. Hubungi Admin, WA 0811-9693-9694.');
+      if (!p.sub) ubahSel_('Pengguna', p._baris, 'sub', akun.sub);
       ubahSel_('Pengguna', p._baris, 'terakhirMasuk', now);
       if (akun.nama) ubahSel_('Pengguna', p._baris, 'nama', akun.nama);
     } else {
       p = { email: akun.email, nama: akun.nama, setujuPrivasi: '' };
-      tambahBaris_('Pengguna', [akun.email, akun.nama, adalahBelajarId(akun.email) ? 'ya' : 'tidak', '', now, now, 'aktif']);
+      tambahBaris_('Pengguna', [akun.email, akun.nama, adalahBelajarId(akun.email) ? 'ya' : 'tidak', '', now, now, 'aktif', akun.sub]);
     }
     // buang sesi kedaluwarsa agar lembar tidak membengkak
     var sesi = baca_('Sesi');
@@ -182,7 +189,7 @@ function sesiOleh_(b) {
   if (typeof b.sesi !== 'string' || !/^[0-9a-f]{64}$/.test(b.sesi)) habis();
   var hash = hashHex_(b.sesi), cache = CacheService.getScriptCache();
   var email = cache.get('sesi:' + hash);
-  if (email) return { email: email, hash: hash };
+  if (email && !cache.get('mati:' + hash)) return { email: email, hash: hash };
   var now = sekarang_(), baris = baca_('Sesi');
   for (var i = 0; i < baris.length; i++) {
     if (baris[i].hash === hash && Number(baris[i].berlakuSampai) > now) { email = normalEmail(baris[i].email); break; }
@@ -190,6 +197,7 @@ function sesiOleh_(b) {
   if (!email) habis();
   var u = penggunaDi_(email);
   if (!u || String(u.status).indexOf('pindah:') === 0) habis();
+  if (cache.get('mati:' + hash)) habis();  // dicabut (keluar/pindah) selagi sheet dibaca
   cache.put('sesi:' + hash, email, CACHE_SESI_DETIK);
   return { email: email, hash: hash };
 }
@@ -198,6 +206,13 @@ function penggunaDi_(email) {
   var baris = baca_('Pengguna');
   for (var i = 0; i < baris.length; i++) if (normalEmail(baris[i].email) === email) return baris[i];
   return null;
+}
+
+// Cabut sesi dari cache dan taruh nisan agar put yang terlambat tidak menghidupkannya kembali.
+function matikanCache_(hash) {
+  var cache = CacheService.getScriptCache();
+  cache.remove('sesi:' + hash);
+  cache.put('mati:' + hash, '1', CACHE_SESI_DETIK);
 }
 
 function aksiSetujuPrivasi_(b, s) {
@@ -211,7 +226,7 @@ function aksiKeluar_(b, s) {
     var baris = baca_('Sesi');
     for (var i = baris.length - 1; i >= 0; i--) if (baris[i].hash === s.hash) lembar_('Sesi').deleteRow(baris[i]._baris);
   });
-  CacheService.getScriptCache().remove('sesi:' + s.hash);
+  matikanCache_(s.hash);
   return {};
 }
 
@@ -238,10 +253,22 @@ function pemilikDi_(npsn) {
   return s ? normalEmail(s.olehEmail) : '';
 }
 
+// Aksi tulis butuh persetujuan pemberitahuan privasi (spec 6.9).
+function wajibSetuju_(email) {
+  var u = penggunaDi_(email);
+  if (!u || !u.setujuPrivasi) galat_('TIDAK_BOLEH', 'Setujui pemberitahuan privasi dulu sebelum menyimpan.');
+}
+
+function wajibAktif_(npsn) {
+  var sk = sekolahDi_(npsn);
+  if (!sk || sk.status !== 'aktif') galat_('TIDAK_BOLEH', 'Sekolah ini tidak aktif. Hubungi Admin, WA 0811-9693-9694.');
+}
+
 function aksiTambahSekolah_(b, s) {
   if (typeof b.npsn !== 'string' || !npsnSah(b.npsn)) galat_('TIDAK_VALID', 'NPSN harus 8 angka.');
   var nama = typeof b.nama === 'string' ? b.nama.trim() : '';
   if (!nama || nama.length > 120) galat_('TIDAK_VALID', 'Nama sekolah harus diisi (paling banyak 120 huruf).');
+  wajibSetuju_(s.email);
   return denganKunci_(function () {
     if (sekolahDi_(b.npsn)) {
       var pemilik = pemilikDi_(b.npsn);
@@ -307,6 +334,7 @@ function aksiBukaDokumen_(b, s) {
   periksaNpsnTa_(b);
   var peran = peranDi_(b.npsn, s.email);
   if (!peran) galat_('TIDAK_BOLEH', 'Anda bukan anggota sekolah ini.');
+  wajibAktif_(b.npsn);
   var d = dokumenDi_(b.npsn, b.ta);
   if (!d) return { versi: 0, isi: null, peran: peran, diubahOleh: '', diubah: '' };
   return { versi: Number(d.versi), isi: bacaIsi_(String(d.fileId)), peran: peran, diubahOleh: String(d.diubahOleh), diubah: iso_(d.diubah) };
@@ -326,11 +354,13 @@ function arsipkanVersi_(d, npsn, ta) {
   }
 }
 
+function peranBoleh_(peran) { return peran === 'pemilik' || peran === 'penyusun'; }
+
 function aksiSimpanDokumen_(b, s) {
   periksaNpsnTa_(b);
   if (typeof b.versiDasar !== 'number' || b.versiDasar < 0 || Math.floor(b.versiDasar) !== b.versiDasar) galat_('TIDAK_VALID', 'Nomor versi dasar tidak sah.');
-  var peran = peranDi_(b.npsn, s.email);
-  if (!peran || peran === 'pembaca') galat_('TIDAK_BOLEH', 'Peran Anda tidak boleh menyimpan.');
+  if (!peranBoleh_(peranDi_(b.npsn, s.email))) galat_('TIDAK_BOLEH', 'Peran Anda tidak boleh menyimpan.');
+  wajibSetuju_(s.email);
   var isi = b.isi;
   if (adalahObjek_(isi)) {
     if ((isi.kandidat !== undefined && !Array.isArray(isi.kandidat)) ||
@@ -347,20 +377,23 @@ function aksiSimpanDokumen_(b, s) {
       cek.kode === 'TERLALU_BESAR' ? 'Dokumen terlalu besar. Perkecil logo lalu coba lagi.' : 'Isi dokumen tidak sah.');
   }
   return denganKunci_(function () {
+    // Peran dan status sekolah dibaca ulang di dalam kunci: pemeriksaan di luar bisa sudah basi.
+    var peran = peranDi_(b.npsn, s.email);
+    if (!peranBoleh_(peran)) galat_('TIDAK_BOLEH', 'Peran Anda tidak boleh menyimpan.');
+    wajibAktif_(b.npsn);
     var d = dokumenDi_(b.npsn, b.ta), versi = d ? Number(d.versi) : 0, now = sekarang_();
     if (b.versiDasar !== versi && !(b.timpa === true && peran === 'pemilik')) {
       galat_('BENTROK', 'Dokumen sudah diubah orang lain.', { versi: versi, diubahOleh: d ? String(d.diubahOleh) : '', diubah: d ? iso_(d.diubah) : '' });
     }
     var p = periksaSimpanPeran(null, isi, peran);
     if (!p.ok) galat_('TIDAK_BOLEH', p.alasan || 'Peran Anda tidak boleh menyimpan.');
-    var langkah = (typeof isi.aktif === 'string' || typeof isi.aktif === 'number') ? String(isi.aktif) : '';
+    var langkah = /^p[1-5]$/.test(isi.aktif) ? isi.aktif : '';  // jangan salin teks bebas ke sel (batas 50.000 huruf)
     if (d) {
       arsipkanVersi_(d, b.npsn, b.ta);
       DriveApp.getFileById(String(d.fileId)).setContent(teks);
-      ubahSel_('Dokumen', d._baris, 'versi', versi + 1);
-      ubahSel_('Dokumen', d._baris, 'diubahOleh', s.email);
-      ubahSel_('Dokumen', d._baris, 'diubah', now);
-      ubahSel_('Dokumen', d._baris, 'langkah', langkah);
+      // kolom versi..langkah bersebelahan: satu setValues agar baris tidak setengah jadi
+      var k = SKEMA.Dokumen.indexOf('versi') + 1;
+      lembar_('Dokumen').getRange(d._baris, k, 1, 4).setValues([[versi + 1, tulis_(s.email), now, langkah]]);
     } else {
       var berkas = folderUtama_().createFile(namaDasar_(b.npsn, b.ta) + '.json', teks);
       tambahBaris_('Dokumen', [b.npsn, b.ta, berkas.getId(), 1, s.email, now, langkah]);
@@ -444,6 +477,7 @@ function aksiAnggota_(b, s) {
 
 function aksiBagikan_(b, s) {
   var npsn = npsnDari_(b), email = emailDari_(b.email), peran = peranDari_(b.peran);
+  wajibSetuju_(s.email);
   return denganKunci_(function () {
     wajibPemilik_(npsn, s.email);
     if (barisAnggota_(npsn, email)) galat_('SUDAH_ADA', 'Email ini sudah menjadi anggota sekolah.');
@@ -485,6 +519,7 @@ function aksiCabut_(b, s) {
 
 function aksiSerahkan_(b, s) {
   var npsn = npsnDari_(b), email = emailDari_(b.email);
+  wajibSetuju_(s.email);
   return denganKunci_(function () {
     wajibPemilik_(npsn, s.email);
     if (email === s.email) galat_('TIDAK_VALID', 'Pilih email penerus yang berbeda dari email Anda.');
@@ -587,24 +622,37 @@ function pindahkanAkun_(lama, baru) {
 
 // Hapus semua sesi suatu email dari lembar dan dari cache (agar langsung SESI_HABIS).
 function hapusSesiEmail_(email) {
-  var sesi = baca_('Sesi'), cache = CacheService.getScriptCache();
+  var sesi = baca_('Sesi');
   for (var i = sesi.length - 1; i >= 0; i--) {
     if (normalEmail(sesi[i].email) !== email) continue;
-    cache.remove('sesi:' + sesi[i].hash);
+    matikanCache_(sesi[i].hash);
     lembar_('Sesi').deleteRow(sesi[i]._baris);
   }
+}
+
+var IAT_MAKS_MS = 300 * 1000;
+
+// Pembangkit acak dari SHA-256 atas UUID v4 (bukan Math.random): satu byte per pemanggilan, 256 = 8 x 32 jadi seragam.
+function acakAman_() {
+  var d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid()), i = 0;
+  return function () { return ((d[i++ % d.length] + 256) % 256) / 256; };
 }
 
 function aksiBuatKodePindah_(b, s) {
   var baru = emailDari_(b.emailBaru);
   if (baru === s.email) galat_('TIDAK_VALID', 'Pilih email baru yang berbeda dari email Anda.');
+  // Autentikasi ulang: sesi curian tidak cukup untuk mengambil alih akun.
+  if (typeof b.idToken !== 'string' || !b.idToken || b.idToken.length > 8192) galat_('TIDAK_VALID', 'Masuk ulang dengan Google dulu untuk membuat kode pindah.');
+  var akun = periksaToken_(b.idToken);
+  if (akun.email !== s.email) galat_('TIDAK_BOLEH', 'Masuk ulang harus dengan akun Google yang sama.');
+  if (!(akun.iat * 1000 >= sekarang_() - IAT_MAKS_MS)) galat_('SESI_HABIS', 'Masuk ulang dengan Google, lalu buat kodenya segera.');
   return denganKunci_(function () {
     var p = baca_('Pindah'), kode, i, dipakai = {};
     for (i = 0; i < p.length; i++) {
       dipakai[String(p[i].kode)] = true;
       if (p[i].status === UNDANGAN_TUNGGU && normalEmail(p[i].emailLama) === s.email) ubahSel_('Pindah', p[i]._baris, 'status', 'batal');
     }
-    do { kode = buatKode(Math.random); } while (dipakai[kode]);
+    do { kode = buatKode(acakAman_()); } while (dipakai[kode]);
     var now = sekarang_(), sampai = now + MASA_KODE_PINDAH_MS;
     tambahBaris_('Pindah', [kode, s.email, baru, now, sampai, UNDANGAN_TUNGGU]);
     catat_(s.email, 'buatKodePindah', '', baru);
