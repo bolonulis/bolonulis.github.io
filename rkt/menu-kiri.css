@@ -4,6 +4,7 @@
   header.atas>.wadah,footer.kaki{max-width:1320px}
   main.wadah{max-width:1320px;display:grid;grid-template-columns:236px minmax(0,1fr);column-gap:22px;align-items:start}
   main.wadah>*{grid-column:2;min-width:0}
+  body.akun-layar-aktif main.wadah{display:block}   /* layar masuk akun (bila akun dipakai): tanpa kolom menu */
   main.wadah>.menu-kiri{grid-column:1;grid-row:1 / span 60;align-self:start;position:sticky;top:76px;margin:14px 0 0;padding:12px 10px 14px;border-radius:18px;
     background:linear-gradient(180deg,#12314f 0%,#0b2036 100%);box-shadow:0 10px 26px -14px rgba(18,49,79,.7);max-height:calc(100vh - 90px);overflow-y:auto;z-index:5}
   .menu-kiri .mk-judul{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:#FFD21F;padding:2px 12px 8px;border-bottom:2px solid rgba(255,210,31,.45);margin:0 0 6px}
