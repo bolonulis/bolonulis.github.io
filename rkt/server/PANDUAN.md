@@ -13,10 +13,7 @@ Panduan ini untuk Admin. Ikuti langkah 1 sampai 7 secara berurutan. Sekali pasan
    - Jenis pengguna: **Eksternal**. Isi nama aplikasi dan email Admin.
    - Pada bagian **Scopes**, tambahkan izin `openid`, `.../auth/userinfo.email`, dan `.../auth/userinfo.profile`.
      Ini izin untuk masuk dengan Google, yaitu email dan profil saja.
-   - Tambahkan juga izin `.../auth/drive.file`. Halaman RKT memintanya nanti, hanya saat guru menekan
-     **"Simpan salinan ke Drive saya"**.
-3. Menu **APIs & Services → Library**, cari **Google Drive API**, lalu klik **Enable**.
-4. Menu **APIs & Services → Credentials → Create credentials → OAuth client ID**.
+3. Menu **APIs & Services → Credentials → Create credentials → OAuth client ID**.
    - Jenis aplikasi: **Web application**.
    - **Authorized JavaScript origins**: isi `https://bolonulis.github.io` (tanpa garis miring di akhir).
    - Klik **Create**, lalu salin **Client ID** (berakhiran `.apps.googleusercontent.com`). Simpan untuk langkah 3 dan 5.
