@@ -26,7 +26,8 @@ async function halaman(b, opsi) {
   await p.route('http://localhost:8765/**', (r) => { const u = new URL(r.request().url()); let fp = ROOT + decodeURIComponent(u.pathname); if (fp.endsWith('/')) fp += 'index.html'; r.fulfill({ path: fp }); });
   await p.route('**/xlsx.full.min.js', (r) => r.fulfill({ path: XL, contentType: 'application/javascript' }));
   await p.route('**/index.iife.js', (r) => r.fulfill({ path: DX, contentType: 'application/javascript' }));
-  if (!opsi.konfigAsli) await p.route('**/rkt/konfigurasi.js*', (r) => r.fulfill({ body: KONFIG, contentType: 'application/javascript' }));
+  if (opsi.konfigKosong) await p.route('**/rkt/konfigurasi.js*', (r) => r.fulfill({ body: "const RKT_API = ''; const GOOGLE_CLIENT_ID = ''; const WAJIB_AKUN = false;", contentType: 'application/javascript' }));
+  else if (!opsi.konfigAsli) await p.route('**/rkt/konfigurasi.js*', (r) => r.fulfill({ body: KONFIG, contentType: 'application/javascript' }));
   await p.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ body: GSI, contentType: 'application/javascript' }));
   await p.route(API + '*', (r) => r.fulfill(server.balas(r.request().postData())));
   return p;
@@ -71,7 +72,7 @@ async function tambah(p, npsn, nama) {
 
   // 1b. ?akun=uji dengan konfigurasi kosong: pesan, aplikasi tetap seperti biasa
   {
-    const p = await halaman(b, { konfigAsli: true }); semua.push(p);
+    const p = await halaman(b, { konfigKosong: true }); semua.push(p);
     await p.goto(BASIS + '?akun=uji');
     await p.waitForSelector('#langkah button', { timeout: 10000 });
     cek((await p.locator('text=Server akun belum dipasang').count()) > 0, 'akun=uji tanpa konfigurasi: pesan tidak tampil');
