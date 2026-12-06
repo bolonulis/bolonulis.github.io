@@ -2,6 +2,7 @@
    Semua hanya hiasan: bila server tidak terjangkau, bagiannya tetap tersembunyi. */
 const LAYANAN = {
   rapor: { nama: 'Daftar Nilai Digital', url: 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec', post: true },
+  rkt: { nama: 'RKT Berbasis Data', url: 'https://script.google.com/macros/s/AKfycbzkaHY_k7gE-KWDzX4kGj8Z9Fo9cqfX4nBQ-cksqhWrP_kyAzFFqDD-Ca0f7-U5aIqW/exec', post: true },
   rpp: { nama: 'RPP Flash', url: 'https://script.google.com/macros/s/AKfycbyIqhmej0QdEedB0DisrnUsfUW4g0W5ubCQPhLavHAk-EWb_QTozx7Xu9f-t2vIRTpcAQ/exec', post: false }
 };
 function tanyaLayanan(kunci, aksi) {
@@ -18,7 +19,7 @@ function tampilPemakai(kunci, id) {
   tanyaLayanan(kunci, 'statistik').then(s => {
     const el = document.getElementById(id);
     if (!el || !s.ok || !s.sekolah) return;
-    el.textContent = '🏫 Sudah digunakan oleh ' + s.sekolah + ' sekolah di ' + s.kabupaten + ' kabupaten/kota' + (s.rpp ? ' · ' + s.rpp + ' RPP disusun' : '');
+    el.textContent = '🏫 Sudah digunakan oleh ' + Number(s.sekolah).toLocaleString('id-ID') + ' sekolah' + (s.kabupaten ? ' di ' + s.kabupaten + ' kabupaten/kota' : '') + (s.rpp ? ' · ' + s.rpp + ' RPP disusun' : '');
     el.hidden = false;
   });
 }

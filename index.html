@@ -123,13 +123,13 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
         <details class="uraian">
           <summary>
             <div class="kepala"><img src="rkt/logo.svg" alt=""><div><div class="jenis">UNTUK KEPALA SEKOLAH &amp; TIM · PERENCANAAN BERBASIS DATA</div><h3>RKT Berbasis Data</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Gratis untuk semua sekolah</span></div><p>Dari unduhan <b>Rapor Pendidikan</b> (Excel PBD) ke draf <b>RKT</b>, <b>RKJM 4 tahun</b>, <b>Lembar RKJP/ARKAS</b>, dan berkas penyerta. Lima langkah, dikerjakan bersama tim.</p></div>
+            <div class="ringkas"><div><span class="lencana">Gratis untuk semua sekolah</span></div><p>Dari unduhan <b>Rapor Pendidikan</b> (Excel PBD) ke draf <b>RKT</b>, <b>RKJM 4 tahun</b>, <b>Lembar RKJP/ARKAS</b>, dan berkas penyerta. Lima langkah, dikerjakan bersama tim.</p><p class="pemakai" id="st-rkt" hidden style="--aksen:#1D3B78"></p></div>
             <div class="aksi"><a class="btn" style="background:#1D3B78" href="rkt/">Buka aplikasi</a><span class="ur-tombol" aria-hidden="true"></span></div>
           </summary>
           <div class="ur-isi">
           <p class="hanya-hp">Dari unduhan <b>Rapor Pendidikan</b> (Excel PBD) ke draf <b>RKT</b>, <b>RKJM 4 tahun</b>, <b>Lembar RKJP/ARKAS</b>, dan berkas penyerta. Lima langkah, dikerjakan bersama tim.</p>
           <div class="aksi-lain"><a class="btn ghost" href="rkt/contoh/RKT-Contoh.pdf" target="_blank" rel="noopener">Lihat contoh hasil</a></div>
-          <ul><li>Identifikasi, refleksi, dan benahi sesuai Permendikdasmen 26/2025</li><li>Unduh RKT (Word), RKJM, Lembar RKJP/ARKAS (Excel), SK, undangan, daftar hadir, notulen, berita acara</li><li>☁️ Pilihan: simpan di akun Google, buka dari perangkat lain, kerjakan bersama tim</li><li>Berkas Excel Rapor dibaca di perangkat Anda, tidak diunggah</li></ul>
+          <ul><li>Identifikasi, refleksi, dan benahi sesuai Permendikdasmen 26/2025</li><li>Unduh RKT (Word), RKJM, Lembar RKJP/ARKAS (Excel), SK, undangan, daftar hadir, notulen, berita acara</li><li>☁️ Dua pilihan: pakai sekali tanpa akun, atau buat akun agar tahun depan tinggal buka dan perbarui</li><li>Berkas Excel Rapor dibaca di perangkat Anda, tidak diunggah</li></ul>
           </div>
         </details>
       </article>
@@ -273,7 +273,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
   </footer>
 </div>
 <script src="beranda-hidup.js?v=2"></script>
-<script src="bersama.js?v=2"></script>
+<script src="bersama.js?v=3"></script>
 <script src="pengunduh.js?v=1"></script>
 <script src="ebook/daftar.js?v=8"></script>
 <script src="tka/konfigurasi.js?v=2"></script>
@@ -282,6 +282,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 document.getElementById('tahun').textContent = new Date().getFullYear();
 tampilPemakai('rapor', 'st-rapor');
 tampilPemakai('rpp', 'st-rpp');
+tampilPemakai('rkt', 'st-rkt');
 tanyaLayanan('rapor', 'posterPublik').then(h => {
   if (!h.ok || !h.unduhan) return;
   const el = document.getElementById('st-poster');

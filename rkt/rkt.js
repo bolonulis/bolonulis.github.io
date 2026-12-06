@@ -910,7 +910,20 @@ function bagianRkjm(W) {
   if (ks.length) out.push(par('', { line: 240 }), tabel(['Prioritas RKT', 'Tujuan RKJM yang dijabarkan'], ks.map((k, n) => [`Prioritas ${n + 1}: ${namaPrio(k)}`, tujuanDari(k) || '–']), [4200, LEBAR - 4200]));
   return out;
 }
+/* Hitungan pemakai (keputusan pemilik 6 Des 2026): saat RKT Word diunduh, kirim NPSN dan kabupaten/kota saja ke server
+   RKT. Server menyimpan NPSN dalam bentuk teracak. Tidak ada nama sekolah, isi RKT, atau data Rapor. Data contoh tidak dikirim. */
+function catatPakai() {
+  try {
+    const npsn = String(S.identitas.npsn || '').trim();
+    if (S.demo || !/^\d{8}$/.test(npsn) || typeof RKT_API === 'undefined' || !RKT_API) return;
+    const kunci = 'rkt-pakai-' + npsn;
+    if (sessionStorage.getItem(kunci)) return;
+    sessionStorage.setItem(kunci, '1');
+    fetch(RKT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'catatPakai', npsn, kab: S.identitas.pemerintah || '' }), keepalive: true }).catch(() => {});
+  } catch (e) { /* hiasan: jangan pernah mengganggu unduhan */ }
+}
 async function unduhWord() {
+  catatPakai();
   const D = await pustakaDocx(), W = alatWord(D), { par, tengah, tabel, kosongP, LEBAR } = W;
   const I = S.identitas, d = S.data, ks = terpilihAcc(), c = cekRambu(), P = S.profil, Id = S.identifikasi;
   const sekolah = I.sekolah || 'sekolah', ta = I.ta || '…';
