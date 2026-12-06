@@ -447,6 +447,9 @@ body.peran-guru.meja-dalam #nav-meja{display:flex}
 #nav-meja button i{font-style:normal;font-size:18px;line-height:1}
 #nav-meja button:hover{background:#eaf2fb}
 #nav-meja button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+#nav-meja .nm-sekolah{border-style:dashed;color:var(--muted)}
+@media (min-width:1000px){#nav-meja .nm-sekolah{margin-top:auto}}
+@media (max-width:999px){#nav-meja .nm-sekolah{margin-left:12px}}
 #nav-meja .nm-judul{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);padding:2px 4px}
 @media (min-width:1000px){
   #nav-meja{position:fixed;left:14px;top:14px;bottom:14px;width:196px;flex-direction:column;gap:6px;overflow-y:auto;padding:12px 10px;background:#fffdf7;border:2px solid var(--line);border-radius:18px;z-index:30}
@@ -1736,7 +1739,9 @@ function navMeja(){
   const isi = [...document.querySelectorAll('#v-beranda .menu .tile')].filter(t => NAV_LAYAR[t.id] && !t.classList.contains('hidden'));
   nav.innerHTML = '<span class="nm-judul">🍎 MEJA GURU</span><button type="button" data-ke="beranda"><i aria-hidden="true">🏠</i>Meja Guru</button>' +
     isi.map(t => '<button type="button" data-ke="' + t.id + '"' + (NAV_LAYAR[t.id] === TAMPIL ? ' class="on" aria-current="page"' : '') + '><i aria-hidden="true">' +
-      esc((t.querySelector('.ikon') || {}).textContent || '') + '</i>' + esc([...((t.querySelector('b') || {}).childNodes || [])].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()) + '</button>').join('');
+      esc((t.querySelector('.ikon') || {}).textContent || '') + '</i>' + esc([...((t.querySelector('b') || {}).childNodes || [])].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()) + '</button>').join('') +
+    // Beranda Sekolah: paling bawah dan terpisah agar tidak salah pencet; disembunyikan di Berkas Offline (tombol aslinya juga disembunyikan di sana).
+    (getComputedStyle($('#b-ke-beranda')).display === 'none' ? '' : '<button type="button" class="nm-sekolah" data-ke="sekolah"><i aria-hidden="true">🏫</i>Beranda Sekolah</button>');
   const on = nav.querySelector('.on'); if (on && on.scrollIntoView && innerWidth < 1000) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
@@ -1886,6 +1891,7 @@ $('#nav-meja').addEventListener('click', e => {
     if (kembali) kembali.click(); else tampil('beranda');
     if (TAMPIL !== 'beranda') return;   // guru memilih tetap di layar ini (ada isian belum disimpan)
   }
+  if (b.dataset.ke === 'sekolah') { $('#b-ke-beranda').click(); return; }
   if (b.dataset.ke !== 'beranda') $('#' + b.dataset.ke).click();
   window.scrollTo(0, 0);
 });
