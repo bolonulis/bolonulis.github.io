@@ -9,6 +9,7 @@ async function kasus(b, PERAN) {
   const cek = (ok, pesan) => { if (!ok) gagal.push(L + pesan); };
   const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage(); const err = [];
+  await p.addInitScript(() => { try { localStorage.setItem('rkt-cara', 'tanpa'); } catch (e) { /* abaikan */ } });   // lewati gerbang pilihan cara
   p.on('pageerror', (e) => err.push('pageerror ' + e.message));
   p.on('console', (m) => { if (m.type() === 'error') err.push('console ' + m.text()); });
   p.on('dialog', (d) => { err.push('dialog ' + d.message().slice(0, 80)); d.accept(); });

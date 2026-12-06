@@ -43,6 +43,7 @@ async function halaman(b, srv, ctx, opsi) {
   opsi = opsi || {};
   ctx = ctx || (await b.newContext({ viewport: { width: 1280, height: 900 } }));
   const p = await ctx.newPage();
+  await p.addInitScript(() => { try { localStorage.setItem('rkt-cara', 'tanpa'); } catch (e) { /* abaikan */ } });   // lewati gerbang pilihan cara
   p.galat = []; p.simpan = []; p.api = []; p.jawab = null;
   p.on('pageerror', (e) => p.galat.push('pageerror ' + e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) p.galat.push('console ' + m.text()); });

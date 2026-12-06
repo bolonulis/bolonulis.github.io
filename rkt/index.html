@@ -6,7 +6,7 @@
 <title>RKT Berbasis Data · Bolo Nulis</title>
 <meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan, susun prioritas bersama, pilih kegiatan dari inspirasi resmi, cek rambu BOS Reguler, lalu unduh draf RKT, Lembar RKJP/ARKAS, dan berkas penyerta. Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
 <link rel="icon" href="../karya.svg?v=2">
-<link rel="stylesheet" href="rkt.css?v=8">
+<link rel="stylesheet" href="rkt.css?v=9">
 <link rel="stylesheet" href="menu-kiri.css?v=5">
 </head>
 <body>
@@ -24,6 +24,38 @@
 
 <main class="wadah">
   <section id="akun-layar" class="akun-layar" aria-live="polite" hidden></section>
+  <section class="gerbang" id="pilih-cara" hidden aria-labelledby="gerbang-judul">
+    <p class="g-ke">RKT Berbasis Data · gratis untuk semua sekolah</p>
+    <h1 id="gerbang-judul">Sebelum mulai, pilih cara memakai</h1>
+    <p class="g-sub">Keduanya gratis dan hasil dokumennya sama. Bedanya hanya di mana pekerjaan Bapak/Ibu disimpan.</p>
+    <div class="g-dua">
+      <div class="g-kartu">
+        <span class="g-ikon" aria-hidden="true">📝</span>
+        <h2>Langsung buat, sekali pakai</h2>
+        <p class="g-untuk">Tanpa akun. Cocok bila hanya ingin menyusun RKT tahun ini.</p>
+        <ul>
+          <li>Langsung mulai, tidak perlu masuk.</li>
+          <li>Pekerjaan tersimpan di <b>browser perangkat ini saja</b>.</li>
+          <li>Bila riwayat browser dibersihkan atau ganti perangkat, pekerjaan tidak bisa dibuka lagi. Dokumen yang sudah diunduh tetap aman.</li>
+        </ul>
+        <button type="button" class="btn ghost besar" id="pc-tanpa">Mulai tanpa akun →</button>
+      </div>
+      <div class="g-kartu g-saran">
+        <span class="g-pita">Disarankan</span>
+        <span class="g-ikon" aria-hidden="true">☁️</span>
+        <h2>Buat akun, untuk tahun-tahun berikutnya</h2>
+        <p class="g-untuk">Masuk dengan akun Google (belajar.id atau Gmail), tanpa kata sandi baru.</p>
+        <ul>
+          <li>RKT tersimpan di akun: <b>tahun depan tinggal dibuka dan diperbarui</b>, tidak mulai dari nol.</li>
+          <li>Bisa dibuka dari laptop atau HP lain.</li>
+          <li>Bisa dikerjakan bersama tim sekolah.</li>
+        </ul>
+        <button type="button" class="btn besar" data-akun-buat>Masuk / buat akun dengan Google →</button>
+      </div>
+    </div>
+    <p class="g-kaki">Hanya ingin melihat dulu? <button type="button" class="btn ghost kecil" id="pc-contoh">🧪 Coba dengan data contoh</button> · <a href="contoh/RKT-Contoh.pdf" target="_blank" rel="noopener">Lihat contoh hasil (PDF)</a></p>
+    <p class="g-kaki kecil">Berkas Excel Rapor selalu dibaca di perangkat Bapak/Ibu dan tidak diunggah. Pilihan ini bisa diganti kapan saja lewat tombol <b>☁️ Masuk / buat akun</b>.</p>
+  </section>
   <section class="pembuka">
     <h1>RKT Berbasis Data</h1>
     <p class="sub">Dari unduhan Rapor Pendidikan ke draf RKT, Lembar RKJP/ARKAS, dan berkas penyertanya. <b>Gratis untuk semua sekolah.</b></p>
@@ -72,21 +104,6 @@
   <section class="panel" id="p1">
     <p class="ke">Langkah 1 dari 5</p>
     <h2>Unggah berkas Rapor dan isi profil sekolah</h2>
-    <div class="pilih-cara" id="pilih-cara" hidden>
-      <p class="pc-judul"><b>Mau pakai dengan cara apa?</b> Pilih salah satu. Bisa diganti kapan saja.</p>
-      <div class="pc-dua">
-        <div class="pc-kartu">
-          <b>📝 Pakai sekali, tanpa akun</b>
-          <p>Langsung isi lalu unduh dokumennya. Pekerjaan hanya tersimpan di <b>browser perangkat ini</b>. Bila riwayat browser dibersihkan atau ganti perangkat, pekerjaan tidak bisa dibuka lagi (dokumen yang sudah diunduh tetap aman).</p>
-          <button type="button" class="btn ghost" id="pc-tanpa">Lanjut tanpa akun</button>
-        </div>
-        <div class="pc-kartu pc-saran">
-          <b>☁️ Buat akun, untuk tahun-tahun berikutnya</b>
-          <p>Masuk dengan akun Google (belajar.id atau Gmail), <b>tanpa kata sandi baru</b>. RKT tersimpan di akun: tahun depan tinggal dibuka dan diperbarui, bisa dari laptop atau HP lain, dan bisa dikerjakan bersama tim. Gratis.</p>
-          <button type="button" class="btn" data-akun-buat>Masuk / buat akun dengan Google</button>
-        </div>
-      </div>
-    </div>
     <div class="petunjuk"><b>Yang dilakukan:</b> buka raporpendidikan.kemendikdasmen.go.id → menu <b>Unduh</b> → unduh <b>Excel PBD</b> sekolah Anda. Berkas itu berisi lembar Panduan, Laporan Rapor, Rekomendasi Keseluruhan, Rekomendasi Prioritas, Lembar RKJP, dan Lembar ARKAS. Pilih berkasnya di kotak di bawah.</div>
     <label class="unggah" id="unggah-area">
       <input type="file" id="berkas" accept=".xlsx">
@@ -186,7 +203,7 @@ const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}
 <script src="contoh.js?v=4"></script>
 <script src="mutu.js?v=4"></script>
 <script src="konfigurasi.js?v=2"></script>
-<script src="akun.js?v=5"></script>
+<script src="akun.js?v=6"></script>
 <script src="rkt.js?v=10"></script>
 <script src="menu-kiri.js?v=2"></script>
 <script src="penyerta.js?v=4"></script>

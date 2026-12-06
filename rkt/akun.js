@@ -16,12 +16,18 @@ const PILIH = !UJI && !WAJIB && pilihAda();
 const SIAP = typeof RKT_API !== 'undefined' && !!RKT_API && typeof GOOGLE_CLIENT_ID !== 'undefined' && !!GOOGLE_CLIENT_ID;
 if (!(UJI || WAJIB || PILIH)) {
   window.RKT_AKUN = { aktif: false, dok: null, sesi: () => '' };
-  const K_CARA = 'rkt-cara';   // 'tanpa' = pengguna memilih pakai sekali tanpa akun; kotak pilihan tidak tampil lagi
-  const kotak = document.getElementById('pilih-cara');
+  const K_CARA = 'rkt-cara';   // 'tanpa' = pengguna memilih pakai sekali tanpa akun; gerbang pilihan tidak tampil lagi
+  const gerbang = document.getElementById('pilih-cara');
   let caraTanpa = false; try { caraTanpa = localStorage.getItem(K_CARA) === 'tanpa'; } catch (e) { /* abaikan */ }
-  if (SIAP && kotak && !caraTanpa) kotak.hidden = false;
+  if (SIAP && gerbang && !caraTanpa) { gerbang.hidden = false; document.body.classList.add('gerbang-aktif'); }
+  const tutupGerbang = () => {
+    try { localStorage.setItem(K_CARA, 'tanpa'); } catch (e) { /* abaikan */ }
+    if (gerbang) gerbang.hidden = true; document.body.classList.remove('gerbang-aktif'); window.scrollTo(0, 0);
+  };
   const tTanpa = document.getElementById('pc-tanpa');
-  if (tTanpa) tTanpa.addEventListener('click', () => { try { localStorage.setItem(K_CARA, 'tanpa'); } catch (e) { /* abaikan */ } kotak.hidden = true; });
+  if (tTanpa) tTanpa.addEventListener('click', tutupGerbang);
+  const tContoh = document.getElementById('pc-contoh');
+  if (tContoh) tContoh.addEventListener('click', () => { tutupGerbang(); const c = document.getElementById('coba-contoh'); if (c) c.click(); });
   if (SIAP) document.querySelectorAll('[data-akun-pilih],[data-akun-buat]').forEach((b) => {
     b.hidden = false;
     b.addEventListener('click', () => {
@@ -373,7 +379,7 @@ async function keluar() {
   if (PILIH) { tanpaAkun(); return; }   // akun pilihan: keluar = kembali ke pemakaian tanpa akun
   if (dok) location.href = location.pathname + awalan(); else tampilMasuk();
 }
-function tanpaAkun() { lsDel(K_PILIH); location.href = location.pathname; }
+function tanpaAkun() { lsDel(K_PILIH); try { localStorage.setItem('rkt-cara', 'tanpa'); } catch (e) { /* abaikan */ } location.href = location.pathname; }
 async function gantiSekolah() { await jalankanKait(); location.href = location.pathname + awalan(); }
 
 /* ---------- kepala halaman, panduan, banner NPSN (mode dokumen) ---------- */

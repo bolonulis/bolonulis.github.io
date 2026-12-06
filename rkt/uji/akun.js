@@ -18,6 +18,7 @@ async function halaman(b, opsi) {
   opsi = opsi || {};
   const ctx = opsi.ctx || (await b.newContext({ viewport: { width: 1280, height: 900 } }));
   const p = await ctx.newPage();
+  await p.addInitScript(() => { try { localStorage.setItem('rkt-cara', 'tanpa'); } catch (e) { /* abaikan */ } });   // lewati gerbang pilihan cara
   p.galat = []; p.minta = [];
   p.on('pageerror', (e) => p.galat.push('pageerror ' + e.message));
   p.on('console', (m) => { if (m.type() === 'error') p.galat.push('console ' + m.text()); });

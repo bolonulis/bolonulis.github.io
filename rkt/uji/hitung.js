@@ -9,6 +9,7 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
 (async () => {
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  await p.addInitScript(() => { try { localStorage.setItem('rkt-cara', 'tanpa'); } catch (e) { /* abaikan */ } });   // lewati gerbang pilihan cara
   const galat = [], kirim = [];
   p.on('pageerror', (e) => galat.push(e.message));
   p.on('dialog', (d) => d.accept());
