@@ -80,6 +80,8 @@ function lembar_(nama) {
 // Perlu diperiksa di Sheets sungguhan saat pemasangan (lihat PANDUAN.md).
 function tambahBaris_(nama, nilai) {
   var l = lembar_(nama), baris = l.getLastRow() + 1;
+  // Sheets menolak menulis di luar getMaxRows(): tambah baris dulu bila lembar sudah penuh.
+  if (baris > l.getMaxRows()) l.insertRowsAfter(l.getMaxRows(), baris - l.getMaxRows());
   l.getRange(baris, 1, 1, nilai.length).setNumberFormat('@').setValues([nilai.map(tulis_)]);
 }
 
@@ -111,6 +113,11 @@ function siapkan_() {
   for (var nama in SKEMA) {
     if (!Object.prototype.hasOwnProperty.call(SKEMA, nama)) continue;
     var l = ss.getSheetByName(nama) || ss.insertSheet(nama);
+    if (l.getLastRow() > 0) {
+      // lembar lama: lengkapi judul kolom yang kurang (mis. `sub`), tanpa menyentuh yang sudah ada
+      var kol = SKEMA[nama], h = l.getRange(1, 1, 1, kol.length).getValues()[0];
+      for (var j = 0; j < kol.length; j++) if (h[j] === '') l.getRange(1, j + 1).setValue(kol[j]);
+    }
     if (l.getLastRow() === 0) {
       l.getRange(1, 1, l.getMaxRows(), l.getMaxColumns()).setNumberFormat('@');  // teks polos: NPSN, hash, TA tidak diubah jadi angka/tanggal
       l.appendRow(SKEMA[nama]);
@@ -413,7 +420,7 @@ function aksiSimpanDokumen_(b, s) {
     galat_(cek.kode, cek.kode === 'DATA_CONTOH' ? 'Data contoh tidak disimpan ke akun.' :
       cek.kode === 'TERLALU_BESAR' ? 'Dokumen terlalu besar. Perkecil logo lalu coba lagi.' : 'Isi dokumen tidak sah.');
   }
-  batasiLaju_('simpan:' + s.email, 1, 3);
+  batasiLaju_('simpan:' + s.email + ':' + b.npsn + ':' + b.ta, 1, 3);  // per dokumen: satu orang bisa membuka dua sekolah
   return denganKunci_(function () {
     // Peran dan status sekolah dibaca ulang di dalam kunci: pemeriksaan di luar bisa sudah basi.
     var peran = peranDi_(b.npsn, s.email);
@@ -587,6 +594,7 @@ function aksiBatalUndangan_(b, s) {
 function aksiJawabUndangan_(b, s) {
   var id = idDari_(b.id);
   if (typeof b.terima !== 'boolean') galat_('TIDAK_VALID', 'Jawaban undangan tidak sah.');
+  if (b.terima) wajibSetuju_(s.email);
   return denganKunci_(function () {
     var u = baca_('Undangan'), x = null, now = sekarang_();
     for (var i = 0; i < u.length; i++) {

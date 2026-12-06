@@ -13,6 +13,7 @@ const HARI = 24 * 3600 * 1000;
 
 function siap() {
   const p = buatPalsu();
+  p.waktu.geser = Date.UTC(2026, 11, 1, 12) - Date.now();  // jam tiruan dipatok ke 1 Des 2026 (TA 2026/2027 tetap berlaku)
   p.props.setProperty('GOOGLE_CLIENT_ID', KLIEN);
   const g = muatGas(['rkt/server/Inti.gs', 'rkt/server/Code.gs'], p.globals);
   g.sekarang_ = p.waktu.sekarang;
@@ -1157,6 +1158,7 @@ test('I5: ta hanya dalam jendela tahun berjalan -2 .. +1', () => {
   const t = siap();
   let a = sekolahA(t);
   const tahun = new Date(t.p.waktu.sekarang()).getUTCFullYear();
+  assert.equal(tahun, 2026);
   const ta = (y) => y + '/' + (y + 1);
   const buka = (y) => t.panggil({ aksi: 'bukaDokumen', sesi: a, npsn: NPSN, ta: ta(y) });
   for (const y of [tahun - 2, tahun - 1, tahun, tahun + 1]) assert.equal(buka(y).ok, true, ta(y));
@@ -1168,4 +1170,53 @@ test('I5: ta hanya dalam jendela tahun berjalan -2 .. +1', () => {
   a = t.masuk(A);  // sesi lama sudah habis
   assert.equal(buka(tahun + 2).ok, true);
   assert.equal(buka(tahun - 2).kode, 'TIDAK_VALID');
+});
+
+test('baris di atas 1000: tambahBaris_ memperluas lembar, tidak melempar', () => {
+  const t = siap();
+  const l = t.p.lembar.Log;
+  for (let i = 0; i < 1005; i++) t.g.tambahBaris_('Log', [i, 'x@y.id', 'uji', '', '']);
+  assert.equal(l.baris.length, 1006);
+  assert.ok(l.getMaxRows() >= 1006);
+  assert.equal(l.formatBaris[1006], '@');
+  assert.throws(() => l.getRange(l.getMaxRows() + 1, 1, 1, 1), /luar lembar/, 'fake menolak menulis di luar getMaxRows');
+});
+
+test('laju simpanDokumen per dokumen, bukan per email', () => {
+  const t = siap();
+  t.laju = true;
+  const a = sekolahA(t);
+  assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: '87654321', nama: 'SD Y' }).ok, true);
+  const simpan = (npsn, ta, v) => t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn, ta, versiDasar: v, isi: isiContoh() });
+  assert.equal(simpan(NPSN, TA, 0).versi, 1);
+  assert.equal(simpan('87654321', TA, 0).versi, 1, 'sekolah lain tidak terhalang');
+  assert.equal(simpan(NPSN, '2027/2028', 0).versi, 1, 'TA lain tidak terhalang');
+  assert.equal(simpan(NPSN, TA, 1).kode, 'GAGAL', 'dokumen yang sama dibatasi');
+});
+
+test('jawabUndangan (terima) butuh setujuPrivasi; tolak tidak', () => {
+  const t = siap();
+  const a = sekolahA(t);
+  const r = t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: B, peran: 'pembaca' });
+  const b = t.masuk(B, { tanpaPrivasi: true });
+  assert.equal(t.panggil({ aksi: 'jawabUndangan', sesi: b, id: r.undanganId, terima: true }).kode, 'TIDAK_BOLEH');
+  assert.equal(t.baris('Anggota').length, 2);
+  t.panggil({ aksi: 'setujuPrivasi', sesi: b });
+  assert.equal(t.panggil({ aksi: 'jawabUndangan', sesi: b, id: r.undanganId, terima: true }).ok, true);
+  const t2 = siap();
+  const a2 = sekolahA(t2);
+  const r2 = t2.panggil({ aksi: 'bagikan', sesi: a2, npsn: NPSN, email: B, peran: 'pembaca' });
+  const b2 = t2.masuk(B, { tanpaPrivasi: true });
+  assert.equal(t2.panggil({ aksi: 'jawabUndangan', sesi: b2, id: r2.undanganId, terima: false }).ok, true);
+});
+
+test('siapkan_ melengkapi judul kolom sub pada lembar Pengguna lama, idempoten', () => {
+  const t = siap();
+  t.baris('Pengguna')[0].pop();
+  assert.equal(t.baris('Pengguna')[0].length, 7);
+  t.g.siapkan_();
+  assert.deepEqual(t.baris('Pengguna')[0], ['email', 'nama', 'belajarId', 'setujuPrivasi', 'dibuat', 'terakhirMasuk', 'status', 'sub']);
+  t.g.siapkan_();
+  assert.equal(t.baris('Pengguna').length, 1);
+  assert.equal(t.panggil({ aksi: 'masuk', idToken: t.token(KS) }).ok, true);
 });

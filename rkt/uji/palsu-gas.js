@@ -7,17 +7,20 @@ function buatPalsu() {
   // ---- Spreadsheet ----
   function buatLembar(nama) {
     const baris = [];
+    let maxBaris = 1000;  // seperti Sheets sungguhan: menulis di luar getMaxRows() melempar galat
     const lembar = {
       nama, baris, formatBaris: {},
       getName: () => nama,
       getLastRow: () => baris.length,
       getLastColumn: () => baris.reduce((m, b) => Math.max(m, b.length), 0),
-      appendRow(b) { baris.push(Array.from(b)); return lembar; },
+      appendRow(b) { baris.push(Array.from(b)); if (baris.length > maxBaris) maxBaris = baris.length; return lembar; },
+      insertRowsAfter(pos, n) { if (pos > maxBaris) throw new Error('insertRowsAfter di luar lembar'); maxBaris += n; return lembar; },
       deleteRow(n) { baris.splice(n - 1, 1); return lembar; },
       setFrozenRows() { return lembar; },
       getDataRange() { return lembar.getRange(1, 1, Math.max(baris.length, 1), Math.max(lembar.getLastColumn(), 1)); },
       getRange(r, c, nr, nc) {
         nr = nr || 1; nc = nc || 1;
+        if (r + nr - 1 > maxBaris) throw new Error('Rentang di luar lembar: baris ' + (r + nr - 1) + ' > ' + maxBaris);
         return {
           getValues() {
             const hasil = [];
@@ -41,7 +44,7 @@ function buatPalsu() {
       },
       setNumberFormat() { return lembar; },
       getMaxColumns: () => 26,
-      getMaxRows: () => 1000,
+      getMaxRows: () => maxBaris,
     };
     return lembar;
   }
