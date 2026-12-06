@@ -266,3 +266,11 @@ body.akun-layar-aktif main.wadah > :not(#akun-layar){display:none!important}
 .akun-gagal .akun-tenang{font-weight:400;color:#22303F}
 #akun-layar input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--garis);border-radius:8px;min-width:200px}
 #akun-layar select{font:inherit;padding:7px 8px;border:1px solid var(--garis);border-radius:8px;max-width:100%}
+
+/* ---- simpan otomatis (sinkron.js); tidak berpengaruh bila mode akun mati ---- */
+.sinkron-lapis{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000}
+.sinkron-lapis[hidden]{display:none}
+.sinkron-kotak{background:#fff;border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.sinkron-kotak h2{margin:0 0 8px;font-size:20px}
+.sinkron-aksi{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+body.hanya-baca main input:disabled,body.hanya-baca main textarea:disabled,body.hanya-baca main select:disabled{cursor:not-allowed}
