@@ -3,7 +3,7 @@
 # pemasangan dilewati tanpa galat: server RKT belum dipasang dan aplikasi tetap bekerja seperti biasa.
 #
 # Secrets yang dibutuhkan (Settings → Secrets and variables → Actions):
-#   CLASPRC_JSON       isi berkas ~/.clasprc.json hasil `clasp login` akun Google pemilik Apps Script
+#   CLASPRC_JSON_RKT   isi berkas ~/.clasprc.json hasil `clasp login` akun Google pemilik Apps Script
 # Variable yang dibutuhkan (tab Variables):
 #   RKT_SCRIPT_ID      ID skrip (Apps Script → Setelan proyek → ID Skrip)
 name: Pasang server RKT
@@ -47,11 +47,11 @@ jobs:
       - name: Periksa pengaturan
         if: steps.alamat.outputs.siap == 'ya'
         env:
-          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON_RKT }}
           SCRIPT_ID: ${{ vars.RKT_SCRIPT_ID }}
         run: |
           kurang=""
-          [ -n "$CLASPRC_JSON" ] || kurang="$kurang secret:CLASPRC_JSON"
+          [ -n "$CLASPRC_JSON" ] || kurang="$kurang secret:CLASPRC_JSON_RKT"
           [ -n "$SCRIPT_ID" ] || kurang="$kurang variable:RKT_SCRIPT_ID"
           if [ -n "$kurang" ]; then echo "::error::Pengaturan belum lengkap:$kurang"; exit 1; fi
 
@@ -63,7 +63,7 @@ jobs:
       - name: Siapkan clasp
         if: steps.alamat.outputs.siap == 'ya'
         env:
-          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON_RKT }}
         run: |
           npm install -g @google/clasp@2.4.2
           umask 077
@@ -126,7 +126,7 @@ jobs:
         if: failure() && steps.alamat.outputs.siap == 'ya' && env.VERSI_LAMA != '' && env.VERSI_SKRIP != ''
         working-directory: proyek
         env:
-          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON_RKT }}
         run: |
           umask 077
           printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
