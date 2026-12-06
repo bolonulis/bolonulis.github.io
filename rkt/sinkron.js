@@ -14,7 +14,6 @@ if (!A || !A.aktif || !A.dok || !window.RKT) {
 const DOK = A.dok, NPSN = DOK.npsn, TA = DOK.ta;        // TA berbentuk 'YYYY/YYYY'
 const KUNCI = window.RKT_KUNCI, KUNCI_META = KUNCI + ':meta';
 const API_URL = typeof RKT_API !== 'undefined' ? RKT_API : '';
-const KLIEN = typeof GOOGLE_CLIENT_ID !== 'undefined' ? GOOGLE_CLIENT_ID : '';
 const MAKS = 2097152, JEDA = 10000, ULANG_LAJU = 4000, ULANG_JARINGAN = 30000, JEDA_LAJU_SERVER = 3200;
 const PEMBACA = DOK.peran === 'pembaca';
 const PEMILIK = DOK.peran === 'pemilik';
@@ -39,7 +38,7 @@ const terlaluSering = (r) => r && r.kode === 'GAGAL' && /terlalu sering/i.test(r
 /* ---------- keadaan ---------- */
 const m0 = lsJson(KUNCI_META) || {};
 let versi = Number(m0.versi) || 0;       // versi server yang menjadi dasar tab ini (bukan salinan bersama di localStorage)
-let kotor = !!m0.kotor;
+let kotor = !!m0.kotor || (!lsJson(KUNCI_META) && lsGet(KUNCI) !== null);   // cache tanpa meta: anggap belum tersimpan, jangan ditimpa diam-diam
 let keadaan = 'tersimpan';
 let terakhirTeks = null;                  // isi terakhir yang sama dengan server (untuk mengenali perubahan palsu)
 let bentrok = null;                       // {versi, diubahOleh, diubah} selama menunggu pilihan pengguna
@@ -85,24 +84,27 @@ function lapis(id, judul, isi) {
 function tutup(id) { const el = document.getElementById(id); if (el) el.remove(); }
 
 /* ---------- sesi habis: masuk lagi tanpa meninggalkan dokumen ---------- */
-let gsiSiap = false;
+let pulihGsi = null;
+function tutupMasuk() { tutup('sinkron-masuk'); if (pulihGsi) { pulihGsi(); pulihGsi = null; } }   // kredensial kembali ke layar masuk akun.js
 function tampilMasukUlang(pesan) {
   lapis('sinkron-masuk', 'Sesi Anda sudah habis', `
     <p>Pekerjaan Anda di browser ini <b>tetap aman</b> dan belum hilang. Masuk lagi dengan akun Google, maka simpanan ke akun dilanjutkan otomatis.</p>
     <div id="sinkron-gsi" class="akun-gsi" aria-live="polite"><span class="kecil">Memuat tombol masuk…</span></div>
     ${pesan ? `<p class="pesan buruk" role="alert">${esc(pesan)}</p>` : ''}
     <p><button type="button" class="btn ghost kecil" id="sinkron-masuk-nanti">Nanti saja</button></p>`);
-  $('#sinkron-masuk-nanti').addEventListener('click', () => tutup('sinkron-masuk'));
-  A.muatGsi().then(() => {
+  $('#sinkron-masuk-nanti').addEventListener('click', tutupMasuk);
+  A.pakaiGsi(diKredensial).then((pulih) => {
+    if (!document.getElementById('sinkron-masuk')) { pulih(); return; }   // overlay sudah ditutup selagi GSI dimuat
+    if (pulihGsi) pulihGsi();
+    pulihGsi = pulih;
     const g = window.google.accounts.id;
-    if (!gsiSiap) { g.initialize({ client_id: KLIEN, callback: diKredensial, auto_select: false }); gsiSiap = true; }
     const w = $('#sinkron-gsi'); if (!w) return;
     w.innerHTML = '';
     g.renderButton(w, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', locale: 'id', width: 300 });
   }).catch(() => { const w = $('#sinkron-gsi'); if (w) w.textContent = 'Tombol masuk Google tidak bisa dimuat. Periksa sambungan internet Anda, lalu muat ulang halaman ini (pekerjaan tidak hilang).'; });
 }
 function perluMasuk(lanjut) {
-  sesudahMasuk = lanjut || null;
+  if (lanjut) sesudahMasuk = lanjut;
   statusSesiHabis();
   if (!document.getElementById('sinkron-masuk')) tampilMasukUlang();
 }
@@ -112,7 +114,7 @@ async function diKredensial(resp) {
   if (!r.ok) { tampilMasukUlang(r.pesan || 'Masuk belum berhasil.'); return; }
   lsSet('rkt-akun-sesi', r.sesi);
   lsSet('rkt-akun-pengguna', JSON.stringify(r.pengguna || {}));
-  tutup('sinkron-masuk');
+  tutupMasuk();
   setStatus('menyimpan', 'Masuk berhasil. Menyimpan…');
   await tidur(JEDA_LAJU_SERVER);          // server membatasi satu simpanan per 3 detik per dokumen
   const f = sesudahMasuk; sesudahMasuk = null;
@@ -297,12 +299,14 @@ let tPeriksa = null;
 /* ---------- peristiwa dari rkt.js ---------- */
 document.addEventListener('rkt-berubah', () => {
   if (!bolehKirim()) return;
-  if (JSON.stringify(S()) === terakhirTeks) {            // bukan perubahan (hasil muat ulang), atau sudah kembali sama dengan server
+  const teksS = JSON.stringify(S());
+  if (teksS === terakhirTeks) {            // bukan perubahan (hasil muat ulang), atau sudah kembali sama dengan server
     if (kotor && !bentrok) { setKotor(false); batalJadwal(); const m = lsJson(KUNCI_META) || {}, d = new Date(m.diubah); if (m.diubah && !isNaN(d)) statusTersimpan(d); else setStatus('tersimpan', 'Tersimpan di akun'); }
     return;
   }
   if (!kotor) setKotor(true); else tulisMeta({ kotor: true });
   if (bentrok || document.getElementById('sinkron-masuk')) return;
+  if (teksS.length > MAKS) { setStatus('belum', PESAN_BESAR); return; }
   statusBelum(); jadwal();
 });
 document.addEventListener('rkt-langkah', (e) => {
@@ -315,6 +319,12 @@ document.addEventListener('rkt-langkah', (e) => {
   if (bentrok) return;
   clearTimeout(tDebounce);
   simpanSekarang();
+});
+window.addEventListener('pageshow', (e) => { if (e.persisted) { clearTimeout(tPeriksa); periksaBuka(); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('sinkron-masuk')) { tutupMasuk(); return; }
+  if (document.getElementById('sinkron-dialog') && bentrok && (langkahDlg === 'unduh' || langkahDlg === 'timpa')) tampilDialog('awal');   // dialog bentrok tanpa pilihan tidak ditutup
 });
 window.addEventListener('online', () => { if (kotor && !bentrok && bolehKirim()) simpanSekarang(); });
 window.addEventListener('pagehide', () => {
@@ -336,10 +346,12 @@ A.sebelumPergi.push(async () => {
 });
 
 /* ---------- pembaca: hanya baca ---------- */
+// Hanya pilihan berkas yang diunduh (kotak centang di #penyerta) yang tetap boleh; kop, narasi, dan isian lain ikut dikunci.
+const bebasBaca = (el) => el.matches('#penyerta [data-pd]') || !!el.closest('.unduh-tombol');
 function kunciPembaca() {
   document.body.classList.add('hanya-baca');
   const main = $('main'); if (!main) return;
-  main.querySelectorAll('input, textarea, select').forEach((el) => { if (!el.closest('#p5') && !el.disabled) el.disabled = true; });
+  main.querySelectorAll('input, textarea, select').forEach((el) => { if (!bebasBaca(el) && !el.disabled) el.disabled = true; });
 }
 if (PEMBACA) {
   kunciPembaca();

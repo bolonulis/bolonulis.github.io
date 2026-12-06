@@ -61,6 +61,7 @@ async function halaman(b, srv, ctx, opsi) {
     if (j) return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(j) });
     return r.fulfill(srv.balas(badan));
   });
+  await p.addInitScript(() => { window.__beacon = []; navigator.sendBeacon = (u, b) => { window.__beacon.push({ u, b }); return true; }; });
   if (!opsi.tanpaJam) await p.clock.install();
   return p;
 }
@@ -89,6 +90,7 @@ async function sampai(kond, ket, ms) {
   while (Date.now() - t < (ms || 15000)) { if (await kond()) return true; await tidur(60); }
   cek(false, 'tidak tercapai: ' + ket); return false;
 }
+const pagehide = async (p) => { await p.evaluate(() => { window.__beacon.length = 0; window.dispatchEvent(new Event('pagehide')); }); return p.evaluate(async () => Promise.all(window.__beacon.map(async (x) => ({ u: x.u, t: await x.b.text(), tipe: x.b.type })))); };
 const lihat = (p, s) => p.locator(s).first().isVisible();
 async function masukUlang(p, email, wadah) {
   await p.evaluate((e) => { window.__GSI_EMAIL = e; }, email);
@@ -122,6 +124,8 @@ async function masukUlang(p, email, wadah) {
     cek(await p.evaluate(() => typeof RKT_SINKRON.simpanSekarang === 'function' && ['tersimpan', 'menyimpan', 'belum', 'bentrok'].includes(RKT_SINKRON.status())), 'RKT_SINKRON antarmuka salah');
     await ubah(p, '120');
     cek((await meta(p)).kotor === true, 'meta tidak kotor setelah ubah');
+    { const bk = await pagehide(p); const j = bk[0] && JSON.parse(bk[0].t);
+      cek(bk.length === 1 && bk[0].u === API && /^text\/plain/.test(bk[0].tipe) && j.aksi === 'simpanDokumen' && j.versiDasar === 0 && j.npsn === NPSN && j.ta === TAS && j.isi.profil.murid === '120' && typeof j.sesi === 'string' && j.sesi.length > 10, 'beacon pagehide kotor salah ' + JSON.stringify(bk).slice(0, 200)); }
     await p.clock.runFor(5000); await tidur(300);
     cek(p.simpan.length === 0, 'simpan sebelum 10 detik');
     cek(await sinkStatus(p) === 'belum', 'status sebelum simpan bukan belum: ' + await sinkStatus(p));
@@ -132,6 +136,7 @@ async function masukUlang(p, email, wadah) {
     const m = await meta(p);
     cek(m.versi === 1 && m.kotor === false, 'meta setelah simpan salah ' + JSON.stringify(m));
     cek(isiServer(srv, sesi, NPSN).profil.murid === '120', 'isi server salah');
+    cek((await pagehide(p)).length === 0, 'beacon dikirim saat bersih');
     cek(p.simpan.length === 1 && p.simpan[0].versiDasar === 0 && p.simpan[0].npsn === NPSN && p.simpan[0].ta === TAS && !('timpa' in p.simpan[0]), 'badan simpan salah ' + JSON.stringify(Object.keys(p.simpan[0] || {})));
     // pindah langkah: segera, tanpa menunggu 10 detik
     await p.evaluate(() => { RKT.S().aktif = 'p2'; RKT.navigasi(); });
@@ -147,6 +152,12 @@ async function masukUlang(p, email, wadah) {
     await tidur(500);
     cek(p.simpan.length === n0 && versiServer(srv, NPSN) === 2, 'buka ulang menyimpan padahal bersih');
     cek(/Tersimpan di akun/.test(await status(p)) || await status(p) === '', 'status buka ulang: ' + await status(p));
+    // pageshow dari bfcache: cek ulang ke server
+    { const b0 = p.api.filter((x) => x.aksi === 'bukaDokumen').length;
+      await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+      await sampai(() => p.api.filter((x) => x.aksi === 'bukaDokumen').length === b0 + 1, 'pageshow persisted memeriksa ulang');
+      await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }))); await tidur(200);
+      cek(p.api.filter((x) => x.aksi === 'bukaDokumen').length === b0 + 1, 'pageshow biasa memeriksa ulang'); }
     // muatUlang dengan simpan tertunda rkt.js: tidak ada simpan palsu
     await p.evaluate(() => { RKT.S().profil.murid = 'zzz'; RKT.simpan(); RKT.muatUlang(); });
     await p.clock.runFor(12000); await tidur(400);
@@ -172,6 +183,7 @@ async function masukUlang(p, email, wadah) {
     await p.evaluate(() => RKT_SINKRON.simpanSekarang());
     await tidur(300);
     cek(p.simpan.length === 0, 'data contoh dikirim');
+    cek((await pagehide(p)).length === 0, 'beacon data contoh dikirim');
     cek((await meta(p)).kotor === false, 'data contoh menandai kotor');
     cek(versiServer(srv, NPSN) === 0, 'server menerima data contoh');
   }
@@ -185,18 +197,24 @@ async function masukUlang(p, email, wadah) {
     cek(await p.evaluate(() => document.body.classList.contains('hanya-baca')), 'pembaca: tanpa kelas hanya-baca');
     cek(await p.evaluate(() => { const l = Array.from(document.querySelectorAll('main input, main textarea, main select')).filter((e) => !e.closest('#p5')); return l.length > 0 && l.every((e) => e.disabled); }), 'pembaca: ada kolom di luar langkah 5 yang aktif');
     await p.evaluate(() => {
+      const kop = document.createElement('input'); kop.id = 'uji-kop'; document.querySelector('#unduh').appendChild(kop);
+      const bi = document.createElement('input'); bi.id = 'uji-di-p5'; document.querySelector('#p5').appendChild(bi);
+      const pd = document.createElement('input'); pd.id = 'uji-pd'; pd.type = 'checkbox'; pd.setAttribute('data-pd', 'x'); document.querySelector('#penyerta').appendChild(pd);
+      const tb = document.createElement('div'); tb.className = 'unduh-tombol'; tb.innerHTML = '<button type="button" id="uji-unduh">x</button><input id="uji-dlinput">'; document.querySelector('#unduh').appendChild(tb);
       const m = document.querySelector('main');
       const a = document.createElement('input'); a.id = 'uji-luar'; m.appendChild(a);
       const t = document.createElement('textarea'); t.id = 'uji-area'; document.querySelector('#p2').appendChild(t);
       const c = document.createElement('input'); c.id = 'uji-p5'; document.querySelector('#p5').appendChild(c);
     });
     await sampai(() => p.evaluate(() => document.getElementById('uji-luar').disabled && document.getElementById('uji-area').disabled), 'kolom baru dikunci oleh MutationObserver');
-    cek(await p.evaluate(() => !document.getElementById('uji-p5').disabled), 'pembaca: kolom di langkah 5 ikut dikunci');
+    await sampai(() => p.evaluate(() => document.getElementById('uji-kop').disabled && document.getElementById('uji-di-p5').disabled), 'pembaca: kop/identitas di langkah 5 dikunci');
+    cek(await p.evaluate(() => !document.getElementById('uji-pd').disabled && !document.getElementById('uji-unduh').disabled && !document.getElementById('uji-dlinput').disabled), 'pembaca: area unduhan ikut dikunci');
     await p.evaluate(() => { RKT.S().profil.murid = '5'; RKT.simpan(); });
     await p.clock.runFor(400); await p.clock.runFor(12000);
     await p.evaluate(() => RKT_SINKRON.simpanSekarang());
     await tidur(400);
     cek(p.simpan.length === 0 && versiServer(srv, NPSN) === 0, 'pembaca mengirim simpanan');
+    cek((await pagehide(p)).length === 0, 'beacon pembaca dikirim');
     cek((await meta(p)).kotor === false, 'pembaca: meta kotor');
   }
 
@@ -215,6 +233,10 @@ async function masukUlang(p, email, wadah) {
     cek((await cache(p)).profil.murid === 'KERJA' && (await meta(p)).kotor === true, 'cache lokal hilang atau tidak kotor saat sesi habis');
     cek(await p.evaluate(() => localStorage.getItem('rkt-akun-sesi')) === null, 'sesi lama tidak dibuang');
     cek(await p.evaluate(() => !document.body.classList.contains('akun-layar-aktif')) && !(await lihat(p, '#akun-layar')), 'layar akun menutupi dokumen');
+    await p.keyboard.press('Escape');
+    cek(!(await lihat(p, '#sinkron-masuk')) && await sinkStatus(p) === 'belum' && await status(p) === 'Sesi habis: masuk lagi untuk menyimpan', 'Escape tidak menutup overlay masuk / status berubah');
+    await p.click('#akun-kepala .status button');
+    await p.waitForSelector('#sinkron-masuk', { state: 'visible', timeout: 5000 });
     await masukUlang(p, PEMILIK, '#sinkron-masuk');
     await sampai(() => p.evaluate(() => !!localStorage.getItem('rkt-akun-sesi')), 'sesi baru tersimpan');
     await p.clock.runFor(3600);
@@ -224,6 +246,12 @@ async function masukUlang(p, email, wadah) {
     cek((await meta(p)).kotor === false && (await meta(p)).versi === 1, 'meta setelah masuk ulang');
     const sesi2 = await p.evaluate(() => localStorage.getItem('rkt-akun-sesi'));
     cek(isiServer(srv, sesi2, NPSN).profil.murid === 'KERJA', 'isi tidak sampai ke server setelah masuk ulang');
+    // masuk ulang lewat sinkron tidak boleh merusak tujuan kredensial layar masuk akun.js
+    await p.click('#akun-keluar');
+    await p.waitForSelector('#akun-masuk #gsi-palsu', { timeout: 15000 });
+    await masukUlang(p, PEMILIK, '#akun-masuk');
+    await p.waitForSelector('#akun-sekolah-saya', { timeout: 15000 });
+    cek(await p.evaluate(() => !!localStorage.getItem('rkt-akun-sesi')), 'masuk lewat layar akun setelah masuk ulang sinkron gagal');
   }
 
   // 5. Fokus 2: dua tab pengguna yang sama; timpa oleh pemilik
@@ -243,6 +271,12 @@ async function masukUlang(p, email, wadah) {
     cek(await sinkStatus(p2) === 'bentrok', 'status() bukan bentrok');
     cek(versiServer(srv, NPSN) === 1 && isiServer(srv, sesi, NPSN).profil.murid === 'TAB1', 'tab 2 menimpa diam-diam');
     cek(await lihat(p2, '#sinkron-muat') && await lihat(p2, '#sinkron-timpa'), 'tombol dialog bentrok kurang');
+    cek((await pagehide(p2)).length === 0, 'beacon dikirim saat bentrok');
+    await p2.keyboard.press('Escape');
+    cek(await lihat(p2, '#sinkron-dialog'), 'Escape menutup dialog bentrok tanpa pilihan');
+    await p2.click('#sinkron-timpa');
+    await p2.keyboard.press('Escape');
+    cek(await lihat(p2, '#sinkron-timpa') && await lihat(p2, '#sinkron-dialog'), 'Escape pada langkah konfirmasi tidak kembali ke pilihan');
     await p2.click('#sinkron-timpa');
     cek(versiServer(srv, NPSN) === 1, 'timpa terkirim tanpa konfirmasi');
     cek(/riwayat/i.test(await p2.innerText('#sinkron-dialog')) && await lihat(p2, '#sinkron-timpa-ya'), 'konfirmasi timpa kurang');
@@ -312,6 +346,8 @@ async function masukUlang(p, email, wadah) {
     await sampai(async () => await status(p) === 'Perkecil logo: data melebihi 2 MB', 'pesan logo: ' + await status(p));
     await tidur(300);
     cek(p.simpan.length === 0, 'logo 3 MB dikirim');
+    await ubah(p, 'MASIH BESAR'); await tidur(200);
+    cek(await status(p) === 'Perkecil logo: data melebihi 2 MB', 'pesan logo tertimpa oleh perubahan berikutnya: ' + await status(p));
     cek((await meta(p)).kotor === true && await p.evaluate(() => RKT.S().identitas.logoSek.length) > MAKS, 'kerja lokal tidak dipertahankan');
     // dikecilkan: tersimpan lagi
     await p.evaluate(() => { RKT.S().identitas.logoSek = ''; RKT.S().profil.murid = 'KECIL'; RKT.simpan(); });
