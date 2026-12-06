@@ -16,6 +16,13 @@ const CONTOH = {
   peluang: 'Dukungan komite dan orang tua terhadap program sekolah.\nTersedia pelatihan guru secara daring melalui Ruang GTK.\nKerja sama dengan perpustakaan atau taman bacaan di sekitar sekolah.',
   tantangan: 'Sebagian orang tua bekerja di luar rumah sehingga pendampingan belajar di rumah terbatas.\nSebagian murid tinggal cukup jauh dari sekolah.\nAlokasi dana dapat berubah setiap tahun.',
 };
+const CARA = {
+  visi: 'satu kalimat cita-cita sekolah untuk jangka panjang, tentang murid yang ingin dihasilkan. Bila sekolah sudah punya visi, salin saja.',
+  misi: 'langkah-langkah untuk mewujudkan visi, satu baris satu misi, diawali kata kerja (menyelenggarakan, membiasakan, menumbuhkan …).',
+  tujuanSekolah: 'hasil yang ingin dicapai dalam 4 tahun, satu baris satu tujuan, sebisa mungkin bisa diukur atau diamati.',
+  peluang: 'hal dari luar sekolah yang bisa membantu: dukungan desa, mitra, program dinas, tokoh masyarakat, fasilitas umum di sekitar.',
+  tantangan: 'hal dari luar sekolah yang bisa menghambat: keadaan ekonomi orang tua, jarak rumah, akses internet, kebiasaan di lingkungan.',
+};
 const CONTOH_PROGRAM = {
   kurikulum: ['Penguatan literasi dan numerasi di semua kelas melalui asesmen awal dan pembelajaran sesuai tingkat kemampuan murid.', 'Peninjauan kurikulum satuan pendidikan (KSP) setiap tahun berdasarkan hasil Rapor Pendidikan.', 'Penerapan asesmen formatif yang hasilnya dipakai guru untuk memperbaiki pembelajaran.'],
   ptk: ['Komunitas belajar guru setiap bulan untuk berbagi praktik baik pembelajaran.', 'Pengembangan kompetensi guru tentang pembelajaran berdiferensiasi melalui Ruang GTK.', 'Supervisi akademik berkala dengan umpan balik tertulis kepada guru.'],
@@ -99,7 +106,7 @@ function programHtml(j) {
           <div><label for="rj-p-${n}">Penanggung jawab</label><input type="text" id="rj-p-${n}" data-rj-pf="pj" value="${esc(p.pj)}" placeholder="mis. Wakil kepala sekolah / koordinator"></div>
         </div>
         <button type="button" class="btn ghost kecil" data-rj-hapus-prog="${n}">Hapus program ini</button></div>`).join('')}
-      <div class="rj-aksi"><button type="button" class="btn ghost kecil" data-rj-tambah-prog="${kunci}">+ Program</button> ${CONTOH_PROGRAM[kunci].map((t, i) => `<button type="button" class="chip" data-rj-contoh-prog="${kunci}" data-i="${i}" title="${esc(t)}">Pakai: ${esc(t.length > 48 ? t.slice(0, 46) + '…' : t)}</button>`).join('')}</div></div>`;
+      <div class="rj-aksi"><button type="button" class="btn ghost kecil" data-rj-tambah-prog="${kunci}">+ Program</button> </div>${R.caraIsi('satu program untuk beberapa tahun: tulis apa yang dilakukan dan untuk apa, lalu centang tahun pelaksanaannya. Contoh di bawah langsung ditambahkan sebagai program baru, lalu ubah sesuai sekolah.')}${R.contohIsi(CONTOH_PROGRAM[kunci].map((t, i) => ({ teks: t, attr: `data-rj-contoh-prog="${kunci}" data-i="${i}"` })))}</div>`;
   }).join('');
 }
 const periksaHtml = (L) => `<ul class="periksa">${L.map(([ok, t]) => `<li class="${ok ? 'ya' : 'saran'}"><span class="ikon">${ok ? '✓' : '!'}</span> ${esc(t)}</li>`).join('')}</ul>`;
@@ -116,7 +123,7 @@ function gambar() {
       ${Array.from({ length: MAKS_LAMA }, (_, i) => `<div class="bidang"><label for="rj-lama-${i}">Tujuan RKJM ${i + 1}</label><input type="text" id="rj-lama-${i}" data-rj-lama="${i}" value="${esc(j.tujuanLama[i] || '')}" placeholder="${i === 0 ? 'mis. Kemampuan literasi murid mencapai label Baik pada akhir periode' : ''}"></div>`).join('')}`;
   } else if (j.keadaan === 'baru') {
     isi = `${R.lipat('<b>1. Periode</b>', periodeIsian, buka(0, true))}
-      ${R.lipat('<b>2. Visi, misi, tujuan, peluang, dan tantangan</b> (Ps. 4 ayat (2))', [['visi', 'Visi', 2], ['misi', 'Misi', 4], ['tujuanSekolah', 'Tujuan sekolah', 4], ['peluang', 'Peluang dari luar sekolah (untuk analisis di BAB II)', 3], ['tantangan', 'Tantangan dari luar sekolah (untuk analisis di BAB II)', 3]].map(([k, t, r]) => `<div class="bidang"><label for="rj-${k}">${t}</label><textarea id="rj-${k}" data-rj-f="${k}" rows="${r}">${esc(j[k])}</textarea><button type="button" class="chip" data-rj-contoh="${k}">Pakai contoh, lalu ubah sesuai sekolah</button></div>`).join('') + '<p class="kecil">Bila sekolah sudah punya visi dan misi, salin saja. Visi dan misi menjadi pedoman perencanaan.</p>', buka(1, true))}
+      ${R.lipat('<b>2. Visi, misi, tujuan, peluang, dan tantangan</b> (Ps. 4 ayat (2))', [['visi', 'Visi', 2], ['misi', 'Misi', 4], ['tujuanSekolah', 'Tujuan sekolah', 4], ['peluang', 'Peluang dari luar sekolah (untuk analisis di BAB II)', 3], ['tantangan', 'Tantangan dari luar sekolah (untuk analisis di BAB II)', 3]].map(([k, t, r]) => `<div class="bidang"><label for="rj-${k}">${t}</label>${R.caraIsi(CARA[k])}<textarea id="rj-${k}" data-rj-f="${k}" rows="${r}">${esc(j[k])}</textarea>${R.contohIsi([{ teks: CONTOH[k], attr: `data-rj-contoh="${k}"` }])}</div>`).join('') + '<p class="kecil">Bila sekolah sudah punya visi dan misi, salin saja. Visi dan misi menjadi pedoman perencanaan.</p>', buka(1, true))}
       ${R.lipat(`<b>3. Tujuan pencapaian mutu lulusan</b> (Ps. 5 ayat (3))${j.lulusan.length ? ` · ${j.lulusan.length} tujuan` : ''}`, lulusanHtml(j), buka(2, false))}
       ${R.lipat(`<b>4. Perbaikan komponen pendukung</b> per bidang (Ps. 6)${j.program.length ? ` · ${j.program.length} program` : ''}`, '<p class="kecil">Program yang mendukung tujuan mutu lulusan, dikelompokkan menurut empat bidang perencanaan. Centang tahun pelaksanaannya. Program tahun pertama menjadi bahan RKT tahun ini. Rupiah tidak perlu diisi di sini; anggaran dirinci di RKT dan Lembar ARKAS.</p>' + programHtml(j), buka(3, false))}
       <h4>Cek kelengkapan RKJM</h4><div id="rj-periksa">${periksaHtml(cekKelengkapan())}</div>
