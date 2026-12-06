@@ -37,6 +37,7 @@ function gambar() {
   wadah.innerHTML = `<h2>Berkas penyerta penyusunan</h2>
   <p>Selain RKT, sekolah biasanya menyimpan bukti proses penyusunan. Isi sekali di sini; semua berkas memakai kop yang sama.</p>
   ${R.lipat('<b>1. Tim penjaminan mutu sekolah</b>' + (p.tim.length ? ` (${p.tim.length} orang)` : ''), `
+    ${R.caraIsi('klik "Isi susunan contoh, lalu ganti nama" agar susunan jabatan terisi, lalu ganti nama dan NIP sesuai orang di sekolah. Satu baris satu orang.')}
     <p class="kecil">Tim penjaminan mutu paling sedikit terdiri atas pimpinan sekolah, pendidik, dan komite (Permendikdasmen 21/2026 Ps. 11); RKT disusun bersama komite (Permendikdasmen 26/2025 Ps. 4). Tenaga kependidikan dianjurkan ikut. Nama hanya tersimpan di perangkat ini.</p>
     <div class="gulir"><table class="tim"><tr><th>No</th><th>Nama (dengan gelar)</th><th>NIP (bila ada)</th><th>Unsur</th><th>Jabatan dalam tim</th><th></th></tr>
     ${p.tim.map((t, j) => `<tr data-t="${j}"><td>${j + 1}</td><td><input type="text" data-tf="nama" value="${esc(t.nama)}" placeholder="Nama"></td><td><input type="text" data-tf="nip" value="${esc(t.nip)}" placeholder="–"></td>
@@ -45,10 +46,12 @@ function gambar() {
       <td><button type="button" class="btn ghost kecil" data-hapus-t="${j}" aria-label="Hapus">×</button></td></tr>`).join('') || '<tr><td colspan="6">Belum ada anggota. Klik "Isi susunan contoh" lalu ganti namanya.</td></tr>'}</table></div>
     <button type="button" class="btn ghost kecil" data-tambah-t>+ Tambah anggota</button> <button type="button" class="chip" data-contoh-tim>Isi susunan contoh, lalu ganti nama</button>`, terbuka[0] ?? !p.tim.length)}
   ${R.lipat('<b>2. Rapat penyusunan</b>', `<div class="kisi">
+    <div class="penuh">${R.caraIsi('isi sesuai rencana rapat penyusunan/penetapan RKT. Peserta: tulis jabatan, mis. kepala sekolah, guru, komite, perwakilan orang tua.')}</div>
     ${[['hari', 'Hari', 'mis. Senin'], ['tanggal', 'Tanggal', 'mis. 6 Juli 2026'], ['pukul', 'Pukul', ''], ['tempat', 'Tempat', ''], ['notulis', 'Notulis', 'Nama notulis']].map(([f, t, ph]) => `<div><label>${t}</label><input type="text" data-rf="${f}" value="${esc(p.rapat[f])}" placeholder="${esc(ph)}"></div>`).join('')}
     <div class="penuh"><label>Peserta yang diundang</label><input type="text" data-rf="peserta" value="${esc(p.rapat.peserta)}"></div>
     <div class="penuh"><label>Catatan tambahan rapat (masukan peserta, kesepakatan lain)</label><textarea data-catatan placeholder="mis. Komite mengusulkan pertemuan orang tua dilaksanakan bersamaan dengan pembagian rapor.">${esc(p.catatanRapat)}</textarea></div></div>`, terbuka[1] ?? false)}
-  ${R.lipat('<b>3. Nomor surat</b>', `<p class="kecil">Ikuti format penomoran surat sekolah. Boleh dikosongkan lalu diisi tangan.</p><div class="kisi">
+  ${R.lipat('<b>3. Nomor surat</b>', `<div class="kisi">
+    <div class="penuh">${R.caraIsi('minta nomor surat ke operator/tata usaha sesuai buku agenda sekolah. Boleh dikosongkan dulu; titik-titik akan muncul di dokumen dan bisa diisi tangan.')}</div>
     ${[['skTim', 'Nomor SK tim penjaminan mutu', 'mis. 400.3/012/2026'], ['undangan', 'Nomor undangan', ''], ['ba', 'Nomor berita acara', ''], ['skRkt', 'Nomor SK penetapan RKT', '']].map(([f, t, ph]) => `<div><label>${t}</label><input type="text" data-nf="${f}" value="${esc(p.nomor[f])}" placeholder="${esc(ph)}"></div>`).join('')}</div>`, terbuka[2] ?? false)}
   <h3>4. Pilih berkas</h3>
   <ul class="pilih-dok">${DOK.map(([k, t, h]) => `<li><label><input type="checkbox" data-pd="${k}" ${p.pilih[k] ? 'checked' : ''}> <b>${esc(t)}</b></label><br><span class="kecil">${esc(h)}</span></li>`).join('')}</ul>

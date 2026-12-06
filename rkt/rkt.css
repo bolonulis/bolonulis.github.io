@@ -309,3 +309,12 @@ body.gerbang-aktif main.wadah>*:not(#pilih-cara),body.gerbang-aktif #akun-kepala
 .g-kaki{margin:14px 0 0}
 .g-kaki.kecil{margin-top:6px;color:var(--abu)}
 @media (max-width:700px){.g-dua{grid-template-columns:1fr}.gerbang h1{font-size:23px}.gerbang{margin-top:10px}}
+
+/* ---- panduan isian: cara mengisi + contoh yang bisa disalin (seperti Program Kokurikuler) ---- */
+.pandu-cara{display:block;color:#33415c;font-size:13px;line-height:1.45;margin:2px 0 5px}
+.pandu-cara b:first-child{color:var(--navy)}
+.pandu-contoh{margin:6px 0 4px;padding:8px 10px;border:1px dashed #cdbf9c;border-radius:10px;background:#fbf7ec;font-size:13px;line-height:1.5}
+.pandu-teks{user-select:text;white-space:pre-line;margin-bottom:6px;color:#3b3220}
+.pandu-contoh .chip{margin:0}
+.pandu-lain{margin:2px 0 4px;font-size:13px}
+.pandu-lain>summary{cursor:pointer;font-weight:700;color:var(--navy)}
