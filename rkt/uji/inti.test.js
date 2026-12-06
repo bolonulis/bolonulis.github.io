@@ -24,7 +24,7 @@ test('normalEmail & adalahBelajarId', () => {
 });
 
 test('samarkanEmail', () => {
-  assert.equal(g.samarkanEmail('budi.s@guru.sd.belajar.id'), 'bu***@guru.sd.belajar.id');
+  assert.equal(g.samarkanEmail('budi.s@guru.sd.belajar.id'), 'bu***@…belajar.id');
   assert.equal(g.samarkanEmail('ab@x.id'), 'a***@x.id');
 });
 
@@ -45,46 +45,23 @@ test('PERAN', () => {
   assert.deepEqual(Array.from(g.PERAN), ['pemilik', 'penyusun', 'pembaca']);
 });
 
-test('pemilik selalu ok, pembaca tidak', () => {
+test('periksaSimpanPeran: pemilik dan penyusun boleh, pembaca tidak (putusan 6 Des 2026)', () => {
   assert.equal(peran(null, { kandidat: [{ id: 'a', acc: true }] }, 'pemilik').ok, true);
   assert.equal(peran({}, {}, 'pembaca').ok, false);
+  assert.equal(peran({}, {}, 'lain').ok, false);
+  assert.equal(peran({}, {}, undefined).ok, false);
 });
 
-test('penyusun: acc kandidat', () => {
-  const l = { kandidat: [{ id: 'a', acc: false }] };
-  assert.equal(peran(l, { kandidat: [{ id: 'a', acc: true }] }, 'penyusun').ok, false);
-  const l2 = { kandidat: [{ id: 'a', acc: true }] };
-  assert.equal(peran(l2, { kandidat: [{ id: 'a', acc: false }] }, 'penyusun').ok, true);
-  assert.equal(peran(l2, { kandidat: [{ id: 'a', acc: true }] }, 'penyusun').ok, true);
-  assert.equal(peran(l, { kandidat: [{ id: 'a', acc: false }, { id: 'b', acc: true }] }, 'penyusun').ok, false);
-});
-
-test('penyusun: acc rencana', () => {
-  const l = { rencana: { r1: { acc: false } } };
-  assert.equal(peran(l, { rencana: { r1: { acc: true } } }, 'penyusun').ok, false);
-  assert.equal(peran({}, { rencana: { r1: { acc: true } } }, 'penyusun').ok, false);
-  assert.equal(peran({ rencana: { r1: { acc: true } } }, { rencana: { r1: { acc: true } } }, 'penyusun').ok, true);
-});
-
-test('penyusun: urutPrioritas', () => {
-  const u = (a, b) => peran({ urutPrioritas: a }, { urutPrioritas: b }, 'penyusun').ok;
-  assert.equal(u(['a', 'b', 'c'], ['a', 'c']), true);
-  assert.equal(u(['a', 'b'], ['b', 'a']), false);
-  assert.equal(u(['a', 'b'], []), true);
-  assert.equal(u([], ['a']), false);
-});
-
-test('penyusun: lama null tanpa acc ok', () => {
+test('penyusun boleh ACC, mengubah urutan, dan mengosongkan urutPrioritas', () => {
+  const l = { kandidat: [{ id: 'a', acc: false }], rencana: { r1: { acc: false } }, urutPrioritas: ['a', 'b'] };
+  assert.equal(peran(l, { kandidat: [{ id: 'a', acc: true }], rencana: { r1: { acc: true } }, urutPrioritas: ['b', 'a'] }, 'penyusun').ok, true);
+  assert.equal(peran(l, { kandidat: [{ id: 'a', acc: 1 }], urutPrioritas: [] }, 'penyusun').ok, true);
   assert.equal(peran(null, { kandidat: [{ id: 'a' }], rencana: {}, urutPrioritas: [] }, 'penyusun').ok, true);
 });
 
-test('penyusun: id bernama properti Object tidak lolos', () => {
-  for (const id of ['constructor', 'toString', '__proto__']) {
-    assert.equal(peran({ kandidat: [] }, { kandidat: [{ id, acc: true }] }, 'penyusun').ok, false, id);
-  }
-  const lama = JSON.parse('{"rencana":{}}');
-  for (const id of ['constructor', '__proto__']) {
-    const baru = JSON.parse('{"rencana":{"' + id + '":{"acc":true}}}');
-    assert.equal(peran(lama, baru, 'penyusun').ok, false, 'rencana ' + id);
-  }
+test('samarkanEmail: hanya dua label terakhir domain, diawali elipsis', () => {
+  assert.equal(g.samarkanEmail('budi@guru.sd.belajar.id'), 'bu***@…belajar.id');
+  assert.equal(g.samarkanEmail('budi@sd.belajar.id'), 'bu***@…belajar.id');
+  assert.equal(g.samarkanEmail('ab@x.id'), 'a***@x.id');
+  assert.equal(g.samarkanEmail('Budi@Gmail.com'), 'bu***@gmail.com');
 });

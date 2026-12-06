@@ -190,7 +190,7 @@ test('tambahSekolah: pemilik pertama, SUDAH_ADA bagi yang lain, NPSN/nama tidak 
   const dua = t.panggil({ aksi: 'tambahSekolah', sesi: b, npsn: NPSN, nama: 'SD X' });
   assert.equal(dua.ok, false);
   assert.equal(dua.kode, 'SUDAH_ADA');
-  assert.equal(dua.pemilikSamar, 'ks***@guru.sd.belajar.id');
+  assert.equal(dua.pemilikSamar, 'ks***@…belajar.id');
   assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD X' }).kode, 'SUDAH_ADA');
   assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: b, npsn: '1234', nama: 'SD X' }).kode, 'TIDAK_VALID');
   assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: b, npsn: '87654321', nama: '   ' }).kode, 'TIDAK_VALID');
@@ -300,23 +300,32 @@ test('simpanDokumen: DATA_CONTOH, TERLALU_BESAR, tipe tidak sah', () => {
   assert.equal(t.p.kunci.dipegang, 0);
 });
 
-test('peran: pembaca ditolak, penyusun diperiksa, timpa hanya pemilik', () => {
+test('peran: pembaca ditolak, penyusun boleh ACC dan mengubah urutan, timpa hanya pemilik', () => {
   const t = siap();
   const a = t.masuk(KS), pen = t.masuk(B), pem = t.masuk('c@gmail.com');
   t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD X' });
   t.baris('Anggota').push([NPSN, B, 'penyusun', KS, 1], [NPSN, 'c@gmail.com', 'pembaca', KS, 1]);
   const dasar = isiContoh();
   dasar.rencana = { r1: { acc: false } };
+  dasar.kandidat = [{ id: 'a', pilih: true }, { id: 'b', pilih: true }];
+  dasar.urutPrioritas = ['a', 'b'];
   assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: TA, versiDasar: 0, isi: dasar }).versi, 1);
   const simpan = (sesi, versiDasar, isi, extra) => t.panggil(Object.assign({ aksi: 'simpanDokumen', sesi, npsn: NPSN, ta: TA, versiDasar, isi }, extra));
   assert.equal(simpan(pem, 1, dasar).kode, 'TIDAK_BOLEH');
   assert.equal(t.panggil({ aksi: 'bukaDokumen', sesi: pem, npsn: NPSN, ta: TA }).peran, 'pembaca');
+  // putusan 6 Des 2026: penyusun boleh ACC, mengubah urutan, dan mengosongkan urutPrioritas
   const acc = JSON.parse(JSON.stringify(dasar));
   acc.rencana.r1.acc = true;
-  assert.equal(simpan(pen, 1, acc).kode, 'DITOLAK_PERAN');
-  assert.equal(simpan(pen, 1, dasar).versi, 2);
-  assert.equal(simpan(pen, 1, dasar, { timpa: true }).kode, 'BENTROK');
-  assert.equal(simpan(a, 2, acc).versi, 3);
+  acc.kandidat[0].acc = true;
+  acc.urutPrioritas = ['b', 'a'];
+  assert.equal(simpan(pen, 1, acc).versi, 2);
+  const kosong = JSON.parse(JSON.stringify(acc));
+  kosong.urutPrioritas = [];
+  assert.equal(simpan(pen, 2, kosong).versi, 3);
+  assert.equal(simpan(pen, 3, dasar).versi, 4);
+  assert.equal(simpan(pen, 3, dasar, { timpa: true }).kode, 'BENTROK', 'timpa hanya pemilik');
+  assert.equal(simpan(a, 4, acc).versi, 5);
+  assert.equal(simpan(a, 1, dasar, { timpa: true }).versi, 6, 'pemilik boleh timpa');
 });
 
 test('daftarSekolah: peran, ta, taTerakhir, langkah; hanya sekolah milik sendiri', () => {
@@ -471,12 +480,12 @@ test('berbagi: peran penyusun dan pembaca di dokumen', () => {
   isi.kandidat = [{ id: 'k1', acc: false }];
   assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: TA, versiDasar: 0, isi }).versi, 1);
   const acc = JSON.parse(JSON.stringify(isi)); acc.kandidat[0].acc = true;
-  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: b, npsn: NPSN, ta: TA, versiDasar: 1, isi: acc }).kode, 'DITOLAK_PERAN');
+  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: b, npsn: NPSN, ta: TA, versiDasar: 1, isi: acc }).versi, 2, 'penyusun boleh ACC');
   const biasa = JSON.parse(JSON.stringify(isi)); biasa.aktif = 'p2';
-  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: b, npsn: NPSN, ta: TA, versiDasar: 1, isi: biasa }).versi, 2);
+  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: b, npsn: NPSN, ta: TA, versiDasar: 2, isi: biasa }).versi, 3);
   const bentrok = t.panggil({ aksi: 'simpanDokumen', sesi: b, npsn: NPSN, ta: TA, versiDasar: 1, isi: biasa, timpa: true });
   assert.equal(bentrok.kode, 'BENTROK');
-  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: c, npsn: NPSN, ta: TA, versiDasar: 2, isi: biasa }).kode, 'TIDAK_BOLEH');
+  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: c, npsn: NPSN, ta: TA, versiDasar: 3, isi: biasa }).kode, 'TIDAK_BOLEH');
   assert.equal(t.panggil({ aksi: 'bukaDokumen', sesi: c, npsn: NPSN, ta: TA }).peran, 'pembaca');
 });
 
@@ -635,8 +644,8 @@ test('pindah akun: kode, pemakaian, sesi lama mati, masuk lama ditolak', () => {
   assert.equal(new Date(k.berlakuSampai).getTime() - t.p.waktu.sekarang() > 13.9 * HARI, true);
   assert.equal(t.panggil({ aksi: 'buatKodePindah', sesi: a, emailBaru: A }).kode, 'TIDAK_VALID');
   const lain = t.masuk(B), baru = t.masuk(AB);
-  assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: lain, kode: k.kode }).kode, 'TIDAK_BOLEH');
-  assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: a, kode: k.kode }).kode, 'TIDAK_BOLEH');
+  assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: lain, kode: k.kode }).kode, 'TIDAK_ADA', 'kode milik orang lain tampak sama dengan kode tak ada');
+  assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: a, kode: k.kode }).kode, 'TIDAK_ADA');
   assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: baru, kode: 'AAAAAAAA' }).kode, 'TIDAK_ADA');
   assert.equal(t.panggil({ aksi: 'pakaiKodePindah', sesi: baru, kode: 'abc' }).kode, 'TIDAK_VALID');
   const p = t.panggil({ aksi: 'pakaiKodePindah', sesi: baru, kode: k.kode.toLowerCase() });
@@ -828,4 +837,20 @@ test('pembungkus menu: inputBox lalu fungsi admin; batal tidak melakukan apa-apa
   t.p.browser.jawaban.push('bukan');
   t.g.adminPindahAkun();  // masukan tidak sah: pesan, tanpa lempar
   assert.ok(t.p.browser.pesan.length >= 1);
+});
+
+// ---------- Tinjauan keamanan: M6, M7 ----------
+
+test('M7: awalan rumus mencakup TAB dan CR, di tulis_ dan bersih_', () => {
+  const t = siap();
+  for (const v of ['\t=1+1', '\r=1', '=1', '+1', '-1', '@x']) {
+    assert.equal(t.g.tulis_(v), "'" + v, JSON.stringify(v));
+    assert.equal(t.g.bersih_("'" + v), v, JSON.stringify(v));
+  }
+  assert.equal(t.g.tulis_('biasa'), 'biasa');
+  assert.equal(t.g.bersih_("'biasa"), "'biasa");
+  // nama profil Google (tidak dipangkas) yang diawali TAB tersimpan dengan apostrof
+  const r = t.panggil({ aksi: 'masuk', idToken: t.token('tab@gmail.com', { name: '\t=cmd' }) });
+  assert.equal(r.ok, true);
+  assert.equal(t.baris('Pengguna').find((x) => x[0] === 'tab@gmail.com')[1], "'\t=cmd");
 });

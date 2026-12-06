@@ -20,6 +20,9 @@ function adalahBelajarId(email) {
 function samarkanEmail(email) {
   var e = normalEmail(email), i = e.lastIndexOf('@');
   var lokal = e.slice(0, i), domain = e.slice(i + 1);
+  // domain dengan lebih dari dua label hanya menampakkan dua label terakhir, diawali elipsis
+  var label = domain.split('.');
+  if (label.length > 2) domain = '…' + label.slice(-2).join('.');
   return lokal.slice(0, lokal.length <= 2 ? 1 : 2) + '***@' + domain;
 }
 
@@ -36,35 +39,9 @@ function periksaIsi(isi) {
   return { ok: true };
 }
 
+// Putusan 6 Des 2026: pemilik dan penyusun boleh menyimpan apa pun (ACC, urutan prioritas, isi
+// yang sudah disetujui); pembaca tidak pernah boleh. Argumen lama/baru dipertahankan untuk antarmuka.
 function periksaSimpanPeran(lama, baru, peran) {
-  if (peran === 'pemilik') return { ok: true };
-  if (peran !== 'penyusun') return { ok: false, alasan: 'Peran tidak boleh menyimpan.' };
-  lama = lama || {}; baru = baru || {};
-  var i, id;
-  // kandidat: acc baru tidak boleh bertambah
-  var lamaAcc = new Map();
-  var kl = Array.isArray(lama.kandidat) ? lama.kandidat : [];
-  for (i = 0; i < kl.length; i++) if (kl[i] && kl[i].acc === true) lamaAcc.set(kl[i].id, true);
-  var kb = Array.isArray(baru.kandidat) ? baru.kandidat : [];
-  for (i = 0; i < kb.length; i++) {
-    if (kb[i] && kb[i].acc === true && !lamaAcc.has(kb[i].id)) return { ok: false, alasan: 'Penyusun tidak boleh menyetujui kandidat.' };
-  }
-  // rencana: acc baru tidak boleh bertambah
-  var rb = baru.rencana || {}, rl = lama.rencana || {};
-  for (id in rb) {
-    if (Object.prototype.hasOwnProperty.call(rb, id) && rb[id] && rb[id].acc === true &&
-        !(Object.prototype.hasOwnProperty.call(rl, id) && rl[id] && rl[id].acc === true)) {
-      return { ok: false, alasan: 'Penyusun tidak boleh menyetujui rencana.' };
-    }
-  }
-  // urutPrioritas: harus subsekuens dari yang lama
-  var ul = Array.isArray(lama.urutPrioritas) ? lama.urutPrioritas : [];
-  var ub = Array.isArray(baru.urutPrioritas) ? baru.urutPrioritas : [];
-  var j = 0;
-  for (i = 0; i < ub.length; i++) {
-    while (j < ul.length && ul[j] !== ub[i]) j++;
-    if (j >= ul.length) return { ok: false, alasan: 'Penyusun tidak boleh mengubah urutan prioritas.' };
-    j++;
-  }
-  return { ok: true };
+  if (peran === 'pemilik' || peran === 'penyusun') return { ok: true };
+  return { ok: false, alasan: 'Peran tidak boleh menyimpan.' };
 }

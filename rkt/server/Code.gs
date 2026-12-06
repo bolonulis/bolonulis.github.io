@@ -45,13 +45,13 @@ function denganKunci_(fn) {
 
 // ---------- Lembar ----------
 
-// Teks dari pengguna yang diawali = + - @ dibaca Sheets sebagai rumus: beri awalan apostrof.
+// Teks dari pengguna yang diawali = + - @ TAB CR dibaca Sheets sebagai rumus: beri awalan apostrof.
 function tulis_(v) {
-  return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v;
+  return (typeof v === 'string' && /^[=+\-@\t\r]/.test(v)) ? "'" + v : v;
 }
 
 function bersih_(v) {
-  return typeof v === 'string' ? v.replace(/^'(?=[=+\-@])/, '') : v;
+  return typeof v === 'string' ? v.replace(/^'(?=[=+\-@\t\r])/, '') : v;
 }
 
 function lembar_(nama) {
@@ -351,12 +351,8 @@ function aksiSimpanDokumen_(b, s) {
     if (b.versiDasar !== versi && !(b.timpa === true && peran === 'pemilik')) {
       galat_('BENTROK', 'Dokumen sudah diubah orang lain.', { versi: versi, diubahOleh: d ? String(d.diubahOleh) : '', diubah: d ? iso_(d.diubah) : '' });
     }
-    if (peran === 'penyusun') {
-      var lama = {};
-      if (d) { try { lama = bacaIsi_(String(d.fileId)); } catch (e) { lama = {}; } }
-      var p = periksaSimpanPeran(lama, isi, peran);
-      if (!p.ok) galat_('DITOLAK_PERAN', p.alasan || 'Peran Anda tidak boleh menyimpan perubahan ini.');
-    }
+    var p = periksaSimpanPeran(null, isi, peran);
+    if (!p.ok) galat_('TIDAK_BOLEH', p.alasan || 'Peran Anda tidak boleh menyimpan.');
     var langkah = (typeof isi.aktif === 'string' || typeof isi.aktif === 'number') ? String(isi.aktif) : '';
     if (d) {
       arsipkanVersi_(d, b.npsn, b.ta);
@@ -622,8 +618,8 @@ function aksiPakaiKodePindah_(b, s) {
   return denganKunci_(function () {
     var p = baca_('Pindah'), x = null, now = sekarang_();
     for (var i = 0; i < p.length; i++) if (String(p[i].kode) === kode && p[i].status === UNDANGAN_TUNGGU) { x = p[i]; break; }
-    if (!x) galat_('TIDAK_ADA', 'Kode pindah tidak ditemukan atau sudah dipakai.');
-    if (normalEmail(x.emailBaru) !== s.email) galat_('TIDAK_BOLEH', 'Kode ini bukan untuk akun Anda.');
+    // kode milik orang lain dijawab sama dengan kode yang tidak ada (tidak membocorkan keberadaan kode)
+    if (!x || normalEmail(x.emailBaru) !== s.email) galat_('TIDAK_ADA', 'Kode pindah tidak ditemukan atau sudah dipakai.');
     if (Number(x.berlakuSampai) <= now) {
       ubahSel_('Pindah', x._baris, 'status', 'kedaluwarsa');
       galat_('KEDALUWARSA', 'Kode pindah sudah kedaluwarsa. Buat kode baru dari akun lama.');
