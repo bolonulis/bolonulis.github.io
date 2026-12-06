@@ -239,7 +239,7 @@ function pemilikDi_(npsn) {
 }
 
 function aksiTambahSekolah_(b, s) {
-  if (!npsnSah(b.npsn)) galat_('TIDAK_VALID', 'NPSN harus 8 angka.');
+  if (typeof b.npsn !== 'string' || !npsnSah(b.npsn)) galat_('TIDAK_VALID', 'NPSN harus 8 angka.');
   var nama = typeof b.nama === 'string' ? b.nama.trim() : '';
   if (!nama || nama.length > 120) galat_('TIDAK_VALID', 'Nama sekolah harus diisi (paling banyak 120 huruf).');
   return denganKunci_(function () {
@@ -286,6 +286,7 @@ function aksiDaftarSekolah_(b, s) {
 // ---------- Dokumen ----------
 
 function periksaNpsnTa_(b) {
+  if (typeof b.npsn !== 'string' || typeof b.ta !== 'string') galat_('TIDAK_VALID', 'NPSN dan tahun ajaran harus berupa teks.');
   if (!npsnSah(b.npsn)) galat_('TIDAK_VALID', 'NPSN harus 8 angka.');
   if (!taSah(b.ta)) galat_('TIDAK_VALID', 'Tahun ajaran tidak sah (contoh 2026/2027).');
 }
@@ -356,7 +357,7 @@ function aksiSimpanDokumen_(b, s) {
       var p = periksaSimpanPeran(lama, isi, peran);
       if (!p.ok) galat_('DITOLAK_PERAN', p.alasan || 'Peran Anda tidak boleh menyimpan perubahan ini.');
     }
-    var langkah = isi.aktif == null ? '' : String(isi.aktif);
+    var langkah = (typeof isi.aktif === 'string' || typeof isi.aktif === 'number') ? String(isi.aktif) : '';
     if (d) {
       arsipkanVersi_(d, b.npsn, b.ta);
       DriveApp.getFileById(String(d.fileId)).setContent(teks);

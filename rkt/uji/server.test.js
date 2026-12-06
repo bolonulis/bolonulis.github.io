@@ -381,3 +381,28 @@ test('galat: aksi tak dikenal, badan rusak, pengecualian tak terduga', () => {
   assert.equal(s.kode, 'GAGAL');
   assert.equal(t.p.kunci.dipegang, 0, 'kunci dilepas walau galat');
 });
+
+test('npsn/ta bukan teks ditolak (tanpa pemaksaan tipe)', () => {
+  const t = siap();
+  const a = t.masuk(KS), b = t.masuk(B);
+  t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD X' });
+  for (const npsn of [12345678, [NPSN], { toString: () => NPSN }]) {
+    assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: b, npsn, nama: 'SD X' }).kode, 'TIDAK_VALID');
+    assert.equal(t.panggil({ aksi: 'bukaDokumen', sesi: b, npsn, ta: TA }).kode, 'TIDAK_VALID');
+    assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: b, npsn, ta: TA, versiDasar: 0, isi: isiContoh() }).kode, 'TIDAK_VALID');
+  }
+  assert.equal(t.panggil({ aksi: 'bukaDokumen', sesi: a, npsn: NPSN, ta: 20262027 }).kode, 'TIDAK_VALID');
+  assert.equal(t.panggil({ aksi: 'bukaDokumen', sesi: a, npsn: NPSN, ta: [TA] }).kode, 'TIDAK_VALID');
+  assert.equal(t.baris('Sekolah').length, 2);
+  assert.equal(t.baris('Anggota').length, 2);
+});
+
+test('langkah hanya dari isi.aktif bertipe teks atau angka', () => {
+  const t = siap();
+  const a = t.masuk(KS);
+  t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD X' });
+  t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: TA, versiDasar: 0, isi: Object.assign(isiContoh(), { aktif: { x: 1 } }) });
+  assert.equal(t.baris('Dokumen')[1][6], '');
+  t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: TA, versiDasar: 1, isi: Object.assign(isiContoh(), { aktif: 3 }) });
+  assert.equal(t.baris('Dokumen')[1][6], '3');
+});
