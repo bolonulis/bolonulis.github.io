@@ -243,3 +243,26 @@ details.lipat>summary .bk{background:var(--mist);border-color:#C9D6EE}
 .rj-kait select{max-width:100%;margin-top:4px}
 .rj-kait label{font-weight:700;color:var(--navy)}
 @media (max-width:700px){.rj-kait{margin-left:0}}
+
+/* ---- akun (akun.js); tidak berpengaruh bila mode akun mati ---- */
+#akun-layar[hidden],#akun-kepala[hidden],#akun-npsn-awas[hidden]{display:none}
+body.akun-layar-aktif main.wadah > :not(#akun-layar){display:none!important}
+.akun-kepala{border-bottom:1px solid var(--garis);background:var(--krem)}
+.akun-kepala-isi{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.akun-id{flex:1 1 260px}
+.akun-meta{color:var(--abu);font-size:14px;margin-left:6px}
+.akun-kepala .status{color:var(--abu);font-size:14px}
+.akun-aksi{display:flex;gap:8px;flex-wrap:wrap}
+.akun-kotak{border:1px solid var(--garis);border-radius:16px;padding:18px;margin:14px 0;background:#fff}
+.akun-kartu{border:1px solid var(--garis);border-radius:14px;padding:12px 16px;margin:10px 0;background:#fff}
+.akun-kartu h3{margin:0 0 4px}
+.akun-baris{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end;margin:8px 0}
+.akun-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.akun-gsi{margin:14px 0;min-height:44px}
+.akun-centang{display:block;margin:12px 0}
+.akun-awas{background:var(--lemon);border:1px solid #E8D58A;border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:600}
+.akun-panduan{margin:12px 0}
+.akun-kosong{color:var(--abu)}
+.akun-gagal .akun-tenang{font-weight:400;color:#22303F}
+#akun-layar input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--garis);border-radius:8px;min-width:200px}
+#akun-layar select{font:inherit;padding:7px 8px;border:1px solid var(--garis);border-radius:8px;max-width:100%}
