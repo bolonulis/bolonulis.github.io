@@ -16,7 +16,13 @@ const PILIH = !UJI && !WAJIB && pilihAda();
 const SIAP = typeof RKT_API !== 'undefined' && !!RKT_API && typeof GOOGLE_CLIENT_ID !== 'undefined' && !!GOOGLE_CLIENT_ID;
 if (!(UJI || WAJIB || PILIH)) {
   window.RKT_AKUN = { aktif: false, dok: null, sesi: () => '' };
-  if (SIAP) document.querySelectorAll('[data-akun-pilih]').forEach((b) => {
+  const K_CARA = 'rkt-cara';   // 'tanpa' = pengguna memilih pakai sekali tanpa akun; kotak pilihan tidak tampil lagi
+  const kotak = document.getElementById('pilih-cara');
+  let caraTanpa = false; try { caraTanpa = localStorage.getItem(K_CARA) === 'tanpa'; } catch (e) { /* abaikan */ }
+  if (SIAP && kotak && !caraTanpa) kotak.hidden = false;
+  const tTanpa = document.getElementById('pc-tanpa');
+  if (tTanpa) tTanpa.addEventListener('click', () => { try { localStorage.setItem(K_CARA, 'tanpa'); } catch (e) { /* abaikan */ } kotak.hidden = true; });
+  if (SIAP) document.querySelectorAll('[data-akun-pilih],[data-akun-buat]').forEach((b) => {
     b.hidden = false;
     b.addEventListener('click', () => {
       try { localStorage.setItem(K_PILIH, '1'); } catch (e) { alert('Browser ini tidak mengizinkan penyimpanan, jadi akun belum bisa dipakai.'); return; }
@@ -142,8 +148,8 @@ function pesanGagalMasuk(pesan) {
 }
 function tampilMasuk(pesan) {
   layar(`<div class="akun-kotak" id="akun-masuk">
-    <h2>Masuk untuk menyimpan RKT di akun</h2>
-    <p class="sub">Dengan akun, pekerjaan RKT sekolah tersimpan aman, bisa dibuka dari perangkat mana pun, dan bisa dikerjakan bersama tim. <b>Gratis untuk semua sekolah.</b></p>
+    <h2>Masuk / buat akun dengan Google</h2>
+    <p class="sub">Cukup masuk dengan akun Google, tanpa membuat kata sandi baru. RKT sekolah tersimpan di akun: tahun depan tinggal dibuka dan diperbarui, bisa dari perangkat mana pun, dan bisa dikerjakan bersama tim. <b>Gratis untuk semua sekolah.</b></p>
     <ul class="janji">
       <li>Disarankan memakai akun <b>belajar.id</b> (…@belajar.id). Akun Google lain, misalnya Gmail pribadi, juga boleh.</li>
       <li>Berkas Excel Rapor dibaca di perangkat Anda dan tidak dikirim ke server. Kunci AI juga tetap di perangkat.</li>
@@ -151,7 +157,7 @@ function tampilMasuk(pesan) {
     <div id="akun-gsi" class="akun-gsi" aria-live="polite"><span class="kecil">Memuat tombol masuk…</span></div>
     ${pesan ? pesanGagalMasuk(pesan) : ''}
     <p class="kecil">Dengan masuk, Anda menyetujui pengolahan data seperti dijelaskan di <a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p>
-    ${PILIH ? '<p><button type="button" class="btn ghost" id="akun-tanpa">← Kembali pakai tanpa akun</button></p><p class="kecil">Tanpa akun, pekerjaan tetap tersimpan di browser perangkat ini seperti biasa.</p>' : ''}
+    ${PILIH ? '<p><button type="button" class="btn ghost" id="akun-tanpa">← Pakai sekali tanpa akun</button></p><p class="kecil">Tanpa akun, pekerjaan tersimpan di browser perangkat ini saja.</p>' : ''}
   </div>`);
   muatGsi().then(() => {
     const g = siapkanGsi();

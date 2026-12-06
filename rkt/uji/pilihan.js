@@ -35,6 +35,7 @@ const jaringanAkun = (p) => p.minta.filter((u) => /accounts\.google\.com|script\
     const p = await halaman(b, 1280, '');
     await p.goto(BASIS); await p.waitForSelector('#langkah button');
     cek((await p.locator('[data-akun-pilih]:visible').count()) === 0, 'tombol akun tampil padahal server kosong');
+    cek(!(await p.locator('#pilih-cara').isVisible()), 'kotak pilihan cara tampil padahal server kosong');
     await p.context().close();
   }
   // 2. Laptop: tombol di menu kiri; HP: tombol di kepala
@@ -44,6 +45,7 @@ const jaringanAkun = (p) => p.minta.filter((u) => /accounts\.google\.com|script\
     cek(await p.locator(sel).isVisible(), lebar + ': tombol Simpan di akun tidak tampil');
     cek((await p.locator('[data-akun-pilih]:visible').count()) === 1, lebar + ': tombol akun dobel');
     cek(jaringanAkun(p).length === 0, lebar + ': ada jaringan akun sebelum memilih');
+    cek(await p.locator('#pilih-cara').isVisible(), lebar + ': kotak pilihan cara tidak tampil');
     cek(await p.evaluate(() => window.RKT_AKUN.aktif === false), lebar + ': mode akun aktif sebelum memilih');
     if (lebar === 1280) {
       // pekerjaan lokal, lalu pilih akun
@@ -75,6 +77,24 @@ const jaringanAkun = (p) => p.minta.filter((u) => /accounts\.google\.com|script\
       cek((await p.evaluate(() => localStorage.getItem('rkt-pbd-v3'))) === lokal, 'pekerjaan lokal berubah setelah keluar');
     }
     cek(p.galat.length === 0, lebar + ': galat ' + p.galat.join('; '));
+    await p.context().close();
+  }
+  // 3. Kotak pilihan cara: "Lanjut tanpa akun" menyembunyikan dan diingat; "Masuk / buat akun" masuk mode akun
+  {
+    const p = await halaman(b, 1280, API);
+    await p.goto(BASIS); await p.waitForSelector('#langkah button');
+    await p.click('#pc-tanpa');
+    cek(!(await p.locator('#pilih-cara').isVisible()), 'kotak pilihan masih tampil setelah tanpa akun');
+    await p.reload(); await p.waitForSelector('#langkah button');
+    cek(!(await p.locator('#pilih-cara').isVisible()), 'kotak pilihan tampil lagi setelah muat ulang');
+    cek(await p.locator('#menu-lain [data-akun-pilih]').isVisible(), 'tombol akun di menu hilang setelah tanpa akun');
+    cek(jaringanAkun(p).length === 0, 'ada jaringan akun setelah pilih tanpa akun');
+    await p.evaluate(() => localStorage.removeItem('rkt-cara'));
+    await p.reload(); await p.waitForSelector('#langkah button');
+    await p.click('#pilih-cara [data-akun-buat]');
+    await p.waitForSelector('#akun-masuk', { timeout: 10000 });
+    cek(await p.evaluate(() => window.RKT_AKUN.aktif === true), 'kotak buat akun tidak masuk mode akun');
+    cek(p.galat.length === 0, 'kotak: galat ' + p.galat.join('; '));
     await p.context().close();
   }
   await b.close();
