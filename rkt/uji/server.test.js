@@ -1298,3 +1298,35 @@ test('Kendali: ringkas, cari dengan rincian, pindah pemilik, pindah akun, hapus 
   assert.equal(t.baris('Sekolah').length, 1, 'hanya judul');
   assert.ok(t.baris('Log').some((x) => x[1] === 'ADMIN' && x[2] === 'hapusSekolah'));
 });
+
+test('Hitungan pemakai: catatPakai tanpa sesi, NPSN teracak, sekali per 6 jam, statistik dan Kendali', () => {
+  const t = siap();
+  assert.equal(t.panggil({ aksi: 'statistik' }).sekolah, 0);
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'PEMERINTAH KABUPATEN CONTOH' }).ok, true);
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'PEMERINTAH KABUPATEN CONTOH' }).ok, true);
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300002', kab: 'Pemerintah Kota Contoh' }).ok, true);
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '00000000', kab: 'KABUPATEN CONTOH' }).ok, true);   // contoh: diabaikan
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '123', kab: '=SUM(A1)' }).ok, true);
+  const b = t.baris('Pakai');
+  assert.deepEqual(b[0], ['waktu', 'sekolah', 'kabupaten']);
+  assert.equal(b.length, 3, 'satu baris per sekolah dalam 6 jam');
+  assert.ok(b.slice(1).every((r) => /^[0-9a-f]{32}$/.test(r[1]) && !String(r[1]).includes('2030')), 'NPSN tidak tersimpan apa adanya');
+  assert.deepEqual(b.slice(1).map((r) => r[2]), ['KABUPATEN CONTOH', 'KOTA CONTOH']);
+  t.p.waktu.maju(7 * 3600 * 1000);
+  t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'X' });
+  assert.equal(t.baris('Pakai').length, 4, 'tercatat lagi setelah 6 jam; kab tidak sah dikosongkan');
+  assert.equal(t.baris('Pakai')[3][2], '');
+  t.p.waktu.maju(11 * 60 * 1000);   // lewat cache statistik
+  let s = t.panggil({ aksi: 'statistik' });
+  assert.deepEqual([s.sekolah, s.kabupaten], [2, 2]);
+  // sekolah berakun ikut terhitung, tanpa dobel bila juga mengunduh
+  const a = t.masuk(KS);
+  t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: '20300001', nama: 'SD NEGERI CONTOH' });
+  t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD NEGERI CONTOH DUA' });
+  t.p.waktu.maju(11 * 60 * 1000);
+  s = t.panggil({ aksi: 'statistik' });
+  assert.equal(s.sekolah, 3);
+  t.p.props.setProperty('PIN_KENDALI', '24680');
+  const r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'ringkas' });
+  assert.equal(r.hitung.pemakai, 3); assert.equal(r.hitung.pemakaiKab, 2); assert.equal(r.hitung.pemakai7, 2);
+});

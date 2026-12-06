@@ -1266,11 +1266,11 @@
   }
   function muatRkt() {
     $('rk-baru').innerHTML = '<p class="kecil">Memuat…</p>'; $('rk-msg').textContent = '';
-    angka('rk-angka', [['Sekolah', '…'], ['Akun', '…'], ['Dokumen', '…'], ['Sekolah baru 7 hari', '…'], ['Aktif 7 hari', '…']]);
+    angka('rk-angka', [['Sekolah pemakai', '…'], ['Kab/kota', '…'], ['Pemakai 7 hari', '…'], ['Sekolah berakun', '…'], ['Akun', '…'], ['Dokumen', '…'], ['Sekolah baru 7 hari', '…'], ['Aktif 7 hari', '…']]);
     rkt('ringkas').then(function (r) {
       if (!r.ok) { $('rk-baru').innerHTML = ''; msg('rk-msg', r); angka('rk-angka', []); return; }
       var h = r.hitung;
-      angka('rk-angka', [['Sekolah', h.sekolah], ['Akun', h.akun], ['Dokumen', h.dokumen], ['Sekolah baru 7 hari', h.sekolahBaru], ['Aktif 7 hari', h.aktif7]]);
+      angka('rk-angka', [['Sekolah pemakai', h.pemakai ?? '–'], ['Kab/kota', h.pemakaiKab ?? '–'], ['Pemakai 7 hari', h.pemakai7 ?? '–'], ['Sekolah berakun', h.sekolah], ['Akun', h.akun], ['Dokumen', h.dokumen], ['Sekolah baru 7 hari', h.sekolahBaru], ['Aktif 7 hari', h.aktif7]]);
       $('rk-baru').innerHTML = r.terbaru.map(function (x) { return rkKartu(x, false); }).join('') || '<p class="kecil">Belum ada sekolah.</p>';
       $('rk-log').innerHTML = r.log.length ? '<div style="overflow-x:auto"><table><tr><th>Waktu</th><th>Siapa</th><th>Aksi</th><th>NPSN</th><th>Rincian</th></tr>' + r.log.map(function (l) {
         return '<tr><td>' + esc(rkTgl(l.waktu)) + '</td><td>' + esc(l.email) + '</td><td>' + esc(l.aksi) + '</td><td>' + esc(l.npsn) + '</td><td>' + esc(l.rincian) + '</td></tr>'; }).join('') + '</table>' + '</div>' : '<p class="kecil">Belum ada catatan.</p>';

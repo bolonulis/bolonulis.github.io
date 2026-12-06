@@ -23,7 +23,8 @@ var SKEMA = {
   Pindah: ['kode', 'emailLama', 'emailBaru', 'dibuat', 'berlakuSampai', 'status'],
   Sesi: ['hash', 'email', 'dibuat', 'berlakuSampai'],
   Dokumen: ['npsn', 'ta', 'fileId', 'versi', 'diubahOleh', 'diubah', 'langkah'],
-  Log: ['waktu', 'email', 'aksi', 'npsn', 'rincian']
+  Log: ['waktu', 'email', 'aksi', 'npsn', 'rincian'],
+  Pakai: ['waktu', 'sekolah', 'kabupaten']   // hitungan pemakai: sekolah = NPSN teracak (garam rahasia), tanpa nama/isi
 };
 
 // ---------- Jam, galat, balasan ----------
@@ -917,7 +918,7 @@ function kendaliRinci_(npsn) {
 
 function kendaliRingkas_() {
   var now = sekarang_(), sekolah = baca_('Sekolah'), pengguna = baca_('Pengguna'), dok = baca_('Dokumen'), log = baca_('Log');
-  var minggu = now - 7 * 24 * 3600 * 1000, aktifDok = {};
+  var minggu = now - 7 * 24 * 3600 * 1000, aktifDok = {}, pakai = hitungPakai_();
   dok.forEach(function (d) { var n = String(d.npsn); if (!aktifDok[n] || Number(d.diubah) > aktifDok[n]) aktifDok[n] = Number(d.diubah) || 0; });
   var terbaru = sekolah.slice().sort(function (a, b) { return (Number(b.dibuat) || 0) - (Number(a.dibuat) || 0); }).slice(0, 15).map(function (x) {
     var n = String(x.npsn);
@@ -929,7 +930,8 @@ function kendaliRingkas_() {
       akun: pengguna.filter(function (u) { return String(u.status).indexOf('pindah:') !== 0; }).length,
       dokumen: dok.length,
       sekolahBaru: sekolah.filter(function (x) { return Number(x.dibuat) >= minggu; }).length,
-      aktif7: Object.keys(aktifDok).filter(function (n) { return aktifDok[n] >= minggu; }).length
+      aktif7: Object.keys(aktifDok).filter(function (n) { return aktifDok[n] >= minggu; }).length,
+      pemakai: pakai.sekolah, pemakaiKab: pakai.kabupaten, pemakai7: pakai.aktif7
     },
     terbaru: terbaru,
     log: log.slice(-20).reverse().map(function (l) { return { waktu: iso_(l.waktu), email: String(l.email), aksi: String(l.aksi), npsn: String(l.npsn || ''), rincian: String(l.rincian || '').slice(0, 120) }; })
@@ -955,6 +957,56 @@ function aksiKendali_(b) {
   galat_('TIDAK_VALID', 'Perintah Kendali tidak dikenal.');
 }
 
+// ---------- Hitungan pemakai (tanpa akun pun terhitung; keputusan pemilik 6 Des 2026) ----------
+// Saat dokumen Word diunduh, aplikasi mengirim NPSN dan kabupaten/kota. Yang disimpan hanya NPSN teracak
+// dengan garam rahasia (tidak bisa dibaca kembali tanpa garam) dan nama kabupaten/kota.
+var PAKAI_JEDA_DETIK = 6 * 3600;   // satu sekolah dicatat paling banyak sekali per 6 jam
+var STATISTIK_CACHE_DETIK = 600;
+
+function garamPakai_() {
+  var props = PropertiesService.getScriptProperties(), g = props.getProperty('GARAM_PAKAI');
+  if (!g) { g = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('GARAM_PAKAI', g); }
+  return g;
+}
+function acakNpsn_(npsn) { return hashHex_(garamPakai_() + ':' + String(npsn)).slice(0, 32); }
+
+function rapikanKab_(v) {
+  var t = String(v || '').toUpperCase().replace(/^\s*PEMERINTAH\s+/, '').replace(/\s+/g, ' ').trim();
+  return /^(KABUPATEN|KOTA) [A-Z][A-Z .'-]{1,40}$/.test(t) ? t : '';
+}
+
+function aksiCatatPakai_(b) {
+  var npsn = String(b.npsn || '');
+  if (!/^\d{8}$/.test(npsn) || /^(0{8}|12345678)$/.test(npsn)) return {};   // contoh/isian kosong: abaikan diam-diam
+  batasiLaju_('pakai', 120, 60);
+  var cache = CacheService.getScriptCache(), h = acakNpsn_(npsn), kc = 'pakai:' + h;
+  if (cache.get(kc)) return {};
+  cache.put(kc, '1', PAKAI_JEDA_DETIK);
+  if (!SpreadsheetApp.getActive().getSheetByName('Pakai')) denganKunci_(siapkan_);
+  tambahBaris_('Pakai', [sekarang_(), h, rapikanKab_(b.kab)]);
+  return {};
+}
+
+function hitungPakai_() {
+  var sekolah = {}, kab = {}, minggu = sekarang_() - 7 * 24 * 3600 * 1000, aktif = {};
+  if (SpreadsheetApp.getActive().getSheetByName('Pakai')) baca_('Pakai').forEach(function (r) {
+    var h = String(r.sekolah); if (!h) return;
+    sekolah[h] = true; if (r.kabupaten) kab[String(r.kabupaten)] = true;
+    if (Number(r.waktu) >= minggu) aktif[h] = true;
+  });
+  baca_('Sekolah').forEach(function (x) { sekolah[acakNpsn_(x.npsn)] = true; });
+  return { sekolah: Object.keys(sekolah).length, kabupaten: Object.keys(kab).length, aktif7: Object.keys(aktif).length };
+}
+
+function aksiStatistik_() {
+  batasiLaju_('statistik', 300, 60);
+  var cache = CacheService.getScriptCache(), v = cache.get('statistik');
+  if (v) { try { return JSON.parse(v); } catch (x) { /* hitung ulang */ } }
+  var h = hitungPakai_(), hasil = { sekolah: h.sekolah, kabupaten: h.kabupaten };
+  cache.put('statistik', JSON.stringify(hasil), STATISTIK_CACHE_DETIK);
+  return hasil;
+}
+
 // ---------- Pintu masuk ----------
 
 // Tugas berikutnya menambah aksi di sini. Tiap fungsi menerima (badan, sesi) dan
@@ -975,9 +1027,11 @@ var AKSI = {
   batalUndangan: aksiBatalUndangan_,
   jawabUndangan: aksiJawabUndangan_,
   buatKodePindah: aksiBuatKodePindah_,
-  pakaiKodePindah: aksiPakaiKodePindah_
+  pakaiKodePindah: aksiPakaiKodePindah_,
+  catatPakai: aksiCatatPakai_,
+  statistik: aksiStatistik_
 };
-var AKSI_TANPA_SESI = { masuk: true };
+var AKSI_TANPA_SESI = { masuk: true, catatPakai: true, statistik: true };
 
 function doGet() {
   return json_({ ok: true, layanan: LAYANAN });
