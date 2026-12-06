@@ -8,7 +8,23 @@
 const URLP = new URLSearchParams(location.search);
 const UJI = URLP.get('akun') === 'uji';
 const WAJIB = typeof WAJIB_AKUN !== 'undefined' && WAJIB_AKUN === true;
-if (!(UJI || WAJIB)) { window.RKT_AKUN = { aktif: false, dok: null, sesi: () => '' }; return; }
+/* Akun pilihan: selama akun tidak wajib, pengguna boleh memilih "Simpan di akun" (tanda K_PILIH di browser ini).
+   Tanpa tanda itu RKT berjalan seperti biasa: pekerjaan di browser, tanpa jaringan akun. */
+const K_PILIH = 'rkt-akun-pilih';
+const pilihAda = () => { try { return localStorage.getItem(K_PILIH) === '1'; } catch (e) { return false; } };
+const PILIH = !UJI && !WAJIB && pilihAda();
+const SIAP = typeof RKT_API !== 'undefined' && !!RKT_API && typeof GOOGLE_CLIENT_ID !== 'undefined' && !!GOOGLE_CLIENT_ID;
+if (!(UJI || WAJIB || PILIH)) {
+  window.RKT_AKUN = { aktif: false, dok: null, sesi: () => '' };
+  if (SIAP) document.querySelectorAll('[data-akun-pilih]').forEach((b) => {
+    b.hidden = false;
+    b.addEventListener('click', () => {
+      try { localStorage.setItem(K_PILIH, '1'); } catch (e) { alert('Browser ini tidak mengizinkan penyimpanan, jadi akun belum bisa dipakai.'); return; }
+      location.href = location.pathname;
+    });
+  });
+  return;
+}
 const API_URL = typeof RKT_API !== 'undefined' ? RKT_API : '';
 const KLIEN = typeof GOOGLE_CLIENT_ID !== 'undefined' ? GOOGLE_CLIENT_ID : '';
 if (!API_URL || !KLIEN) {
@@ -135,6 +151,7 @@ function tampilMasuk(pesan) {
     <div id="akun-gsi" class="akun-gsi" aria-live="polite"><span class="kecil">Memuat tombol masuk…</span></div>
     ${pesan ? pesanGagalMasuk(pesan) : ''}
     <p class="kecil">Dengan masuk, Anda menyetujui pengolahan data seperti dijelaskan di <a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p>
+    ${PILIH ? '<p><button type="button" class="btn ghost" id="akun-tanpa">← Kembali pakai tanpa akun</button></p><p class="kecil">Tanpa akun, pekerjaan tetap tersimpan di browser perangkat ini seperti biasa.</p>' : ''}
   </div>`);
   muatGsi().then(() => {
     const g = siapkanGsi();
@@ -347,8 +364,10 @@ async function keluar() {
   await jalankanKait();
   if (sesi()) await api('keluar');
   hapusSesi(); bersihkanCache();
+  if (PILIH) { tanpaAkun(); return; }   // akun pilihan: keluar = kembali ke pemakaian tanpa akun
   if (dok) location.href = location.pathname + awalan(); else tampilMasuk();
 }
+function tanpaAkun() { lsDel(K_PILIH); location.href = location.pathname; }
 async function gantiSekolah() { await jalankanKait(); location.href = location.pathname + awalan(); }
 
 /* ---------- kepala halaman, panduan, banner NPSN (mode dokumen) ---------- */
@@ -606,6 +625,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
   if (t.id === 'akun-ganti') gantiSekolah();
   else if (t.id === 'akun-keluar' || t.hasAttribute('data-akun-keluar')) keluar();
+  else if (t.id === 'akun-tanpa') tanpaAkun();
   else if (t.id === 'akun-panduan-tutup') { const d = $('#akun-panduan'); if (d) d.remove(); }
   else if (t.hasAttribute('data-akun-ulang')) tampilSekolah();
   else if (!layarEl() || !layarEl().contains(t)) return;
