@@ -54,7 +54,7 @@ function kosong() {
 function muat() { try { const t = ls.get(SIMPAN); if (!t) return null; const s = JSON.parse(t), k = kosong(); for (const x of ['profil', 'identifikasi', 'rambu', 'identitas', 'rkjm']) s[x] = Object.assign(k[x], s[x] || {}); return Object.assign(k, s); } catch (e) { return null; } }
 let S = muat() || kosong();
 let tunda = null;
-function simpan() { clearTimeout(tunda); tunda = setTimeout(() => { try { localStorage.setItem(SIMPAN, JSON.stringify(S)); document.dispatchEvent(new CustomEvent('rkt-berubah')); } catch (e) { pesanSimpan(); } }, 250); }
+function simpan() { clearTimeout(tunda); tunda = setTimeout(() => { try { localStorage.setItem(SIMPAN, JSON.stringify(S)); document.dispatchEvent(new CustomEvent('rkt-berubah')); } catch (e) { pesanSimpan(); document.dispatchEvent(new CustomEvent('rkt-berubah')); } }, 250); }   // tetap beri tahu sinkron: edit dalam memori tetap harus terkirim ke akun
 function pesanSimpan() { const p = document.getElementById('unggah-pesan'); if (p) { p.className = 'pesan buruk'; p.textContent = 'Penyimpanan browser penuh. Perkecil logo atau hapus data lama.'; } }
 
 const $ = (s, el) => (el || document).querySelector(s);
@@ -1136,6 +1136,7 @@ async function unduhExcel() {
   if (window.RKT_TANGKAP) { window.RKT_TANGKAP(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), namaXlsx); return; }
   XLSX.writeFile(wb, namaXlsx);
 }
+// RKT_TANGKAP: kait penangkap unduhan, dipakai uji (rkt/uji/kait.js); tidak ada di pemakaian biasa.
 function unduh(blob, nama) { if (window.RKT_TANGKAP) { window.RKT_TANGKAP(blob, nama); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama.replace(/[\\/:*?"<>|\u2013\u2014]/g, '-'); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 /* Dipakai berkas penyerta (penyerta.js) */

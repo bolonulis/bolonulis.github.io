@@ -3,8 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { buatServerPalsu } = require('./server-palsu');
-const XL = process.env.XLSX_JS || '/tmp/claude-0/s/521270447850/scratchpad/deck/node_modules/xlsx/dist/xlsx.full.min.js';
-const DX = process.env.DOCX_JS || '/tmp/claude-0/s/521270447850/scratchpad/deck/node_modules/docx/dist/index.iife.js';
+const { XL, DX } = require('./pustaka');
 const ROOT = path.resolve(__dirname, '../..');
 const GSI = fs.readFileSync(path.join(__dirname, 'gsi-palsu.js'), 'utf8');
 const BASIS = 'http://localhost:8765/rkt/';
@@ -14,7 +13,7 @@ const gagal = [];
 const cek = (ok, pesan) => { if (!ok) gagal.push(pesan); };
 const server = buatServerPalsu();
 const NPSN = '12345678', NPSN2 = '22223333', NAMA = 'SD NEGERI CONTOH';
-const KS = 'ks.a@belajar.id', PENYUSUN = 'bu.b@gmail.com', PEMBACA = 'pak.p@gmail.com', PENERUS = 'ks.c@belajar.id', BARU = 'a2@x.id';
+const KS = 'ks.a@belajar.id', PENYUSUN = 'bu.b@contoh.id', PEMBACA = 'pak.p@contoh.id', PENERUS = 'ks.c@belajar.id', BARU = 'a2@x.id';
 const PEKERJAAN = { data: { ind: [], rek21: [], rek22: [], proporsi: {}, tahun: 2025, sekolah: 'SDN CONTOH' }, kandidat: [], rencana: {}, profil: { murid: '90' }, identitas: { sekolah: NAMA, npsn: NPSN, ta: '2026/2027' }, aktif: 'p2', selesai: {}, urutPrioritas: [] };
 
 async function halaman(b) {
@@ -76,11 +75,11 @@ const teksWa = (href) => decodeURIComponent((href || '').split('?text=')[1] || '
   cek((await A.locator('[data-tertunda]').count()) === 1 && (await A.innerText('#akun-dialog')).includes(PENYUSUN), 'undangan tertunda tidak tampil');
   await A.fill('#akun-bagi-email', PEMBACA); await A.selectOption('#akun-bagi-peran', 'pembaca'); await A.click('#akun-bagi-kirim');
   await A.waitForFunction(() => document.querySelectorAll('#akun-dialog [data-tertunda]').length === 2);
-  await A.fill('#akun-bagi-email', 'salah@gmail.com'); await A.click('#akun-bagi-kirim');
+  await A.fill('#akun-bagi-email', 'salah@contoh.id'); await A.click('#akun-bagi-kirim');
   await A.waitForFunction(() => document.querySelectorAll('#akun-dialog [data-tertunda]').length === 3);
-  await A.locator('[data-tertunda]', { hasText: 'salah@gmail.com' }).locator('[data-batal-undangan]').click();
+  await A.locator('[data-tertunda]', { hasText: 'salah@contoh.id' }).locator('[data-batal-undangan]').click();
   await A.waitForFunction(() => document.querySelectorAll('#akun-dialog [data-tertunda]').length === 2);
-  cek(!(await A.innerText('#akun-dialog')).includes('salah@gmail.com'), 'Batal undangan tidak menghapus');
+  cek(!(await A.innerText('#akun-dialog')).includes('salah@contoh.id'), 'Batal undangan tidak menghapus');
   await A.fill('#akun-bagi-email', 'bukan-email'); await A.click('#akun-bagi-kirim');
   cek((await A.innerText('#akun-bagi-pesan')).includes('email Google yang benar'), 'email salah tidak ditolak di klien');
   await A.click('#akun-dialog-tutup');
@@ -164,7 +163,7 @@ const teksWa = (href) => decodeURIComponent((href || '').split('?text=')[1] || '
   await A.fill('#akun-email-baru', BARU); await A.click('#akun-ganti-lanjut');
   await A.waitForSelector('#akun-gsi-konfirmasi #gsi-palsu', { timeout: 10000 });
   cek((await A.locator('#akun-kode-pindah').count()) === 0, 'kode dibuat tanpa konfirmasi Google');
-  await A.evaluate(() => { window.__GSI_EMAIL = 'orang.lain@gmail.com'; });   // akun Google berbeda ditolak server
+  await A.evaluate(() => { window.__GSI_EMAIL = 'orang.lain@contoh.id'; });   // akun Google berbeda ditolak server
   await A.click('#gsi-palsu');
   await A.waitForSelector('#akun-ganti-langkah .pesan.buruk', { timeout: 10000 });
   cek((await A.locator('#akun-kode-pindah').count()) === 0, 'kode dibuat dengan akun Google lain');

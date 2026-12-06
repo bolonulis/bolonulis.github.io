@@ -18,6 +18,7 @@ const MAKS = 2097152, JEDA = 10000, ULANG_LAJU = 4000, ULANG_JARINGAN = 30000, J
 const PEMBACA = DOK.peran === 'pembaca';
 const PEMILIK = DOK.peran === 'pemilik';
 const PESAN_BESAR = 'Perkecil logo: data melebihi 2 MB';
+const PESAN_PENUH = 'Penyimpanan browser penuh. Kosongkan ruang (hapus data situs lain di browser ini), lalu muat ulang halaman.';
 const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 /* ---------- alat kecil ---------- */
@@ -52,7 +53,8 @@ function tulisMeta(tambah) {
   lsSet(KUNCI_META, JSON.stringify(m));
 }
 function setKotor(v) { kotor = v; tulisMeta({ kotor: v }); }
-const bolehKirim = () => !PEMBACA && !demo();
+let penuh = false;                        // true bila versi server tidak bisa ditulis ke cache (kuota penuh): jangan kirim isi basi
+const bolehKirim = () => !PEMBACA && !demo() && !penuh;
 
 /* ---------- status di kepala halaman ---------- */
 function setStatus(kode, teks, aksi) {
@@ -227,7 +229,12 @@ async function muatTerbaru() {
     if (r.kode === 'SESI_HABIS') { tutup('sinkron-dialog'); perluMasuk(() => tampilDialog('awal')); return; }
     tampilDialog('unduh', r.kode === 'JARINGAN' ? 'Tidak bisa terhubung ke server. Coba lagi.' : (r.pesan || 'Versi terbaru belum bisa dimuat.')); return;
   }
-  if (r.isi) lsSet(KUNCI, JSON.stringify(r.isi)); else lsDel(KUNCI);
+  if (r.isi ? !lsSet(KUNCI, JSON.stringify(r.isi)) : (lsDel(KUNCI), false)) {
+    // Cache tidak bisa ditulis: versi/meta tidak maju dan isi basi tidak dimuat; bentrok tetap berlaku agar tidak ada simpanan ke server.
+    batalJadwal();
+    setStatus('bentrok', PESAN_PENUH, { label: 'Selesaikan', fn: () => tampilDialog('awal') });
+    tampilDialog('unduh', PESAN_PENUH); return;
+  }
   versi = r.versi; kotor = false; bentrok = null;
   tulisMeta({ versi: r.versi, kotor: false, diubah: r.diubah || '' });
   batalJadwal();
@@ -277,7 +284,7 @@ async function periksaBuka() {
   }
   if (r.versi > versi) {
     if (!kotor) {                                   // hanya server yang maju: ambil
-      if (r.isi) lsSet(KUNCI, JSON.stringify(r.isi)); else lsDel(KUNCI);
+      if (r.isi ? !lsSet(KUNCI, JSON.stringify(r.isi)) : (lsDel(KUNCI), false)) { penuh = true; batalJadwal(); setStatus('belum', PESAN_PENUH); return; }
       versi = r.versi; tulisMeta({ versi: r.versi, kotor: false, diubah: r.diubah || '' });
       muatUlangAman();
       const d = new Date(r.diubah); if (r.diubah && !isNaN(d)) statusTersimpan(d); else setStatus('tersimpan', 'Tersimpan di akun');
@@ -310,6 +317,7 @@ document.addEventListener('rkt-berubah', () => {
   if (teksS.length > MAKS) { setStatus('belum', PESAN_BESAR); return; }
   statusBelum(); jadwal();
 });
+document.addEventListener('rkt-sesi-habis', () => { perluMasuk(); });   // sesi habis di dialog Bagikan/Akun: tampilkan masuk ulang
 document.addEventListener('rkt-langkah', (e) => {
   if (diam) return;
   const akt = (e.detail && e.detail.aktif) || (S() && S().aktif);
@@ -347,12 +355,14 @@ A.sebelumPergi.push(async () => {
 });
 
 /* ---------- pembaca: hanya baca ---------- */
-// Hanya pilihan berkas yang diunduh (kotak centang di #penyerta) yang tetap boleh; kop, narasi, dan isian lain ikut dikunci.
+// Hanya pilihan berkas yang diunduh (kotak centang di #penyerta) yang tetap boleh; kop, narasi, isian lain, dan tombol pengubah ikut dikunci.
 const bebasBaca = (el) => el.matches('#penyerta [data-pd]') || !!el.closest('.unduh-tombol');
 function kunciPembaca() {
   document.body.classList.add('hanya-baca');
   const main = $('main'); if (!main) return;
   main.querySelectorAll('input, textarea, select').forEach((el) => { if (!bebasBaca(el) && !el.disabled) el.disabled = true; });
+  // Tombol yang mengubah isi lokal (contoh, tambah, hapus, AI) ikut dikunci; unduhan, navigasi (Kembali/Lanjut), dan kunci AI tetap.
+  main.querySelectorAll('button').forEach((el) => { if (!bebasBaca(el) && !el.matches('[data-ke], .ai-tombol') && !el.disabled) el.disabled = true; });
 }
 if (PEMBACA) {
   kunciPembaca();

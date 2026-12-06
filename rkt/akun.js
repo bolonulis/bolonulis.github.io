@@ -520,6 +520,7 @@ function langkahKonfirmasi(pesan) {
     <div id="akun-gsi-konfirmasi" class="akun-gsi"><span class="kecil">Memuat tombol Google…</span></div></div>`;
   if (pulihGsi) pulihGsi();
   pakaiGsi(diKonfirmasi).then((pulih) => {
+    if (!$('#akun-gsi-konfirmasi')) { pulih(); return; }   // dialog sudah ditutup selagi GSI dimuat
     pulihGsi = pulih;
     const g = window.google.accounts.id, wd = $('#akun-gsi-konfirmasi'); if (!wd) return;
     wd.innerHTML = ''; g.renderButton(wd, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: 'id', width: 300 });

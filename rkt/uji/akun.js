@@ -3,8 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { buatServerPalsu } = require('./server-palsu');
-const XL = process.env.XLSX_JS || '/tmp/claude-0/s/521270447850/scratchpad/deck/node_modules/xlsx/dist/xlsx.full.min.js';
-const DX = process.env.DOCX_JS || '/tmp/claude-0/s/521270447850/scratchpad/deck/node_modules/docx/dist/index.iife.js';
+const { XL, DX } = require('./pustaka');
 const ROOT = path.resolve(__dirname, '../..');
 const GSI = fs.readFileSync(path.join(__dirname, 'gsi-palsu.js'), 'utf8');
 const BASIS = 'http://localhost:8765/rkt/';
@@ -156,7 +155,7 @@ async function tambah(p, npsn, nama) {
   {
     const p = await halaman(b); semua.push(p);
     await p.goto(BASIS + '?akun=uji');
-    await masuk(p, 'bu.b@gmail.com');
+    await masuk(p, 'bu.b@contoh.id');
     await setuju(p);
     await tambah(p, '12345678', 'SD NEGERI CONTOH');
     await p.waitForSelector('#akun-sudah-ada', { timeout: 10000 });
@@ -164,7 +163,7 @@ async function tambah(p, npsn, nama) {
     cek(t.includes('ks***@…belajar.id'), 'pemilikSamar tidak tampil: ' + t);
     const wa = await p.locator('#akun-sudah-ada a[href*="wa.me/6281196939694"]').getAttribute('href');
     const teks = wa ? decodeURIComponent(wa.split('?text=')[1] || '') : '';
-    cek(wa && wa.startsWith('https://wa.me/6281196939694?text=') && teks.includes('12345678') && teks.includes('SD NEGERI CONTOH') && teks.includes('bu.b@gmail.com'), 'tautan WA salah: ' + wa);
+    cek(wa && wa.startsWith('https://wa.me/6281196939694?text=') && teks.includes('12345678') && teks.includes('SD NEGERI CONTOH') && teks.includes('bu.b@contoh.id'), 'tautan WA salah: ' + wa);
     cek(/Ajukan serah terima ke Admin/.test(t), 'tombol Ajukan serah terima ke Admin tidak ada');
     cek(!(await p.locator('[data-kartu="12345678"]').count()), 'pengguna kedua dapat kartu sekolah milik orang lain');
   }
@@ -176,7 +175,7 @@ async function tambah(p, npsn, nama) {
     await p.waitForSelector('#gsi-palsu');
     const lama = JSON.stringify({ data: { ind: [], rek21: [], rek22: [], proporsi: {}, tahun: 2025, sekolah: 'SD X' }, kandidat: [], rencana: {}, profil: { murid: '90' }, identitas: { sekolah: 'SD X', npsn: '22223333', ta: '2026/2027' }, aktif: 'p2', selesai: {}, urutPrioritas: [] });
     await p.evaluate((l) => localStorage.setItem('rkt-pbd-v3', l), lama);
-    await masuk(p, 'guru.c@gmail.com');
+    await masuk(p, 'guru.c@contoh.id');
     await setuju(p);
     await p.waitForSelector('#akun-pindah', { timeout: 10000 });
     const t = await p.innerText('#akun-pindah');
@@ -201,7 +200,7 @@ async function tambah(p, npsn, nama) {
     await p.goto(BASIS + '?akun=uji');
     await p.waitForSelector('#gsi-palsu');
     await p.evaluate(() => localStorage.setItem('rkt-pbd-v3', JSON.stringify({ data: { ind: [] }, identitas: { sekolah: 'SD X', npsn: '33334444' } })));
-    await masuk(p, 'guru.d@gmail.com'); await setuju(p);
+    await masuk(p, 'guru.d@contoh.id'); await setuju(p);
     await p.waitForSelector('#akun-pindah');
     await p.click('#akun-pindah-tidak');
     await p.waitForSelector('#akun-pindah', { state: 'detached', timeout: 5000 });

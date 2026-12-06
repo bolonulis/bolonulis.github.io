@@ -1,7 +1,6 @@
 // Uji kait mode akun pada rkt.js: node rkt/uji/kait.js  -> mencetak OK bila lulus.
 const { chromium } = require('playwright');
-const XL = process.env.XLSX_JS || '/tmp/claude-0/s/521270447850/scratchpad/deck/node_modules/xlsx/dist/xlsx.full.min.js';
-const DX = process.env.DOCX_JS || '/tmp/claude-0/s/521270447850/scratchpad/deck/node_modules/docx/dist/index.iife.js';
+const { XL, DX } = require('./pustaka');
 const ROOT = require('path').resolve(__dirname, '../..');
 const KUNCI = 'rkt-akun:12345678:2026-2027';
 const gagal = [];

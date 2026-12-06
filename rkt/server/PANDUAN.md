@@ -47,18 +47,7 @@ Panduan ini untuk Admin. Ikuti langkah 1 sampai 7 secara berurutan. Sekali pasan
    - Yang memiliki akses: **Siapa saja**
 3. Klik **Terapkan**, lalu salin URL yang berakhiran **`/exec`**.
 
-## Langkah 5: Isi `rkt/konfigurasi.js`
-
-Buka `rkt/konfigurasi.js` di repositori, lalu isi dua baris ini:
-
-```js
-const RKT_API = 'URL-DARI-LANGKAH-4';
-const GOOGLE_CLIENT_ID = 'CLIENT-ID-DARI-LANGKAH-1';
-```
-
-Commit dan push ke `main`. Biarkan `WAJIB_AKUN = false` pada tahap ini.
-
-## Langkah 6: Tambahkan rahasia dan variabel di GitHub
+## Langkah 5: Tambahkan rahasia dan variabel di GitHub
 
 Kredensial clasp dibuat sekali, di Google Cloud Shell (https://shell.cloud.google.com) dengan akun Google pemilik spreadsheet:
 
@@ -75,11 +64,24 @@ Di GitHub, buka repositori → **Settings → Secrets and variables → Actions*
 - Tab **Secrets**: `CLASPRC_JSON` = isi `~/.clasprc.json`.
 - Tab **Variables**: `RKT_SCRIPT_ID` = ID skrip (Apps Script → ⚙️ Setelan proyek → ID Skrip).
 
-Lalu buka tab **Actions → Pasang server RKT → Run workflow** untuk uji pertama.
-Pemasangan berikutnya berjalan otomatis setiap ada perubahan di `rkt/server/` atau `rkt/konfigurasi.js`.
+Rahasia dan variabel ini harus ada **sebelum** `rkt/konfigurasi.js` diisi dan di-push (langkah berikutnya), supaya pemasangan pertama tidak gagal.
 
 Jangan pernah menempelkan isi `CLASPRC_JSON` di chat, berkas, atau tempat lain. Bila kredensial bocor,
 cabut akses "clasp" di https://myaccount.google.com/permissions lalu hapus secret-nya di GitHub.
+
+## Langkah 6: Isi `rkt/konfigurasi.js`
+
+Buka `rkt/konfigurasi.js` di repositori, lalu isi dua baris ini:
+
+```js
+const RKT_API = 'URL-DARI-LANGKAH-4';
+const GOOGLE_CLIENT_ID = 'CLIENT-ID-DARI-LANGKAH-1';
+```
+
+Commit dan push ke `main`. Biarkan `WAJIB_AKUN = false` pada tahap ini.
+
+Push ini menjalankan pemasangan server otomatis (atau buka tab **Actions → Pasang server RKT → Run workflow**).
+Pemasangan berikutnya berjalan otomatis setiap ada perubahan di `rkt/server/` atau `rkt/konfigurasi.js`.
 
 ## Langkah 7: Menu Admin di spreadsheet
 

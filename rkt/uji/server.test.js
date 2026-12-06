@@ -6,7 +6,7 @@ const { buatPalsu } = require('./palsu-gas');
 
 const KLIEN = 'klien-uji.apps.googleusercontent.com';
 const KS = 'ks@guru.sd.belajar.id';
-const B = 'bu.b@gmail.com';
+const B = 'bu.b@contoh.id';
 const NPSN = '12345678';
 const TA = '2026/2027';
 const HARI = 24 * 3600 * 1000;
@@ -94,9 +94,9 @@ test('masuk: berhasil, sesi 64 hex, belajarId, hash tersimpan bukan token', () =
   assert.equal(sesi[1][3] - sesi[1][2], 30 * HARI);
 });
 
-test('masuk: gmail diterima dengan belajarId false; email dinormalkan; pengguna tidak ganda', () => {
+test('masuk: non-belajar.id diterima dengan belajarId false; email dinormalkan; pengguna tidak ganda', () => {
   const t = siap();
-  const r = t.panggil({ aksi: 'masuk', idToken: t.token('Bu.B@Gmail.com') });
+  const r = t.panggil({ aksi: 'masuk', idToken: t.token('Bu.B@Contoh.id') });
   assert.equal(r.ok, true);
   assert.equal(r.pengguna.belajarId, false);
   assert.equal(r.pengguna.email, B);
@@ -138,7 +138,7 @@ test('masuk: tanpa GOOGLE_CLIENT_ID dikonfigurasi menjadi GAGAL', () => {
 test('masuk: pengguna berstatus pindah: ditolak', () => {
   const t = siap();
   t.masuk(KS);
-  t.baris('Pengguna')[1][6] = 'pindah:baru@gmail.com';
+  t.baris('Pengguna')[1][6] = 'pindah:baru@contoh.id';
   const r = t.panggil({ aksi: 'masuk', idToken: t.token(KS) });
   assert.equal(r.ok, false);
   assert.equal(r.kode, 'TIDAK_BOLEH');
@@ -225,9 +225,9 @@ test('sel dari masukan pengguna yang diawali = + - @ diberi awalan apostrof', ()
     assert.equal(String(log[4]).startsWith('='), false);
   }
   // email berawalan karakter formula juga dilindungi
-  const r = t.panggil({ aksi: 'masuk', idToken: t.token('-aneh@gmail.com') });
+  const r = t.panggil({ aksi: 'masuk', idToken: t.token('-aneh@contoh.id') });
   assert.equal(r.ok, true);
-  assert.equal(t.baris('Pengguna').find((x) => String(x[0]).includes('aneh'))[0], "'-aneh@gmail.com");
+  assert.equal(t.baris('Pengguna').find((x) => String(x[0]).includes('aneh'))[0], "'-aneh@contoh.id");
 });
 
 test('bukaDokumen: dokumen baru versi 0; bukan anggota TIDAK_BOLEH; masukan tak sah', () => {
@@ -315,9 +315,9 @@ test('simpanDokumen: DATA_CONTOH, TERLALU_BESAR, tipe tidak sah', () => {
 
 test('peran: pembaca ditolak, penyusun boleh ACC dan mengubah urutan, timpa hanya pemilik', () => {
   const t = siap();
-  const a = t.masuk(KS), pen = t.masuk(B), pem = t.masuk('c@gmail.com');
+  const a = t.masuk(KS), pen = t.masuk(B), pem = t.masuk('c@contoh.id');
   t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD X' });
-  t.baris('Anggota').push([NPSN, B, 'penyusun', KS, 1], [NPSN, 'c@gmail.com', 'pembaca', KS, 1]);
+  t.baris('Anggota').push([NPSN, B, 'penyusun', KS, 1], [NPSN, 'c@contoh.id', 'pembaca', KS, 1]);
   const dasar = isiContoh();
   dasar.rencana = { r1: { acc: false } };
   dasar.kandidat = [{ id: 'a', pilih: true }, { id: 'b', pilih: true }];
@@ -434,7 +434,7 @@ test('langkah hanya dari isi.aktif berbentuk p1..p5', () => {
 // ---------- Tugas 3: berbagi, serah terima, pindah akun, menu Admin ----------
 
 const A = 'ks.budi@guru.sd.belajar.id';
-const OP = 'op@gmail.com';
+const OP = 'op@contoh.id';
 const C = 'penerus@guru.sd.belajar.id';
 const AB = 'a.baru@admin.sd.belajar.id';
 const D = 'd@x.id';
@@ -460,7 +460,7 @@ function bagikanDan(t, a, email, peran) {
 test('berbagi: undangan muncul, diterima, masuk daftar anggota', () => {
   const t = siap();
   const a = sekolahA(t);
-  const r = t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'Op@Gmail.com', peran: 'penyusun' });
+  const r = t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'Op@Contoh.id', peran: 'penyusun' });
   assert.equal(r.ok, true);
   assert.equal(typeof r.undanganId, 'string');
   const tunggu = t.panggil({ aksi: 'anggota', sesi: a, npsn: NPSN });
@@ -865,9 +865,9 @@ test('M7: awalan rumus mencakup TAB dan CR, di tulis_ dan bersih_', () => {
   assert.equal(t.g.tulis_('biasa'), 'biasa');
   assert.equal(t.g.bersih_("'biasa"), "'biasa");
   // nama profil Google (tidak dipangkas) yang diawali TAB tersimpan dengan apostrof
-  const r = t.panggil({ aksi: 'masuk', idToken: t.token('tab@gmail.com', { name: '\t=cmd' }) });
+  const r = t.panggil({ aksi: 'masuk', idToken: t.token('tab@contoh.id', { name: '\t=cmd' }) });
   assert.equal(r.ok, true);
-  assert.equal(t.baris('Pengguna').find((x) => x[0] === 'tab@gmail.com')[1], "'\t=cmd");
+  assert.equal(t.baris('Pengguna').find((x) => x[0] === 'tab@contoh.id')[1], "'\t=cmd");
 });
 
 // ---------- Tinjauan keamanan: I3, M1–M5, M8, M9 ----------
@@ -1122,14 +1122,14 @@ test('I5: buatKodePindah paling banyak 5 per 24 jam per email', () => {
 test('I5: undangan menunggu paling banyak 50 per sekolah', () => {
   const t = siap();
   const a = sekolahA(t);
-  for (let i = 0; i < 50; i++) assert.equal(t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u' + i + '@gmail.com', peran: 'pembaca' }).ok, true, 'undangan ' + i);
-  const r = t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u50@gmail.com', peran: 'pembaca' });
+  for (let i = 0; i < 50; i++) assert.equal(t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u' + i + '@contoh.id', peran: 'pembaca' }).ok, true, 'undangan ' + i);
+  const r = t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u50@contoh.id', peran: 'pembaca' });
   assert.equal(r.kode, 'TIDAK_BOLEH');
   assert.equal(t.baris('Undangan').length, 51);
   // undangan yang dibatalkan membebaskan satu tempat
   const id = t.baris('Undangan')[1][0];
   assert.equal(t.panggil({ aksi: 'batalUndangan', sesi: a, id }).ok, true);
-  assert.equal(t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u50@gmail.com', peran: 'pembaca' }).ok, true);
+  assert.equal(t.panggil({ aksi: 'bagikan', sesi: a, npsn: NPSN, email: 'u50@contoh.id', peran: 'pembaca' }).ok, true);
 });
 
 test('I5: tambahSekolah paling banyak 3 per hari dan 20 per akun', () => {

@@ -20,7 +20,7 @@ test('taSah', () => {
 test('normalEmail & adalahBelajarId', () => {
   assert.equal(g.normalEmail('  Budi@Guru.ID '), 'budi@guru.id');
   assert.equal(g.adalahBelajarId('a@guru.sd.belajar.id'), true);
-  assert.equal(g.adalahBelajarId('a@gmail.com'), false);
+  assert.equal(g.adalahBelajarId('a@contoh.id'), false);
 });
 
 test('samarkanEmail', () => {
@@ -63,5 +63,5 @@ test('samarkanEmail: hanya dua label terakhir domain, diawali elipsis', () => {
   assert.equal(g.samarkanEmail('budi@guru.sd.belajar.id'), 'bu***@…belajar.id');
   assert.equal(g.samarkanEmail('budi@sd.belajar.id'), 'bu***@…belajar.id');
   assert.equal(g.samarkanEmail('ab@x.id'), 'a***@x.id');
-  assert.equal(g.samarkanEmail('Budi@Gmail.com'), 'bu***@gmail.com');
+  assert.equal(g.samarkanEmail('Budi@Example.com'), 'bu***@example.com');
 });

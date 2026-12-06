@@ -3,8 +3,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { buatServerPalsu } = require('./server-palsu');
-const XL = process.env.XLSX_JS || '/tmp/claude-0/s/521270447850/scratchpad/deck/node_modules/xlsx/dist/xlsx.full.min.js';
-const DX = process.env.DOCX_JS || '/tmp/claude-0/s/521270447850/scratchpad/deck/node_modules/docx/dist/index.iife.js';
+const { XL, DX } = require('./pustaka');
 const ROOT = path.resolve(__dirname, '../..');
 const GSI = fs.readFileSync(path.join(__dirname, 'gsi-palsu.js'), 'utf8');
 const BASIS = 'http://localhost:8765/rkt/';
@@ -14,7 +13,7 @@ const gagal = [];
 const cek = (ok, pesan) => { if (!ok) gagal.push(pesan); };
 const taIni = (() => { const d = new Date(), y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; return [y + '-' + (y + 1), y + '/' + (y + 1)]; })();
 const TA = taIni[0], TAS = taIni[1], NPSN = '12345678', NAMA = 'SD NEGERI CONTOH';
-const PEMILIK = 'ks.contoh@guru.sd.belajar.id', PENYUSUN = 'tim.contoh@gmail.com', PEMBACA = 'baca.contoh@gmail.com';
+const PEMILIK = 'ks.contoh@guru.sd.belajar.id', PENYUSUN = 'tim.contoh@contoh.id', PEMBACA = 'baca.contoh@contoh.id';
 const MAKS = 2097152;
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -209,6 +208,15 @@ async function masukUlang(p, email, wadah) {
     await sampai(() => p.evaluate(() => document.getElementById('uji-luar').disabled && document.getElementById('uji-area').disabled), 'kolom baru dikunci oleh MutationObserver');
     await sampai(() => p.evaluate(() => document.getElementById('uji-kop').disabled && document.getElementById('uji-di-p5').disabled), 'pembaca: kop/identitas di langkah 5 dikunci');
     cek(await p.evaluate(() => !document.getElementById('uji-pd').disabled && !document.getElementById('uji-unduh').disabled && !document.getElementById('uji-dlinput').disabled), 'pembaca: area unduhan ikut dikunci');
+    // tombol pengubah isi dikunci; unduhan, Kembali/Lanjut tetap
+    await p.evaluate(() => {
+      const m = document.querySelector('main');
+      const mk = (id, atr, kelas) => { const t = document.createElement('button'); t.type = 'button'; t.id = id; if (atr) t.setAttribute(atr, ''); if (kelas) t.className = kelas; m.appendChild(t); };
+      mk('uji-tb-contoh', 'data-isi-profil'); mk('uji-tb-tambah', 'data-tambah-t'); mk('uji-tb-coba', null); mk('uji-tb-ke', 'data-ke');
+      const w = document.createElement('div'); w.className = 'unduh-tombol'; w.innerHTML = '<button type="button" id="uji-tb-unduh">x</button>'; m.appendChild(w);
+    });
+    await sampai(() => p.evaluate(() => document.getElementById('uji-tb-contoh').disabled && document.getElementById('uji-tb-tambah').disabled && document.getElementById('uji-tb-coba').disabled), 'pembaca: tombol pengubah tidak dikunci');
+    cek(await p.evaluate(() => !document.getElementById('uji-tb-ke').disabled && !document.getElementById('uji-tb-unduh').disabled && Array.from(document.querySelectorAll('#langkah button')).some((x) => !x.disabled)), 'pembaca: tombol unduhan/navigasi ikut dikunci');
     await p.evaluate(() => { RKT.S().profil.murid = '5'; RKT.simpan(); });
     await p.clock.runFor(400); await p.clock.runFor(12000);
     await p.evaluate(() => RKT_SINKRON.simpanSekarang());
@@ -323,6 +331,43 @@ async function masukUlang(p, email, wadah) {
     await p2.clock.runFor(12000); await tidur(400);
     cek(p2.simpan.length === 1 && versiServer(srv, NPSN) === 1, 'simpan tak perlu setelah muat versi terbaru');
     cek(await sinkStatus(p2) === 'tersimpan', 'status setelah muat');
+  }
+
+  // 5b2. Penyimpanan browser penuh saat memuat versi terbaru: versi/meta tidak maju, tidak ada simpanan basi ke server
+  {
+    const srv = buatServerPalsu(); const sesi = sekolah(srv, NPSN);
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+    const p1 = await halaman(b, srv, ctx); semua.push(p1);
+    const p2 = await halaman(b, srv, ctx); semua.push(p2);
+    await pasang(p1, { sesi, email: PEMILIK, peran: 'pemilik', versi: 0 });
+    await buka(p1); await buka(p2);
+    await ubah(p1, 'TERBARU'); await p1.clock.runFor(10100);
+    await sampai(() => versiServer(srv, NPSN) === 1, 'penuh: tab 1 menyimpan');
+    await ubah(p2, 'MILIKKU'); await p2.clock.runFor(10100);
+    await p2.waitForSelector('#sinkron-dialog', { state: 'visible', timeout: 10000 });
+    await p2.click('#sinkron-muat');
+    await p2.waitForSelector('#sinkron-muat-ya', { state: 'visible', timeout: 5000 });
+    await p2.evaluate(() => { const asli = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === RKT.kunci) throw new Error('QuotaExceededError'); return asli.call(this, k, v); }; });
+    const n0 = p2.simpan.length;
+    await p2.click('#sinkron-muat-ya');
+    await sampai(async () => /Penyimpanan browser penuh/.test(await status(p2)), 'penuh: status tidak muncul: ' + await status(p2));
+    const mp = await meta(p2);
+    cek(mp.kotor === true, 'penuh: meta bersih ' + JSON.stringify(mp));
+    cek(await p2.evaluate(() => RKT.S().profil.murid === 'MILIKKU'), 'penuh: isi dimuat ulang basi');
+    await ubah(p2, 'LAGI'); await p2.clock.runFor(15000); await tidur(300);
+    await p2.evaluate(() => RKT_SINKRON.simpanSekarang());
+    cek(p2.simpan.length === n0 && versiServer(srv, NPSN) === 1, 'penuh: ada simpanan terkirim');
+  }
+
+  // 5b3. Sesi habis di dialog Bagikan/Akun (peristiwa rkt-sesi-habis): overlay masuk ulang tampil
+  {
+    const srv = buatServerPalsu(); const sesi = sekolah(srv, NPSN);
+    const p = await halaman(b, srv); semua.push(p);
+    await pasang(p, { sesi, email: PEMILIK, peran: 'pemilik', versi: 0 });
+    await buka(p);
+    await p.evaluate(() => document.dispatchEvent(new CustomEvent('rkt-sesi-habis', { detail: { aksi: 'bagikan' } })));
+    await p.waitForSelector('#sinkron-masuk', { state: 'visible', timeout: 5000 });
+    cek(await status(p) === 'Sesi habis: masuk lagi untuk menyimpan', 'rkt-sesi-habis: status ' + await status(p));
   }
 
   // 5c. Penyusun yang bentrok: tidak ditawari "Simpan versi saya di atasnya"

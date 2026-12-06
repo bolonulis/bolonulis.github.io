@@ -15,6 +15,7 @@ on:
       - 'rkt/server/**'
       - 'rkt/konfigurasi.js'
       - '.github/workflows/rkt-server.yml'
+      - '!**/*.md'
   workflow_dispatch:
 
 concurrency:
