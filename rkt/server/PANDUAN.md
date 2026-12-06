@@ -2,9 +2,10 @@
 
 Server ini menyimpan akun, sekolah, dan dokumen RKT di Google Drive dan spreadsheet milik Admin.
 
-> **Pakai akun Google khusus Bolo Nulis untuk semua langkah di bawah, bukan akun pribadi.** Server berjalan sebagai akun itu dan bisa membuka seluruh Google Drive-nya, jadi jangan ada berkas pribadi di akun tersebut. Satu sekolah memakai sekitar 0,5–1,5 MB per tahun (isi disimpan padat, 5 versi lama), sehingga ruang 5 GB cukup untuk ratusan sekolah selama bertahun-tahun.
 Situs hanya mengirim data yang sudah diisi guru, dan **tidak pernah** mengirim Rapor Excel, kunci Gemini,
 atau data contoh.
+
+> **Pakai akun Google khusus Bolo Nulis untuk semua langkah di bawah, bukan akun pribadi.** Server berjalan sebagai akun itu dan bisa membuka seluruh Google Drive-nya, jadi jangan ada berkas pribadi di akun tersebut. Satu sekolah memakai sekitar 0,5–1,5 MB per tahun (isi disimpan padat, 5 versi lama), sehingga ruang 5 GB cukup untuk ratusan sekolah selama bertahun-tahun.
 
 Panduan ini untuk Admin. Ikuti langkah 1 sampai 7 secara berurutan. Sekali pasang sekitar 30 menit.
 
