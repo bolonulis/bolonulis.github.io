@@ -448,6 +448,11 @@ body.meja-dalam #nav-meja{display:flex}
 #nav-meja button:hover{background:#eaf2fb}
 #nav-meja button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 #nav-meja .nm-sekolah{border-style:dashed;color:var(--muted)}
+/* Warna tombol menu kiri sama dengan warna kartunya di Meja Guru/Beranda */
+#nav-meja button[data-ke^="t-"]{background:var(--latar,#fff);border-color:var(--tepi,var(--line));color:var(--judul,var(--blue))}
+#nav-meja button[data-ke="t-data"]{--latar:#e8f1fd;--tepi:#b9d4f5;--judul:#1d4f91}#nav-meja button[data-ke="t-tp"]{--latar:#fff6d6;--tepi:#efd98a;--judul:#7a5600}#nav-meja button[data-ke="t-nilai"]{--latar:#e6f6ec;--tepi:#b2dcc0;--judul:#1b6b3a}#nav-meja button[data-ke="t-kok"]{--latar:#e2f5f2;--tepi:#a6dbd3;--judul:#0f6b62}#nav-meja button[data-ke="t-wk"]{--latar:#fdeee2;--tepi:#f1c9a8;--judul:#8a4a12}#nav-meja button[data-ke="t-cetak"]{--latar:#fde9ee;--tepi:#f0bcc8;--judul:#9b2335}#nav-meja button[data-ke="t-lulus"]{--latar:#e4f3fb;--tepi:#a8d6ec;--judul:#145b7a}#nav-meja button[data-ke="t-prog"]{--latar:#f1eafe;--tepi:#cdb8f2;--judul:#4b2a8c}
+#nav-meja button[data-ke^="t-"]:hover{filter:brightness(.97);border-color:var(--judul,var(--blue))}
+#nav-meja button[data-ke^="t-"].on{background:var(--judul,var(--blue));border-color:var(--judul,var(--blue));color:#fff}
 @media (min-width:1000px){#nav-meja .nm-sekolah{margin-top:auto}}
 @media (max-width:999px){#nav-meja .nm-sekolah{margin-left:12px}}
 #nav-meja .nm-judul{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);padding:2px 4px}
