@@ -125,8 +125,8 @@ Akun dinyalakan bertahap:
 1. Uji dulu dengan membuka situs RKT memakai alamat **`?akun=uji`** di belakangnya. Hanya Admin yang memakai alamat ini
    untuk mencoba fitur akun. Pengunjung biasa tetap melihat RKT seperti biasa.
 2. **Akun pilihan (berlaku sejak 6 Des 2026).** Selama `WAJIB_AKUN = false` dan server sudah diisi, RKT tetap bisa dipakai
-   tanpa login, dan ada tombol **☁️ Simpan di akun** (menu kiri di laptop, kepala halaman di HP). Yang menekannya masuk ke mode
-   akun di browser itu; **Keluar** atau **Kembali pakai tanpa akun** mengembalikan pemakaian tanpa akun. Pekerjaan di browser
+   tanpa login, dan di langkah 1 ada kotak pilihan **Pakai sekali, tanpa akun** atau **Buat akun, untuk tahun-tahun berikutnya**, serta tombol **☁️ Masuk / buat akun** (menu kiri di laptop, kepala halaman di HP). Yang menekannya masuk ke mode
+   akun di browser itu; **Keluar** atau **Pakai sekali tanpa akun** mengembalikan pemakaian tanpa akun. Pekerjaan di browser
    tidak dihapus dan bisa dipindahkan ke akun lewat kotak "Pindahkan pekerjaan di perangkat ini".
 3. Bila nanti akun ingin diwajibkan untuk semua, ubah di `rkt/konfigurasi.js`: `const WAJIB_AKUN = true;`, lalu commit dan push.
 4. **Jangan** mengubah `WAJIB_AKUN` atau memasang ulang server selama minggu rapor.

@@ -6,7 +6,7 @@
 <title>RKT Berbasis Data · Bolo Nulis</title>
 <meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan, susun prioritas bersama, pilih kegiatan dari inspirasi resmi, cek rambu BOS Reguler, lalu unduh draf RKT, Lembar RKJP/ARKAS, dan berkas penyerta. Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
 <link rel="icon" href="../karya.svg?v=2">
-<link rel="stylesheet" href="rkt.css?v=7">
+<link rel="stylesheet" href="rkt.css?v=8">
 <link rel="stylesheet" href="menu-kiri.css?v=5">
 </head>
 <body>
@@ -14,7 +14,7 @@
   <div class="wadah atas-isi">
     <a class="kembali" href="../">← Bolo Nulis</a>
     <div class="atas-aksi">
-      <button type="button" class="btn ghost kecil" data-akun-pilih hidden title="Pilihan: simpan pekerjaan di akun Google agar bisa dibuka dari perangkat lain dan dikerjakan bersama tim">☁️ <span class="pjg">Simpan di akun</span><span class="pdk">Akun</span></button>
+      <button type="button" class="btn ghost kecil" data-akun-pilih hidden title="Pilihan, gratis: masuk dengan akun Google agar RKT tersimpan dan bisa dibuka lagi tahun depan, dari perangkat lain, bersama tim">☁️ <span class="pjg">Masuk / buat akun</span><span class="pdk">Akun</span></button>
       <button type="button" class="btn ghost kecil ai-tombol">🔑 Kunci AI <span class="ai-tanda">Belum</span></button>
       <a class="btn ghost kecil" href="../dukung/">☕ Dukung</a>
     </div>
@@ -42,7 +42,7 @@
         <p id="contoh-hasil"><b>Lihat contoh hasil</b> (sekolah fiktif): <a href="contoh/RKT-Contoh.pdf" target="_blank" rel="noopener">RKT (PDF)</a> · <a href="contoh/RKT-Contoh.docx">RKT (Word)</a> · <a href="contoh/RKJP-ARKAS-Contoh.xlsx">Lembar RKJP/ARKAS (Excel)</a> · <a href="contoh/Berkas-Penyerta-Contoh.pdf" target="_blank" rel="noopener">Berkas penyerta (PDF)</a> · <a href="contoh/RKJM-Contoh.pdf" target="_blank" rel="noopener">RKJM 4 tahun (PDF)</a> · <a href="contoh/RKJM-Contoh.docx">RKJM (Word)</a></p>
         <ul class="janji">
           <li>📄 Berkas Excel dibaca <b>di perangkat ini</b>, tidak diunggah ke server mana pun. Pekerjaan tersimpan otomatis di browser ini.</li>
-          <li>☁️ Ingin bisa dibuka dari perangkat lain atau dikerjakan bersama tim? Pakai tombol <b>Simpan di akun</b> (pilihan, gratis, masuk dengan akun Google).</li>
+          <li>☁️ Ada dua cara memakai: <b>pakai sekali tanpa akun</b> (tersimpan di browser ini saja), atau <b>buat akun</b> gratis dengan akun Google agar RKT tersimpan dan tahun depan tinggal dibuka dan diperbarui, dari perangkat mana pun, bersama tim.</li>
           <li>📋 Setiap tombol <b>"Pakai contoh, lalu ubah"</b> mengisi contoh kalimat. Ubah sesuai kondisi sekolah; tanda <b>[ … ]</b> wajib diganti.</li>
           <li>✅ Prioritas dan rencana harus <b>disetujui (ACC) kepala sekolah</b> sebelum masuk dokumen.</li>
           <li>🧮 Angka, kode indikator, dan rambu anggaran dihitung program. AI (bila diaktifkan) hanya membantu menyusun kalimat, tanpa nama sekolah.</li>
@@ -62,7 +62,7 @@
       <button type="button" data-menu="rkjm"><i aria-hidden="true">🗓️</i>RKJM 4 tahun</button>
       <button type="button" data-menu="penyerta"><i aria-hidden="true">🗂️</i>Berkas penyerta</button>
       <button type="button" data-menu="acuan"><i aria-hidden="true">⚖️</i>Acuan &amp; aturan</button>
-      <button type="button" data-akun-pilih hidden title="Pilihan: simpan pekerjaan di akun Google agar bisa dibuka dari perangkat lain dan dikerjakan bersama tim"><i aria-hidden="true">☁️</i>Simpan di akun</button>
+      <button type="button" data-akun-pilih hidden title="Pilihan, gratis: masuk dengan akun Google agar RKT tersimpan dan bisa dibuka lagi tahun depan, dari perangkat lain, bersama tim"><i aria-hidden="true">☁️</i>Masuk / buat akun</button>
       <button type="button" class="ai-tombol"><i aria-hidden="true">🔑</i>Kunci AI <span class="ai-tanda">Belum</span></button>
       <a href="../dukung/"><i aria-hidden="true">☕</i>Dukung</a>
     </div>
@@ -72,6 +72,21 @@
   <section class="panel" id="p1">
     <p class="ke">Langkah 1 dari 5</p>
     <h2>Unggah berkas Rapor dan isi profil sekolah</h2>
+    <div class="pilih-cara" id="pilih-cara" hidden>
+      <p class="pc-judul"><b>Mau pakai dengan cara apa?</b> Pilih salah satu. Bisa diganti kapan saja.</p>
+      <div class="pc-dua">
+        <div class="pc-kartu">
+          <b>📝 Pakai sekali, tanpa akun</b>
+          <p>Langsung isi lalu unduh dokumennya. Pekerjaan hanya tersimpan di <b>browser perangkat ini</b>. Bila riwayat browser dibersihkan atau ganti perangkat, pekerjaan tidak bisa dibuka lagi (dokumen yang sudah diunduh tetap aman).</p>
+          <button type="button" class="btn ghost" id="pc-tanpa">Lanjut tanpa akun</button>
+        </div>
+        <div class="pc-kartu pc-saran">
+          <b>☁️ Buat akun, untuk tahun-tahun berikutnya</b>
+          <p>Masuk dengan akun Google (belajar.id atau Gmail), <b>tanpa kata sandi baru</b>. RKT tersimpan di akun: tahun depan tinggal dibuka dan diperbarui, bisa dari laptop atau HP lain, dan bisa dikerjakan bersama tim. Gratis.</p>
+          <button type="button" class="btn" data-akun-buat>Masuk / buat akun dengan Google</button>
+        </div>
+      </div>
+    </div>
     <div class="petunjuk"><b>Yang dilakukan:</b> buka raporpendidikan.kemendikdasmen.go.id → menu <b>Unduh</b> → unduh <b>Excel PBD</b> sekolah Anda. Berkas itu berisi lembar Panduan, Laporan Rapor, Rekomendasi Keseluruhan, Rekomendasi Prioritas, Lembar RKJP, dan Lembar ARKAS. Pilih berkasnya di kotak di bawah.</div>
     <label class="unggah" id="unggah-area">
       <input type="file" id="berkas" accept=".xlsx">
@@ -171,7 +186,7 @@ const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}
 <script src="contoh.js?v=4"></script>
 <script src="mutu.js?v=4"></script>
 <script src="konfigurasi.js?v=2"></script>
-<script src="akun.js?v=4"></script>
+<script src="akun.js?v=5"></script>
 <script src="rkt.js?v=9"></script>
 <script src="menu-kiri.js?v=2"></script>
 <script src="penyerta.js?v=4"></script>

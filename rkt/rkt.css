@@ -288,3 +288,14 @@ body.hanya-baca main input:disabled,body.hanya-baca main textarea:disabled,body.
 .akun-pemilik-lama input{font:inherit;padding:4px 8px;border:1px solid var(--garis);border-radius:8px;width:120px}
 .akun-dialog-kotak input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--garis);border-radius:8px;min-width:200px}
 .akun-dialog-kotak select{font:inherit;padding:7px 8px;border:1px solid var(--garis);border-radius:8px;max-width:100%}
+
+/* ---- kotak pilihan cara memakai (langkah 1; akun.js menampilkannya bila server akun siap) ---- */
+.pilih-cara{border:2px solid var(--navy);border-radius:12px;padding:10px 12px;margin:4px 0 12px;background:#fff}
+.pilih-cara[hidden]{display:none}
+.pc-judul{margin:0 0 8px}
+.pc-dua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc-kartu{background:var(--krem);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.pc-kartu p{margin:0;font-size:.93em}
+.pc-kartu .btn{align-self:flex-start;margin-top:auto}
+.pc-saran{background:var(--mist);border:1px solid #B7D3F5}
+@media (max-width:640px){.pc-dua{grid-template-columns:1fr}}
