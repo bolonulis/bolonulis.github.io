@@ -61,8 +61,8 @@ async function halaman(b) {
     await p.click('[data-kartu="12345679"] [data-buka]');
     await p.waitForSelector('#akun-kepala:not([hidden])', { timeout: 15000 });
     cek(await p.evaluate(() => document.body.classList.contains('akun-dok')), 'bukan mode dokumen');
-    const d = p.locator('section.dukung').first();
-    await d.scrollIntoViewIfNeeded();
+    // Laptop: kotak dukungan diganti satu baris kecil di kaki (kotak besar tetap tampil di HP)
+    const d = p.locator((await p.locator('section.dukung').first().isVisible()) ? 'section.dukung' : '.kaki .dukung-kecil').first();
     cek(await d.isVisible(), 'Dukung tidak terlihat di mode dokumen');
     const td = await d.innerText();
     cek(/gratis/i.test(td) && /seikhlasnya/i.test(td) && /bukan dana BOS/i.test(td), 'teks Dukung kurang');
