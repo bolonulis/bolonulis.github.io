@@ -68,7 +68,7 @@ function setStatus(kode, teks, aksi) {
     el.appendChild(document.createTextNode(' ')); el.appendChild(t);
   }
 }
-const statusBelum = () => setStatus('belum', 'Belum tersimpan, akan disimpan otomatis');
+const statusBelum = () => setStatus('belum', penuh ? PESAN_PENUH : 'Belum tersimpan, akan disimpan otomatis');   // saat penuh, alasan tetap terlihat
 function statusTersimpan(d) { setStatus('tersimpan', 'Tersimpan di akun · ' + jam(d || new Date())); }
 function statusSesiHabis() { setStatus('belum', 'Sesi habis: masuk lagi untuk menyimpan', { label: 'Masuk lagi', fn: () => tampilMasukUlang() }); }
 function statusBentrok() { setStatus('bentrok', 'Belum tersimpan: dokumen diubah orang lain', { label: 'Selesaikan', fn: () => tampilDialog('awal') }); }
@@ -285,6 +285,7 @@ async function periksaBuka() {
   if (r.versi > versi) {
     if (!kotor) {                                   // hanya server yang maju: ambil
       if (r.isi ? !lsSet(KUNCI, JSON.stringify(r.isi)) : (lsDel(KUNCI), false)) { penuh = true; batalJadwal(); setStatus('belum', PESAN_PENUH); return; }
+      penuh = false;                              // cache berhasil ditulis lagi
       versi = r.versi; tulisMeta({ versi: r.versi, kotor: false, diubah: r.diubah || '' });
       muatUlangAman();
       const d = new Date(r.diubah); if (r.diubah && !isNaN(d)) statusTersimpan(d); else setStatus('tersimpan', 'Tersimpan di akun');
