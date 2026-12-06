@@ -22,13 +22,9 @@
     if (!diam) hero.classList.add('muncul-awal');
   }
 
-  // logo hidup: empat kotak logo menyusun diri
+  // logo hidup: cangkir kopi Bolo Nulis muncul memantul, bergoyang saat disentuh
   const img = document.querySelector('.brand img');
-  if (img) {
-    const w = document.createElement('span'); w.style.display = 'inline-flex';
-    w.innerHTML = '<svg class="logo-hidup" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#12314f"/><rect class="k" x="12" y="12" width="18" height="18" rx="5" fill="#ffd21f"/><rect class="k" x="34" y="12" width="18" height="18" rx="5" fill="#fff"/><rect class="k" x="12" y="34" width="18" height="18" rx="5" fill="#fff"/><rect class="k" x="34" y="34" width="18" height="18" rx="5" fill="#d71920"/></svg>';
-    img.replaceWith(w.firstChild);
-  }
+  if (img) img.classList.add('logo-hidup');
 
   // judul bergulir: "... untuk meringankan [kata]."
   const h1 = hero && hero.querySelector('h1');
