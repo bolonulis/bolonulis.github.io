@@ -442,7 +442,7 @@ table.leger td.j{text-align:center;font-weight:800}
 .erapor-petunjuk{background:#eef6ff;border:2px solid #1f6fb2;border-radius:12px;margin:10px 0;font-size:14px}.erapor-petunjuk>summary{cursor:pointer;padding:10px 12px;list-style:none;line-height:1.45}.erapor-petunjuk>summary::-webkit-details-marker{display:none}.erapor-petunjuk .ep-tombol{display:inline-block;margin-left:6px;background:#12314f;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap}.erapor-petunjuk .ep-tombol::after{content:'📖 Lihat langkah'}.erapor-petunjuk[open] .ep-tombol::after{content:'✖ Sembunyikan'}.erapor-petunjuk ol{margin:0;padding:0 14px 12px 34px}.erapor-petunjuk li{margin:4px 0}
 /* Menu kiri Meja Guru (6 Des 2026): pindah menu tanpa kembali ke Meja Guru. Laptop = kolom kiri; HP = baris geser di atas. */
 #nav-meja{display:none}
-body.peran-guru.meja-dalam #nav-meja{display:flex}
+body.meja-dalam #nav-meja{display:flex}
 #nav-meja button{font:inherit;border:2px solid var(--line);background:#fff;color:var(--blue);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;white-space:nowrap}
 #nav-meja button i{font-style:normal;font-size:18px;line-height:1}
 #nav-meja button:hover{background:#eaf2fb}
@@ -454,14 +454,14 @@ body.peran-guru.meja-dalam #nav-meja{display:flex}
 @media (min-width:1000px){
   #nav-meja{position:fixed;left:14px;top:14px;bottom:14px;width:196px;flex-direction:column;gap:6px;overflow-y:auto;padding:12px 10px;background:#fffdf7;border:2px solid var(--line);border-radius:18px;z-index:30}
   #nav-meja button{white-space:normal}
-  body.peran-guru.meja-dalam .wrap{margin-left:max(226px,calc((100vw - 960px) / 2))}
+  body.meja-dalam .wrap{margin-left:max(226px,calc((100vw - 960px) / 2))}
 }
 @media (max-width:999px){
   #nav-meja{position:sticky;top:0;z-index:30;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 10px;background:var(--cream);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   #nav-meja .nm-judul{display:none}
   #nav-meja button{flex:0 0 auto;padding:7px 11px;font-size:13px}
 }
-@media print{#nav-meja{display:none!important}body.peran-guru.meja-dalam .wrap{margin-left:auto}}
+@media print{#nav-meja{display:none!important}body.meja-dalam .wrap{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -1731,17 +1731,23 @@ function tampil(v){
 /* Menu kiri Meja Guru: berisi menu yang sama dengan kartu di Meja Guru. Saat pindah, penjaga "belum disimpan"
    di tombol kembali tiap layar tetap dipakai (tombol kembali diklik dulu; bila guru membatalkan, tetap di layar itu). */
 const NAV_LAYAR = { 't-tp': 'tp', 't-prog': 'prog', 't-nilai': 'nilai', 't-kok': 'kok', 't-wk': 'wk', 't-lengkap': 'lengkap', 't-cetak': 'cetak', 't-lulus': 'lulus' };
+// Operator sekolah (tanpa peran guru) juga mendapat menu kiri, ditambah Data Sekolah & Siswa (layar siswa termasuk di dalamnya).
+const NAV_OPERATOR = { 't-data': 'data' };
+function navLayar(){ return PERAN ? NAV_LAYAR : Object.assign({}, NAV_LAYAR, NAV_OPERATOR); }
 function navMeja(){
   const nav = $('#nav-meja'); if (!nav) return;
-  const dalam = !!PERAN && Object.values(NAV_LAYAR).includes(TAMPIL);
+  const peta = navLayar(), kini = TAMPIL === 'siswa' ? 'data' : TAMPIL;
+  const dalam = !!TAMPIL && Object.values(peta).includes(kini);
   document.body.classList.toggle('meja-dalam', dalam);
   if (!dalam) return;
-  const isi = [...document.querySelectorAll('#v-beranda .menu .tile')].filter(t => NAV_LAYAR[t.id] && !t.classList.contains('hidden'));
-  nav.innerHTML = '<span class="nm-judul">🍎 MEJA GURU</span><button type="button" data-ke="beranda"><i aria-hidden="true">🏠</i>Meja Guru</button>' +
-    isi.map(t => '<button type="button" data-ke="' + t.id + '"' + (NAV_LAYAR[t.id] === TAMPIL ? ' class="on" aria-current="page"' : '') + '><i aria-hidden="true">' +
+  nav.setAttribute('aria-label', PERAN ? 'Menu Meja Guru' : 'Menu Sekolah');
+  const isi = [...document.querySelectorAll('#v-beranda .menu .tile')].filter(t => peta[t.id] && !t.classList.contains('hidden') && getComputedStyle(t).display !== 'none');
+  nav.innerHTML = (PERAN ? '<span class="nm-judul">🍎 MEJA GURU</span><button type="button" data-ke="beranda"><i aria-hidden="true">🏠</i>Meja Guru</button>'
+                         : '<span class="nm-judul">🏫 MENU SEKOLAH</span><button type="button" data-ke="beranda"><i aria-hidden="true">🏠</i>Beranda</button>') +
+    isi.map(t => '<button type="button" data-ke="' + t.id + '"' + (peta[t.id] === kini ? ' class="on" aria-current="page"' : '') + '><i aria-hidden="true">' +
       esc((t.querySelector('.ikon') || {}).textContent || '') + '</i>' + esc([...((t.querySelector('b') || {}).childNodes || [])].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()) + '</button>').join('') +
     // Beranda Sekolah: paling bawah dan terpisah agar tidak salah pencet; disembunyikan di Berkas Offline (tombol aslinya juga disembunyikan di sana).
-    (getComputedStyle($('#b-ke-beranda')).display === 'none' ? '' : '<button type="button" class="nm-sekolah" data-ke="sekolah"><i aria-hidden="true">🏫</i>Beranda Sekolah</button>');
+    (!PERAN || getComputedStyle($('#b-ke-beranda')).display === 'none' ? '' : '<button type="button" class="nm-sekolah" data-ke="sekolah"><i aria-hidden="true">🏫</i>Beranda Sekolah</button>');
   const on = nav.querySelector('.on'); if (on && on.scrollIntoView && innerWidth < 1000) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
@@ -1886,6 +1892,7 @@ $('#pr-kembali').addEventListener('click', () => tampil('beranda'));
 $('#t-meja').addEventListener('click', () => bukaPeran());
 $('#nav-meja').addEventListener('click', e => {
   const b = e.target.closest('button[data-ke]'); if (!b || b.classList.contains('on')) return;
+  if (TAMPIL === 'siswa') { $('#s-kembali').click(); if (TAMPIL === 'siswa') return; }   // lewat tombol kembali layar siswa (penjaga isian)
   if (TAMPIL !== 'beranda') {
     const kembali = document.querySelector('#v-' + TAMPIL + ' [data-ke="beranda"]');
     if (kembali) kembali.click(); else tampil('beranda');
