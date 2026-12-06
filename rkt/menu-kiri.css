@@ -1,0 +1,23 @@
+/* Menu kiri RKT (laptop/komputer, seperti Kelas TKA). Di HP tampilan tetap seperti semula: langkah di atas, menu lain disembunyikan. */
+.menu-lain,.menu-kiri .mk-judul{display:none}
+@media(min-width:900px){
+  header.atas>.wadah,footer.kaki{max-width:1320px}
+  main.wadah{max-width:1320px;display:grid;grid-template-columns:236px minmax(0,1fr);column-gap:22px;align-items:start}
+  main.wadah>*{grid-column:2;min-width:0}
+  main.wadah>.menu-kiri{grid-column:1;grid-row:1 / span 60;align-self:start;position:sticky;top:76px;margin:14px 0 0;padding:12px 10px 14px;border-radius:18px;
+    background:linear-gradient(180deg,#12314f 0%,#0b2036 100%);box-shadow:0 10px 26px -14px rgba(18,49,79,.7);max-height:calc(100vh - 90px);overflow-y:auto;z-index:5}
+  .menu-kiri .mk-judul{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:#FFD21F;padding:2px 12px 8px;border-bottom:2px solid rgba(255,210,31,.45);margin:0 0 6px}
+  .menu-kiri .mk-judul.dua{margin-top:12px}
+  .menu-kiri .langkah{display:flex;flex-direction:column;gap:2px;margin:0;flex-wrap:nowrap}
+  .menu-kiri .langkah button,.menu-kiri .menu-lain button,.menu-kiri .menu-lain a{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;color:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:14.5px;font-weight:700;box-shadow:none;cursor:pointer;line-height:1.3;text-decoration:none}
+  .menu-kiri .langkah button .no{flex:0 0 22px;margin:0}
+  .menu-kiri .langkah button:hover:not(:disabled),.menu-kiri .menu-lain button:hover:not(:disabled),.menu-kiri .menu-lain a:hover{background:rgba(255,255,255,.12)}
+  .menu-kiri .langkah button.aktif{background:linear-gradient(90deg,rgba(255,210,31,.30),rgba(255,210,31,.07));border:0;color:#fff;box-shadow:inset 5px 0 0 #FFD21F}
+  .menu-kiri .langkah button.aktif .no{background:#FFD21F;color:#12314f}
+  .menu-kiri .langkah .ok,.menu-kiri .langkah button.aktif .ok{color:#9BE7C4}
+  .menu-kiri .langkah button:disabled,.menu-kiri .menu-lain button:disabled{opacity:.45;cursor:not-allowed}
+  .menu-kiri .menu-lain{display:flex;flex-direction:column;gap:2px}
+  .menu-kiri .menu-lain i{font-style:normal;flex:0 0 22px;text-align:center}
+  .menu-kiri .menu-lain .ai-tanda{margin-left:auto}
+}
+@media print{.menu-kiri .menu-lain,.menu-kiri .mk-judul{display:none!important}}
