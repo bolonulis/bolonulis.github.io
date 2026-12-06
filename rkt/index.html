@@ -6,7 +6,7 @@
 <title>RKT Berbasis Data · Bolo Nulis</title>
 <meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan, susun prioritas bersama, pilih kegiatan dari inspirasi resmi, cek rambu BOS Reguler, lalu unduh draf RKT, Lembar RKJP/ARKAS, dan berkas penyerta. Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
 <link rel="icon" href="../karya.svg?v=2">
-<link rel="stylesheet" href="rkt.css?v=4">
+<link rel="stylesheet" href="rkt.css?v=7">
 </head>
 <body>
 <header class="atas">
@@ -18,8 +18,10 @@
     </div>
   </div>
 </header>
+<div id="akun-kepala" class="akun-kepala" hidden></div>
 
 <main class="wadah">
+  <section id="akun-layar" class="akun-layar" aria-live="polite" hidden></section>
   <section class="pembuka">
     <h1>RKT Berbasis Data</h1>
     <p class="sub">Dari unduhan Rapor Pendidikan ke draf RKT, Lembar RKJP/ARKAS, dan berkas penyertanya. <b>Gratis untuk semua sekolah.</b></p>
@@ -150,8 +152,11 @@ const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}
 <script src="../app/kunci-ai.js?v=3"></script>
 <script src="contoh.js?v=4"></script>
 <script src="mutu.js?v=4"></script>
-<script src="rkt.js?v=7"></script>
+<script src="konfigurasi.js?v=1"></script>
+<script src="akun.js?v=3"></script>
+<script src="rkt.js?v=9"></script>
 <script src="penyerta.js?v=4"></script>
 <script src="rkjm.js?v=2"></script>
+<script src="sinkron.js?v=5"></script>
 </body>
 </html>
