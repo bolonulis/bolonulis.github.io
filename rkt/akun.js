@@ -178,7 +178,7 @@ function pilihanTa(s) {
 }
 function kartuSekolah(s) {
   const pilihan = pilihanTa(s);
-  const info = s.taTerakhir ? `Tahun ajaran terakhir ${esc(s.taTerakhir)}${s.langkah ? ' · Langkah terakhir: ' + esc(s.langkah.replace('p', '') ) + ' dari 5' : ''}${s.diubah ? ' · Diubah ' + esc(waktu(s.diubah)) : ''}` : 'Belum ada pekerjaan tersimpan.';
+  const info = s.taTerakhir ? `Tahun ajaran terakhir ${esc(s.taTerakhir)}${s.langkah ? ' · Langkah terakhir: ' + esc(String(s.langkah).replace('p', '') ) + ' dari 5' : ''}${s.diubah ? ' · Diubah ' + esc(waktu(s.diubah)) : ''}` : 'Belum ada pekerjaan tersimpan.';
   return `<div class="akun-kartu" data-kartu="${esc(s.npsn)}">
     <h3>${esc(s.nama)}</h3>
     <p class="kecil">NPSN ${esc(s.npsn)} · Peran saya: <b>${esc(namaPeran[s.peran] || s.peran)}</b></p>
@@ -364,17 +364,30 @@ function pasangPanduan() {
     <p><button type="button" class="btn ghost kecil" id="akun-panduan-tutup">Mengerti, tutup</button></p></div>`;
   m.insertBefore(d, $('.pembuka', m) || m.firstChild);
 }
+function normNama(t) {
+  return String(t || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').replace(/\bSD NEGERI\b|\bSD N\b/g, 'SDN').replace(/\bSD SWASTA\b/g, 'SDS').replace(/\s+/g, ' ').trim();
+}
+function banner(id) {
+  let el = $('#' + id);
+  if (!el) { el = document.createElement('div'); el.id = id; el.className = 'akun-awas'; el.setAttribute('role', 'alert'); el.hidden = true; const m = $('main'); m.insertBefore(el, $('#pita-demo', m) || m.firstChild); }
+  return el;
+}
 function periksaNpsn() {
   if (!dok || !window.RKT) return;
-  let el = $('#akun-npsn-awas');
-  if (!el) { el = document.createElement('div'); el.id = 'akun-npsn-awas'; el.className = 'akun-awas'; el.setAttribute('role', 'alert'); el.hidden = true; const m = $('main'); m.insertBefore(el, $('#pita-demo', m) || m.firstChild); }
+  const el = banner('akun-npsn-awas'), en = banner('akun-nama-awas');
   const S = window.RKT.S();
-  let beda = '';
+  let beda = '', namaBerkas = '';
   if (S && !S.demo) {
-    [S.identitas && S.identitas.npsn, S.data && S.data.npsn].forEach((v) => { v = String(v || '').trim(); if (!beda && /^\d{8}$/.test(v) && v !== dok.npsn) beda = v; });
+    const v = String((S.identitas && S.identitas.npsn) || '').trim();
+    if (/^\d{8}$/.test(v) && v !== dok.npsn) beda = v;
+    // Berkas Rapor tidak memuat NPSN, hanya nama sekolah dari judul lembar: bandingkan nama.
+    const a = normNama(S.data && S.data.sekolah), c = normNama(dok.nama);
+    if (a && c && !a.includes(c) && !c.includes(a)) namaBerkas = String(S.data.sekolah).trim();
   }
   el.hidden = !beda;
   el.textContent = beda ? `NPSN berkas (${beda}) berbeda dengan sekolah yang dibuka (${dok.npsn}). Periksa kembali.` : '';
+  en.hidden = !namaBerkas;
+  en.textContent = namaBerkas ? `Nama sekolah di berkas Rapor (${namaBerkas}) berbeda dengan sekolah yang dibuka (${dok.nama}). Periksa kembali.` : '';
 }
 
 /* ---------- peristiwa ---------- */

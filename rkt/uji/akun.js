@@ -130,6 +130,13 @@ async function tambah(p, npsn, nama) {
     cek(await p.evaluate(() => !document.querySelector('#unggah-area').closest('[hidden]')), 'banner NPSN memblokir kerja');
     await p.evaluate(() => { RKT.S().identitas.npsn = '12345678'; RKT.simpan(); });
     await p.waitForSelector('#akun-npsn-awas', { state: 'hidden', timeout: 5000 });
+    // banner nama sekolah di berkas Rapor
+    await p.evaluate(() => { const S = RKT.S(); S.data = S.data || {}; S.data.sekolah = 'SD NEGERI LAIN'; RKT.simpan(); });
+    await p.waitForSelector('#akun-nama-awas', { state: 'visible', timeout: 5000 });
+    cek((await p.innerText('#akun-nama-awas')).includes('Nama sekolah di berkas Rapor (SD NEGERI LAIN) berbeda dengan sekolah yang dibuka (SD NEGERI CONTOH). Periksa kembali.'), 'teks banner nama salah');
+    await p.evaluate(() => { RKT.S().data.sekolah = 'SDN CONTOH'; RKT.simpan(); });
+    await p.waitForSelector('#akun-nama-awas', { state: 'hidden', timeout: 5000 });
+    await p.evaluate(() => { RKT.S().data = null; RKT.simpan(); });
     // ganti sekolah
     await p.click('#akun-ganti');
     await p.waitForSelector('#akun-sekolah-saya', { timeout: 10000 });
