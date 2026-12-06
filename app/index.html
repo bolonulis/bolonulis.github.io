@@ -258,9 +258,10 @@ table.kok tr.basi td.ket{opacity:.45}
 .tunggu.on{opacity:1;pointer-events:auto}
 .tunggu .kartu{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 40px rgba(18,49,79,.16);padding:20px 22px 18px;max-width:340px;width:100%;text-align:center}
 .tunggu svg{width:92px;height:92px;display:block;margin:0 auto 6px}
-.tunggu .uap{animation:uap 2.4s ease-in-out infinite;opacity:0}
+.tunggu .uap{animation:uap 2.4s ease-in-out infinite;opacity:0;transform-box:fill-box;transform-origin:50% 100%}
 .tunggu .uap.u2{animation-delay:.8s}.tunggu .uap.u3{animation-delay:1.6s}
-@keyframes uap{0%{opacity:0;transform:translateY(80px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-120px)}}
+/* asap naik sambil meliuk ke kiri dan kanan */
+@keyframes uap{0%{opacity:0;transform:translate(0,80px) skewX(0)}20%{opacity:.8;transform:translate(-26px,40px) skewX(-6deg)}45%{opacity:.9;transform:translate(24px,-10px) skewX(6deg)}70%{opacity:.6;transform:translate(-20px,-60px) skewX(-5deg)}100%{opacity:0;transform:translate(14px,-120px) skewX(3deg)}}
 .tunggu .isi{animation:isi 3s ease-in-out infinite}
 @keyframes isi{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
 .tunggu .teks{font-weight:800;color:var(--blue);font-size:15.5px;line-height:1.4}
