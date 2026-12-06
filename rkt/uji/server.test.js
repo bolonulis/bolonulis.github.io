@@ -1242,3 +1242,59 @@ test('siapkan_ melengkapi judul kolom sub pada lembar Pengguna lama, idempoten',
   assert.equal(t.baris('Pengguna').length, 1);
   assert.equal(t.panggil({ aksi: 'masuk', idToken: t.token(KS) }).ok, true);
 });
+
+test('Kendali: PIN belum diisi, PIN salah, terkunci 15 menit setelah 5 kali salah', () => {
+  const t = siap();
+  let r = t.panggil({ aksi: 'kendali', pin: '1234', op: 'masuk' });
+  assert.equal(r.ok, false); assert.equal(r.kode, 'BELUM_DIATUR');
+  t.p.props.setProperty('PIN_KENDALI', '24680');
+  r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'masuk' });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  for (let i = 0; i < 4; i++) { r = t.panggil({ aksi: 'kendali', pin: 'salah', op: 'masuk' }); assert.equal(r.pinSalah, true); }
+  r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'masuk' });
+  assert.equal(r.ok, true, 'PIN benar menghapus hitungan salah');
+  for (let i = 0; i < 5; i++) t.panggil({ aksi: 'kendali', pin: 'salah', op: 'masuk' });
+  r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'ringkas' });
+  assert.equal(r.terkunci, true, 'terkunci walau PIN benar');
+  t.p.waktu.maju(901 * 1000);
+  r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'ringkas' });
+  assert.equal(r.ok, true, 'terbuka lagi setelah 15 menit');
+  r = t.panggil({ aksi: 'kendali', pin: 24680, op: 'masuk' });
+  assert.equal(r.pinSalah, true, 'PIN bukan teks ditolak');
+  r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'ngawur' });
+  assert.equal(r.kode, 'TIDAK_VALID');
+});
+
+test('Kendali: ringkas, cari dengan rincian, pindah pemilik, pindah akun, hapus wajib HAPUS', () => {
+  const t = siap();
+  t.p.props.setProperty('PIN_KENDALI', '24680');
+  const K = (op, x) => t.panggil(Object.assign({ aksi: 'kendali', pin: '24680', op }, x || {}));
+  const a = t.masuk(KS);
+  assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD NEGERI CONTOH' }).ok, true);
+  assert.equal(t.panggil({ aksi: 'simpanDokumen', sesi: a, npsn: NPSN, ta: TA, isi: isiContoh('p2'), versiDasar: 0 }).ok, true);
+  let r = K('ringkas');
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.hitung.sekolah, 1); assert.equal(r.hitung.akun, 1); assert.equal(r.hitung.dokumen, 1);
+  assert.equal(r.hitung.sekolahBaru, 1); assert.equal(r.hitung.aktif7, 1);
+  assert.equal(r.terbaru[0].npsn, NPSN); assert.equal(r.terbaru[0].pemilik, KS);
+  assert.ok(r.log.length >= 1 && r.log[0].waktu && r.log[0].aksi === 'tambahSekolah', 'log terbaru');
+  r = K('cari', { kata: 'contoh' });
+  assert.equal(r.hasil.length, 1);
+  assert.deepEqual(r.hasil[0].anggota, [{ email: KS, peran: 'pemilik' }]);
+  assert.equal(r.hasil[0].dokumen[0].ta, TA);
+  r = K('cari', { kata: '' });
+  assert.equal(r.ok, false); assert.match(r.pesan, /kosong/i);
+  r = K('pindahPemilik', { npsn: NPSN, email: B });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.baru, B);
+  r = K('pindahPemilik', { npsn: '1', email: B });
+  assert.equal(r.ok, false); assert.match(r.pesan, /NPSN/);
+  r = K('pindahAkun', { lama: B, baru: 'baru@contoh.id' });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.jumlah, 1);
+  r = K('hapusSekolah', { npsn: NPSN });
+  assert.equal(r.ok, false); assert.match(r.pesan, /HAPUS/);
+  assert.equal(t.baris('Sekolah').length, 2, 'belum terhapus');
+  r = K('hapusSekolah', { npsn: NPSN, konfirmasi: 'HAPUS' });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.dokumen, 1);
+  assert.equal(t.baris('Sekolah').length, 1, 'hanya judul');
+  assert.ok(t.baris('Log').some((x) => x[1] === 'ADMIN' && x[2] === 'hapusSekolah'));
+});

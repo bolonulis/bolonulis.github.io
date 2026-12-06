@@ -104,6 +104,20 @@ Setelah spreadsheet dimuat ulang, muncul menu **RKT**:
 
 Setiap tindakan dicatat di lembar **Log**.
 
+## Langkah 8: Kendali Pusat (tab 📋 RKT)
+
+Tab **📋 RKT** di halaman Kendali (`/kendali/`) menampilkan jumlah sekolah, akun, dan dokumen, sekolah terbaru,
+catatan terbaru, dan tombol cari sekolah, pindah pemilik, pindahkan akun, serta hapus sekolah.
+
+Agar tab itu bisa dipakai, server RKT perlu tahu PIN Kendali:
+
+1. Buka proyek Apps Script server RKT → ⚙️ **Setelan proyek** → **Properti skrip** → **Tambahkan properti skrip**.
+2. Properti: `PIN_KENDALI`. Nilai: PIN Kendali yang sama dengan yang dipakai masuk ke halaman Kendali.
+3. Klik **Simpan properti skrip**.
+
+Selama `PIN_KENDALI` kosong, Kendali untuk RKT mati. Lima kali PIN salah mengunci Kendali RKT selama 15 menit.
+Bila PIN Kendali diganti, ganti juga nilai `PIN_KENDALI` ini.
+
 ## Mengaktifkan akun
 
 Akun dinyalakan bertahap:

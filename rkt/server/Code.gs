@@ -884,6 +884,77 @@ function adminHapusSekolah() {
   });
 }
 
+// ---------- Kendali Pusat (halaman /kendali/) ----------
+// Admin memakai PIN Kendali yang sama dengan aplikasi lain. PIN disimpan di Properti skrip PIN_KENDALI
+// (Apps Script → Setelan proyek → Properti skrip). Kosong = Kendali untuk RKT mati.
+var KENDALI_SALAH_MAKS = 5, KENDALI_KUNCI_DETIK = 900;
+
+function kendaliPeriksaPin_(pin) {
+  var benar = String(PropertiesService.getScriptProperties().getProperty('PIN_KENDALI') || '');
+  if (!benar) galat_('BELUM_DIATUR', 'PIN Kendali untuk RKT belum diisi. Buka Apps Script server RKT → Setelan proyek → Properti skrip, tambahkan PIN_KENDALI berisi PIN Kendali.');
+  var cache = CacheService.getScriptCache(), k = 'kendali:gagal', n = Number(cache.get(k) || 0);
+  if (n >= KENDALI_SALAH_MAKS) galat_('TERKUNCI', 'Terlalu banyak PIN salah. Kendali RKT dikunci 15 menit.', { terkunci: true });
+  if (typeof pin !== 'string' || hashHex_('kendali:' + pin) !== hashHex_('kendali:' + benar)) {
+    cache.put(k, String(n + 1), KENDALI_KUNCI_DETIK);
+    galat_('PIN_SALAH', 'PIN Kendali salah' + (n + 1 >= KENDALI_SALAH_MAKS ? '. Kendali RKT dikunci 15 menit.' : '.'), { pinSalah: true });
+  }
+}
+
+// Galat biasa dari fungsi admin_ (throw new Error) dijadikan balasan yang bisa dibaca Admin.
+function kendaliJalan_(fn) {
+  try { return fn(); } catch (e) { if (e && e.rkt) throw e; galat_('GAGAL', e && e.message ? String(e.message) : 'Gagal.'); }
+}
+
+function kendaliRinci_(npsn) {
+  var anggota = baca_('Anggota').filter(function (a) { return String(a.npsn) === npsn; })
+    .map(function (a) { return { email: String(a.email), peran: String(a.peran) }; });
+  var dok = baca_('Dokumen').filter(function (d) { return String(d.npsn) === npsn; })
+    .map(function (d) { return { ta: String(d.ta), versi: Number(d.versi) || 0, langkah: String(d.langkah || ''), diubah: iso_(d.diubah), diubahOleh: String(d.diubahOleh || '') }; });
+  var undangan = baca_('Undangan').filter(function (u) { return String(u.npsn) === npsn && u.status === UNDANGAN_TUNGGU; })
+    .map(function (u) { return { email: String(u.email), jenis: String(u.jenis), peran: String(u.peran || '') }; });
+  return { anggota: anggota, dokumen: dok, undangan: undangan };
+}
+
+function kendaliRingkas_() {
+  var now = sekarang_(), sekolah = baca_('Sekolah'), pengguna = baca_('Pengguna'), dok = baca_('Dokumen'), log = baca_('Log');
+  var minggu = now - 7 * 24 * 3600 * 1000, aktifDok = {};
+  dok.forEach(function (d) { var n = String(d.npsn); if (!aktifDok[n] || Number(d.diubah) > aktifDok[n]) aktifDok[n] = Number(d.diubah) || 0; });
+  var terbaru = sekolah.slice().sort(function (a, b) { return (Number(b.dibuat) || 0) - (Number(a.dibuat) || 0); }).slice(0, 15).map(function (x) {
+    var n = String(x.npsn);
+    return { npsn: n, nama: String(x.nama), pemilik: pemilikDi_(n), dibuat: iso_(x.dibuat), diubah: iso_(aktifDok[n]) };
+  });
+  return {
+    hitung: {
+      sekolah: sekolah.length,
+      akun: pengguna.filter(function (u) { return String(u.status).indexOf('pindah:') !== 0; }).length,
+      dokumen: dok.length,
+      sekolahBaru: sekolah.filter(function (x) { return Number(x.dibuat) >= minggu; }).length,
+      aktif7: Object.keys(aktifDok).filter(function (n) { return aktifDok[n] >= minggu; }).length
+    },
+    terbaru: terbaru,
+    log: log.slice(-20).reverse().map(function (l) { return { waktu: iso_(l.waktu), email: String(l.email), aksi: String(l.aksi), npsn: String(l.npsn || ''), rincian: String(l.rincian || '').slice(0, 120) }; })
+  };
+}
+
+function aksiKendali_(b) {
+  batasiLaju_('kendali', 30, 60);
+  kendaliPeriksaPin_(b.pin);
+  CacheService.getScriptCache().remove('kendali:gagal');
+  var op = b.op;
+  if (op === 'masuk') return {};
+  if (op === 'ringkas') return kendaliRingkas_();
+  if (op === 'cari') return kendaliJalan_(function () {
+    return { hasil: adminCari_(b.kata).map(function (x) { return Object.assign(x, kendaliRinci_(x.npsn)); }) };
+  });
+  if (op === 'pindahPemilik') return kendaliJalan_(function () { return adminPindahPemilik_(b.npsn, b.email); });
+  if (op === 'pindahAkun') return kendaliJalan_(function () { return { jumlah: adminPindahAkun_(b.lama, b.baru) }; });
+  if (op === 'hapusSekolah') return kendaliJalan_(function () {
+    if (b.konfirmasi !== 'HAPUS') throw new Error('Ketik HAPUS untuk menghapus sekolah.');
+    return { dokumen: adminHapusSekolah_(b.npsn) };
+  });
+  galat_('TIDAK_VALID', 'Perintah Kendali tidak dikenal.');
+}
+
 // ---------- Pintu masuk ----------
 
 // Tugas berikutnya menambah aksi di sini. Tiap fungsi menerima (badan, sesi) dan
@@ -918,6 +989,7 @@ function doPost(e) {
     try { b = JSON.parse(e && e.postData && e.postData.contents); } catch (x) { b = null; }
     if (!adalahObjek_(b)) galat_('TIDAK_VALID', 'Permintaan tidak sah.');
     var nama = b.aksi;
+    if (nama === 'kendali') { pastikanSiap_(); return json_(Object.assign({ ok: true }, aksiKendali_(b))); }
     if (typeof nama !== 'string' || !Object.prototype.hasOwnProperty.call(AKSI, nama)) galat_('TIDAK_VALID', 'Aksi tidak dikenal.');
     pastikanSiap_();
     var s = AKSI_TANPA_SESI[nama] === true ? null : sesiOleh_(b);
