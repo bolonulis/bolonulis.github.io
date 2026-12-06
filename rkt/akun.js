@@ -103,6 +103,20 @@ function muatGsi() {
   });
   return gsiJanji;
 }
+// Satu initialize untuk seluruh halaman; tujuan kredensial bisa diganti (masuk biasa atau konfirmasi pindah akun).
+let tujuanKredensial = null;
+function siapkanGsi() {
+  const g = window.google.accounts.id;
+  if (!gsiSiap) { g.initialize({ client_id: KLIEN, callback: (r) => (tujuanKredensial || diKredensial)(r), auto_select: false }); gsiSiap = true; }
+  return g;
+}
+// Antarmuka bersama: memuat GSI bila perlu, initialize sekali per halaman, mengarahkan kredensial ke fn.
+// Mengembalikan Promise<fungsi pulih>; memanggil fungsi itu mengembalikan tujuan sebelumnya (masuk biasa bila belum ada).
+async function pakaiGsi(fn) {
+  await muatGsi(); siapkanGsi();
+  const lama = tujuanKredensial; tujuanKredensial = fn;
+  return () => { if (tujuanKredensial === fn) tujuanKredensial = lama; };
+}
 function pesanGagalMasuk(pesan) {
   return `<div id="akun-gagal" class="pesan buruk akun-gagal" role="alert">
     <p>${esc(pesan)}</p>
@@ -123,8 +137,7 @@ function tampilMasuk(pesan) {
     <p class="kecil">Dengan masuk, Anda menyetujui pengolahan data seperti dijelaskan di <a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p>
   </div>`);
   muatGsi().then(() => {
-    const g = window.google.accounts.id;
-    if (!gsiSiap) { g.initialize({ client_id: KLIEN, callback: diKredensial, auto_select: false }); gsiSiap = true; }
+    const g = siapkanGsi();
     const wadah = $('#akun-gsi'); if (!wadah) return;
     wadah.innerHTML = '';
     g.renderButton(wadah, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill', locale: 'id', width: 300 });
@@ -183,6 +196,7 @@ function kartuSekolah(s) {
     <h3>${esc(s.nama)}</h3>
     <p class="kecil">NPSN ${esc(s.npsn)} · Peran saya: <b>${esc(namaPeran[s.peran] || s.peran)}</b></p>
     <p class="kecil">${info}</p>
+    ${s.peran === 'pemilik' ? '<p><button type="button" class="btn ghost kecil" data-bagikan>Bagikan / Serahkan</button></p>' : ''}
     ${pilihan ? `<p class="akun-baris"><label>Tahun ajaran <select data-ta>${pilihan}</select></label> <button type="button" class="btn" data-buka>Buka</button></p>` : '<p class="kecil">Pemilik atau penyusun belum menyimpan pekerjaan di sekolah ini.</p>'}
   </div>`;
 }
@@ -223,12 +237,13 @@ async function tampilSekolah(pesan, ok) {
   daftar = { sekolah: r.sekolah || [], undangan: r.undangan || [] };
   const lama = lamaLokal(), p = pengguna() || {};
   layar(`<div id="akun-sekolah-saya">
-    <div class="akun-bar"><h2>Sekolah saya</h2><span class="kecil">${p.email ? 'Masuk sebagai <b>' + esc(p.email) + '</b>' : ''} <button type="button" class="btn ghost kecil" id="akun-keluar-daftar" data-akun-keluar>Keluar</button></span></div>
+    <div class="akun-bar"><h2>Sekolah saya</h2><span class="kecil">${p.email ? 'Masuk sebagai <b>' + esc(p.email) + '</b>' : ''} <button type="button" class="btn ghost kecil" id="akun-akun-daftar">Akun</button> <button type="button" class="btn ghost kecil" id="akun-keluar-daftar" data-akun-keluar>Keluar</button></span></div>
     ${pesan ? `<p class="pesan ${ok ? '' : 'buruk'}" role="status">${esc(pesan)}</p>` : ''}
     ${daftar.undangan.length ? `<h3>Undangan untuk Anda</h3>${daftar.undangan.map(kartuUndangan).join('')}` : ''}
     ${lama ? kotakPindah(lama) : ''}
     ${daftar.sekolah.length ? daftar.sekolah.map(kartuSekolah).join('') : '<p class="akun-kosong">Anda belum punya sekolah di sini. Tambahkan sekolah Anda di bawah, atau terima undangan dari pemilik sekolah.</p>'}
-    <p><button type="button" class="btn sage" id="akun-tambah-buka">+ Tambah sekolah</button></p>
+    <p><button type="button" class="btn sage" id="akun-tambah-buka">+ Tambah sekolah</button> <button type="button" class="btn ghost" id="akun-kode-buka">Saya punya kode pindah</button></p>
+    <p class="kecil akun-pemilik-lama"><a id="akun-pemilik-lama" href="${esc(tautPemilikLama(''))}" target="_blank" rel="noopener">Pemilik lama tidak bisa dihubungi?</a> Isi NPSN sekolahnya agar pesan ke Admin lengkap: <input type="text" id="akun-pl-npsn" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="NPSN sekolah"></p>
     <form id="akun-tambah" class="akun-kotak" hidden>
       <h3>Tambah sekolah</h3>
       <p class="akun-baris"><label>NPSN (8 angka)<br><input type="text" id="akun-npsn" inputmode="numeric" maxlength="8" autocomplete="off"></label>
@@ -328,6 +343,7 @@ function bersihkanCache() {
   lsDel(K_KOSONG);
 }
 async function keluar() {
+  tutupDialog();
   await jalankanKait();
   if (sesi()) await api('keluar');
   hapusSesi(); bersihkanCache();
@@ -343,6 +359,7 @@ function gambarKepala() {
     <span class="status" id="akun-status" role="status" aria-live="polite"></span>
     <div class="akun-aksi">
       ${dok.peran === 'pemilik' ? '<button type="button" class="btn ghost kecil" id="akun-bagikan">Bagikan / Serahkan</button>' : ''}
+      <button type="button" class="btn ghost kecil" id="akun-akun">Akun</button>
       <button type="button" class="btn ghost kecil" id="akun-ganti">Ganti sekolah</button>
       <button type="button" class="btn ghost kecil" id="akun-keluar">Keluar</button>
     </div></div>`;
@@ -390,6 +407,199 @@ function periksaNpsn() {
   en.textContent = namaBerkas ? `Nama sekolah di berkas Rapor (${namaBerkas}) berbeda dengan sekolah yang dibuka (${dok.nama}). Periksa kembali.` : '';
 }
 
+/* ---------- jendela: bagikan / serahkan, akun, kode pindah ---------- */
+const emailSah = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254;
+const tautPemilikLama = (npsn) => tautWa(`Halo Admin, pemilik lama sekolah di RKT Berbasis Data tidak bisa dihubungi. Mohon bantuan serah terima.\nNPSN: ${npsn || '(isi NPSN)'}\nEmail saya: ${(pengguna() || {}).email || ''}`);
+function bukaDialog(judul) {
+  tutupDialog();
+  const d = document.createElement('div'); d.className = 'akun-lapis'; d.id = 'akun-dialog';
+  d.innerHTML = `<div class="akun-dialog-kotak" role="dialog" aria-modal="true" aria-labelledby="akun-dialog-judul">
+    <div class="akun-bar"><h2 id="akun-dialog-judul">${esc(judul)}</h2><button type="button" class="btn ghost kecil" id="akun-dialog-tutup">Tutup</button></div>
+    <div id="akun-dialog-isi"></div></div>`;
+  document.body.appendChild(d);
+}
+let pulihGsi = null;
+function tutupDialog() { const d = $('#akun-dialog'); if (d) d.remove(); if (pulihGsi) { pulihGsi(); pulihGsi = null; } }
+const isiDialog = (html) => { const e = $('#akun-dialog-isi'); if (e) e.innerHTML = html; };
+// Sesi habis di dalam jendela: tutup; layar Sekolah saya kembali ke layar masuk, halaman dokumen ditangani peristiwa 'rkt-sesi-habis'.
+async function apiD(aksi, isi) {
+  const r = await api(aksi, isi);
+  if (r.ok === false && r.kode === 'SESI_HABIS' && aksi !== 'buatKodePindah') { tutupDialog(); if (!dok) tampilMasuk('Sesi Anda sudah habis. Silakan masuk lagi.'); return null; }
+  return r;
+}
+const pesanD = (t, ok) => `<p class="pesan ${ok ? '' : 'buruk'}" role="${ok ? 'status' : 'alert'}">${esc(t)}</p>`;
+const namaPeranTampil = { pemilik: 'Pemilik', penyusun: 'Penyusun', pembaca: 'Pembaca' };
+const opsiPeran = (pilih) => ['penyusun', 'pembaca'].map((p) => `<option value="${p}"${p === pilih ? ' selected' : ''}>${namaPeranTampil[p]}</option>`).join('');
+
+/* Bagikan / Serahkan (pemilik) */
+let bag = null, serahEmail = '';
+async function dialogBagikan(npsn, nama) {
+  bag = { npsn, nama: nama || ('NPSN ' + npsn) };
+  bukaDialog('Bagikan / Serahkan');
+  isiDialog('<p class="kecil">Memuat daftar tim…</p>');
+  await segarBagikan('');
+}
+async function segarBagikan(info) {
+  if (!bag) return;
+  const r = await apiD('anggota', { npsn: bag.npsn }); if (!r) return;
+  if (!r.ok) { isiDialog(pesanD(r.pesan || 'Daftar tim belum bisa dimuat.')); return; }
+  const baris = (r.anggota || []).map((a) => a.peran === 'pemilik'
+    ? `<div class="akun-anggota" data-anggota="${esc(a.email)}"><span class="akun-email">${esc(a.email)}</span> <b>Pemilik</b></div>`
+    : `<div class="akun-anggota" data-anggota="${esc(a.email)}"><span class="akun-email">${esc(a.email)}</span>
+        <select data-ubah-peran aria-label="Peran ${esc(a.email)}">${opsiPeran(a.peran)}</select>
+        <button type="button" class="btn ghost kecil" data-cabut>Cabut</button></div>`).join('');
+  const tunggu = (r.tertunda || []).map((t) => `<div class="akun-anggota" data-tertunda="${esc(t.id)}"><span class="akun-email">${esc(t.email)}</span>
+      ${t.jenis === 'serah' ? 'Serah terima (calon pemilik)' : esc(namaPeranTampil[t.peran] || t.peran)} <span class="kecil">menunggu jawaban</span>
+      <button type="button" class="btn ghost kecil" data-batal-undangan>Batal</button></div>`).join('');
+  isiDialog(`<p class="kecil">Sekolah <b>${esc(bag.nama)}</b> (NPSN ${esc(bag.npsn)}).</p>
+    <div id="akun-bagi-info" aria-live="polite">${info}</div>
+    <h3>Tim sekolah</h3>${baris || '<p class="akun-kosong">Belum ada anggota.</p>'}
+    <div id="akun-bagi-pesan"></div>
+    <h3>Undangan yang menunggu</h3>${tunggu || '<p class="akun-kosong">Tidak ada undangan yang menunggu. Undangan berlaku 30 hari dan bisa dibatalkan.</p>'}
+    <h3>Bagikan ke</h3>
+    <form id="akun-bagikan-form">
+      <p class="akun-baris"><label>Email Google<br><input type="text" id="akun-bagi-email" inputmode="email" autocomplete="off" placeholder="nama@belajar.id"></label>
+      <label>Peran<br><select id="akun-bagi-peran">${opsiPeran('penyusun')}</select></label>
+      <button type="submit" class="btn" id="akun-bagi-kirim">Kirim undangan</button></p>
+      <p class="kecil">Penyusun boleh mengisi, memberi ACC, dan mengubah urutan. Pembaca hanya melihat. Akun belajar.id disarankan, tetapi akun Google lain juga boleh.</p>
+    </form>
+    <h3>Serahkan ke KS penerus</h3>
+    <div id="akun-serah-kotak"><form id="akun-serah-form">
+      <p class="akun-baris"><label>Email Google penerus<br><input type="text" id="akun-serah-email" inputmode="email" autocomplete="off" placeholder="nama@belajar.id"></label>
+      <button type="submit" class="btn ghost" id="akun-serah-lanjut">Serahkan…</button></p>
+      <p class="kecil">Setelah penerus menerima, ia menjadi pemilik dan Anda menjadi pembaca.</p></form></div>`);
+}
+const tautBagi = (email) => 'https://wa.me/?text=' + encodeURIComponent(`Bapak/Ibu diundang ke RKT ${bag.nama} di bolonulis.github.io/rkt. Masuk dengan akun ${email}.`);
+const infoUndangan = (email, serah) => `<div class="pesan" role="status"><p>${serah ? 'Permintaan serah terima' : 'Undangan'} untuk <b>${esc(email)}</b> sudah dibuat. Orang itu akan melihatnya di halaman Sekolah saya setelah masuk.</p>
+  <p><a class="btn sage kecil" id="akun-wa-bagi" href="${esc(tautBagi(email))}" target="_blank" rel="noopener">Kirim pemberitahuan lewat WA</a></p></div>`;
+async function kirimBagi() {
+  const email = $('#akun-bagi-email').value.trim().toLowerCase(), peran = $('#akun-bagi-peran').value, pe = $('#akun-bagi-pesan');
+  if (!emailSah(email)) { pe.innerHTML = pesanD('Tulis email Google yang benar, misalnya nama@belajar.id.'); return; }
+  $('#akun-bagi-kirim').disabled = true;
+  const r = await apiD('bagikan', { npsn: bag.npsn, email, peran }); if (!r) return;
+  if (!r.ok) { $('#akun-bagi-kirim').disabled = false; pe.innerHTML = pesanD(r.pesan || 'Undangan belum bisa dibuat.'); return; }
+  await segarBagikan(infoUndangan(email, false));
+}
+function konfirmasiSerah() {
+  const email = $('#akun-serah-email').value.trim().toLowerCase(), pe = $('#akun-bagi-pesan');
+  if (!emailSah(email)) { pe.innerHTML = pesanD('Tulis email Google penerus yang benar.'); return; }
+  serahEmail = email; pe.innerHTML = '';
+  $('#akun-serah-kotak').innerHTML = `<div class="akun-awas" id="akun-serah-konfirmasi"><p>Serahkan <b>${esc(bag.nama)}</b> ke <b>${esc(email)}</b>?</p>
+    <p>Bila ia menerima, ia menjadi <b>pemilik</b> dan Anda menjadi <b>pembaca</b>: Anda tidak lagi bisa mengubah isi atau membagikan sekolah ini. Sebelum diterima, Anda tetap pemilik dan boleh membatalkannya.</p>
+    <p><button type="button" class="btn" id="akun-serah-ya">Ya, serahkan</button> <button type="button" class="btn ghost" id="akun-serah-tidak">Tidak jadi</button></p></div>`;
+}
+async function kirimSerah() {
+  $('#akun-serah-ya').disabled = true;
+  const r = await apiD('serahkan', { npsn: bag.npsn, email: serahEmail }); if (!r) return;
+  if (!r.ok) { $('#akun-bagi-pesan').innerHTML = pesanD(r.pesan || 'Serah terima belum bisa dibuat.'); await segarBagikan(''); $('#akun-bagi-pesan').innerHTML = pesanD(r.pesan || 'Serah terima belum bisa dibuat.'); return; }
+  await segarBagikan(infoUndangan(serahEmail, true));
+}
+async function aksiAnggota(aksi, isi, sukses) {
+  const r = await apiD(aksi, isi); if (!r) return;
+  await segarBagikan('');
+  const pe = $('#akun-bagi-pesan'); if (pe) pe.innerHTML = pesanD(r.ok ? sukses : (r.pesan || 'Belum berhasil.'), r.ok);
+}
+
+/* Akun (semua orang) */
+function dialogAkun() {
+  const p = pengguna() || {};
+  bukaDialog('Akun');
+  isiDialog(`<p>Masuk sebagai <b id="akun-email-saya">${esc(p.email || '')}</b></p>
+    <p>${p.belajarId ? '<span class="akun-lencana" id="akun-lencana">Akun belajar.id</span>' : '<span class="akun-lencana biasa" id="akun-lencana">Akun Google biasa</span>'}</p>
+    <p><button type="button" class="btn ghost" data-akun-keluar>Keluar</button></p>
+    <h3>Pindah ke akun lain</h3>
+    <p class="kecil">Misalnya Anda diangkat menjadi kepala sekolah dan mendapat akun belajar.id baru. Semua sekolah dan peran Anda ikut pindah ke akun baru, dan akun lama tidak bisa dipakai lagi di RKT. Bila akun lama sudah tidak aktif, hubungi ${KONTAK}.</p>
+    <form id="akun-ganti-form"><p class="akun-baris"><label>Email akun baru<br><input type="text" id="akun-email-baru" inputmode="email" autocomplete="off" placeholder="nama@belajar.id"></label>
+    <button type="submit" class="btn" id="akun-ganti-lanjut">Lanjut</button></p></form>
+    <div id="akun-ganti-langkah"></div>`);
+}
+let emailBaru = '';
+function langkahKonfirmasi(pesan) {
+  const w = $('#akun-ganti-langkah'); if (!w) return;
+  w.innerHTML = `${pesan ? pesanD(pesan) : ''}<div class="akun-kotak" id="akun-konfirmasi-google"><p>Satu langkah lagi: <b>konfirmasi dengan Google</b> memakai akun Anda yang sekarang (${esc((pengguna() || {}).email || '')}), supaya kode pindah ke <b>${esc(emailBaru)}</b> hanya bisa dibuat oleh Anda sendiri. Setelah itu kode dibuat.</p>
+    <div id="akun-gsi-konfirmasi" class="akun-gsi"><span class="kecil">Memuat tombol Google…</span></div></div>`;
+  if (pulihGsi) pulihGsi();
+  pakaiGsi(diKonfirmasi).then((pulih) => {
+    pulihGsi = pulih;
+    const g = window.google.accounts.id, wd = $('#akun-gsi-konfirmasi'); if (!wd) return;
+    wd.innerHTML = ''; g.renderButton(wd, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: 'id', width: 300 });
+  }).catch(() => { const wd = $('#akun-gsi-konfirmasi'); if (wd) wd.innerHTML = pesanD('Tombol Google tidak bisa dimuat. Periksa sambungan internet Anda, lalu coba lagi.'); });
+}
+async function diKonfirmasi(resp) {
+  const w = $('#akun-ganti-langkah'); if (!w) return;
+  w.innerHTML = '<p class="kecil">Membuat kode…</p>';
+  const r = await api('buatKodePindah', { emailBaru, idToken: resp && resp.credential });
+  if (!$('#akun-ganti-langkah')) return;
+  if (!r.ok) {
+    if (r.kode === 'SESI_HABIS') langkahKonfirmasi('Konfirmasi Google sudah kedaluwarsa. Silakan ulangi: tekan tombol Google lagi.');
+    else langkahKonfirmasi(r.pesan || 'Kode belum bisa dibuat.');
+    return;
+  }
+  if (pulihGsi) { pulihGsi(); pulihGsi = null; }
+  const sampai = waktu(r.berlakuSampai) || String(r.berlakuSampai || '');
+  const teks = `Kode pindah RKT Berbasis Data: ${r.kode}\nBerlaku sampai ${sampai}.\nMasuk dengan akun ${emailBaru}, lalu pilih "Saya punya kode pindah".`;
+  w.innerHTML = `<div class="akun-kotak" id="akun-kode-hasil"><p>Kode pindah ke <b>${esc(emailBaru)}</b>:</p>
+    <p class="akun-kode" id="akun-kode-pindah">${esc(r.kode)}</p>
+    <p class="kecil">Berlaku sampai ${esc(sampai)}. Masuk dengan akun baru, lalu pilih <b>Saya punya kode pindah</b> di halaman Sekolah saya dan masukkan kode ini.</p>
+    <p><a class="btn sage kecil" id="akun-wa-kode" href="${esc('https://wa.me/?text=' + encodeURIComponent(teks))}" target="_blank" rel="noopener">Kirim ke diri sendiri lewat WA</a></p></div>`;
+}
+
+/* Saya punya kode pindah */
+function dialogKode() {
+  bukaDialog('Saya punya kode pindah');
+  isiDialog(`<p>Masukkan kode pindah 8 huruf dan angka yang Anda buat dari akun lama (menu Akun, Pindah ke akun lain). Semua sekolah dan peran dari akun lama akan pindah ke akun ini.</p>
+    <form id="akun-kode-form"><p class="akun-baris"><label>Kode pindah<br><input type="text" id="akun-kode" maxlength="12" autocomplete="off" autocapitalize="characters"></label>
+    <button type="submit" class="btn" id="akun-kode-pakai">Pindahkan</button></p></form><div id="akun-kode-pesan"></div>`);
+}
+async function pakaiKode() {
+  const kode = $('#akun-kode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), pe = $('#akun-kode-pesan');
+  if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/.test(kode)) { pe.innerHTML = pesanD('Kode pindah terdiri dari 8 huruf dan angka. Periksa kembali kodenya.'); return; }
+  $('#akun-kode-pakai').disabled = true;
+  const r = await apiD('pakaiKodePindah', { kode }); if (!r) return;
+  if (!r.ok) { $('#akun-kode-pakai').disabled = false; pe.innerHTML = pesanD(r.pesan || 'Kode belum bisa dipakai.'); return; }
+  isiDialog(`<p class="pesan" id="akun-kode-ok" role="status">${esc(String(r.jumlahSekolah))} sekolah dipindahkan.</p>
+    <p class="kecil">Akun lama tidak bisa dipakai lagi di RKT.</p><p><button type="button" class="btn" id="akun-kode-selesai">Lihat sekolah saya</button></p>`);
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  const id = t.id, bagian = $('#akun-dialog');
+  if (id === 'akun-bagikan' && dok) dialogBagikan(dok.npsn, dok.nama);
+  else if (id === 'akun-akun' || id === 'akun-akun-daftar') dialogAkun();
+  else if (id === 'akun-kode-buka') dialogKode();
+  else if (t.hasAttribute('data-bagikan') && layarEl() && layarEl().contains(t)) {
+    const k = t.closest('[data-kartu]'); dialogBagikan(k.dataset.kartu, ((daftar.sekolah.find((x) => x.npsn === k.dataset.kartu)) || {}).nama);
+  } else if (!bagian || !bagian.contains(t)) return;
+  else if (id === 'akun-dialog-tutup') tutupDialog();
+  else if (id === 'akun-kode-selesai') { tutupDialog(); tampilSekolah(); }
+  else if (id === 'akun-serah-ya') kirimSerah();
+  else if (id === 'akun-serah-tidak') { segarBagikan(''); }
+  else if (t.hasAttribute('data-cabut')) {
+    const em = t.closest('[data-anggota]').dataset.anggota;
+    if (window.confirm('Cabut akses ' + em + ' dari sekolah ini?')) aksiAnggota('cabut', { npsn: bag.npsn, email: em }, 'Akses ' + em + ' dicabut.');
+  } else if (t.hasAttribute('data-batal-undangan')) aksiAnggota('batalUndangan', { id: t.closest('[data-tertunda]').dataset.tertunda }, 'Undangan dibatalkan.');
+});
+document.addEventListener('change', (e) => {
+  if (e.target.matches('[data-ubah-peran]') && bag) { const em = e.target.closest('[data-anggota]').dataset.anggota; aksiAnggota('ubahPeran', { npsn: bag.npsn, email: em, peran: e.target.value }, 'Peran ' + em + ' diubah menjadi ' + e.target.value + '.'); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'akun-pl-npsn') { const a = $('#akun-pemilik-lama'); if (a) a.setAttribute('href', tautPemilikLama(e.target.value.replace(/\D/g, '').slice(0, 8))); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#akun-dialog')) tutupDialog(); });
+document.addEventListener('submit', (e) => {
+  const f = e.target.id;
+  if (f === 'akun-bagikan-form') { e.preventDefault(); kirimBagi(); }
+  else if (f === 'akun-serah-form') { e.preventDefault(); konfirmasiSerah(); }
+  else if (f === 'akun-kode-form') { e.preventDefault(); pakaiKode(); }
+  else if (f === 'akun-ganti-form') {
+    e.preventDefault();
+    const em = $('#akun-email-baru').value.trim().toLowerCase(), w = $('#akun-ganti-langkah');
+    if (!emailSah(em)) { w.innerHTML = pesanD('Tulis email akun baru yang benar, misalnya nama@belajar.id.'); return; }
+    if (em === String((pengguna() || {}).email || '').toLowerCase()) { w.innerHTML = pesanD('Itu email akun yang sedang dipakai. Tulis email akun yang baru.'); return; }
+    emailBaru = em; langkahKonfirmasi('');
+  }
+});
+
 /* ---------- peristiwa ---------- */
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
@@ -430,9 +640,10 @@ document.addEventListener('DOMContentLoaded', () => {
    RKT_AKUN.sebelumPergi         -> larik fungsi (boleh async) yang dijalankan sebelum Ganti sekolah / Keluar (mis. sinkron terakhir)
    RKT_AKUN.tampilMasuk(pesan)   -> layar masuk di #akun-layar (untuk masuk ulang saat sesi habis); RKT_AKUN.muatGsi()
    RKT_AKUN.status(teks)         -> mengisi elemen .status pada kepala halaman
+   RKT_AKUN.pakaiGsi(fn)         -> Promise<pulih>: muat GSI, initialize sekali, kredensial berikutnya dikirim ke fn(resp); pulih() mengembalikan tujuan lama
    RKT_AKUN.pengguna()           -> {email,nama,belajarId,setujuPrivasi} | null */
 window.RKT_AKUN = {
-  aktif: true, api, sesi, dok, bukaSekolah, keluar, sebelumPergi, tampilMasuk, muatGsi, pengguna,
+  aktif: true, api, sesi, dok, bukaSekolah, keluar, sebelumPergi, tampilMasuk, muatGsi, pakaiGsi, pengguna,
   status: (teks) => { const el = $('#akun-kepala .status'); if (el) el.textContent = teks || ''; },
   kunciDok, taSekarang, namaSekolah: () => (dok && dok.nama) || '',
 };
