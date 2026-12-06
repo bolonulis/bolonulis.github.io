@@ -55,21 +55,27 @@ Panduan ini untuk Admin. Ikuti langkah 1 sampai 7 secara berurutan. Sekali pasan
 Kredensial clasp dibuat sekali, di Google Cloud Shell (https://shell.cloud.google.com) dengan akun Google pemilik spreadsheet:
 
 ```
-npx @google/clasp@2.4.2 login --no-localhost
+npx @google/clasp@2.4.2 login
+```
+
+(Jangan pakai `--no-localhost`: cara itu sudah diblokir Google.) Biarkan tab itu menunggu. Buka tautan
+yang muncul, pilih akun, izinkan. Browser akan pindah ke halaman `http://localhost:ANGKA/?...` yang gagal
+dimuat: salin seluruh alamatnya. Buka tab Cloud Shell kedua (tombol **+**), jalankan
+`curl "ALAMAT-TADI"`, lalu kembali ke tab pertama sampai login berhasil. Angka port harus sama dengan
+yang tertulis di tautan login. Setelah itu:
+
+```
 cat ~/.clasprc.json
 ```
 
-Buka tautan yang muncul, izinkan, lalu salin seluruh alamat halaman yang gagal dimuat (berawalan
-`http://localhost:8888/?code=`) dan tempel kembali ke Cloud Shell.
-
 Di GitHub, buka repositori → **Settings → Secrets and variables → Actions**:
 
-- Tab **Secrets**: `CLASPRC_JSON` = isi `~/.clasprc.json`.
+- Tab **Secrets**: `CLASPRC_JSON_RKT` = isi `~/.clasprc.json` (nama khusus RKT; `CLASPRC_JSON` milik server TKA, jangan diubah).
 - Tab **Variables**: `RKT_SCRIPT_ID` = ID skrip (Apps Script → ⚙️ Setelan proyek → ID Skrip).
 
 Rahasia dan variabel ini harus ada **sebelum** `rkt/konfigurasi.js` diisi dan di-push (langkah berikutnya), supaya pemasangan pertama tidak gagal.
 
-Jangan pernah menempelkan isi `CLASPRC_JSON` di chat, berkas, atau tempat lain. Bila kredensial bocor,
+Jangan pernah menempelkan isi `CLASPRC_JSON_RKT` di chat, berkas, atau tempat lain. Bila kredensial bocor,
 cabut akses "clasp" di https://myaccount.google.com/permissions lalu hapus secret-nya di GitHub.
 
 ## Langkah 6: Isi `rkt/konfigurasi.js`
