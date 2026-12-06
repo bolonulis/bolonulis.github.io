@@ -1,5 +1,8 @@
 /* Menu kiri RKT (laptop/komputer, seperti Kelas TKA). Di HP tampilan tetap seperti semula: langkah di atas, menu lain disembunyikan. */
 .menu-lain,.menu-kiri .mk-judul,.kaki .dukung-kecil{display:none}
+[data-akun-pilih][hidden]{display:none!important}
+header [data-akun-pilih] .pdk{display:none}
+@media(max-width:600px){header [data-akun-pilih] .pjg{display:none}header [data-akun-pilih] .pdk{display:inline}}
 @media(min-width:900px){
   header.atas>.wadah,footer.kaki{max-width:1320px}
   main.wadah{max-width:1320px;display:grid;grid-template-columns:236px minmax(0,1fr);column-gap:22px;align-items:start}
