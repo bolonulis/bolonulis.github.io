@@ -8,7 +8,10 @@
    - Setiap prioritas dan rencana harus di-ACC kepala sekolah sebelum masuk dokumen. */
 (function () {
 'use strict';
-const SIMPAN = 'rkt-pbd-v3';
+const SIMPAN = window.RKT_KUNCI || 'rkt-pbd-v3';
+const bolehAcc = () => window.RKT_PERAN !== 'pembaca';
+const TIPE_ACC = 'Hanya bisa dilihat (pembaca)';
+const nonaktifAcc = () => (bolehAcc() ? '' : ` disabled title="${TIPE_ACC}"`);
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const DOCX_URL = 'https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';
 const DEMO_URL = 'demo.js?v=4';
@@ -51,7 +54,7 @@ function kosong() {
 function muat() { try { const t = ls.get(SIMPAN); if (!t) return null; const s = JSON.parse(t), k = kosong(); for (const x of ['profil', 'identifikasi', 'rambu', 'identitas', 'rkjm']) s[x] = Object.assign(k[x], s[x] || {}); return Object.assign(k, s); } catch (e) { return null; } }
 let S = muat() || kosong();
 let tunda = null;
-function simpan() { clearTimeout(tunda); tunda = setTimeout(() => { try { localStorage.setItem(SIMPAN, JSON.stringify(S)); } catch (e) { pesanSimpan(); } }, 250); }
+function simpan() { clearTimeout(tunda); tunda = setTimeout(() => { try { localStorage.setItem(SIMPAN, JSON.stringify(S)); document.dispatchEvent(new CustomEvent('rkt-berubah')); } catch (e) { pesanSimpan(); } }, 250); }
 function pesanSimpan() { const p = document.getElementById('unggah-pesan'); if (p) { p.className = 'pesan buruk'; p.textContent = 'Penyimpanan browser penuh. Perkecil logo atau hapus data lama.'; } }
 
 const $ = (s, el) => (el || document).querySelector(s);
@@ -182,6 +185,7 @@ function navigasi() {
       ${ssdh ? `<span class="lanjut-wadah">${alasan ? `<span class="kecil alasan">${esc(alasan)}</span>` : ''}<button type="button" class="btn" data-ke="${ssdh}" data-tandai="${id}" ${alasan ? 'disabled' : ''}>Lanjut: ${esc(JUDUL[ssdh])} →</button></span>` : ''}`);
   });
   PANEL.forEach((id) => { const r = $('#' + id + ' .resmi'); if (r && !r.dataset.isi) { r.dataset.isi = 1; r.innerHTML = lipat('bahan resmi Kemendikdasmen untuk langkah ini', `<ul>${PANDUAN[id].map(([a, t]) => `<li>${tautan(RESMI + a, t)}</li>`).join('')}</ul><p class="kecil">Tautan ini tercantum di lembar "1. PANDUAN PBD" berkas unduhan Rapor Pendidikan.</p>`); } });
+  document.dispatchEvent(new CustomEvent('rkt-langkah', { detail: { aktif: S.aktif } }));
 }
 function ke(id) { if (syarat(id)) return; S.aktif = id; simpan(); gambar(); window.scrollTo({ top: Math.max(0, $('#langkah').offsetTop - 70) }); }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-ke]'); if (!b || b.disabled) return; if (b.dataset.tandai) S.selesai[b.dataset.tandai] = true; ke(b.dataset.ke); });
@@ -239,7 +243,7 @@ function ringkasProfil() { const P = S.profil; return `Pendidik dan tenaga kepen
 function gambarUnggah() {
   const d = S.data;
   $('#unggah-info').innerHTML = d ? `<div class="oke">✓ Terbaca: <b>${d.ind.length}</b> indikator, <b>${d.rek22.length}</b> rekomendasi prioritas, dan <b>${d.rek21.length}</b> rekomendasi keseluruhan dari Rapor tahun <b>${esc(d.tahun || '?')}</b>${d.diperbarui ? ' (' + esc(d.diperbarui) + ')' : ''}.</div>
-    <p class="kecil">Data tersimpan hanya di browser perangkat ini agar pekerjaan tidak hilang saat halaman ditutup. <button type="button" class="btn ghost kecil" id="hapus-data">${S.demo ? 'Keluar dari data contoh' : 'Hapus data dari perangkat ini'}</button></p>` : '';
+    ${window.RKT_KUNCI ? '' : `<p class="kecil">Data tersimpan hanya di browser perangkat ini agar pekerjaan tidak hilang saat halaman ditutup. <button type="button" class="btn ghost kecil" id="hapus-data">${S.demo ? 'Keluar dari data contoh' : 'Hapus data dari perangkat ini'}</button></p>`}` : '';
   const P = S.profil;
   $('#profil').hidden = !d;
   if (!d) return;
@@ -428,7 +432,7 @@ function gambarPrioritas() {
     <p class="kecil">Lembar 2.1 memuat semua pasangan indikator–akar masalah, diurutkan dari skor terendah. Pilih yang paling sesuai kondisi sekolah.</p>
     <div class="tambah-baris"><select id="tambah-21"><option value="">Pilih dari rekomendasi keseluruhan…</option>${S.data.rek21.map((r) => `<option value="${r.no}">${r.no}. ${esc(r.kodeI)} ${esc(r.namaI)} ← akar ${esc(r.kodeA)} ${esc(r.namaA)}${indDari(r.kodeA) && indDari(r.kodeA).label ? ' (' + indDari(r.kodeA).label + ')' : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-21-btn">+ Tambah</button></div>
     <div class="tambah-baris"><select id="tambah-indikator"><option value="">Pilih indikator lain…</option>${S.data.ind.filter((x) => !/\.skor$/.test(x.kode)).map((x) => `<option value="${esc(x.kode)}">${esc(x.kode)} ${esc(x.nama)}${x.label ? ' · ' + x.label : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-btn">+ Tambah</button></div>`)}
-  <div id="acc-prioritas">${pil.length ? `<h3>Persetujuan kepala sekolah (${pil.length} dari maks. ${MAKS_PRIORITAS})</h3><p class="urut-ket">${urutManual() ? '✋ <b>Urutan diatur kepala sekolah.</b> ' : '📊 <b>Urutan mengikuti jumlah skor tertinggi.</b> '}Kepala sekolah boleh mengubahnya: tekan <b>↑</b> untuk menaikkan atau <b>↓</b> untuk menurunkan prioritas. Nomor 1 dikerjakan lebih dulu, dan urutan ini dipakai di semua dokumen.${urutManual() ? ' <button type="button" class="btn ghost kecil" id="urut-skor">Kembalikan urutan menurut skor</button>' : ''}</p>${pil.map((k, i) => `<div class="acc-baris"><div class="urut-tombol"><b>${i + 1}</b><button type="button" class="btn ghost kecil" data-naik="${k.id}" ${i === 0 ? 'disabled' : ''} aria-label="Naikkan urutan prioritas ${esc(k.kodeI)}">↑</button><button type="button" class="btn ghost kecil" data-turun="${k.id}" ${i === pil.length - 1 ? 'disabled' : ''} aria-label="Turunkan urutan prioritas ${esc(k.kodeI)}">↓</button></div><label class="acc ${k.acc ? 'sudah' : ''}"><input type="checkbox" data-acc="${k.id}" ${k.acc ? 'checked' : ''}> <span>ACC kepala sekolah: prioritas ${i + 1} <b>${esc(k.kodeI)} ${esc(k.namaI)}</b>${k.kodeA ? ' dengan akar ' + esc(k.kodeA) + ' ' + esc(k.namaA) : ''}</span></label></div>${pilihRkjm(k)}`).join('')}
+  <div id="acc-prioritas">${pil.length ? `<h3>Persetujuan kepala sekolah (${pil.length} dari maks. ${MAKS_PRIORITAS})</h3><p class="urut-ket">${urutManual() ? '✋ <b>Urutan diatur kepala sekolah.</b> ' : '📊 <b>Urutan mengikuti jumlah skor tertinggi.</b> '}Kepala sekolah boleh mengubahnya: tekan <b>↑</b> untuk menaikkan atau <b>↓</b> untuk menurunkan prioritas. Nomor 1 dikerjakan lebih dulu, dan urutan ini dipakai di semua dokumen.${urutManual() ? ' <button type="button" class="btn ghost kecil" id="urut-skor"${nonaktifAcc()}>Kembalikan urutan menurut skor</button>' : ''}</p>${pil.map((k, i) => `<div class="acc-baris"><div class="urut-tombol"><b>${i + 1}</b><button type="button" class="btn ghost kecil" data-naik="${k.id}" ${i === 0 || !bolehAcc() ? 'disabled' : ''}${bolehAcc() ? '' : ' title="' + TIPE_ACC + '"'} aria-label="Naikkan urutan prioritas ${esc(k.kodeI)}">↑</button><button type="button" class="btn ghost kecil" data-turun="${k.id}" ${i === pil.length - 1 || !bolehAcc() ? 'disabled' : ''}${bolehAcc() ? '' : ' title="' + TIPE_ACC + '"'} aria-label="Turunkan urutan prioritas ${esc(k.kodeI)}">↓</button></div><label class="acc ${k.acc ? 'sudah' : ''}"><input type="checkbox" data-acc="${k.id}" ${k.acc ? 'checked' : ''}${nonaktifAcc()}> <span>ACC kepala sekolah: prioritas ${i + 1} <b>${esc(k.kodeI)} ${esc(k.namaI)}</b>${k.kodeA ? ' dengan akar ' + esc(k.kodeA) + ' ' + esc(k.namaA) : ''}</span></label></div>${pilihRkjm(k)}`).join('')}
     <p class="kecil">Centang setelah disepakati bersama guru, tendik, dan komite. Hanya prioritas yang di-ACC yang masuk dokumen.</p>` : '<div class="catat">Beri skor, lalu centang <b>Jadikan prioritas</b> pada paling banyak 3 kandidat. Sedikit prioritas yang dikerjakan sungguh-sungguh lebih berdampak.</div>'}</div>`;
 }
 $('#prioritas').addEventListener('change', (e) => {
@@ -444,7 +448,7 @@ $('#prioritas').addEventListener('change', (e) => {
     if (e.target.checked && terpilih().length >= MAKS_PRIORITAS) { e.target.checked = false; alert('Paling banyak ' + MAKS_PRIORITAS + ' prioritas. Hapus centang salah satu dulu.'); return; }
     k.pilih = e.target.checked; if (!k.pilih) { k.acc = false; if (Array.isArray(S.urutPrioritas)) S.urutPrioritas = S.urutPrioritas.filter((x) => x !== k.id); }
   }
-  if (e.target.matches('[data-acc]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.acc); k.acc = e.target.checked; }
+  if (e.target.matches('[data-acc]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.acc); if (!bolehAcc()) { e.target.checked = !!k.acc; return; } k.acc = e.target.checked; }
   if (e.target.matches('[data-rkjm-no]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.rkjmNo); k.rkjmNo = e.target.value; simpan(); gambarUnduh(); return; }
   simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
 });
@@ -452,6 +456,7 @@ $('#prioritas').addEventListener('click', (e) => {
   if (e.target.matches('[data-ke-rkjm]')) { e.preventDefault(); ke('p2'); setTimeout(() => { const r = $('#rkjm'); if (r) r.scrollIntoView(); }, 80); return; }
   const naik = e.target.closest('[data-naik],[data-turun]');
   if (naik || e.target.id === 'urut-skor') {
+    if (!bolehAcc()) return;
     if (naik) {
       const ids = terpilih().map((k) => k.id), id = naik.dataset.naik || naik.dataset.turun, i = ids.indexOf(id), j = naik.dataset.naik ? i - 1 : i + 1;
       if (i < 0 || j < 0 || j >= ids.length) return;
@@ -571,7 +576,7 @@ function gambarRencana() {
       <h4>e. Anggaran (Lembar ARKAS)</h4>
       <div class="arkas-wadah">${arkasHtml(k, R, pad)}</div>
       <p><button type="button" class="btn ghost kecil" data-ai="${k.id}">✨ Saran AI untuk isian yang masih kosong</button> <span class="kecil">${window.KunciAI && KunciAI.ada() ? 'Yang dikirim hanya kode, nama, dan nilai indikator; tanpa nama sekolah.' : 'Opsional. Pasang kunci AI (tombol 🔑 di atas) bila ingin dibantu AI.'}</span></p>
-      <label class="acc ${R.acc ? 'sudah' : ''}"><input type="checkbox" data-racc ${R.acc ? 'checked' : ''}> ACC kepala sekolah: rencana prioritas ini sudah ditinjau dan disetujui</label>
+      <label class="acc ${R.acc ? 'sudah' : ''}"><input type="checkbox" data-racc ${R.acc ? 'checked' : ''}${nonaktifAcc()}> ACC kepala sekolah: rencana prioritas ini sudah ditinjau dan disetujui</label>
       </div></details>`;
   }).join('');
 }
@@ -607,6 +612,7 @@ $('#rencana').addEventListener('change', (e) => {
   }
   if (a && e.target.tagName === 'SELECT') { x.R.arkas[+e.target.closest('tr').dataset.j][a] = a === 'impl' ? +e.target.value : e.target.value; batalAcc(x); simpan(); return; }
   if (e.target.matches('[data-racc]')) {
+    if (!bolehAcc()) { e.target.checked = !!x.R.acc; return; }
     if (e.target.checked) {
       const kurang = [];
       if (!String(x.R.kegiatan).trim()) kurang.push('Kegiatan benahi');
@@ -1126,14 +1132,17 @@ async function unduhExcel() {
   const w2 = XLSX.utils.aoa_to_sheet(ark); w2['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 45 }, { wch: 40 }, { wch: 35 }, { wch: 12 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
   const w3 = XLSX.utils.aoa_to_sheet(tgt); w3['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 35 }, { wch: 35 }, { wch: 10 }, { wch: 45 }, { wch: 40 }, ...BULAN.map(() => ({ wch: 10 }))];
   XLSX.utils.book_append_sheet(wb, w1, '3. LEMBAR KERJA RKJP'); XLSX.utils.book_append_sheet(wb, w2, '4. LEMBAR KERJA ARKAS'); XLSX.utils.book_append_sheet(wb, w3, '5. TARGET DAN PEMANTAUAN');
-  XLSX.writeFile(wb, `RKJP-ARKAS ${I.sekolah || 'Sekolah'}.xlsx`.replace(/[\\/:*?"<>|]/g, '-'));
+  const namaXlsx = `RKJP-ARKAS ${I.sekolah || 'Sekolah'}.xlsx`.replace(/[\\/:*?"<>|]/g, '-');
+  if (window.RKT_TANGKAP) { window.RKT_TANGKAP(new Blob([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), namaXlsx); return; }
+  XLSX.writeFile(wb, namaXlsx);
 }
-function unduh(blob, nama) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama.replace(/[\\/:*?"<>|\u2013\u2014]/g, '-'); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function unduh(blob, nama) { if (window.RKT_TANGKAP) { window.RKT_TANGKAP(blob, nama); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama.replace(/[\\/:*?"<>|\u2013\u2014]/g, '-'); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 /* Dipakai berkas penyerta (penyerta.js) */
-window.RKT = { DASAR, palingNaik, dataKosong, rekLengkap, cekRambu, MAKS_PRIORITAS, terpilihAccRkjm: () => terpilihAcc().map((k) => ({ k, tujuan: tujuanDari(k) })), indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
+window.RKT = { DASAR, palingNaik, dataKosong, rekLengkap, cekRambu, MAKS_PRIORITAS, terpilihAccRkjm: () => terpilihAcc().map((k) => ({ k, tujuan: tujuanDari(k) })), indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, muatUlang, bolehAcc, kunci: SIMPAN, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
 
 /* ---------------- awal ---------------- */
+function muatUlang() { S = muat() || kosong(); if (S.data && syarat(S.aktif)) S.aktif = 'p1'; gambar(); document.dispatchEvent(new CustomEvent('rkt-unduh-digambar')); }
 function gambar() {
   pitaDemo(); navigasi(); gambarUnggah();
   if (S.data) { gambarRingkasan(); gambarPrioritas(); gambarRambu(); gambarRencana(); gambarUnduh(); }
