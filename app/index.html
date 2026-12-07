@@ -2729,15 +2729,20 @@ async function muatNilai(opsi){
     $('#nl-editor').classList.add('hidden');
     return pesan('#nl-info', 'Belum ada Tujuan Pembelajaran ' + res.mapel.nama + (res.varian ? ' (' + res.varian + ')' : '') + ' kelas ' + res.rombel.kelas + ' semester ' + res.semester + '. Susun dulu di menu Tujuan Pembelajaran.', false);
   }
-  $('#nl-tp-ol').innerHTML = res.tp.map(t => '<li><b>' + esc(t.kode) + '</b> — ' + esc(t.tp) + (t.materi ? ' <span class="sub">(' + esc(t.materi) + ')</span>' : '') + '</li>').join('');
+  $('#nl-tp-ol').innerHTML = res.tp.map((t, i) => '<li><b>' + esc(labelTp(res, t, i)) + '</b> — ' + esc(t.tp) + (t.materi ? ' <span class="sub">(' + esc(t.materi) + ')</span>' : '') + '</li>').join('');
   $('#nl-editor').classList.remove('hidden');
   pulihkanDrafNilai();
   renderNilai();
 }
 
+/* Nomor TP tampilan (7 Des 2026): Seni & Agama memakai kode TP bersama antar-varian (Seni Rupa bisa mulai TP5),
+   jadi di layar ditampilkan urutan TP1, TP2, … dalam varian itu. Kode asli tetap dipakai untuk data. */
+const tpUrutan = jenis => jenis === 'seni' || jenis === 'agama';
+function labelTp(ctx, t, i){ return ctx && ctx.mapel && tpUrutan(ctx.mapel.jenis) ? 'TP' + (i + 1) : t.kode; }
+
 function renderNilai(){
   $('#nl-head').innerHTML = '<th title="Nomor absen">No. Absen</th><th style="min-width:200px">Nama</th>' +
-    NL.tp.map(t => '<th class="tp" title="' + esc(t.kode + ': ' + t.tp) + '">' + esc(t.kode) + '</th>').join('') +
+    NL.tp.map((t, i) => '<th class="tp" title="' + esc(labelTp(NL, t, i) + ': ' + t.tp) + '">' + esc(labelTp(NL, t, i)) + '</th>').join('') +
     KOLOM_SAS.map(c => '<th class="sas" title="Sumatif akhir semester">SAS ' + c.judul + '</th>').join('') +
     '<th>Nilai</th><th>Predikat</th><th class="ds">Deskripsi rapor / catatan</th>';
   const kolom = NL.tp.map(t => t.kode).concat(KOLOM_SAS.map(c => c.k));
@@ -4442,7 +4447,7 @@ async function excelRapor(R){
   sheet('Daftar Siswa', dasar.concat([{ h: 'NIS', w: 10, teks: true }]), R.siswa.map(s => id(s).concat(s.nis)));
   sheet('Rekap Nilai', dasar.concat(R.mapel.map(m => ({ h: m.nama, w: 11 })), [{ h: 'Jumlah', w: 9 }, { h: 'Rata-rata', w: 9 }, { h: 'Peringkat', w: 9 }]),
     R.siswa.map(s => id(s).concat(s.mapel.map(m => m.nilai ?? ''), [s.jumlah ?? '', s.rataRata ?? '', s.peringkat ?? ''])));
-  const tpTeks = d => d.map(t => (t.seni ? t.seni + ': ' : '') + t.kode + ' — ' + t.tp).join('\n');
+  const tpTeks = (d, m) => d.map(t => (t.seni ? t.seni + ': ' : '') + (tpUrutan(m.jenis) ? '' : t.kode + ' — ') + t.tp).join('\n');
   R.mapel.forEach((m, j) => {
     const varian = m.jenis === 'agama' ? [{ h: 'Agama', w: 12 }] : m.jenis === 'seni' ? [{ h: 'Seni', w: 14 }] : [];
     const namaSheet = m.jenis === 'agama' ? 'Agama' : m.nama.length > 31 ? m.kode : m.nama;
@@ -4452,7 +4457,7 @@ async function excelRapor(R){
         const h = s.mapel[j];
         const v = m.jenis === 'agama' ? [h.nama.replace(/^Pendidikan (Agama )?/, '').replace(/ dan Budi Pekerti$/, '')]
           : m.jenis === 'seni' ? [h.tpTinggi.concat(h.tpRendah).map(t => t.seni).filter((x, i, a) => x && a.indexOf(x) === i).join(', ')] : [];
-        return id(s).concat(v, [h.nilai ?? '', tpTeks(h.tpTinggi), tpTeks(h.tpRendah), h.deskripsiTinggi || '', h.deskripsiRendah || '', h.lengkap ? '' : h.peringatan.join('; ')]);
+        return id(s).concat(v, [h.nilai ?? '', tpTeks(h.tpTinggi, m), tpTeks(h.tpRendah, m), h.deskripsiTinggi || '', h.deskripsiRendah || '', h.lengkap ? '' : h.peringatan.join('; ')]);
       }));
   });
   sheet('Kokurikuler', dasar.concat([{ h: 'Deskripsi Kokurikuler', w: 90 }]), R.siswa.map(s => id(s).concat(s.kokurikuler || '')));
