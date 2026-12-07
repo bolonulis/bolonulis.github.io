@@ -249,7 +249,7 @@ function ringkasProfil() { const P = S.profil; return `Pendidik dan tenaga kepen
 function gambarUnggah() {
   const d = S.data;
   $('#unggah-info').innerHTML = d ? `<div class="oke">✓ Terbaca: <b>${d.ind.length}</b> indikator, <b>${d.rek22.length}</b> rekomendasi prioritas, dan <b>${d.rek21.length}</b> rekomendasi keseluruhan dari Rapor tahun <b>${esc(d.tahun || '?')}</b>${d.diperbarui ? ' (' + esc(d.diperbarui) + ')' : ''}.</div>
-    ${window.RKT_KUNCI ? '' : `<p class="kecil">Data tersimpan hanya di browser perangkat ini agar pekerjaan tidak hilang saat halaman ditutup. <button type="button" class="btn ghost kecil" id="hapus-data">${S.demo ? 'Keluar dari data contoh' : 'Hapus data dari perangkat ini'}</button></p>`}` : '';
+    ${window.RKT_KUNCI ? '' : `<p class="kecil">Data tersimpan hanya di browser perangkat ini agar pekerjaan tidak hilang saat halaman ditutup. <button type="button" class="btn ghost kecil" id="hapus-data">${S.demo ? 'Keluar dari data contoh' : 'Hapus data dari perangkat ini'}</button></p>${!S.demo && typeof RKT_API !== 'undefined' && RKT_API ? `<p class="pindah-akun">☁️ <b>Sudah terlanjur mengerjakan tanpa akun?</b> Tidak perlu mengulang: setelah masuk, pekerjaan di perangkat ini bisa dipindahkan ke akun. <button type="button" class="btn ghost kecil" id="pindah-ke-akun">Masuk / buat akun</button></p>` : ''}`}` : '';
   const P = S.profil;
   $('#profil').hidden = !d;
   if (!d) return;
@@ -1193,6 +1193,7 @@ const area = $('#unggah-area');
 area.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) terimaBerkas(f); });
 $('#profil').addEventListener('input', ubahProfil);
 $('#profil').addEventListener('change', ubahProfil);
+document.addEventListener('click', (e) => { if (e.target.id === 'pindah-ke-akun') { const b = document.querySelector('[data-akun-pilih]'); if (b) b.click(); } });
 $('#profil').addEventListener('click', (e) => { if (e.target.closest('[data-isi-profil]')) { const t = $('#p-catatan'); if (t.value.trim() && t.value.trim() !== CONTOH_CATATAN && !confirm('Kotak ini sudah berisi. Ganti dengan contoh?')) return; t.value = CONTOH_CATATAN; S.profil.catatan = t.value; simpan(); t.focus(); } });
 document.addEventListener('click', (e) => { if (e.target.id === 'coba-contoh' || e.target.id === 'coba-contoh-2') { if (!S.data || S.demo || confirm('Pekerjaan sekolah Anda akan disimpan dulu, lalu data contoh dimuat. Pekerjaan bisa dikembalikan dengan tombol "Keluar dari data contoh". Lanjutkan?')) cobaContoh(); } if (e.target.id === 'keluar-contoh') keluarContoh(); });
 document.addEventListener('click', (e) => { if (e.target.id === 'hapus-data' && S.demo) { keluarContoh(); return; } if (e.target.id === 'hapus-data' && confirm('Hapus semua data RKT dari perangkat ini?')) { ls.del(SIMPAN); S = kosong(); gambar(); document.dispatchEvent(new CustomEvent('rkt-unduh-digambar')); } });

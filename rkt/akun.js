@@ -159,6 +159,7 @@ function tampilMasuk(pesan) {
     <ul class="janji">
       <li>Disarankan memakai akun <b>belajar.id</b> (…@belajar.id). Akun Google lain, misalnya Gmail pribadi, juga boleh.</li>
       <li>Berkas Excel Rapor dibaca di perangkat Anda dan tidak dikirim ke server. Kunci AI juga tetap di perangkat.</li>
+      <li>Sudah terlanjur mengerjakan tanpa akun? Tidak perlu mengulang: setelah masuk, pekerjaan di perangkat ini bisa dipindahkan ke akun.</li>
     </ul>
     <div id="akun-gsi" class="akun-gsi" aria-live="polite"><span class="kecil">Memuat tombol masuk…</span></div>
     ${pesan ? pesanGagalMasuk(pesan) : ''}
