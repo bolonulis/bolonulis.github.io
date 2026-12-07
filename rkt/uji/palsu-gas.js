@@ -40,6 +40,7 @@ function buatPalsu() {
             return this;
           },
           setValue(v) { return this.setValues([[v]]); },
+          getValue() { return this.getValues()[0][0]; },
           setNumberFormat(f) { for (let i = 0; i < nr; i++) lembar.formatBaris[r + i] = f; return this; },
         };
       },

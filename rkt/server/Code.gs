@@ -24,7 +24,9 @@ var SKEMA = {
   Sesi: ['hash', 'email', 'dibuat', 'berlakuSampai'],
   Dokumen: ['npsn', 'ta', 'fileId', 'versi', 'diubahOleh', 'diubah', 'langkah'],
   Log: ['waktu', 'email', 'aksi', 'npsn', 'rincian'],
-  Pakai: ['waktu', 'sekolah', 'kabupaten']   // hitungan pemakai: sekolah = NPSN teracak (garam rahasia), tanpa nama/isi
+  // Pemakai RKT (keputusan pemilik 7 Des 2026: dipantau per sekolah di Kendali). sekolah = NPSN teracak untuk hitungan publik;
+  // npsn dan nama = identitas lembaga (data publik) untuk Kendali. Isi RKT, nama guru, dan data Rapor tidak pernah dikirim.
+  Pakai: ['waktu', 'sekolah', 'kabupaten', 'npsn', 'nama', 'akun']
 };
 
 // ---------- Jam, galat, balasan ----------
@@ -934,6 +936,7 @@ function kendaliRingkas_() {
       pemakai: pakai.sekolah, pemakaiKab: pakai.kabupaten, pemakai7: pakai.aktif7
     },
     terbaru: terbaru,
+    pemakaiDaftar: daftarPemakai_(300),
     log: log.slice(-20).reverse().map(function (l) { return { waktu: iso_(l.waktu), email: String(l.email), aksi: String(l.aksi), npsn: String(l.npsn || ''), rincian: String(l.rincian || '').slice(0, 120) }; })
   };
 }
@@ -958,8 +961,8 @@ function aksiKendali_(b) {
 }
 
 // ---------- Hitungan pemakai (tanpa akun pun terhitung; keputusan pemilik 6 Des 2026) ----------
-// Saat dokumen Word diunduh, aplikasi mengirim NPSN dan kabupaten/kota. Yang disimpan hanya NPSN teracak
-// dengan garam rahasia (tidak bisa dibaca kembali tanpa garam) dan nama kabupaten/kota.
+// Saat RKT Word diunduh, aplikasi mengirim NPSN, nama sekolah, kabupaten/kota, dan apakah memakai akun.
+// Hitungan publik memakai NPSN teracak; daftar sekolah hanya terlihat di Kendali (ber-PIN).
 var PAKAI_JEDA_DETIK = 6 * 3600;   // satu sekolah dicatat paling banyak sekali per 6 jam
 var STATISTIK_CACHE_DETIK = 600;
 
@@ -982,8 +985,10 @@ function aksiCatatPakai_(b) {
   var cache = CacheService.getScriptCache(), h = acakNpsn_(npsn), kc = 'pakai:' + h;
   if (cache.get(kc)) return {};
   cache.put(kc, '1', PAKAI_JEDA_DETIK);
-  if (!SpreadsheetApp.getActive().getSheetByName('Pakai')) denganKunci_(siapkan_);
-  tambahBaris_('Pakai', [sekarang_(), h, rapikanKab_(b.kab)]);
+  var lp = SpreadsheetApp.getActive().getSheetByName('Pakai');
+  if (!lp || String(lp.getRange(1, 4).getValue()) !== 'npsn') denganKunci_(siapkan_);   // lembar baru atau kolom baru
+  var nama = String(b.nama || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+  tambahBaris_('Pakai', [sekarang_(), h, rapikanKab_(b.kab), npsn, nama, b.akun === true ? 'ya' : '']);
   return {};
 }
 
@@ -996,6 +1001,22 @@ function hitungPakai_() {
   });
   baca_('Sekolah').forEach(function (x) { sekolah[acakNpsn_(x.npsn)] = true; });
   return { sekolah: Object.keys(sekolah).length, kabupaten: Object.keys(kab).length, aktif7: Object.keys(aktif).length };
+}
+
+// Daftar sekolah pembuat RKT untuk Kendali: satu baris per NPSN, terbaru dulu.
+function daftarPemakai_(maks) {
+  if (!SpreadsheetApp.getActive().getSheetByName('Pakai')) return [];
+  var per = {}, berakun = {};
+  baca_('Sekolah').forEach(function (x) { berakun[String(x.npsn)] = true; });
+  baca_('Pakai').forEach(function (r) {
+    var n = String(r.npsn || ''); if (!n) return;
+    var w = Number(r.waktu) || 0, o = per[n] || (per[n] = { npsn: n, nama: '', kabupaten: '', pertama: w, terakhir: 0, kali: 0, akun: !!berakun[n] });
+    o.kali++; if (w < o.pertama) o.pertama = w;
+    if (w >= o.terakhir) { o.terakhir = w; if (r.nama) o.nama = String(r.nama); if (r.kabupaten) o.kabupaten = String(r.kabupaten); }
+    if (r.akun === 'ya') o.akun = true;
+  });
+  return Object.keys(per).map(function (n) { return per[n]; }).sort(function (a, b) { return b.terakhir - a.terakhir; }).slice(0, maks || 300)
+    .map(function (o) { return { npsn: o.npsn, nama: o.nama, kabupaten: o.kabupaten, pertama: iso_(o.pertama), terakhir: iso_(o.terakhir), kali: o.kali, akun: o.akun }; });
 }
 
 function aksiStatistik_() {

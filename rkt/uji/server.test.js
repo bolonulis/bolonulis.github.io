@@ -1302,15 +1302,16 @@ test('Kendali: ringkas, cari dengan rincian, pindah pemilik, pindah akun, hapus 
 test('Hitungan pemakai: catatPakai tanpa sesi, NPSN teracak, sekali per 6 jam, statistik dan Kendali', () => {
   const t = siap();
   assert.equal(t.panggil({ aksi: 'statistik' }).sekolah, 0);
-  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'PEMERINTAH KABUPATEN CONTOH' }).ok, true);
-  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'PEMERINTAH KABUPATEN CONTOH' }).ok, true);
-  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300002', kab: 'Pemerintah Kota Contoh' }).ok, true);
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'PEMERINTAH KABUPATEN CONTOH', nama: 'SD NEGERI CONTOH 1', akun: false }).ok, true);
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'PEMERINTAH KABUPATEN CONTOH', nama: 'SD NEGERI CONTOH 1' }).ok, true);
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300002', kab: 'Pemerintah Kota Contoh', nama: '=HYPERLINK("x")\n SD   DUA', akun: true }).ok, true);
   assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '00000000', kab: 'KABUPATEN CONTOH' }).ok, true);   // contoh: diabaikan
   assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '123', kab: '=SUM(A1)' }).ok, true);
   const b = t.baris('Pakai');
-  assert.deepEqual(b[0], ['waktu', 'sekolah', 'kabupaten']);
+  assert.deepEqual(b[0], ['waktu', 'sekolah', 'kabupaten', 'npsn', 'nama', 'akun']);
   assert.equal(b.length, 3, 'satu baris per sekolah dalam 6 jam');
-  assert.ok(b.slice(1).every((r) => /^[0-9a-f]{32}$/.test(r[1]) && !String(r[1]).includes('2030')), 'NPSN tidak tersimpan apa adanya');
+  assert.ok(b.slice(1).every((r) => /^[0-9a-f]{32}$/.test(r[1])), 'kolom sekolah = NPSN teracak');
+  assert.deepEqual(b.slice(1).map((r) => [r[3], r[4], r[5]]), [['20300001', 'SD NEGERI CONTOH 1', ''], ['20300002', "'=HYPERLINK(\"x\") SD DUA", 'ya']]);
   assert.deepEqual(b.slice(1).map((r) => r[2]), ['KABUPATEN CONTOH', 'KOTA CONTOH']);
   t.p.waktu.maju(7 * 3600 * 1000);
   t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'X' });
@@ -1329,4 +1330,25 @@ test('Hitungan pemakai: catatPakai tanpa sesi, NPSN teracak, sekali per 6 jam, s
   t.p.props.setProperty('PIN_KENDALI', '24680');
   const r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'ringkas' });
   assert.equal(r.hitung.pemakai, 3); assert.equal(r.hitung.pemakaiKab, 2); assert.equal(r.hitung.pemakai7, 2);
+  assert.equal(r.pemakaiDaftar.length, 2);
+  const d1 = r.pemakaiDaftar.find((x) => x.npsn === '20300001');
+  assert.equal(d1.nama, 'SD NEGERI CONTOH 1'); assert.equal(d1.kali, 2); assert.equal(d1.akun, true, 'berakun karena ada di lembar Sekolah');
+  assert.equal(d1.kabupaten, 'KABUPATEN CONTOH', 'kab terakhir yang tidak kosong');
+  assert.equal(r.pemakaiDaftar[0].npsn, '20300001', 'terbaru dulu');
+  assert.equal(r.pemakaiDaftar.find((x) => x.npsn === '20300002').nama, '=HYPERLINK("x") SD DUA');
+});
+
+test('Pemakai: lembar Pakai lama (3 kolom) dilengkapi kolom baru tanpa menghapus baris lama', () => {
+  const t = siap();
+  t.g.siapkan_();
+  const l = t.p.lembar.Pakai;
+  l.baris.splice(0, l.baris.length, ['waktu', 'sekolah', 'kabupaten'], [1, 'abc', 'KABUPATEN LAMA']);
+  assert.equal(t.panggil({ aksi: 'catatPakai', npsn: '20300009', kab: 'KOTA CONTOH', nama: 'SD BARU' }).ok, true);
+  assert.deepEqual(t.baris('Pakai')[0], ['waktu', 'sekolah', 'kabupaten', 'npsn', 'nama', 'akun']);
+  assert.equal(t.baris('Pakai').length, 3);
+  assert.equal(t.baris('Pakai')[1][2], 'KABUPATEN LAMA');
+  t.p.props.setProperty('PIN_KENDALI', '24680');
+  const r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'ringkas' });
+  assert.deepEqual(r.pemakaiDaftar.map((x) => x.npsn), ['20300009'], 'baris lama tanpa NPSN tidak masuk daftar');
+  assert.equal(r.hitung.pemakai, 2, 'baris lama tetap terhitung');
 });
