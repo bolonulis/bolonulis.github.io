@@ -85,6 +85,8 @@
       '.ofl-kunci-isi{max-width:420px}.ofl-kotak .hidden{display:none!important}' +
       '.ofl-pita small{display:block;color:#dbe7f5;font-size:12.5px;margin-top:2px}.ofl-pita small b{color:#fff}' +
       '.ofl-video{display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;background:#dc2626;color:#fff!important;font-weight:800;font-size:14.5px;text-decoration:none;border-radius:999px;padding:8px 16px}.ofl-video:hover{background:#b91c1c}' +
+      '.ofl-bantu{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:8px 12px;margin-top:10px}.ofl-bantu summary{font-weight:700;cursor:pointer;color:#9a3412;font-size:14.5px}' +
+      '.ofl-bantu p{font-size:14px;margin:8px 0}.ofl-wa-bantu{display:block;text-align:center;text-decoration:none;background:#1d7a37!important;color:#fff!important;margin:8px 0 4px;font-weight:700}' +
       '.ofl-info{background:#eef6ff;border:1px solid #c7d7f5;border-radius:10px;padding:8px 10px;font-size:14px;margin:8px 0}' +
       '.ofl-pilih{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:14px;font-weight:600;cursor:pointer}.ofl-pilih input{width:auto;margin-top:3px}' +
       '.ofl-kunci-online{opacity:.62;filter:grayscale(.5);position:relative}' +
@@ -139,7 +141,15 @@
       '<p class="hint" style="font-size:13px">Catat kata sandi ini. Tanpa kata sandi, berkas tidak bisa dibuka (Admin pun tidak bisa membukanya). ' +
       'Paling nyaman dibuka di <b>laptop/komputer</b> dengan Chrome atau Edge.</p>' +
       '<div class="ofl-tombol"><button class="btn" type="button" id="ofl-unduh">⬇️ Unduh berkas offline</button><button class="btn ghost" type="button" id="ofl-tutup">Tutup</button></div>' +
-      '<div class="ofl-msg" id="ofl-msg" role="status"></div>');
+      '<div class="ofl-msg" id="ofl-msg" role="status"></div>' +
+      '<details class="ofl-bantu" id="ofl-bantu"><summary>❓ Berkas terbuka sebagai video/musik atau tidak mau terbuka?</summary>' +
+      '<p>Berkasnya tidak rusak. Laptop hanya membukanya dengan aplikasi yang salah. Perbaiki sekali saja:</p>' +
+      '<ol class="ofl-langkah"><li>Klik kanan berkas <b>DND-Offline-…</b> di folder Unduhan.</li>' +
+      '<li>Pilih <b>Buka dengan</b> (<i>Open with</i>), lalu <b>Pilih aplikasi lain</b> (<i>Choose another app</i>).</li>' +
+      '<li>Pilih <b>Google Chrome</b> atau <b>Microsoft Edge</b>.</li>' +
+      '<li>Klik <b>Selalu</b> (<i>Always</i>). Setelah itu berkas cukup diklik dua kali.</li></ol>' +
+      '<p>Atau seret berkas itu ke jendela Chrome yang sedang terbuka. Pakai berkas yang <b>paling baru</b>; berkas lama boleh dihapus.</p>' +
+      '<a class="btn ofl-wa-bantu" target="_blank" rel="noopener" href="https://wa.me/6281196939694?text=' + encodeURIComponent('Halo Admin, berkas Daftar Nilai Offline saya tidak bisa dibuka (ikonnya bukan Chrome/Edge). Langkah Buka dengan sudah saya coba. Mohon bantuan.') + '">💬 Masih belum bisa? Hubungi Admin lewat WA</a></details>');
     j.$('#ofl-tutup').onclick = j.tutup;
     let terikat = false;
     const tampilPesanan = (ps, pesanWa) => {
@@ -191,6 +201,7 @@
         const h = await unduhBerkas(kode, s1);
         if (!h.ok) return msg(m, h.pesan, false);
         msg(m, '✅ Berkas "' + h.nama + '" sudah diunduh. Buka berkas itu dari folder Unduhan. Bila nanti ada pembaruan aplikasi, unduh lagi berkas baru dengan kode yang sama.', true);
+        const bantu = j.$('#ofl-bantu'); if (bantu) { bantu.open = true; bantu.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
       } catch (e) {
         msg(m, 'Berkas belum berhasil dibuat. Periksa internet lalu coba lagi.', false);
       } finally { tombol.disabled = false; tombol.textContent = '⬇️ Unduh berkas offline'; }
