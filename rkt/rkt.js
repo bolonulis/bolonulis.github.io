@@ -934,8 +934,9 @@ function bagianRkjm(W) {
   if (ks.length) out.push(par('', { line: 240 }), tabel(['Prioritas RKT', 'Tujuan RKJM yang dijabarkan'], ks.map((k, n) => [`Prioritas ${n + 1}: ${namaPrio(k)}`, tujuanDari(k) || '–']), [4200, LEBAR - 4200]));
   return out;
 }
-/* Hitungan pemakai (keputusan pemilik 6 Des 2026): saat RKT Word diunduh, kirim NPSN dan kabupaten/kota saja ke server
-   RKT. Server menyimpan NPSN dalam bentuk teracak. Tidak ada nama sekolah, isi RKT, atau data Rapor. Data contoh tidak dikirim. */
+/* Pemakai RKT (keputusan pemilik 6–7 Des 2026): saat RKT Word diunduh, kirim NPSN, nama sekolah, kabupaten/kota, dan apakah
+   memakai akun ke server RKT, untuk hitungan di beranda dan daftar sekolah di Kendali Admin. Isi RKT, nama guru/kepala
+   sekolah, dan data Rapor tidak dikirim. Data contoh tidak dikirim. */
 function catatPakai() {
   try {
     const npsn = String(S.identitas.npsn || '').trim();
@@ -943,7 +944,7 @@ function catatPakai() {
     const kunci = 'rkt-pakai-' + npsn;
     if (sessionStorage.getItem(kunci)) return;
     sessionStorage.setItem(kunci, '1');
-    fetch(RKT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'catatPakai', npsn, kab: S.identitas.pemerintah || '' }), keepalive: true }).catch(() => {});
+    fetch(RKT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'catatPakai', npsn, nama: String(S.identitas.sekolah || '').slice(0, 100), kab: S.identitas.pemerintah || '', akun: !!(window.RKT_AKUN && window.RKT_AKUN.aktif) }), keepalive: true }).catch(() => {});
   } catch (e) { /* hiasan: jangan pernah mengganggu unduhan */ }
 }
 async function unduhWord() {

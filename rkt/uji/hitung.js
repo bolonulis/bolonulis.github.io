@@ -32,8 +32,8 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
   cek(kirim.length === 1, 'hitungan terkirim ' + kirim.length + ' kali, harusnya 1');
   if (kirim[0]) {
     const o = JSON.parse(kirim[0]);
-    cek(JSON.stringify(Object.keys(o).sort()) === '["aksi","kab","npsn"]', 'isi kiriman berlebih: ' + kirim[0]);
-    cek(o.aksi === 'catatPakai' && o.npsn === '20300001' && o.kab === 'PEMERINTAH KABUPATEN CONTOH', 'isi kiriman salah: ' + kirim[0]);
+    cek(JSON.stringify(Object.keys(o).sort()) === '["aksi","akun","kab","nama","npsn"]', 'isi kiriman berlebih: ' + kirim[0]);
+    cek(o.nama === 'SD NEGERI CONTOH' && o.akun === false && o.aksi === 'catatPakai' && o.npsn === '20300001' && o.kab === 'PEMERINTAH KABUPATEN CONTOH', 'isi kiriman salah: ' + kirim[0]);
   }
   cek(galat.length === 0, 'galat: ' + galat.join('; '));
   await b.close();

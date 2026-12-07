@@ -213,7 +213,11 @@
   <div class="kartu"><h2>📋 RKT Berbasis Data <button class="btn kecil abu" id="rk-muat">🔄 Muat ulang</button></h2>
     <p class="kecil">Akun sekolah di aplikasi RKT (bolonulis.github.io/rkt). Data dari spreadsheet <b>Server RKT</b> di akun bolonulis.</p>
     <div class="angka" id="rk-angka"></div><div class="msg" id="rk-msg"></div></div>
-  <div class="kartu"><h2>🔎 Cari sekolah</h2>
+  <div class="kartu"><h2>📝 Sekolah pembuat RKT</h2>
+    <p class="kecil">Tercatat saat sekolah mengunduh RKT (Word), dengan atau tanpa akun; paling banyak sekali per 6 jam per sekolah. Data contoh tidak tercatat. Terbaru di atas.</p>
+    <input id="rk-pakai-saring" placeholder="Saring: NPSN, nama sekolah, kabupaten/kota" autocomplete="off">
+    <div id="rk-pakai" style="overflow-x:auto"></div></div>
+  <div class="kartu"><h2>🔎 Cari sekolah berakun</h2>
     <input id="rk-q" placeholder="NPSN atau sebagian nama sekolah"><button class="btn" id="rk-cari">Cari</button>
     <div id="rk-hasil"></div></div>
   <div class="kartu"><h2>🏫 Sekolah terbaru</h2><div id="rk-baru"></div></div>
@@ -1271,11 +1275,23 @@
       if (!r.ok) { $('rk-baru').innerHTML = ''; msg('rk-msg', r); angka('rk-angka', []); return; }
       var h = r.hitung;
       angka('rk-angka', [['Sekolah pemakai', h.pemakai ?? '–'], ['Kab/kota', h.pemakaiKab ?? '–'], ['Pemakai 7 hari', h.pemakai7 ?? '–'], ['Sekolah berakun', h.sekolah], ['Akun', h.akun], ['Dokumen', h.dokumen], ['Sekolah baru 7 hari', h.sekolahBaru], ['Aktif 7 hari', h.aktif7]]);
+      rkPakai = r.pemakaiDaftar || []; rkPakaiTampil();
       $('rk-baru').innerHTML = r.terbaru.map(function (x) { return rkKartu(x, false); }).join('') || '<p class="kecil">Belum ada sekolah.</p>';
       $('rk-log').innerHTML = r.log.length ? '<div style="overflow-x:auto"><table><tr><th>Waktu</th><th>Siapa</th><th>Aksi</th><th>NPSN</th><th>Rincian</th></tr>' + r.log.map(function (l) {
         return '<tr><td>' + esc(rkTgl(l.waktu)) + '</td><td>' + esc(l.email) + '</td><td>' + esc(l.aksi) + '</td><td>' + esc(l.npsn) + '</td><td>' + esc(l.rincian) + '</td></tr>'; }).join('') + '</table>' + '</div>' : '<p class="kecil">Belum ada catatan.</p>';
     });
   }
+  var rkPakai = [];
+  function rkPakaiTampil() {
+    var q = ($('rk-pakai-saring').value || '').trim().toLowerCase();
+    var L = rkPakai.filter(function (x) { return !q || (x.npsn + ' ' + x.nama + ' ' + x.kabupaten).toLowerCase().indexOf(q) >= 0; });
+    var kab = {}; L.forEach(function (x) { if (x.kabupaten) kab[x.kabupaten] = (kab[x.kabupaten] || 0) + 1; });
+    var rek = Object.keys(kab).sort(function (a, b) { return kab[b] - kab[a]; }).map(function (k) { return esc(k) + ': <b>' + kab[k] + '</b>'; }).join(' · ');
+    $('rk-pakai').innerHTML = !rkPakai.length ? '<p class="kecil">Belum ada sekolah yang mengunduh RKT sejak pemantauan dimulai (7 Des 2026).</p>' :
+      '<p class="kecil">' + L.length + ' sekolah' + (rek ? ' · ' + rek : '') + '</p><table><tr><th>No</th><th>Sekolah</th><th>NPSN</th><th>Kab/kota</th><th>Pertama</th><th>Terakhir</th><th>Kali</th><th>Akun</th></tr>' +
+      L.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.nama || '(tanpa nama)') + '</td><td>' + esc(x.npsn) + '</td><td>' + esc(x.kabupaten || '–') + '</td><td>' + esc(rkTgl(x.pertama)) + '</td><td>' + esc(rkTgl(x.terakhir)) + '</td><td>' + esc(String(x.kali)) + '</td><td>' + (x.akun ? '☁️ ya' : '–') + '</td></tr>'; }).join('') + '</table>';
+  }
+  $('rk-pakai-saring').oninput = rkPakaiTampil;
   function rkCari(kata) {
     var b = $('rk-cari'); if (!kata) return;
     sibuk(b, true); $('rk-hasil').innerHTML = '<p class="kecil">Mencari…</p>';
