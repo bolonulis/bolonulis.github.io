@@ -259,6 +259,57 @@
     prosesPaket(e.data, (h) => { try { window.opener.postMessage(h, '*'); } catch (er) { /* berkas sudah ditutup */ } });
   });
 
+  /* ---------- pengaman nilai: gabung per angka ---------- */
+  const KODE_SAS_OFL = ['TES', 'PRAKTIK'];
+  const kosongN = (v) => v === undefined || v === null || String(v).trim() === '' || String(v).trim() === '-';
+  const samaN = (a, b) => (kosongN(a) && kosongN(b)) || (!kosongN(a) && !kosongN(b) && Number(String(a).replace(',', '.')) === Number(String(b).replace(',', '.')));
+  /** Bandingkan isian offline terakhir dengan data online satu bagian nilai. */
+  function rincianNilai(k, p, on) {
+    const isi = p.entri.filter((x) => lingkup(x.req).kunci === k).pop().req.nilai || {};
+    let dasar = null; try { dasar = JSON.parse((p.dasar || {})[k]); } catch (e) { dasar = null; }
+    const tpOn = (on.tp || []).map((t) => t.kode);
+    const tahu = new Set(dasar && dasar.tp ? dasar.tp.map((t) => t.kode) : [].concat(...Object.values(isi).map((o) => Object.keys(o || {}))));
+    const siswaOn = {}; (on.siswa || []).forEach((s) => { siswaOn[s.id] = s; });
+    const urutTp = (on.mapel && (on.mapel.jenis === 'seni' || on.mapel.jenis === 'agama'));
+    const label = (kode) => KODE_SAS_OFL.indexOf(kode) >= 0 ? 'Sumatif akhir ' + kode.toLowerCase() : urutTp ? 'TP' + (tpOn.indexOf(kode) + 1) : kode;
+    const beda = [], tpBaru = tpOn.filter((c) => !tahu.has(c)), hilangTp = new Set(), keluar = [];
+    Object.keys(isi).forEach((id) => {
+      if (!siswaOn[id]) { if (Object.values(isi[id] || {}).some((v) => !kosongN(v))) keluar.push(id); return; }
+      Object.keys(isi[id] || {}).forEach((c) => { if (KODE_SAS_OFL.indexOf(c) < 0 && tpOn.indexOf(c) < 0 && !kosongN(isi[id][c])) hilangTp.add(c); });
+      tpOn.filter((c) => tahu.has(c)).concat(KODE_SAS_OFL).forEach((c) => {
+        const vOff = (isi[id] || {})[c], vOn = ((on.nilai || {})[id] || {})[c];
+        if (!samaN(vOff, vOn)) beda.push({ id, kode: c, off: vOff, on: vOn, nama: siswaOn[id].no + '. ' + siswaOn[id].nama, label: label(c) });
+      });
+    });
+    return { on, tpOn, beda, tpBaru: tpBaru.map(label), hilangTp: [...hilangTp], keluar: keluar.length };
+  }
+  function htmlRincian(g, i) {
+    const tampil = (v) => kosongN(v) ? '(kosong)' : esc(String(v));
+    const catatan = [];
+    if (g.tpBaru.length) catatan.push('🛡️ ' + g.tpBaru.join(', ') + ' baru ditambahkan di online: angkanya tetap aman, tidak terhapus.');
+    if (g.hilangTp.length) catatan.push('ℹ️ Ada angka di berkas untuk TP yang sudah dihapus/diganti di online (' + esc(g.hilangTp.join(', ')) + '): tidak ikut diunggah. Periksa lagi di Input Nilai.');
+    if (g.keluar) catatan.push('ℹ️ ' + g.keluar + ' siswa di berkas sudah tidak ada di rombel ini: angkanya tidak ikut diunggah.');
+    const note = catatan.map((t) => '<br><small>' + t + '</small>').join('');
+    if (!g.beda.length) return note + '<br><small>✅ Tidak ada angka yang berbeda. Angka online tetap, tidak ada yang perlu dipilih.</small>';
+    return note + '<label class="ofl-pilih"><input type="checkbox" data-k="' + i + '"> Pakai semua angka offline yang berbeda (' + g.beda.length + ')</label>' +
+      '<details class="ofl-beda"><summary>Lihat ' + g.beda.length + ' angka yang berbeda dan pilih satu per satu</summary>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><tr><th style="text-align:left">Siswa</th><th>Bagian</th><th>Offline</th><th>Online</th><th>Pakai offline?</th></tr>' +
+      g.beda.map((d, b) => '<tr style="border-top:1px solid #e5e7eb"><td>' + esc(d.nama) + '</td><td style="text-align:center">' + esc(d.label) + '</td><td style="text-align:center">' + tampil(d.off) +
+        '</td><td style="text-align:center">' + tampil(d.on) + '</td><td style="text-align:center"><input type="checkbox" data-sel="' + i + ':' + b + '" aria-label="Pakai angka offline ' + esc(d.nama + ' ' + d.label) + '"></td></tr>').join('') +
+      '</table><small>Tidak dicentang = angka online tetap dipakai.</small></details>';
+  }
+  /** Isian satu layar untuk dikirim: angka online, lalu angka offline yang dipilih. Siswa & TP baru di online tetap utuh. */
+  function isianGabung(g, dipilih) {
+    const hasil = {};
+    (g.on.siswa || []).forEach((s) => {
+      const o = (g.on.nilai || {})[s.id] || {}, r = {};
+      g.tpOn.concat(KODE_SAS_OFL).forEach((c) => { if (!kosongN(o[c])) r[c] = o[c]; });
+      hasil[s.id] = r;
+    });
+    dipilih.forEach((d) => { if (kosongN(d.off)) delete hasil[d.id][d.kode]; else hasil[d.id][d.kode] = d.off; });
+    return hasil;
+  }
+
   async function prosesPaket(p, balas) {
     const tolak = (t) => {
       const j = jendela('<h3>⬆️ Unggah dari Berkas Offline</h3><p>' + t + '</p><div class="ofl-tombol"><button class="btn" type="button" id="ofl-ok">Tutup</button></div>');
@@ -277,18 +328,28 @@
     const j = jendela('<h3>⬆️ Unggah dari Berkas Offline</h3><p>Berkas: <b>' + esc(p.guru) + '</b>, ' + p.entri.length + ' simpanan.</p>' +
       '<p id="ofl-status">Memeriksa data di aplikasi online…</p><ul class="ofl-daftar" id="ofl-daftar"></ul>' +
       '<div class="ofl-tombol" id="ofl-tombol"></div><div class="ofl-msg" id="ofl-msg" role="status"></div>');
-    const bentrok = {};
+    const bentrok = {}, online = {};
     for (const k of urut) {
       const res = await api(per[k].baca);
+      online[k] = res;
       if (res.sesiHabis) { j.tutup(); return balas({ jenis: 'dnd-hasil', ok: false, terproses: 0, pesan: 'Sesi aplikasi berakhir. Masuk lagi lalu unggah ulang.' }); }
       if (!res.ok) { j.tutup(); return tolak('Data di aplikasi online belum bisa dibaca: ' + esc(res.pesan) + ' Coba lagi beberapa saat.'); }
       bentrok[k] = sidik(per[k], res) !== (p.dasar || {})[k];
     }
     const nBentrok = urut.filter((k) => bentrok[k]).length;
+    // Pengaman nilai (7 Des 2026): bagian nilai yang bentrok digabung per angka. TP/siswa yang tidak dikenal berkas
+    // (ditambah di online setelah unduh) tidak pernah terhapus; guru memilih per angka mana yang dipakai.
+    const gabung = {};
+    urut.forEach((k) => { if (bentrok[k] && per[k].baca.aksi === 'nilaiRombel') gabung[k] = rincianNilai(k, p, online[k]); });
     // Bagian bentrok dipilih satu per satu (centang = pakai isian offline). Bawaan TIDAK dicentang: isian online tetap.
     j.$('#ofl-daftar').innerHTML = urut.map((k, i) => '<li class="' + (bentrok[k] ? 'bentrok' : '') + '">' + (bentrok[k] ? '⚠️ ' : '✅ ') + esc(labelLingkup(k, rombel)) +
       (bentrok[k] ? '<br><small>Sudah diubah di aplikasi online setelah berkas diunduh.</small>' +
-        '<label class="ofl-pilih"><input type="checkbox" data-k="' + i + '"> Pakai isian offline untuk bagian ini (isian online bagian ini diganti)</label>' : '') + '</li>').join('');
+        (gabung[k] ? htmlRincian(gabung[k], i)
+          : '<label class="ofl-pilih"><input type="checkbox" data-k="' + i + '"> Pakai isian offline untuk bagian ini (isian online bagian ini diganti)</label>') : '') + '</li>').join('');
+    j.$('#ofl-daftar').addEventListener('change', (e) => {
+      const c = e.target; if (!c.matches('input[data-k]')) return;
+      j.el.querySelectorAll('input[data-sel^="' + c.dataset.k + ':"]').forEach((x) => { x.checked = c.checked; });
+    });
     j.$('#ofl-status').innerHTML = nBentrok
       ? '<b>' + nBentrok + ' bagian</b> sudah diubah di aplikasi online (oleh Anda atau orang lain) setelah berkas diunduh. ' +
         '<b>Centang</b> bagian yang ingin memakai isian offline. Bagian yang <b>tidak dicentang</b> dilewati, isian online-nya tetap. Bagian ✅ selalu diunggah.'
@@ -299,20 +360,32 @@
         '<button class="btn ghost" type="button" data-p="batal">Batal</button>';
       j.$('#ofl-tombol').onclick = (e) => {
         const b = e.target.closest('[data-p]'); if (!b) return;
-        if (b.dataset.p === 'centang') { j.el.querySelectorAll('#ofl-daftar input[data-k]').forEach((c) => { c.checked = true; }); return; }
+        if (b.dataset.p === 'centang') { j.el.querySelectorAll('#ofl-daftar input[data-k], #ofl-daftar input[data-sel]').forEach((c) => { c.checked = true; }); return; }
         r(b.dataset.p);
       };
     });
     if (pilih === 'batal') { j.tutup(); return balas({ jenis: 'dnd-hasil', ok: false, batal: true, terproses: 0, pesan: 'Unggahan dibatalkan.' }); }
     const pakai = {};
     j.el.querySelectorAll('#ofl-daftar input[data-k]').forEach((c) => { if (c.checked) pakai[urut[Number(c.dataset.k)]] = true; c.disabled = true; });
+    // Nilai: pilihan per angka. Bagian dipakai bila ada angka yang dicentang; yang tidak dicentang = angka online tetap.
+    const pilihSel = {};
+    j.el.querySelectorAll('#ofl-daftar input[data-sel]').forEach((c) => { if (c.checked) pilihSel[c.dataset.sel] = true; c.disabled = true; });
+    const terakhir = {};
+    p.entri.forEach((x, i) => { terakhir[lingkup(x.req).kunci] = i; });
     j.$('#ofl-tombol').innerHTML = '';
     let n = 0, dilewati = 0;
-    for (const x of p.entri) {
+    for (const [i, x] of p.entri.entries()) {
       const l = lingkup(x.req);
-      if (bentrok[l.kunci] && !pakai[l.kunci]) { n++; dilewati++; continue; }
+      let kirim = Object.assign({}, x.req);
+      if (gabung[l.kunci]) {
+        // Simpanan nilai satu layar selalu berisi seluruh layar: cukup kirim yang terakhir, sudah digabung.
+        const g = gabung[l.kunci], idx = urut.indexOf(l.kunci);
+        const dipilih = g.beda.filter((d, b) => pilihSel[idx + ':' + b]);
+        if (i !== terakhir[l.kunci] || !dipilih.length) { n++; if (i === terakhir[l.kunci] && !dipilih.length) dilewati++; continue; }
+        kirim.nilai = isianGabung(g, dipilih);
+      } else if (bentrok[l.kunci] && !pakai[l.kunci]) { n++; dilewati++; continue; }
       j.$('#ofl-status').textContent = 'Mengunggah ' + (n + 1) + ' dari ' + p.entri.length + '…';
-      const res = await api(Object.assign({}, x.req));
+      const res = await api(kirim);
       if (!res.ok) {
         msg(j.$('#ofl-msg'), 'Berhenti di simpanan ke-' + (n + 1) + ' (' + labelLingkup(l.kunci, rombel) + '): ' + String(res.pesan || '').replace(/^⚠️ BELUM TERSIMPAN\. /, '') +
           ' Simpanan sebelumnya sudah masuk. Sisanya tetap aman di berkas; tekan Unggah lagi nanti.', false);
