@@ -178,6 +178,7 @@ table.mapel .na{color:#c9bfa8}
 .saran-panduan span{flex:1 1 280px}.saran-panduan .btn{width:auto;text-decoration:none}.saran-panduan .link{font-size:14px}
 .b-tpbaru-daftar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;width:100%}
 .mapel-pil button .baru{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-left:7px;vertical-align:middle;box-shadow:0 0 0 2px #fff}
+.tp-khusus{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#e8f1ff;border:1px solid #9cc0f5;color:#123a6b;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.5}.tp-khusus span{flex:1 1 260px}
 .tp-baru{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff3c0;border:1px solid #f0d77a;color:#5c4400;border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.5}.tp-baru span{flex:1 1 260px}
 .mapel-pil button.kosong .n{color:var(--bad);opacity:1}.mapel-pil button.on.kosong .n{color:#ffd0cc}
 table.siswa.tp{width:100%}table.tp td.kar{font-size:12px;text-align:center;min-width:72px;color:var(--muted)}table.tp td.kar.lebih{color:var(--bad);font-weight:800}
@@ -1119,6 +1120,9 @@ body.meja-dalam #nav-meja{display:flex}
         <button class="btn small" type="button" id="tp-baru-pakai">Lihat &amp; pakai TP terbaru</button>
         <button class="btn ghost small" type="button" id="tp-baru-abaikan">Tetap pakai TP saya</button></div>
       <div class="toolbar" id="tp-varian-wrap"><label for="tp-varian" style="margin:0" id="tp-varian-label">Agama</label><select id="tp-varian" style="width:auto;min-width:220px"></select></div>
+      <div class="toolbar hidden" id="tp-rombel-wrap"><label for="tp-rombel" style="margin:0">Berlaku untuk</label><select id="tp-rombel" style="width:auto;min-width:220px"></select>
+        <span class="sub">Pilih rombel bila TP-nya berbeda (mis. kelas inklusi).</span></div>
+      <div class="tp-khusus hidden" id="tp-khusus" role="status"></div>
       <div class="panduan">Tujuan pembelajaran maksimal <b>100 karakter</b> (batas e-Rapor). <i>Lingkup materi</i> boleh dikosongkan; isinya dipakai di kalimat deskripsi rapor (misalnya "…menunjukkan penguasaan yang sangat baik dalam <b>keliling bangun datar</b>"), dan jika kosong teks TP yang dipakai.
         Bisa tempel dari Excel: kolom TP lalu kolom lingkup materi.</div>
       <div class="toolbar">
@@ -1405,6 +1409,11 @@ const LOKET_CADANGAN = [
   'https://script.google.com/macros/s/AKfycbyzDtS5tx5u5p8b3ZTqXV1yLn-GLmFjoo98jovcSFo0K-vMD9p-JzqfErH0tHG9CEWZ/exec'   // Loket 6 (bolonulis3)
 ].filter(Boolean);
 const VERSI_KODE_MIN = 2; // 2 = peran guru: loket yang belum menjalankan kode server peran dilewati
+/* 3 = TP khusus rombel (7 Des 2026). Loket berkode lama tidak mengenal TP khusus: menyimpan TP khusus di sana menimpa
+   TP kelas, dan nilai/rapor rombel ber-TP khusus memakai TP yang salah. Aksi ini hanya ke loket versi 3 ke atas
+   (bila belum ada, loket utama). */
+const VERSI_TP_ROMBEL = 3;
+const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanNilai|rekapRombel|lulusData|simpanLulus)$/;
 const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline)$/;
 const LOKET = {
   pilihan(){
@@ -1419,28 +1428,29 @@ const LOKET = {
      diperiksa bersamaan (bukan satu per satu, batas 8 dtk), dan loket yang penuh/putus hanya dihindari 3 menit. */
   status(i){ try { return JSON.parse(sessionStorage.getItem('loket-' + i) || 'null'); } catch (e) { return null; } },
   tandai(i, sehat){ try { sessionStorage.setItem('loket-' + i, JSON.stringify({ sehat, waktu: Date.now() })); } catch (e) { /* abaikan */ } },
-  versi(i){ try { return JSON.parse(ls.get('loket-versi-' + i) || 'null'); } catch (e) { return null; } },
+  versi(i){ try { return JSON.parse(ls.get('loket-versi2-' + i) || 'null'); } catch (e) { return null; } },  // { v: versiKode, waktu }
   sedang: {},   // pemeriksaan yang sedang berjalan: permintaan lain menunggu hasil yang sama (tidak memeriksa dua kali)
   siap(i){
     if (!LOKET.sedang[i]) LOKET.sedang[i] = LOKET.periksa(i).finally(() => { delete LOKET.sedang[i]; });
     return LOKET.sedang[i];
   },
+  /* Hasil: nomor versi kode loket (0 = tidak layak dipakai sekarang). */
   async periksa(i){
-    if (i === 0) return true;
+    if (i === 0) return Infinity;
     const st = LOKET.status(i);
-    if (st && !st.sehat && Date.now() - st.waktu < 3 * 60000) return false;   // baru saja penuh/putus
+    if (st && !st.sehat && Date.now() - st.waktu < 3 * 60000) return 0;       // baru saja penuh/putus
     const v = LOKET.versi(i);
-    if (v && Date.now() - v.waktu < 3 * 3600000) return v.ok;                  // versi sudah diperiksa
+    if (v && Date.now() - v.waktu < 3 * 3600000) return v.v;                   // versi sudah diperiksa
     try {
       const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 8000);
       try {
         const r = await fetch(LOKET.url(i), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, signal: henti.signal, body: JSON.stringify({ aksi:'loket' }) });
         const j = JSON.parse(await r.text());
-        const ok = !!(j.ok && Number(j.versiKode) >= VERSI_KODE_MIN);
-        ls.set('loket-versi-' + i, JSON.stringify({ ok, waktu: Date.now() }));
-        return ok;
+        const v = j.ok ? Number(j.versiKode) || 0 : 0;
+        ls.set('loket-versi2-' + i, JSON.stringify({ v, waktu: Date.now() }));
+        return v;
       } finally { clearTimeout(batas); }
-    } catch (e) { LOKET.tandai(i, false); return false; }                      // penuh/putus: dicoba lagi 3 menit kemudian
+    } catch (e) { LOKET.tandai(i, false); return 0; }                          // penuh/putus: dicoba lagi 3 menit kemudian
   },
   /* Urutan loket untuk satu permintaan: cadangan pilihan perangkat dulu (bila siap), lalu cadangan lain,
      loket utama paling akhir. */
@@ -1448,8 +1458,9 @@ const LOKET = {
     if (!LOKET_CADANGAN.length || AKSI_LOKET_UTAMA.test(aksi || '')) return [0];
     const n = LOKET_CADANGAN.length, mulai = LOKET.pilihan() - 1, hasil = [];
     const calon = []; for (let k = 0; k < n; k++) calon.push(1 + (mulai + k) % n);
+    const min = AKSI_TP_ROMBEL.test(aksi || '') ? VERSI_TP_ROMBEL : VERSI_KODE_MIN;
     const siap = await Promise.all(calon.map(i => LOKET.siap(i)));
-    calon.forEach((i, k) => { if (siap[k]) hasil.push(i); });
+    calon.forEach((i, k) => { if (siap[k] >= min) hasil.push(i); });
     hasil.push(0);
     return hasil;
   }
@@ -4788,8 +4799,12 @@ $('#ct-cetak-leger').addEventListener('click', () => {
 });
 
 /* ---------- tujuan pembelajaran ---------- */
-let TPD = null, TP_MAPEL = '', TP_VARIAN = '', TP_LIST = [], TP_UBAH = false, TP_SEM_BERJALAN = 0;
-const kunciTp = () => TP_MAPEL + '|' + TP_VARIAN;
+let TPD = null, TP_MAPEL = '', TP_VARIAN = '', TP_ROMBEL = '', TP_LIST = [], TP_UBAH = false, TP_SEM_BERJALAN = 0;
+/* TP khusus rombel (7 Des 2026): TP_ROMBEL = '' berarti TP kelas (semua rombel); berisi ID rombel = TP khusus rombel itu.
+   Server menyimpannya dengan Varian "<varian>#<ID rombel>", jadi kuncinya di TPD.tp juga begitu. */
+const kunciUmum = () => TP_MAPEL + '|' + TP_VARIAN;
+const kunciTp = () => kunciUmum() + (TP_ROMBEL ? '#' + TP_ROMBEL : '');
+const rombelTpLabel = id => { const r = ((TPD && TPD.rombel) || []).find(x => x.id === id); return r ? r.label : 'rombel ini'; };
 const tpKosong = t => !String(t.tp || '').trim() && !String(t.materi || '').trim();
 function tinggalkanTp(){ return !TP_UBAH || confirm('Perubahan TP belum disimpan. Tinggalkan?'); }
 
@@ -4819,6 +4834,7 @@ async function muatTp(semester, semesterSekolah){
   $('#tp-semester').value = String(res.semester);
   $('#tp-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · Kelas ' + res.kelas + ' (Fase ' + res.fase + ') · Semester ' + res.semester;
   if (!res.mapel.some(m => m.kode === TP_MAPEL)) TP_MAPEL = res.mapel.length ? res.mapel[0].kode : '';
+  if (!(res.rombel || []).some(r => r.id === TP_ROMBEL)) TP_ROMBEL = '';
   renderMapelTp();
   pilihMapelTp(TP_MAPEL);
 }
@@ -4863,9 +4879,16 @@ function pilihMapelTp(kode, varian){
     (m.jenis === 'agama' && TPD.agama[v] ? ' (' + TPD.agama[v] + ' siswa)' : '') + ((TPD.tp[m.kode + '|' + v] || []).length ? ' · ' + TPD.tp[m.kode + '|' + v].length + ' TP' : '') +
     (adaBaru(m.kode + '|' + v) ? ' · ● pembaruan' : '') + '</option>').join('');
   $('#tp-varian').value = TP_VARIAN;
+  const rb = TPD.rombel || [];
+  $('#tp-rombel-wrap').classList.toggle('hidden', rb.length < 2 && !TP_ROMBEL);
+  $('#tp-rombel').innerHTML = '<option value="">Semua rombel kelas ' + TPD.kelas + ' (TP kelas)</option>' + rb.map(r =>
+    '<option value="' + esc(r.id) + '">Khusus ' + esc(r.label) + ((TPD.tp[kunciUmum() + '#' + r.id] || []).length ? ' · TP khusus' : '') + '</option>').join('');
+  $('#tp-rombel').value = TP_ROMBEL;
   TP_LIST = (TPD.tp[kunciTp()] || []).map(t => ({ ...t }));
+  const belumKhusus = TP_ROMBEL && !TP_LIST.length;
   if (!TP_LIST.length) TP_LIST = [{}, {}, {}];
   TP_UBAH = false;
+  tampilKhusus(belumKhusus);
   $('#tp-bawaan').classList.toggle('hidden', !TPD.adaBawaan);
   $('#tp-msg').textContent = '';
   $('#tp-editor').classList.remove('hidden');
@@ -4873,6 +4896,44 @@ function pilihMapelTp(kode, varian){
   tandaiBaru();
   renderTp();
 }
+
+function tampilKhusus(belum){
+  const kotak = $('#tp-khusus'), nama = rombelTpLabel(TP_ROMBEL);
+  kotak.classList.toggle('hidden', !TP_ROMBEL);
+  document.querySelector('#tp-editor .tbl').classList.toggle('hidden', !!belum);
+  document.querySelectorAll('#tp-tambah, #tp-simpan').forEach(b => b.classList.toggle('hidden', !!belum));
+  if (!TP_ROMBEL) return;
+  const n = (TPD.tp[kunciUmum()] || []).length;
+  kotak.innerHTML = belum
+    ? '<span>📘 <b>' + esc(nama) + '</b> saat ini memakai <b>TP kelas ' + TPD.kelas + '</b> (' + n + ' TP), sama dengan rombel lain. ' +
+      'Buat TP khusus bila rombel ini memakai TP berbeda, misalnya kelas inklusi. TP rombel lain tidak berubah.</span>' +
+      '<button class="btn small" type="button" id="tp-khusus-buat">Buat TP khusus untuk ' + esc(nama) + '</button>'
+    : '<span>📘 <b>TP khusus ' + esc(nama) + '</b>. Hanya dipakai rombel ini (nilai, rapor, salin e-Rapor). Mengubahnya tidak mengubah TP rombel lain.</span>' +
+      '<button class="btn ghost small" type="button" id="tp-khusus-hapus">Hapus TP khusus (kembali ke TP kelas)</button>';
+}
+$('#tp-khusus').addEventListener('click', e => {
+  if (e.target.id === 'tp-khusus-buat') {
+    const umum = TPD.tp[kunciUmum()] || [];
+    const ada = umum.some(t => TPD.bernilai[TP_MAPEL + '|' + t.kode]);
+    if (ada && !confirm('Nilai ' + rombelTpLabel(TP_ROMBEL) + ' yang sudah diisi pada TP kelas tidak ikut pindah ke TP khusus. Nilai itu tetap tersimpan dan tampil lagi bila TP khusus dihapus. Lanjutkan?')) return;
+    // Mulai dari salinan TP kelas (tanpa kode: server memberi kode baru agar tidak tercampur dengan TP kelas).
+    TP_LIST = umum.length ? umum.map(t => ({ tp: t.tp, materi: t.materi })) : [{}, {}, {}];
+    TP_UBAH = true;
+    tampilKhusus(false);
+    $('#tp-khusus').querySelector('span').innerHTML = '📘 Salinan TP kelas sudah tampil. Ubah sesuai kebutuhan <b>' + esc(rombelTpLabel(TP_ROMBEL)) + '</b>, lalu klik <b>Simpan TP</b>.';
+    $('#tp-khusus-hapus') && $('#tp-khusus-hapus').classList.add('hidden');
+    renderTp();
+  }
+  if (e.target.id === 'tp-khusus-hapus') sibuk(e.target, async () => {
+    if (!confirm('Hapus TP khusus ' + rombelTpLabel(TP_ROMBEL) + '? Rombel ini kembali memakai TP kelas ' + TPD.kelas + '.')) return;
+    const res = await api({ aksi:'simpanTp', kelas: TPD.kelas, semester: TPD.semester, mapel: TP_MAPEL, varian: TP_VARIAN, rombel: TP_ROMBEL, hapusKhusus: true });
+    if (res.sesiHabis) return;
+    if (!res.ok) return pesan('#tp-msg', res.pesan, false, res.salah);
+    delete TPD.tp[kunciTp()];
+    pilihMapelTp(TP_MAPEL, TP_VARIAN);
+    pesan('#tp-msg', res.pesan, true);
+  });
+});
 
 function renderTp(){
   const maks = TPD.maksKarakter;
@@ -4931,7 +4992,7 @@ $('#tp-tambah').addEventListener('click', () => {
 $('#tp-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   TP_LIST = TP_LIST.filter(t => !tpKosong(t));
   renderTp();
-  const res = await api({ aksi:'simpanTp', kelas: TPD.kelas, semester: TPD.semester, mapel: TP_MAPEL, varian: TP_VARIAN, tp: TP_LIST });
+  const res = await api({ aksi:'simpanTp', kelas: TPD.kelas, semester: TPD.semester, mapel: TP_MAPEL, varian: TP_VARIAN, rombel: TP_ROMBEL || undefined, tp: TP_LIST });
   if (res.sesiHabis) return;
   pesan('#tp-msg', res.pesan, res.ok, res.salah);
   if (!TP_LIST.length) TP_LIST.push({});
@@ -4940,6 +5001,7 @@ $('#tp-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   TP_LIST = res.tp.map(t => ({ ...t }));
   if (TP_DARI_BAWAAN === kunciTp() && TPD.perbarui) { delete TPD.perbarui[kunciTp()]; selesaiPembaruanTp(TPD.kelas, TPD.semester, kunciTp()); } // sudah memakai versi terbaru
   TP_UBAH = false; renderTp(); renderMapelTp(); tandaiBaru();
+  if (TP_ROMBEL) pilihMapelTp(TP_MAPEL, TP_VARIAN), pesan('#tp-msg', res.pesan, true);
 }));
 $('#tp-bawaan').addEventListener('click', e => sibuk(e.target, async () => {
   const ada = TP_LIST.filter(t => !tpKosong(t)).length;
@@ -4967,6 +5029,11 @@ $('#tp-mapel').addEventListener('click', e => {
   const b = e.target.closest('[data-mapel]');
   if (!b || b.dataset.mapel === TP_MAPEL || !tinggalkanTp()) return;
   pilihMapelTp(b.dataset.mapel);
+});
+$('#tp-rombel').addEventListener('change', e => {
+  if (!tinggalkanTp()) { e.target.value = TP_ROMBEL; return; }
+  TP_ROMBEL = e.target.value;
+  pilihMapelTp(TP_MAPEL, TP_VARIAN);
 });
 $('#tp-varian').addEventListener('change', e => {
   if (!tinggalkanTp()) { e.target.value = TP_VARIAN; return; }
@@ -5000,11 +5067,12 @@ function muatPustaka(nama){
 let TP_SALIN = null;
 $('#tp-unduh').addEventListener('click', e => sibuk(e.target, async () => {
   if (TP_UBAH && !confirm('Ada TP yang belum disimpan dan tidak ikut tersalin. Lanjutkan?')) return;
-  const res = await api({ aksi:'tpEkspor', kelas: Number($('#tp-kelas').value) });
+  const rombel = TPD && TPD.kelas === Number($('#tp-kelas').value) ? TP_ROMBEL : '';
+  const res = await api({ aksi:'tpEkspor', kelas: Number($('#tp-kelas').value), rombel: rombel || undefined });
   if (res.sesiHabis) return;
   if (!res.ok) { $('#tp-salin').classList.add('hidden'); return pesan('#tpu-msg', res.pesan, false); }
   $('#tpu-msg').className = 'msg';
-  tampilSalinTp(res, 'Salin TP kelas ' + res.kelas + (res.semester ? ' semester ' + res.semester : '') + ' ke template e-Rapor');
+  tampilSalinTp(res, 'Salin TP ' + (rombel ? rombelTpLabel(rombel) + ' (TP khusus bila ada)' : 'kelas ' + res.kelas) + (res.semester ? ' semester ' + res.semester : '') + ' ke template e-Rapor');
 }));
 function tampilSalinTp(res, judul){
   TP_SALIN = res;
