@@ -1412,7 +1412,7 @@ const VERSI_KODE_MIN = 2; // 2 = peran guru: loket yang belum menjalankan kode s
 /* 3 = TP khusus rombel (7 Des 2026). Loket berkode lama tidak mengenal TP khusus: menyimpan TP khusus di sana menimpa
    TP kelas, dan nilai/rapor rombel ber-TP khusus memakai TP yang salah. Aksi ini hanya ke loket versi 3 ke atas
    (bila belum ada, loket utama). */
-const VERSI_TP_ROMBEL = 3;
+const VERSI_TP_ROMBEL = 4; // 4 = guru kelas melihat nilai guru mapel (nilaiRombel), 7 Des 2026
 const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanNilai|rekapRombel|lulusData|simpanLulus)$/;
 const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline)$/;
 const LOKET = {
@@ -2725,7 +2725,9 @@ async function muatNilai(opsi){
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
   $('#nl-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + labelRombel(res.rombel) + ' · Semester ' + res.semester;
-  $('#nl-mapel').innerHTML = res.mapelKelas.map(m => '<button type="button" role="tab" data-mapel="' + esc(m.kode) + '"' + (m.kode === res.mapel.kode ? ' class="on"' : '') + '>' + esc(m.nama) + '</button>').join('');
+  // 👁 = mapel guru mapel yang hanya bisa dilihat guru kelas (7 Des 2026)
+  $('#nl-mapel').innerHTML = res.mapelKelas.map(m => '<button type="button" role="tab" data-mapel="' + esc(m.kode) + '"' + (m.kode === res.mapel.kode ? ' class="on"' : '') +
+    (m.lihat ? ' title="Hanya lihat: diisi ' + esc(m.lihat) + ' (guru mapel)"' : '') + '>' + (m.lihat ? '👁 ' : '') + esc(m.nama) + '</button>').join('');
   const adaVarian = res.mapel.jenis === 'agama' || res.mapel.jenis === 'seni';
   $('#nl-varian-wrap').classList.toggle('hidden', !adaVarian);
   $('#nl-varian-label').textContent = res.mapel.jenis === 'agama' ? 'Agama' : 'Seni';
@@ -2768,7 +2770,7 @@ function renderNilai(){
   }).join('');
   $('table.nilai').classList.toggle('tanpa-deskripsi', !$('#nl-deskripsi').checked);
   statusNilai();
-  kunciLayar('#nl-editor', NL.terkunci, '.bebas');
+  kunciLayar('#nl-editor', NL.terkunci || (NL.hanyaLihat ? { lihat: NL.hanyaLihat.guru || 'guru mapel' } : null), '.bebas');
 }
 function statusNilai(){
   const lengkap = NL.siswa.filter(s => (NL.hasil[s.id] || {}).lengkap).length;
@@ -4043,7 +4045,9 @@ function kunciLayar(wadah, info, bebas){
   let b = el.querySelector(':scope > .kunci-info');
   if (!b) { b = document.createElement('div'); b.className = 'notice kunci-info'; b.style.marginTop = '14px'; el.prepend(b); }
   b.classList.toggle('hidden', !info);
-  b.innerHTML = info ? '🔒 <b>Rapor rombel ini sudah dikunci</b> (' + esc(info.waktu) + '). Data hanya bisa dilihat. Jika memang perlu diubah, buka kunci di menu Cek &amp; Cetak Rapor.' : '';
+  b.innerHTML = !info ? '' : info.lihat
+    ? '👁 <b>Hanya lihat.</b> Nilai mapel ini diisi oleh <b>' + esc(info.lihat) + '</b> (guru mapel) dari Meja Guru-nya. Guru kelas dapat memantau, tetapi tidak dapat mengubahnya.'
+    : '🔒 <b>Rapor rombel ini sudah dikunci</b> (' + esc(info.waktu) + '). Data hanya bisa dilihat. Jika memang perlu diubah, buka kunci di menu Cek &amp; Cetak Rapor.';
   el.querySelectorAll('input, select, textarea, button').forEach(x => {
     if (bebas && x.closest(bebas)) return;
     if (info) { x.disabled = true; x.dataset.dikunci = '1'; } else if (x.dataset.dikunci) { x.disabled = false; delete x.dataset.dikunci; }
