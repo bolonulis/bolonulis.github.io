@@ -639,6 +639,7 @@
     berkas: BERKAS,
     mulai() { layarKunci(); },
     siapOnline,
+    bukaUnduh,
     _uji: { lingkup, sidik, kunciDari, kunciTeks, bukaTeks, O, buatPaket, prosesPaket }
   };
 })();

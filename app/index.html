@@ -1306,7 +1306,8 @@ body.meja-dalam #nav-meja{display:flex}
 </div>
 
 <script src="wilayah.js"></script>
-<script src="offline.js?v=5"></script>
+<script src="offline.js?v=6"></script>
+<script src="saran-produk.js?v=1"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
 
@@ -1605,6 +1606,7 @@ async function apiInti(body){
     else if (!res.putus && Date.now() - mulai > 15000) PANTAU.catat('lambat', body.aksi);
     if (!res.sibuk && !res.putus) PANTAU.kirim();
   }
+  if (!res.ok && (res.putus || res.sibuk || res.batasWaktu) && body.aksi !== 'laporSibuk' && window.SARAN_PRODUK) { try { SARAN_PRODUK.sibuk(); } catch (e) { /* abaikan */ } }
   if (!res.ok && AKSI_UBAH.test(body.aksi || '') && !res.sesiHabis) res.pesan = '⚠️ BELUM TERSIMPAN. ' + (res.pesan || '');
   if (res.sesiHabis) {
     ls.del(KUNCI_SESI); tampil('masuk');
