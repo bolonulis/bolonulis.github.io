@@ -117,6 +117,12 @@
     <select id="d-urut" style="width:auto"><option value="lama">Paling lama menunggu dulu</option><option value="baru">Paling baru dulu</option></select>
     <button class="btn kecil abu" id="d-muat">Muat ulang</button>
     <div id="d-baru"></div></div>
+  <div class="kartu"><h2>😴 Lama tidak membuka</h2>
+    <p class="kecil">Semua sekolah <b>aktif</b>, diurutkan dari yang <b>paling lama tidak masuk</b> (belum pernah masuk paling atas). Dibaca langsung dari daftar sekolah setiap kali dimuat. "Masuk" = masuk dengan email dan kata sandi sekolah.</p>
+    <div id="j-pilah" class="pilah"></div>
+    <select id="j-jml" style="width:auto"><option>15</option><option selected>30</option><option>60</option><option>100</option><option value="9999">Semua</option></select>
+    <button class="btn kecil abu" id="j-muat">Muat ulang</button>
+    <div id="j-isi"></div></div>
   <div class="kartu"><h2>⚙️ Pengaturan aplikasi</h2>
     <div class="stat"><span class="nm">🛠️ Mode pemeliharaan<br><span class="kecil">Ya = semua sekolah hanya bisa melihat, tidak bisa menyimpan.</span></span><select id="a-pemeliharaan" style="width:auto"><option value="Tidak">Tidak</option><option value="Ya">Ya</option></select></div>
     <div class="stat"><span class="nm">📝 Pendaftaran sekolah baru<br><span class="kecil">Tidak = sekolah baru tidak bisa mendaftar.</span></span><select id="a-daftarDibuka" style="width:auto"><option value="Ya">Dibuka</option><option value="Tidak">Ditutup</option></select></div>
@@ -355,7 +361,7 @@
     var t = e.target.closest('button'); if (!t) return;
     [].forEach.call(this.children, function (b) { b.classList.toggle('on', b === t); });
     [].forEach.call(document.querySelectorAll('[data-p]'), function (s) { s.classList.toggle('sembunyi', s.getAttribute('data-p') !== t.dataset.t); });
-    if (t.dataset.t === 'dnd' && !$('d-baru').innerHTML) muatDnd();
+    if (t.dataset.t === 'dnd' && !$('d-baru').innerHTML) { muatDnd(); muatJarang(); }
     if (t.dataset.t === 'dnd') muatPesanan();
     if (t.dataset.t === 'rpp' && !$('r-baru').innerHTML) muatRpp();
     if (t.dataset.t === 'lain' && !LAIN) muatLain();
@@ -424,6 +430,8 @@
   /* Pesan WA siap kirim sesuai keadaan sekolah (gaya Admin). */
   var TTD = '\n\nTerima kasih 🙏☺️\nAdmin\nBolo Nulis';
   function pesanSekolah(s) {
+    if (s._jarang) return 'Yth. Operator ' + s.nama + ',\n\n' + (s.masukTerakhir ? 'Kami lihat akun Daftar Nilai Digital sekolah Bapak/Ibu belum dibuka sejak ' + s.masukTerakhir.slice(0, 10) + '.' : 'Kami lihat akun Daftar Nilai Digital sekolah Bapak/Ibu sudah aktif, tetapi belum pernah dibuka.') +
+      ' Apakah ada kendala yang bisa kami bantu? Aplikasi tetap gratis.\n\nSilakan masuk di https://bolonulis.github.io/app/ dengan email ' + s.email + '. Buku Panduan (PDF) ada di Beranda aplikasi.' + TTD;
     var buka = 'Yth. Operator ' + s.nama + ',\n\nApakah ada yang bisa kami bantu dalam pemanfaatan Daftar Nilai Digital dari Bolo Nulis?';
     if (s.status === 'Menunggu verifikasi') return buka + '\n\nUntuk aktivasi, tautannya sudah kami kirim ke email ' + s.email + '. Mohon cek kotak masuk atau folder SPAM.' +
       (s.kedaluwarsa ? ' Bila tautan sudah kedaluwarsa, balas pesan ini, nanti kami kirim ulang.' : '') + TTD;
@@ -522,6 +530,37 @@
       tampilDnd();
     });
   }
+  /* Lama tidak membuka: semua sekolah aktif dari server (op jarangBuka), dipilah menurut lama tidak masuk. */
+  var JPILAH = [['semua', 'Semua aktif'], ['belum', '🚫 Belum pernah masuk'], ['30', '😴 Lebih dari 30 hari'], ['14', '15–30 hari'], ['7', '8–14 hari'], ['baru', '✅ 7 hari terakhir']];
+  var jPilah = 'semua', jData = null;
+  function lamaHari(s) { return s.masukTerakhir ? tglHari(s.masukTerakhir) : -1; }
+  function cocokJ(s, k) {
+    var h = lamaHari(s);
+    return k === 'semua' || (k === 'belum' && h < 0) || (k === '30' && h > 30) || (k === '14' && h > 14 && h <= 30) || (k === '7' && h > 7 && h <= 14) || (k === 'baru' && h >= 0 && h <= 7);
+  }
+  function tampilJarang() {
+    if (!jData) return;
+    $('j-pilah').innerHTML = JPILAH.map(function (p) {
+      var n = jData.sekolah.filter(function (s) { return cocokJ(s, p[0]); }).length;
+      return '<button class="btn kecil ' + (p[0] === 'baru' || p[0] === 'semua' ? 'abu' : '') + (p[0] === jPilah ? ' pilih' : '') + '" data-jpilah="' + p[0] + '">' + p[1] + ' (' + n + ')</button>';
+    }).join('');
+    var isi = jData.sekolah.filter(function (s) { return cocokJ(s, jPilah); }), jml = Number($('j-jml').value);
+    $('j-isi').innerHTML = '<p class="kecil">Dibaca ' + esc(jData.dibaca || '') + ' WIB · ' + jData.jumlah + ' sekolah aktif.' + (isi.length > jml ? ' ' + isi.length + ' sekolah; ' + jml + ' pertama ditampilkan.' : '') + '</p>' +
+      (isi.slice(0, jml).map(function (s) {
+        var h = lamaHari(s);
+        return kartuSekolah(s).replace('<div class="kecil">', '<div class="kecil"><b>' + (h < 0 ? '🚫 Belum pernah masuk' : h === 0 ? 'Masuk hari ini' : 'Tidak masuk ' + h + ' hari') + '</b> · ');
+      }).join('') || '<p class="kecil">Tidak ada. 🎉</p>');
+  }
+  function muatJarang() {
+    $('j-isi').innerHTML = '<p class="kecil">Memuat…</p>';
+    dnd('jarangBuka').then(function (r) {
+      if (!r.ok || !r.sekolah) { $('j-isi').innerHTML = '<p class="msg err">' + esc(r.pesan || 'Belum tersedia.') + '</p>'; return; }
+      r.sekolah.forEach(function (s) { s._jarang = true; });
+      jData = r; tampilJarang();
+    });
+  }
+  $('j-muat').onclick = muatJarang; $('j-jml').onchange = tampilJarang;
+  $('j-pilah').onclick = function (e) { var b = e.target.closest('[data-jpilah]'); if (!b) return; jPilah = b.getAttribute('data-jpilah'); tampilJarang(); };
   $('d-muat').onclick = muatDnd; $('d-jml').onchange = tampilDnd; $('d-urut').onchange = tampilDnd;
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-disapa]'); if (!b) return;
