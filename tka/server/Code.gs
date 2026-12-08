@@ -95,6 +95,7 @@ function doPost(e) {
     if (req.aksi === 'izinUlang') return json_(izinUlang_(req));
     if (req.aksi === 'petaSiswa') return json_(petaSiswa_(req));
     if (req.aksi === 'mulaiItem') return json_(mulaiItem_(req));
+    if (req.aksi === 'cobaGuru') return json_(cobaGuru_(req));
     return json_({ ok: false, pesan: 'Aksi tidak dikenal.' });
   } catch (err) {
     return json_({ ok: false, pesan: 'Server sedang sibuk. Coba lagi sebentar lagi. (' + err.message + ')' });
@@ -1010,6 +1011,27 @@ function mulaiItem_(req) {
     }
   } finally { kunci.releaseLock(); }
   return { ok: true, bank: bankEksklusif_(it.id), mulai: d.m, batas: d.m + it.durasi * 60000, durasi: it.durasi, sekali: it.sekali, lanjut: !!st.lanjut, sekarang: now };
+}
+
+/** Mode Coba Guru (8 Des 2026): guru mencoba latihan Peta Belajar seperti siswa. Hanya MEMBACA:
+ *  tidak menulis kemajuan siswa, nilai, rilis, atau catatan apa pun. Perlu kode kelas + PIN guru.
+ *  Isi hasil sama dengan yang dilihat siswa (V1–V4: pembahasan; tes akhir: kunci & pembahasan hanya Kelas Premium). */
+function cobaGuru_(req) {
+  var k = dataKelas_(req.kode);
+  if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
+  var it = infoItem_(req.paket);
+  if (!it || !itemAda_(it.id)) return { ok: false, pesan: 'Soal tidak ditemukan.' };
+  var premium = premiumAktif_(k);
+  if (it.premium && !premium) return { ok: false, terkunci: true, pesan: 'Soal ini khusus Kelas Premium.' };
+  var bank = kunciTka_()[it.id];
+  if (!bank) return { ok: false, pesan: 'Soal tidak ditemukan.' };
+  var h = hitung_(bank, (req.jawaban && typeof req.jawaban === 'object') ? req.jawaban : {});
+  var hasil = { ok: true, coba: true, nilai: h.nilai, terjawab: h.terjawab, jumlah: h.jumlah, premium: false, item: it.id, sekali: it.sekali };
+  if (it.jenis === 'jb' || premium) {
+    hasil.rinci = {};
+    Object.keys(bank).forEach(function (no) { hasil.rinci[no] = { skor: h.skor[no], kunci: bank[no].k, bahas: bank[no].b }; });
+  }
+  return hasil;
 }
 
 /** Penilaian soal Jalur Belajar. */

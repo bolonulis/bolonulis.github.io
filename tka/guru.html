@@ -406,6 +406,10 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <a class="btn wa kecil" id="d-wa" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
     </div>
     <p class="catatan" style="margin:8px 0 0">Siswa membuka tautan ini, memilih namanya, lalu mengerjakan latihan yang sudah Anda rilis di <b>Peta Belajar</b>. Siswa juga bisa mengetik kode kelas <b id="d-kode"></b> di halaman Peta Belajar.</p>
+    <div class="cetak-sembunyi" id="d-intip-kotak" style="margin:10px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f5f3ff;border:1px dashed #a78bfa;border-radius:12px;padding:8px 12px">
+      <a class="btn kecil" id="d-intip" target="_blank" rel="noopener" style="background:#7c3aed;color:#fff">👀 Lihat &amp; coba sebagai siswa</a>
+      <span style="font-size:13.5px;flex:1;min-width:220px">Lihat Peta Belajar persis seperti siswa melihatnya, lalu coba kerjakan latihannya (termasuk yang belum dirilis). <b>Hasil coba tidak disimpan</b> dan tidak mengubah nilai siswa.</span>
+    </div>
     <p class="catatan cetak-sembunyi" style="margin:6px 0 0">📘 Butuh petunjuk? <a href="#" id="d-panduan">Buka panduan untuk guru</a></p>
   </div>
 
@@ -447,13 +451,14 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 
   <details class="panduan cetak-sembunyi" id="panduan-guru">
     <summary>📘 Panduan lengkap untuk guru (ketuk untuk membuka)</summary>
-    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=1" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 21 halaman, edisi Desember 2026)</b></a>: bergambar, dari membuat kelas sampai ujian serentak, piagam, dan laporan orang tua. Bisa dicetak.</p>
+    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=1" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 22 halaman, edisi Desember 2026)</b></a>: bergambar, dari membuat kelas sampai ujian serentak, piagam, dan laporan orang tua. Bisa dicetak.</p>
     <h3>✨ Yang baru (Desember 2026)</h3>
     <ul>
       <li><b>Menu kiri</b> di dasbor guru (laptop): Ringkasan, Atur Rilis, Analisis, Rekap Kelas, Hasil Tes, Cetak Soal, Ujian Serentak, Riwayat Lama. Di HP menu ini menjadi baris yang bisa digeser di atas.</li>
       <li><b>📋 Rekap Kelas</b> dengan <b>🎯 ambang tuntas</b> sendiri dan <b>🔢 angka per indikator</b> (try out → latihan V1–V4 → tes akhir → ujian), ditambah <b>laporan ringkas orang tua</b> satu halaman.</li>
       <li><b>🏆 Try Out Bersama 1</b> (Matematika dan Bahasa Indonesia, lengkap dengan gambar) untuk ujian serentak, <b>🎖️ piagam</b> yang dirilis guru, dan <b>lencana</b> di Peta Belajar siswa.</li>
       <li><b>📝 Unduh Word</b>: soal guru dan pembahasan siswa (dengan kode akses) bisa diunduh sebagai Word.</li>
+      <li><b>👀 Lihat &amp; coba sebagai siswa</b>: lihat Peta Belajar persis seperti siswa tertentu, lalu coba latihannya (termasuk yang belum dirilis). Hasil coba <b>tidak disimpan</b>.</li>
       <li><b>Kode siswa Rp20.000</b>: siswa yang ingin berlatih mandiri dapat membuka pembahasan di halaman Try Out TKA.</li>
     </ul>
     <h3>Istilah penting</h3>
@@ -491,6 +496,13 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li>Di Peta Belajar, latihan yang Anda buka dalam 7 hari terakhir bertanda <b>🆕 Baru</b>, dan siswa melihat <b>target 3 latihan per minggu</b> beserta catatan minggu berturut-turut.</li>
       <li><b>🏅 Lencana berkilau</b> di Peta Belajar: Rajin (3/5/10 hari berlatih), Latihan (5/15/30), Tuntas (3/10/25 latihan di atas ambang), dan Nilai naik. Lencana hanya untuk menyemangati; tidak ada peringkat siswa.</li>
     </ol>
+    <h3>👀 Lihat &amp; coba sebagai siswa</h3>
+    <ol>
+      <li>Di dasbor, ketuk <b>👀 Lihat &amp; coba sebagai siswa</b> (di bawah tautan untuk siswa). Peta Belajar terbuka di tab baru dengan <b>pita ungu MODE GURU</b>.</li>
+      <li>Pilih <b>nama siswa</b> untuk melihat Peta Belajar persis seperti di HP anak itu, atau <b>👤 Siswa contoh</b> untuk tampilan siswa yang belum mengerjakan apa pun.</li>
+      <li>Ketuk latihan mana pun, termasuk yang 🔒 <b>belum dirilis</b>, lalu <b>Mulai coba</b>. Setelah selesai, Anda melihat nilai dan pembahasan seperti yang dilihat siswa. Ketuk <b>↻ Coba lagi</b> sesuka hati.</li>
+      <li>Hasil coba <b>tidak disimpan</b>, tidak masuk dasbor, dan tidak memakai kesempatan siswa. Mode ini hanya terbuka di perangkat yang sudah masuk dasbor dengan kode kelas dan PIN.</li>
+    </ol>
     <h3>Mengingatkan siswa (kartu 📣 Pengingat siswa di tab 🏠 Ringkasan)</h3>
     <ul>
       <li>Kartu ini menunjukkan berapa siswa yang sudah dan belum menyelesaikan latihan baru, serta siswa yang tidak berlatih 7 hari terakhir (ketuk <b>Lihat rincian</b> untuk namanya).</li>
@@ -527,7 +539,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Tes akhir</b> setelah semua indikator dilatih. Bandingkan dengan Nilai Awal untuk melihat perkembangan.</li>
     </ul>
     <h3>E. Kelas Premium</h3>
-    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=1" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 21 halaman)</b></a>: langkah 30 menit pertama, strategi 8 minggu, ritme mingguan, ujian serentak, piagam, rapor orang tua, dan laporan kepala sekolah.</p>
+    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=1" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 22 halaman)</b></a>: langkah 30 menit pertama, strategi 8 minggu, ritme mingguan, ujian serentak, piagam, rapor orang tua, dan laporan kepala sekolah.</p>
     <ul>
       <li>Ketuk <b>🎁 Coba Premium gratis 14 hari</b> di dasbor. Langsung aktif, tanpa pembayaran, dan berhenti otomatis setelah 14 hari. Coba gratis hanya sekali untuk setiap kelas.</li>
       <li>Siswa hanya melihat nilai. <b>Kunci dan pembahasan hanya untuk guru</b>, agar siswa belajar memahami, bukan menghafal jawaban.</li>
@@ -672,6 +684,7 @@ async function bukaKelas(k, dataAwal) {
   $('d-pin-kode').textContent = k.kode; $('d-pin-isi').textContent = k.pin; $('d-pin-wa').href = waSimpanAkses(k);
   const t = tautanKelas(k);
   $('d-tautan').textContent = t;
+  $('d-intip').href = t + '&intip=1';
   $('d-wa').href = 'https://wa.me/?text=' + encodeURIComponent('Assalamu’alaikum/Salam sejahtera, Bapak/Ibu dan anak-anak ' + k.kelas + ' 🙏\n\nAyo belajar bertahap di *Peta Belajar Kelas Intensif TKA*:\n👉 ' + t + '\n\nCara: buka tautan → pilih namamu → kerjakan latihan yang sudah dibuka guru, mulai dari yang paling atas. Latihan V1 boleh diulang, sedangkan V2, V3, dan tes akhir hanya sekali, jadi kerjakan dengan teliti dan baca pembahasannya setelah selesai.\nTerima kasih.\n— ' + k.guru);
   tampil('v-dasbor');
 

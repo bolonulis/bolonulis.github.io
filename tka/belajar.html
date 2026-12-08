@@ -231,6 +231,28 @@ const esc = TKA.esc, J = TKA.jalur, V = J.VERSI;
 const par = new URLSearchParams(location.search);
 let KODE = (par.get('kelas') || TKA.simpan.get('tka-kelas') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 let KELAS = null, NAMA = '', PETA = null, MAPEL = TKA.simpan.get('tka-jalur-mapel', 'mat');
+/* Mode guru "👀 Lihat & coba sebagai siswa" (8 Des 2026): belajar.html?kelas=KODE&intip=1, dibuka dari dasbor guru.
+   Hanya untuk perangkat yang menyimpan kode+PIN kelas ini (tka-guru-kelas). Membaca Peta Belajar siswa (petaSiswa hanya
+   membaca), tidak menyimpan nama siswa di perangkat, dan setiap latihan dibuka dengan &coba=1 (dinilai, tidak disimpan). */
+const INTIP = par.get('intip') === '1';
+const GURU = INTIP ? ((TKA.simpan.get('tka-guru-kelas', []) || []).find(k => k && k.kode === KODE && k.pin) || null) : null;
+const CONTOH = '__contoh';
+const intipNama = { get() { try { return sessionStorage.getItem('tka-intip-nama-' + KODE) || ''; } catch (e) { return ''; } },
+  set(n) { try { if (n) sessionStorage.setItem('tka-intip-nama-' + KODE, n); else sessionStorage.removeItem('tka-intip-nama-' + KODE); } catch (e) { /* abaikan */ } } };
+const namaTampil = () => NAMA === CONTOH ? 'Siswa contoh' : NAMA;
+function pitaIntip() {
+  if (!INTIP) return;
+  let el = $('pita-intip');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'pita-intip';
+    el.style.cssText = 'position:sticky;top:0;z-index:60;background:#6d28d9;color:#fff;padding:8px 14px;font-size:14px;line-height:1.45;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.15)';
+    document.body.prepend(el);
+  }
+  el.innerHTML = '<span style="flex:1;min-width:220px">👀 <b>MODE GURU</b> · ' + (NAMA ? 'melihat sebagai <b>' + esc(namaTampil()) + '</b>. ' : '') + 'Latihan yang dicoba di sini dinilai, tetapi <b>tidak disimpan</b> dan tidak mengubah nilai siswa. Latihan 🔒 yang belum dirilis juga bisa dicoba.</span>' +
+    (NAMA ? '<button type="button" class="btn kecil" id="intip-ganti" style="background:#fff;color:#5b21b6">👥 Ganti siswa</button>' : '') +
+    '<a class="btn kecil" href="guru.html" style="background:#fff;color:#5b21b6">⬅ Dasbor guru</a>';
+  const g = $('intip-ganti'); if (g) g.onclick = () => { intipNama.set(''); NAMA = ''; $('bar-siswa').hidden = true; pitaIntip(); pilihNama(); };
+}
 const ADA = new Set(JALUR_TKA.ada);
 
 function tampil(v) { ['v-memuat', 'v-kode', 'v-nama', 'v-peta'].forEach(x => { $(x).hidden = x !== v; }); }
@@ -249,6 +271,10 @@ function dialog(judul, isi, aksi) {
 
 /* ---------- 1. kode kelas ---------- */
 async function mulai() {
+  if (INTIP && !GURU) {
+    $('v-memuat').innerHTML = '<div class="kosong"><span class="emo">🔒</span><b>Mode guru hanya bisa dibuka dari dasbor guru di perangkat ini.</b><br><br>Buka dasbor kelas ini dengan kode kelas dan PIN, lalu ketuk <b>👀 Lihat &amp; coba sebagai siswa</b>.<br><br><a class="btn" href="guru.html">Buka dasbor guru</a></div>';
+    tampil('v-memuat'); return;
+  }
   if (!KODE) { tampil('v-kode'); return; }
   memuat('Membuka kelasmu…');
   const r = await TKA.api({ aksi: 'petaSiswa', kode: KODE });
@@ -256,7 +282,9 @@ async function mulai() {
     if (r.putus) return gagal(r.pesan, mulai);
     TKA.simpan.hapus('tka-kelas'); $('kode-salah').textContent = r.pesan || 'Kode kelas tidak ditemukan.'; KODE = ''; tampil('v-kode'); return;
   }
-  KELAS = r.kelas; TKA.simpan.set('tka-kelas', KELAS.kode);
+  KELAS = r.kelas;
+  if (INTIP) { pitaIntip(); const ni = intipNama.get(); if (ni && (ni === CONTOH || KELAS.siswa.some(x => x.toLowerCase() === ni.toLowerCase()))) { NAMA = ni; return bukaPeta(); } return pilihNama(); }
+  TKA.simpan.set('tka-kelas', KELAS.kode);
   const n = namaTersimpan();
   if (n && (!KELAS.siswa.length || KELAS.siswa.some(x => x.toLowerCase() === n.toLowerCase()))) { NAMA = n; return bukaPeta(); }
   pilihNama();
@@ -273,7 +301,11 @@ function pilihNama() {
   tampil('v-nama');
   $('nama-kelas').innerHTML = '<b>' + esc(KELAS.kelas + ' · ' + KELAS.sekolah) + '</b><br>Guru: ' + esc(KELAS.guru);
   const f = $('f-nama'), sel = f.elements.pilih, ketik = f.elements.ketik;
-  if (KELAS.siswa.length) {
+  if (INTIP) {
+    sel.hidden = false; ketik.hidden = true;
+    sel.innerHTML = '<option value="">Lihat sebagai siapa?</option><option value="' + CONTOH + '">👤 Siswa contoh (belum mengerjakan apa pun)</option>' + KELAS.siswa.map(n => '<option>' + esc(n) + '</option>').join('');
+    $('nama-bantu').textContent = 'Mode guru: pilih nama siswa untuk melihat Peta Belajar persis seperti yang dilihatnya. Nama tidak disimpan di perangkat ini.';
+  } else if (KELAS.siswa.length) {
     sel.hidden = false; ketik.hidden = true;
     sel.innerHTML = '<option value="">Pilih namamu…</option>' + KELAS.siswa.map(n => '<option>' + esc(n) + '</option>').join('');
     $('nama-bantu').textContent = 'Pilih namamu sendiri, ya. Nilaimu akan tercatat atas nama ini. Namamu tidak ada? Sampaikan ke gurumu.';
@@ -284,26 +316,28 @@ function pilihNama() {
   }
   f.onsubmit = e => {
     e.preventDefault();
-    const n = (KELAS.siswa.length ? sel.value : ketik.value).replace(/\s+/g, ' ').trim();
+    const n = (INTIP || KELAS.siswa.length ? sel.value : ketik.value).replace(/\s+/g, ' ').trim();
+    if (INTIP) { if (!n) { $('nama-salah').textContent = 'Pilih salah satu.'; return; } $('nama-salah').textContent = ''; NAMA = n; intipNama.set(n); pitaIntip(); return bukaPeta(); }
     if (!n) { $('nama-salah').textContent = KELAS.siswa.length ? 'Pilih namamu dari daftar.' : 'Tulis namamu terlebih dahulu.'; return; }
     $('nama-salah').textContent = ''; NAMA = n; simpanNama(n);
     const ps = TKA.peserta.get(); TKA.peserta.set(Object.assign({}, ps, { nama: n, sekolah: ps.sekolah || KELAS.sekolah, kelas: ps.kelas || 'Kelas 6' }));
     bukaPeta();
   };
 }
-$('ganti-nama').onclick = e => { e.preventDefault(); simpanNama(''); NAMA = ''; $('bar-siswa').hidden = true; pilihNama(); };
+$('ganti-nama').onclick = e => { e.preventDefault(); if (INTIP) intipNama.set(''); else simpanNama(''); NAMA = ''; pitaIntip(); $('bar-siswa').hidden = true; pilihNama(); };
 $('muat-ulang').onclick = e => { e.preventDefault(); bukaPeta(); };
 
 /* ---------- 3. peta ---------- */
 async function bukaPeta() {
   memuat('Menyiapkan Peta Belajarmu…');
-  const r = await TKA.api({ aksi: 'petaSiswa', kode: KODE, nama: NAMA });
+  const r = await TKA.api(NAMA === CONTOH ? { aksi: 'petaSiswa', kode: KODE } : { aksi: 'petaSiswa', kode: KODE, nama: NAMA });
   if (!r.ok) {
     if (r.putus) return gagal(r.pesan, bukaPeta);
-    simpanNama(''); $('nama-salah').textContent = r.pesan || ''; return pilihNama();
+    if (INTIP) intipNama.set(''); else simpanNama(''); $('nama-salah').textContent = r.pesan || ''; return pilihNama();
   }
+  if (NAMA === CONTOH) { r.milik = {}; r.hari = []; }
   KELAS = r.kelas; PETA = r; PETA._diterima = Date.now();
-  $('bar-nama').textContent = NAMA; $('bar-siswa').hidden = false;
+  $('bar-nama').textContent = namaTampil(); pitaIntip(); $('bar-siswa').hidden = false;
   gambarPeta();
   tampil('v-peta');
 }
@@ -320,7 +354,7 @@ function status(id) {
   return { k: 'siap', it, m };
 }
 Lipat.pulihkan();
-const tautan = id => J.hal('ujian') + '?kelas=' + encodeURIComponent(KODE) + '&item=' + encodeURIComponent(id);
+const tautan = id => J.hal('ujian') + '?kelas=' + encodeURIComponent(KODE) + '&item=' + encodeURIComponent(id) + (INTIP ? '&coba=1' : '');
 const angka = TKA.angka;
 
 function judulItem(id) {
@@ -377,6 +411,7 @@ const LENCANA = [['🔥', 'Rajin 3 hari', o => o.runtun >= 3], ['🔥', 'Rajin 5
 function lencanaBaru(dapat) {   // lencana yang baru didapat sejak kunjungan terakhir di perangkat ini: diberi animasi muncul
   const kunci = 'tka-lencana-' + KODE + '-' + NAMA.toLowerCase();
   let lama = null; try { lama = JSON.parse(localStorage.getItem(kunci) || 'null'); } catch (e) { lama = null; }
+  if (INTIP) return () => false;   // mode guru: tidak mengubah catatan lencana siswa di perangkat
   try { localStorage.setItem(kunci, JSON.stringify(dapat)); } catch (e) { /* abaikan */ }
   return n => Array.isArray(lama) && !lama.includes(n);
 }
@@ -411,8 +446,8 @@ function gambarPeta() {
   const dibuka = PETA.rilis.filter(id => ADA.has(id) && !(J.info(id).premium && !KELAS.premium));
   const selesai = dibuka.filter(id => { const m = (PETA.milik || {})[id]; return m && m.j > 0; });
   const persen = dibuka.length ? Math.round(selesai.length / dibuka.length * 100) : 0;
-  const depan = NAMA.split(' ')[0];
-  $('sapa-judul').textContent = 'Halo, ' + depan + '!';
+  const depan = NAMA === CONTOH ? '' : NAMA.split(' ')[0];
+  $('sapa-judul').textContent = depan ? 'Halo, ' + depan + '!' : 'Halo!';
   $('sapa-kelas').textContent = KELAS.kelas + ' · ' + KELAS.sekolah + ' · Guru: ' + KELAS.guru;
   $('maju-pita').style.width = Math.max(persen, dibuka.length ? 3 : 0) + '%';
   $('maju-teks').textContent = dibuka.length ? selesai.length + ' dari ' + dibuka.length + ' latihan yang dibuka sudah kamu kerjakan (' + persen + '%)' : 'Belum ada latihan yang dibuka gurumu.';
@@ -450,7 +485,7 @@ function gambarPeta() {
   $('paket').innerHTML = JALUR_TKA.paket.map(p => {
     const s = status(p.id);
     const isi = s.k === 'segera' ? '<span class="pl segera"><span>⏳</span>Segera hadir</span>'
-      : s.k === 'kunci' ? '<span class="pl kunci"><span>🔒</span>Belum dibuka</span>'
+      : s.k === 'kunci' ? (INTIP ? '<a class="pl kunci" href="' + tautan(p.id) + '"><span>🔒</span>Coba (guru)</a>' : '<span class="pl kunci"><span>🔒</span>Belum dibuka</span>')
       : s.k === 'selesai' ? '<span class="pl v2 selesai" style="background:var(--langit-l)"><span>✅ ' + angka(s.m.t) + '</span>Selesai</span>'
       : s.k === 'habis' ? '<a class="pl habis" href="#" data-id="' + p.id + '" data-k="habis"><span>⚠️</span>Izin ulang</a>'
       : '<a class="btn kecil" href="' + tautan(p.id) + '">' + (s.k === 'lanjut' ? '⏳ Lanjutkan' : '▶ Mulai tes') + '</a>';
@@ -471,7 +506,7 @@ function gambarMapel() {
       const id = J.id(MAPEL, x.no, v), s = status(id), vv = V[v];
       if (s.k === 'segera') return '<span class="pl segera" title="' + vv.nama + ': segera hadir"><span>' + vv.kode + '</span>segera</span>';
       if (s.k === 'premium') return '<span class="pl kunci" title="' + vv.nama + ': khusus Kelas Premium"><span>' + vv.kode + '</span>⭐</span>';
-      if (s.k === 'kunci') return '<span class="pl kunci" title="' + vv.nama + ': belum dibuka guru"><span>' + vv.kode + '</span>🔒</span>';
+      if (s.k === 'kunci') return INTIP ? '<a class="pl kunci" href="' + tautan(id) + '" title="' + vv.nama + ': belum dirilis. Ketuk untuk mencoba (mode guru)"><span>' + vv.kode + '</span>🔒 coba</a>' : '<span class="pl kunci" title="' + vv.nama + ': belum dibuka guru"><span>' + vv.kode + '</span>🔒</span>';
       const bg = 'style="background:var(--' + vv.warna + '-l)"';
       if (s.k === 'selesai') return '<a class="pl v' + v + ' selesai" ' + bg + ' href="#" data-id="' + id + '" data-k="selesai" title="Nilai ' + angka(s.m.t) + '"><span>✅ ' + angka(s.m.t) + '</span>' + vv.kode + '</a>';
       if (s.k === 'ulang') return '<a class="pl v' + v + ' selesai" ' + bg + ' href="' + tautan(id) + '" title="Nilai terbaik ' + angka(s.m.b) + ', ketuk untuk mengulang"><span>✅ ' + angka(s.m.b) + '</span>' + vv.kode + ' ↻</a>';
@@ -494,6 +529,7 @@ $('info-tutup').onclick = () => { try { localStorage.setItem('tka-jalur-info', '
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-k]'); if (!a) return;
   const k = a.dataset.k, id = a.dataset.id;
+  if (INTIP && id) { e.preventDefault(); location.href = tautan(id); return; }   // mode guru: selalu boleh mencoba
   if (k === 'habis') {
     e.preventDefault();
     dialog('⚠️ Jawabanmu belum terkumpul', 'Waktu mengerjakan <b>' + esc(judulItem(id)) + '</b> sudah habis, tetapi jawabanmu tidak sampai ke gurumu (mungkin karena internet putus). Sampaikan ke gurumu agar menekan <b>Izinkan ulang</b>, lalu kamu bisa mengerjakan lagi.');
