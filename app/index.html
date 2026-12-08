@@ -1307,7 +1307,7 @@ body.meja-dalam #nav-meja{display:flex}
 
 <script src="wilayah.js"></script>
 <script src="offline.js?v=6"></script>
-<script src="saran-produk.js?v=2"></script>
+<script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
 
@@ -1505,7 +1505,8 @@ const PESAN_MUAT = {
   simpanLulus: 'Menyimpan data kelulusan', simpanAturLulus: 'Menyimpan pengaturan kelulusan', kunciRapor: 'Mengunci rapor', bukaKunciRapor: 'Membuka kunci rapor',
   programSimpan: 'Menyimpan program'
 };
-const SELINGAN = ['Sambil menunggu, minum dulu ☕', 'Terima kasih sudah sabar, Bapak/Ibu Guru 🙏', 'Data sekolah Anda aman.', ''];
+/* Kotak "Sambil menunggu" di bawah cangkir (motivasi, karya Bolo Nulis, capaian): app/saran-produk.js. Tanpa permintaan tambahan ke server. */
+const selingan = (ramai) => { try { if (window.SARAN_PRODUK) SARAN_PRODUK.isi($('#tunggu .kartu'), ramai); } catch (e) { /* abaikan */ } };
 const TUNGGU = {
   jalan: 0, waktu: [],
   pasang(){
@@ -1526,11 +1527,12 @@ const TUNGGU = {
     t(400, () => {
       $('#tunggu-teks').textContent = PESAN_MUAT[aksi];
       $('#tunggu-sub').textContent = '';
+      try { if (window.SARAN_PRODUK) SARAN_PRODUK.kosongkan($('#tunggu .kartu')); } catch (e) { /* abaikan */ }
       $('#tunggu-tutup').classList.add('hidden');
       $('#tunggu').classList.add('on');
     });
-    t(3000, () => { $('#tunggu-sub').textContent = SELINGAN[Math.floor(Math.random() * SELINGAN.length)]; });
-    t(8000, () => { $('#tunggu-sub').textContent = 'Server sedang ramai melayani banyak sekolah. Mohon tunggu, data Anda aman.'; });
+    t(2000, () => selingan(false));
+    t(8000, () => { $('#tunggu-sub').textContent = 'Saat ini banyak guru mengisi bersamaan. Mohon tunggu, data Bapak/Ibu aman.'; selingan(true); });
     t(30000, () => {
       $('#tunggu-teks').textContent = 'Masih memproses';
       $('#tunggu-sub').textContent = 'Jangan tutup halaman ini. Bila lebih dari 2 menit, coba lagi nanti.';
@@ -1543,6 +1545,8 @@ const TUNGGU = {
     TUNGGU.pasang(); TUNGGU.jalan++;
     $('#tunggu-teks').textContent = teks; $('#tunggu-sub').textContent = sub || 'Sambil menunggu, minum dulu ☕';
     $('#tunggu-tutup').classList.add('hidden'); $('#tunggu').classList.add('on');
+    try { if (window.SARAN_PRODUK) SARAN_PRODUK.kosongkan($('#tunggu .kartu')); } catch (e) { /* abaikan */ }
+    TUNGGU.waktu.push(setTimeout(() => selingan(false), 2000));
   },
   ubahProses(sub){ const el = $('#tunggu-sub'); if (el) el.textContent = sub; },
   selesai(){ TUNGGU.jalan = Math.max(0, TUNGGU.jalan - 1); if (!TUNGGU.jalan) TUNGGU.sembunyi(); },
@@ -1580,7 +1584,7 @@ async function apiInti(body){
     if (urut.length > 1) { await jedaAcak(JEDA_LOKET.pindah); k = 1; res = await kirimKeLoket(LOKET.url(urut[k]), body); }
     if (res.sibuk) {
       // Masih penuh: tunggu sedikit lebih lama, lalu coba sekali lagi sendiri sebelum memberi tahu guru.
-      const sub = $('#tunggu-sub'); if (sub) sub.textContent = 'Server sedang ramai. Mencoba lagi otomatis, data Anda aman.';
+      const sub = $('#tunggu-sub'); if (sub) sub.textContent = 'Banyak guru mengisi bersamaan. Mencoba lagi otomatis, data Bapak/Ibu aman.';
       await jedaAcak(JEDA_LOKET.ulang); k = Math.min(k + 1, urut.length - 1);
       res = await kirimKeLoket(LOKET.url(urut[k]), body);
     }
@@ -1591,7 +1595,7 @@ async function apiInti(body){
     // dan simpanan yang hasilnya sama walau terkirim dua kali, diulang paling banyak 2 kali di loket berikutnya.
     if (body.aksi !== 'laporSibuk') PANTAU.catat('sibuk', body.aksi);
     for (let u = 0; u < 2 && res.putus && !res.batasWaktu; u++) {
-      const sub = $('#tunggu-sub'); if (sub) sub.textContent = 'Server sedang ramai. Mencoba lagi otomatis, data Anda aman.';
+      const sub = $('#tunggu-sub'); if (sub) sub.textContent = 'Banyak guru mengisi bersamaan. Mencoba lagi otomatis, data Bapak/Ibu aman.';
       await jedaAcak(u ? JEDA_LOKET.ulang2 : JEDA_LOKET.ulang); k = (k + 1) % urut.length;
       res = await kirimKeLoket(LOKET.url(urut[k]), body);
       res.diulang = true;
@@ -1606,7 +1610,6 @@ async function apiInti(body){
     else if (!res.putus && Date.now() - mulai > 15000) PANTAU.catat('lambat', body.aksi);
     if (!res.sibuk && !res.putus) PANTAU.kirim();
   }
-  if (!res.ok && (res.putus || res.sibuk || res.batasWaktu) && body.aksi !== 'laporSibuk' && window.SARAN_PRODUK) { try { SARAN_PRODUK.sibuk(); } catch (e) { /* abaikan */ } }
   if (!res.ok && AKSI_UBAH.test(body.aksi || '') && !res.sesiHabis) res.pesan = '⚠️ BELUM TERSIMPAN. ' + (res.pesan || '');
   if (res.sesiHabis) {
     ls.del(KUNCI_SESI); tampil('masuk');
