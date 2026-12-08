@@ -8,7 +8,7 @@
   const KUNCI_TGL = 'saran-produk-tgl', KUNCI_GILIR = 'saran-produk-gilir';
   const ls = { get: (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* abaikan */ } } };
   const OFFLINE = { id: 'offline', ikon: '💾', judul: 'Berkas Offline',
-    teks: 'Ingin tetap bekerja tanpa menunggu sambungan? Isi nilai dan cetak rapor tanpa internet, unggah saat ada sinyal. Rp15.000 sekali bayar; aplikasi online tetap gratis.' };
+    teks: 'Ingin tetap bekerja tanpa menunggu sambungan? Isi nilai dan cetak rapor tanpa internet, unggah saat ada sinyal. Aplikasi online tetap gratis seperti biasa.' };
   const DAFTAR = [
     OFFLINE,
     { id: 'rpp', ikon: '⚡', judul: 'RPP Flash', teks: 'RPP utuh dalam hitungan menit dengan bantuan AI Gemini, lengkap dengan media pembelajaran interaktif. Bisa dicoba gratis.', url: '../rpp-flash/' },
