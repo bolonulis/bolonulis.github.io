@@ -460,6 +460,18 @@ let B = null, S = null, posisi = 0, detak = null, hasilKini = null, riwayatKini 
 const ITEM = par.get('item') || '', IT = ITEM ? TKA.jalur.info(ITEM) : null;
 const KELASJ = (par.get('kelas') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 let JK = null, JNAMA = '';
+/* Mode Coba Guru (8 Des 2026): ujian.html?kelas=KODE&item=ID&coba=1 dari Peta Belajar mode guru (belajar.html?intip=1).
+   Soal diambil lewat bankGuru, waktu berjalan di perangkat, nilai dihitung server lewat cobaGuru (hanya membaca).
+   Tidak ada mulaiItem/nilai, tidak menyimpan riwayat/bank/kode kelas siswa di perangkat. Perlu kode+PIN di tka-guru-kelas. */
+const COBA = !!IT && par.get('coba') === '1';
+let GURU = null;
+function pitaCoba() {
+  if ($('pita-coba')) return;
+  const el = document.createElement('div'); el.id = 'pita-coba';
+  el.style.cssText = 'position:sticky;top:0;z-index:60;background:#6d28d9;color:#fff;padding:7px 14px;font-size:13.5px;line-height:1.45;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15)';
+  el.innerHTML = '👀 <b>MODE COBA GURU</b> · jawaban dinilai, tetapi <b>tidak disimpan</b> dan tidak mengubah nilai siswa.';
+  document.body.prepend(el);
+}
 if (IT) { ID = ITEM; document.body.classList.add('jalur'); }
 
 function tampil(v) { ['v-memuat', 'v-awal', 'v-jawal', 'v-ujian', 'v-hasil'].forEach(x => { $(x).hidden = x !== v; }); window.scrollTo(0, 0); }
@@ -474,7 +486,7 @@ async function siapUjianSerentak() {
   TKA.simpan.set('tka-kelas', r.kelas.kode);
 }
 
-const petaJalur = () => TKA.jalur.hal('belajar').replace('uji-belajar', 'belajar') + '?kelas=' + encodeURIComponent(KELASJ);
+const petaJalur = () => TKA.jalur.hal('belajar').replace('uji-belajar', 'belajar') + '?kelas=' + encodeURIComponent(KELASJ) + (COBA ? '&intip=1' : '');
 function judulJalur() {
   if (IT.jenis === 'kls') return 'Tes Akhir ' + JALUR_TKA.mapel[IT.m].nama + ' · Paket ' + IT.paket;
   const d = JALUR_TKA.mapel[IT.m].indikator.find(x => x.no === IT.no);
@@ -483,6 +495,19 @@ function judulJalur() {
 async function siapJalur() {
   if (!IT) return;
   if (!KELASJ) throw new Error('Tautan latihan tidak lengkap. Buka lewat Peta Belajar dari gurumu.');
+  if (COBA) {
+    pitaCoba();
+    GURU = (TKA.simpan.get('tka-guru-kelas', []) || []).find(k => k && k.kode === KELASJ && k.pin) || null;
+    if (!GURU) throw new Error('Mode coba guru hanya bisa dibuka dari dasbor guru di perangkat ini.');
+    let n = ''; try { n = sessionStorage.getItem('tka-intip-nama-' + KELASJ) || ''; } catch (e) { n = ''; }
+    JNAMA = n && n !== '__contoh' ? n : 'Bapak/Ibu Guru';
+    $('v-memuat').innerHTML = '<div class="putar"></div>Menyiapkan latihan (mode coba guru)…';
+    const r = await TKA.api({ aksi: 'petaSiswa', kode: KELASJ });
+    if (!r.ok) throw new Error(r.pesan || 'Kelas tidak dapat dibuka.');
+    JK = Object.assign({}, r, { milik: {}, rilisKelas: r.rilis || [], rilis: [ITEM] }); SELISIH = r.sekarang - Date.now();
+    KUNCI_SESI = 'tka-coba-' + KELASJ + '-' + ITEM;
+    return;
+  }
   JNAMA = ((TKA.simpan.get('tka-jalur-nama', {}) || {})[KELASJ]) || '';
   if (par.get('lihat')) return;
   if (!JNAMA) { location.replace(petaJalur()); throw new Error('Membuka Peta Belajar…'); }
@@ -640,6 +665,12 @@ function halamanJalur() {
   else if (m && m.s === 'izin') { st.hidden = false; st.className = 'status-j info'; st.innerHTML = '🔁 Gurumu memberimu <b>satu kesempatan lagi</b>. Kerjakan dengan teliti, ya.'; }
   else if (m && m.s === 'selesai' && !IT.sekali) { st.hidden = false; st.className = 'status-j ok'; st.innerHTML = '✅ Nilai terbaikmu <b>' + TKA.angka(m.b) + '</b> (' + m.j + '× mencoba). Kamu boleh mengulang untuk memperkuat pemahaman.'; btn.textContent = '↻ Ulangi latihan'; }
   if (!m && sesi) TKA.simpan.hapus(KUNCI_SESI);
+  if (COBA && btn.hidden === false) {
+    st.hidden = false; st.className = 'status-j info';
+    st.innerHTML = '👀 <b>Mode coba guru.</b> ' + (JK.rilisKelas.includes(ITEM) ? 'Latihan ini <b>sudah dirilis</b> untuk siswa.' : 'Latihan ini <b>belum dirilis</b>, siswa belum bisa mengerjakannya.') +
+      ' Silakan coba sepuasnya: nilai dan jawaban tidak disimpan, kesempatan siswa tidak terpakai.';
+    btn.textContent = 'Mulai coba ▶';
+  }
   tampil('v-jawal');
   btn.onclick = mulaiJalur;
 }
@@ -647,6 +678,17 @@ function halamanJalur() {
 async function mulaiJalur() {
   const btn = $('ja-mulai');
   btn.disabled = true; $('ja-salah').textContent = 'Menyiapkan soal…';
+  if (COBA) {
+    const g = await TKA.api({ aksi: 'bankGuru', kode: KELASJ, pin: GURU.pin, paket: ITEM });
+    btn.disabled = false;
+    if (!g.ok || !g.bank) { $('ja-salah').textContent = g.pesan || 'Soal belum dapat dimuat. Coba lagi.'; return; }
+    $('ja-salah').textContent = '';
+    TKA.daftarkan(g.bank); B = g.bank;
+    const kini = Date.now();
+    S = { paket: ID, item: ITEM, kelas: KELASJ, coba: true, mulai: kini, batas: kini + IT.durasi * 60000, jawaban: {}, ragu: {}, posisi: 0,
+      peserta: { nama: JNAMA, sekolah: JK.kelas.sekolah, kelas: 'Kelas 6', kodeKelas: '' } };
+    simpanSesi(); mulaiUjian(); return;
+  }
   const m = await TKA.api({ aksi: 'mulaiItem', kode: KELASJ, item: ITEM, nama: JNAMA });
   btn.disabled = false;
   if (!m.ok) { $('ja-salah').textContent = m.pesan || 'Latihan belum dapat dimulai. Coba lagi.'; return; }
@@ -659,7 +701,7 @@ async function mulaiJalur() {
     peserta: { nama: JNAMA, sekolah: JK.kelas.sekolah, kelas: ps.kelas || 'Kelas 6', provinsi: ps.provinsi || '', kabupaten: ps.kabupaten || '', kecamatan: ps.kecamatan || '', kodeKelas: KELASJ } };
   simpanSesi(); mulaiUjian();
 }
-$('ja-ganti').onclick = e => { e.preventDefault(); const o = TKA.simpan.get('tka-jalur-nama', {}) || {}; delete o[KELASJ]; TKA.simpan.set('tka-jalur-nama', o); location.href = petaJalur(); };
+$('ja-ganti').onclick = e => { e.preventDefault(); if (COBA) { location.href = petaJalur(); return; } const o = TKA.simpan.get('tka-jalur-nama', {}) || {}; delete o[KELASJ]; TKA.simpan.set('tka-jalur-nama', o); location.href = petaJalur(); };
 
 /* Ujian serentak: info jadwal, hitung mundur, tombol mulai hanya aktif pada jam ujian. */
 function siapkanAwalSerentak() {
@@ -906,6 +948,7 @@ async function kirimJawaban() {
   tampil('v-memuat');
   const r = { id: 'r' + Date.now().toString(36), paket: ID, waktu: Date.now(), peserta: S.peserta, jawaban: S.jawaban, tertunda: true, ujian: S.ujian || '' };
   if (S.item) { r.item = S.item; r.kelas = S.kelas; }
+  if (S.coba) { r.coba = true; TKA.simpan.hapus(KUNCI_SESI); bukaHasil(r, false); return; }   // mode coba guru: tanpa riwayat
   TKA.riwayat.simpan(r);
   TKA.simpan.hapus(KUNCI_SESI);
   history.replaceState(null, '', S.item ? '?kelas=' + encodeURIComponent(S.kelas) + '&item=' + encodeURIComponent(ID) + '&lihat=' + r.id : '?paket=' + encodeURIComponent(ID) + '&lihat=' + r.id);
@@ -918,6 +961,13 @@ async function bukaHasil(r, lihatUlang) {
   tampil('v-memuat');
   $('siswa-bar').hidden = true;
   const kode = r.item ? null : TKA.kode.get();
+  if (r.coba) {
+    const c = await TKA.api({ aksi: 'cobaGuru', kode: r.kelas, pin: GURU.pin, paket: ID, jawaban: r.jawaban });
+    if (c.ok) Object.assign(r, { nilai: c.nilai, terjawab: c.terjawab, jumlah: c.jumlah, tertunda: false, rinci: c.rinci || null, saranJalur: [] });
+    else if (!c.putus && /tidak dikenal/i.test(c.pesan || '')) c.pesan = 'Mode coba belum tersedia. Muat ulang halaman sebentar lagi.';
+    hasilKini = c.ok ? c : null;
+    isiHasil(r, c); return;
+  }
   const res = r.item && lihatUlang && !r.tertunda && (r.rinci || r.saranJalur)
     ? { ok: true, nilai: r.nilai, terjawab: r.terjawab, jumlah: r.jumlah, rinci: r.rinci, saranJalur: r.saranJalur, item: r.item, lokal: true }
     : await TKA.api({ aksi: 'nilai', paket: ID, jawaban: r.jawaban, peserta: r.peserta, kode: kode && kode.kode, lihatUlang: lihatUlang && !r.tertunda, ujian: r.ujian || '' });
@@ -1038,6 +1088,16 @@ function isiHasilJalur(r, res) {
   if (ada && it.jenis === 'jb' && it.sekali) langkah.push('Catat bagian yang masih membingungkan dan <b>tanyakan ke gurumu</b>.');
   if (ada && it.jenis === 'kls') langkah.push('Gurumu dapat melihat soal mana yang perlu dipelajari lagi dan akan membahasnya di kelas.');
   if (ada) langkah.push('Kembali ke <b>Peta Belajar</b> untuk melihat latihan berikutnya.');
+  if (r.coba) {   // mode coba guru: tidak ada yang terkirim ke dasbor
+    langkah.length = 0;
+    langkah.push('👀 <b>Mode coba guru:</b> nilai ini <b>tidak disimpan</b>, tidak masuk dasbor, dan tidak mengubah nilai siswa.');
+    langkah.push(it.jenis === 'jb' ? 'Siswa melihat hasil, nilai, dan pembahasan seperti halaman ini.' : 'Untuk tes akhir, siswa hanya melihat nilai. Kunci dan pembahasan tes akhir hanya untuk guru Kelas Premium.');
+    langkah.push('Ketuk <b>↻ Coba lagi</b> untuk mengulang, atau kembali ke Peta Belajar mode guru.');
+    $('h-ulang').hidden = false; $('h-ulang').textContent = '↻ Coba lagi';
+    $('h-ulang').href = '?kelas=' + encodeURIComponent(r.kelas) + '&item=' + encodeURIComponent(r.item) + '&coba=1';
+    kembali.href = petaJalur();
+    $('h-kelas-info').hidden = true;
+  }
   $('h-langkah').hidden = !langkah.length;
   $('h-langkah-isi').innerHTML = langkah.map(x => '<li>' + x + '</li>').join('');
   const saran = (r.saranJalur || []).map(id => [id, TKA.jalur.info(id)]).filter(([, x]) => x);
@@ -1052,7 +1112,7 @@ function isiHasilJalur(r, res) {
     }).join('');
   }
   $('h-kunci').hidden = true;
-  $('h-kelas-info').hidden = !(ada && it.jenis === 'kls');
+  $('h-kelas-info').hidden = !(ada && it.jenis === 'kls') || !!r.coba;
   const premium = ada && !!r.rinci && B && B.soal && B.soal[0] && !!B.soal[0].tipe;
   $('h-premium').hidden = !premium;
   if (premium) {
@@ -1060,7 +1120,7 @@ function isiHasilJalur(r, res) {
     $('h-analisis').hidden = true; $('h-analisis').previousElementSibling.hidden = true;
     // Kelas Intensif: pembahasan hanya dibaca di layar (tanpa unduh/cetak), agar soal dan kunci tidak beredar
     $('h-aksi-unduh').hidden = true; $('h-pilih-unduh').hidden = true; document.body.classList.add('tanpa-cetak');
-    $('h-akses-nama').textContent = 'Pembahasan bisa kamu baca lagi kapan saja dari Peta Belajar di HP ini.';
+    $('h-akses-nama').textContent = r.coba ? 'Mode coba guru: pembahasan ini tidak disimpan. Siswa bisa membaca lagi pembahasannya dari Peta Belajar di HP-nya.' : 'Pembahasan bisa kamu baca lagi kapan saja dari Peta Belajar di HP ini.';
   }
 }
 
