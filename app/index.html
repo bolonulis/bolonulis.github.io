@@ -59,6 +59,13 @@ footer button.link{color:inherit;text-decoration:underline;font-size:inherit;fon
 .b-peran b{color:var(--blue)}
 .b-peran .btn.small{padding:3px 10px;font-size:12.5px}
 body.peran-guru .op-saja{display:none!important}
+.segera{display:flex;align-items:center;gap:6px;margin:6px 0 0;padding:1px 0 3px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.segera-judul{font-size:12.5px;font-weight:800;color:#5b6b7f;flex:none}
+.segera-isi{display:flex;gap:6px;flex:none}
+.segera-kartu{display:flex;align-items:center;gap:5px;padding:3px 9px;border:1.5px dashed #c9d2dd;border-radius:999px;background:#f1f3f6;color:#6b7785;font-size:12.5px;line-height:1.3;cursor:default;user-select:none;filter:grayscale(1);flex:none}
+.segera-kartu b{font-weight:700;color:#4d5a68}.segera-kartu small{font-size:11.5px;color:#7d8896}
+@media (min-width:700px){.segera{flex-wrap:wrap;overflow:visible;white-space:normal}.segera-isi{flex-wrap:wrap;flex:1 1 auto}}
+@media print{.segera{display:none!important}}
 body:not(.peran-guru) .meja-saja{display:none!important}
 .panduan-awal{background:#fff;border:2px solid #c9dcef;border-radius:18px;padding:14px 16px;margin:0 0 14px}
 .panduan-awal h3{margin:0 0 4px;font-size:17px;color:var(--blue)}
@@ -676,6 +683,8 @@ body.meja-dalam #nav-meja{display:flex}
           <span>Usulan <b>catatan wali kelas</b> &amp; <b>keterangan ekskul</b>, serta menyusun <b>Program Kokurikuler</b>. Gratis, nama siswa tidak dikirim. Aktifkan sekali di perangkat setiap guru.</span></div>
         <div class="t-ai-aksi"><span class="ai-tanda"></span><em>🔑 Aktifkan</em></div></button>
     </div>
+
+    <div class="segera" id="segera" role="note" aria-label="Segera hadir di Bolo Nulis 2027"><div class="segera-judul">🔜 Segera hadir:</div><div class="segera-isi"><div class="segera-kartu" id="sh-induk" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📒</span><b>Buku Induk Sekolah</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-mutasi" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🔄</span><b>Buku Mutasi Sekolah</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-mutasi-kelas" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🔄</span><b>Buku Mutasi Kelas</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-jadwal" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🗓️</span><b>Jadwal Kelas</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-prota" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📅</span><b>Prota</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-promes" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📆</span><b>Promes</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-rpp" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 ⚡</span><b>RPP FLASH, terhubung TP Anda</b><small>· Rilis 2027</small></div></div></div>
 
     <div class="card akun">
       <div class="aksi">
@@ -1865,6 +1874,9 @@ function terapkanPeran(){
   const tampilTile = { 't-data': !meja, 't-meja': !meja, 't-tp': meja, 't-nilai': meja, 't-kok': wali, 't-wk': wali,
     't-cetak': !meja || wali, 't-lulus': !!wali6, 't-prog': wali, 't-lengkap': true, 't-ai': !meja };
   Object.entries(tampilTile).forEach(([id, v]) => $('#' + id).classList.toggle('hidden', !v));
+  // Kartu "Segera hadir 2027" (tidak bisa diklik): Beranda Sekolah = buku induk & mutasi sekolah; Meja Guru = jadwal, Prota, Promes, RPP FLASH (+ mutasi kelas untuk guru kelas).
+  const segera = { 'sh-induk': !meja, 'sh-mutasi': !meja, 'sh-mutasi-kelas': wali, 'sh-jadwal': meja, 'sh-prota': meja, 'sh-promes': meja, 'sh-rpp': meja };
+  Object.entries(segera).forEach(([id, v]) => { const el = $('#' + id); if (el) el.classList.toggle('hidden', !v); });
   let no = 0;
   document.querySelectorAll('.menu .tile').forEach(t => { if (meja && !t.classList.contains('hidden')) t.dataset.langkahMeja = String(++no); else delete t.dataset.langkahMeja; });
   tampilkanPanduanAwal(false);
