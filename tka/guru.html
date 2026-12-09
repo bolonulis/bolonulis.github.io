@@ -246,7 +246,7 @@ b.naik{color:#1d7a5c}b.turun{color:#c0392b}
 dialog.dlg-jg{border:0;border-radius:18px;padding:20px;max-width:min(460px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.3)}
 dialog.dlg-jg::backdrop{background:rgba(30,30,60,.45)}
 .isi-premium{background:#fff7dc;border:1px solid #f3d27a;border-radius:12px;padding:10px 12px;margin:8px 0 10px;font-size:14px;line-height:1.55}
-#dlg-bayar img{display:block;width:100%;max-width:280px;margin:8px auto;border-radius:12px;border:1px solid #e5e7eb}
+#dlg-bayar img{display:block;width:100%;max-width:340px;margin:8px auto;border-radius:12px;border:1px solid #e5e7eb}
 #dlg-bayar ol{margin:6px 0;padding-left:20px;font-size:14px;line-height:1.55}
 .sn-premium{background:#faf7ff;border:1px solid #e3def5;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}.sn-premium p{margin:6px 0}.sn-premium ol,.sn-premium ul{margin:4px 0;padding-left:20px}
 .kunci-pratinjau{background:linear-gradient(135deg,#fffbea,#fff);border:2px dashed #ffd21f;border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px}.kunci-pratinjau p{margin:4px 0 8px}
@@ -740,9 +740,9 @@ function bayarPremium() {
     '<li>Simpan tangkapan layar <b>bukti bayar</b>.</li>' +
     '<li>Ketuk <b>💬 Kirim bukti ke Admin</b>. Pesannya sudah berisi nama, kelas, sekolah, dan kode kelas Anda; lampirkan tangkapan layar bukti bayar.</li>' +
     '<li>Admin mengaktifkan kelas Anda. Muat ulang dasbor setelah ada balasan.</li></ol>' +
-    '<img src="../dukung/qris-bolonulis-kode.png?v=2" alt="QRIS Bolo Nulis Digital">' +
+    '<img src="../dukung/qris-bolonulis-kode.png?v=3" alt="QRIS Bolo Nulis Digital">' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px">' +
-    '<a class="btn ghost kecil" href="../dukung/qris-bolonulis-kode.png?v=2" download="QRIS-Bolo-Nulis.png">⬇️ Simpan gambar QRIS</a>' +
+    '<a class="btn ghost kecil" href="../dukung/qris-bolonulis-kode.png?v=3" download="QRIS-Bolo-Nulis.png">⬇️ Simpan gambar QRIS</a>' +
     '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/6281196939694?text=' + encodeURIComponent(pesan) + '">💬 Kirim bukti ke Admin</a>' +
     '<button class="btn ghost kecil" type="button" onclick="this.closest(\'dialog\').close()">Tutup</button></div>';
   d.showModal();
@@ -1407,5 +1407,6 @@ function unduhCSV(bank, siswa) {
   if (k && location.hash !== '#banding') bukaKelas(k); else { halamanMasuk(); if (location.hash) setTimeout(() => { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }, 50); }
 })();
 </script>
+<script src="../dukung/qris-besar.js?v=1"></script>
 </body>
 </html>
