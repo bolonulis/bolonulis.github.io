@@ -81,7 +81,7 @@
       '.ofl-pita button.ofl-ghost{background:transparent;color:#fff;border:1px solid #fff}' +
       '.ofl-daftar{list-style:none;padding:0;margin:8px 0}.ofl-daftar li{padding:6px 8px;border-radius:8px;margin:4px 0;background:#f1f5f9}.ofl-daftar li.bentrok{background:#fff1f0;border:1px solid #f5b5b0}' +
       '.ofl-nominal{background:#12314f;color:#fff;border-radius:12px;padding:10px;text-align:center;margin:8px 0}.ofl-nominal b{display:block;font-size:32px;color:#ffd21f;letter-spacing:.5px}.ofl-nominal small{display:block;font-size:12px;opacity:.9}' +
-      '.ofl-langkah{padding-left:20px;margin:6px 0}.ofl-langkah li{font-size:14px}.ofl-qris{display:block;width:100%;max-width:230px;margin:8px auto;border-radius:10px}' +
+      '.ofl-langkah{padding-left:20px;margin:6px 0}.ofl-langkah li{font-size:14px}.ofl-qris{display:block;width:100%;max-width:320px;margin:8px auto;border-radius:10px}' +
       '.ofl-kunci-isi{max-width:420px}.ofl-kotak .hidden{display:none!important}' +
       '.ofl-pita small{display:block;color:#dbe7f5;font-size:12.5px;margin-top:2px}.ofl-pita small b{color:#fff}' +
       '.ofl-video{display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;background:#dc2626;color:#fff!important;font-weight:800;font-size:14.5px;text-decoration:none;border-radius:999px;padding:8px 16px}.ofl-video:hover{background:#b91c1c}' +
@@ -158,7 +158,7 @@
         '<ol class="ofl-langkah"><li>Bayar <b>tepat Rp' + ps.nominal.toLocaleString('id-ID') + '</b> lewat QRIS di bawah (semua e-wallet / m-banking).</li>' +
         '<li>Kirim pesanan + <b>bukti bayar</b> ke WA Admin: tekan tombol hijau, lalu lampirkan tangkapan layar bukti bayar.</li>' +
         '<li>Setelah Admin memeriksa, <b>kode tercantum otomatis</b> di sini. Tekan <b>🔄 Periksa lagi</b> atau buka lagi 💾 Berkas Offline.</li></ol>' +
-        '<img class="ofl-qris" src="../dukung/qris-bolonulis-kode.png?v=2" alt="QRIS Bolo Nulis">' +
+        '<img class="ofl-qris" src="../dukung/qris-bolonulis-kode.png?v=3" alt="QRIS Bolo Nulis">' +
         '<div class="ofl-tombol"><a class="btn" style="background:#1d7a37;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/6281196939694?text=' + encodeURIComponent(pesanWa) + '">💬 Kirim pesanan & bukti ke WA Admin</a>' +
         '<button class="btn ghost" type="button" id="ofl-periksa">🔄 Periksa lagi</button></div>';
       box.classList.remove('hidden'); j.$('#ofl-pesan-isi').classList.add('hidden');
