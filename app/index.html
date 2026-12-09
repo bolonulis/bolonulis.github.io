@@ -706,7 +706,7 @@ body.meja-dalam #nav-meja{display:flex}
       <button data-langkah="3" class="tile" type="button" id="t-lengkap" title="Berapa siswa yang nilainya sudah lengkap, per kelas dan mapel, beserta guru pemegangnya."><i class="ikon" aria-hidden="true">📊</i><b>Kelengkapan Rapor</b><span id="t-lengkap-ket">Pantau kelas &amp; mapel yang belum lengkap</span></button>
       <button data-langkah="4" class="tile" type="button" id="t-cetak" title="Pemeriksaan kelengkapan, leger nilai, dan cetak rapor (bisa disimpan sebagai PDF)."><i class="ikon" aria-hidden="true">🖨️</i><b>Cek &amp; Cetak Rapor</b><span>Periksa per siswa, leger, cetak/PDF</span></button>
       <button class="tile" type="button" id="t-lulus" title="Kelas 6: nilai rata-rata kelas 5–6 dan praktik, nomor ijazah, cetak transkrip nilai dan Surat Keterangan Lulus."><i class="ikon" aria-hidden="true">🎓</i><b>Transkrip &amp; SKL</b><span>Khusus kelas 6</span></button>
-      <button data-langkah="1" class="tile" type="button" id="t-data" title="Profil sekolah, rombel kelas 1–6, wali kelas, dan daftar siswa."><i class="ikon" aria-hidden="true">🏫</i><b>Data Sekolah &amp; Siswa</b><span>Profil, rombel, wali kelas, daftar siswa</span></button>
+      <button data-langkah="1" class="tile" type="button" id="t-data" title="Profil sekolah, rombel kelas 1–6, wali kelas, dan daftar siswa."><i class="ikon" aria-hidden="true">🏫</i><b>Data Sekolah &amp; Siswa</b><span>Profil, rombel, wali kelas, daftar siswa</span><span class="baru-dpd baru-ubin">BARU: Dapodik</span></button>
       <button data-langkah="2" class="tile t-meja" type="button" id="t-meja" title="Masuk sebagai Guru Kelas atau Guru Mapel: hanya kelas dan mapel milik Anda."><b>🍎 Meja Guru</b><span>Masuk sebagai Guru Kelas atau Guru Mapel: pilih nama Anda</span></button>
       <button class="tile t-ai ai-tombol" type="button" id="t-ai" title="Pasang Kunci AI Gemini (gratis) agar Bantu tulis dan Program Kokurikuler disusun oleh AI.">
         <i class="ikon" aria-hidden="true">✨</i>
@@ -1290,6 +1290,8 @@ body.meja-dalam #nav-meja{display:flex}
         <div class="msg" id="rf-msg"></div>
       </div>
       <div class="msg" id="rb-msg"></div>
+      <div class="panduan" id="rb-dapodik"><b>📥 Isi siswa dari berkas Dapodik <span class="baru-dpd">BARU</span></b> Unduh <i>Daftar Peserta Didik</i> (.xlsx) dari Dapodik. Klik <b>Data siswa</b> pada kelas di bawah, lalu klik <b>📥 Ambil dari berkas Dapodik</b>. Berkas yang sama dipakai untuk semua kelas; rombelnya terpilih otomatis.
+        <button class="btn small" type="button" id="rb-dapodik-mulai" style="width:auto;margin-top:6px">📥 Mulai dari kelas yang belum ada siswanya</button></div>
       <div id="daftar-rombel"></div>
       <div class="card" style="margin-top:14px">
         <h3 style="margin-top:0">Ubah nama guru kelas sekaligus</h3>
@@ -1321,7 +1323,8 @@ body.meja-dalam #nav-meja{display:flex}
     <div class="bar">
       <div><button class="link back" type="button" id="s-kembali">← Kembali ke Rombel &amp; Siswa</button><h2 id="s-judul">Siswa</h2><div class="sub" id="s-sub"></div></div>
     </div>
-    <div class="panduan"><b>Bisa langsung tempel dari Excel atau Dapodik.</b> Susun kolom di Excel sesuai urutan tabel di bawah, blok datanya, salin (Ctrl+C), klik kotak <i>Nama Lengkap</i> di baris pertama, lalu tempel (Ctrl+V).
+    <div class="panduan"><b>📥 Punya berkas Dapodik?</b> Unduh <i>Daftar Peserta Didik</i> (.xlsx) dari Dapodik, klik <b>📥 Ambil dari berkas Dapodik</b>, pilih rombelnya, lalu Simpan. Siswa pindahan yang belum masuk Dapodik tetap bisa ditambah dengan <b>+ Tambah baris</b>.<br>
+      <b>Bisa juga tempel dari Excel.</b> Susun kolom di Excel sesuai urutan tabel di bawah, blok datanya, salin (Ctrl+C), klik kotak <i>Nama Lengkap</i> di baris pertama, lalu tempel (Ctrl+V).
       Baris judul ikut tersalin? Tidak apa-apa, dilewati otomatis. Nama panggilan diisi dari kata pertama nama jika dikosongkan. Kolom bertanda * wajib.
       Siswa mengikuti lebih dari satu seni? Tulis dipisah koma, misalnya <i>Musik, Rupa</i>.</div>
     <div class="toolbar" id="s-seni-semua">
@@ -1338,6 +1341,7 @@ body.meja-dalam #nav-meja{display:flex}
     <div class="toolbar">
       <button class="btn add" type="button" id="s-tambah">+ Tambah baris</button>
       <button class="btn" type="button" id="s-simpan" style="width:auto">Simpan daftar siswa</button>
+      <button class="btn ghost small" type="button" id="s-dapodik" title="Isi tabel dari berkas Daftar Peserta Didik unduhan Dapodik (.xlsx)">📥 Ambil dari berkas Dapodik <span class="baru-dpd">BARU</span></button><input type="file" id="s-dapodik-berkas" accept=".xlsx" hidden>
       <span class="sub" id="s-jumlah"></span>
     </div>
     <div class="msg" id="s-msg"></div>
@@ -1390,7 +1394,7 @@ body.meja-dalam #nav-meja{display:flex}
 </div>
 
 <script src="wilayah.js"></script>
-<script src="offline.js?v=6"></script>
+<script src="offline.js?v=7"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -5487,10 +5491,11 @@ mulai();
 <script src="kok-contoh.js?v=1"></script>
 <script src="program.js?v=11"></script>
 <script src="bantu-tulis.js?v=5"></script>
-<script src="cara-pakai.js?v=4"></script>
+<script src="cara-pakai.js?v=5"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-langkah.js?v=1"></script>
 <script src="salin-program.js?v=1"></script>
+<script src="dapodik.js?v=2"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>
 </body>
 </html>

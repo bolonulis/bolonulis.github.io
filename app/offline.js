@@ -590,7 +590,7 @@
     ['#t-prog', 'Program Kokurikuler (AI)'], ['#t-lulus', 'Transkrip & SKL'], ['#t-ai', 'Kunci AI Gemini'],
     ['#ct-rapor-word', 'Unduh rapor (Word)'], ['#ct-sampul-word', 'Unduh sampul (Word)'], ['#ct-excel-btn', 'Unduh Excel'],
     ['#kk-er-excel', 'Unduh Excel kokurikuler'], ['#ls-excel', 'Unduh Excel kelulusan'],
-    ['#nl-erapor-berkas', 'Baca berkas format e-Rapor'], ['#wk-eks-berkas', 'Baca berkas format e-Rapor'],
+    ['#nl-erapor-berkas', 'Baca berkas format e-Rapor'], ['#s-dapodik', 'Ambil data siswa dari berkas Dapodik'], ['#wk-eks-berkas', 'Baca berkas format e-Rapor'],
     ['#ct-kunci-btn', 'Kunci / buka kunci rapor'], ['#wk-naik-simpan', 'Simpan kenaikan kelas'], ['#kk-narasi-simpan', 'Simpan narasi kokurikuler']];
   const PESAN_ONLINE = '🔒 Bagian ini hanya bisa dikerjakan di aplikasi online (tersambung internet). Isian offline Anda tetap aman.';
   function kunciOnline(nama) {
