@@ -2266,7 +2266,13 @@ $('#f-daftar').addEventListener('submit', e => { e.preventDefault();
     kabupaten: $('#d-kab').value, provinsi: $('#d-prov').value, kecamatan: $('#d-kec').value,
     wa: $('#d-wa').value,
     sandi: $('#d-sandi').value, ulangi: $('#d-ulangi').value, setuju: $('#d-setuju').checked } });
-  if (!res.ok) return pesan('#d-msg', res.pesan, false, res.salah);
+  if (!res.ok) {
+    pesan('#d-msg', res.pesan, false, res.salah);
+    // NPSN yang pernah dihapus: pengajuan daftar kembali lewat Admin (9 Des 2026)
+    if (res.terkunci) $('#d-msg').insertAdjacentHTML('beforeend', '<div style="margin-top:8px"><a class="btn small" style="background:#1d7a37;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/6281196939694?text=' +
+      encodeURIComponent('Halo Admin, kami ingin mendaftar kembali di Daftar Nilai Digital.\nNPSN: ' + $('#d-npsn').value.trim() + '\nNama sekolah: ' + $('#d-nama').value.trim()) + '">💬 Ajukan ke Admin lewat WhatsApp</a></div>');
+    return;
+  }
   $('#d-msg').className = 'msg';
   $('#d-ok-email').textContent = res.email || $('#d-email').value.trim();
   EMAIL_DAFTAR = $('#d-ok-email').textContent;

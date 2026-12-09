@@ -123,6 +123,11 @@
     <select id="j-jml" style="width:auto"><option>15</option><option selected>30</option><option>60</option><option>100</option><option value="9999">Semua</option></select>
     <button class="btn kecil abu" id="j-muat">Muat ulang</button>
     <div id="j-isi"></div></div>
+  <div class="kartu"><h2>🔒 Sekolah dihapus (NPSN terkunci)</h2>
+    <p class="kecil">Rekap semua sekolah yang akunnya sudah dihapus. NPSN-nya <b>terkunci</b>: sekolah tidak bisa mendaftar sendiri lagi dan diminta menghubungi Admin. Bila Bapak setuju, klik <b>🔓 Buka NPSN</b> agar sekolah itu bisa mendaftar lagi.</p>
+    <div id="h-pilah" class="pilah"></div>
+    <button class="btn kecil abu" id="h-muat">Muat rekap</button>
+    <div id="h-isi"></div></div>
   <div class="kartu"><h2>⚙️ Pengaturan aplikasi</h2>
     <div class="stat"><span class="nm">🛠️ Mode pemeliharaan<br><span class="kecil">Ya = semua sekolah hanya bisa melihat, tidak bisa menyimpan.</span></span><select id="a-pemeliharaan" style="width:auto"><option value="Tidak">Tidak</option><option value="Ya">Ya</option></select></div>
     <div class="stat"><span class="nm">📝 Pendaftaran sekolah baru<br><span class="kecil">Tidak = sekolah baru tidak bisa mendaftar.</span></span><select id="a-daftarDibuka" style="width:auto"><option value="Ya">Dibuka</option><option value="Tidak">Ditutup</option></select></div>
@@ -421,7 +426,7 @@
       '<div class="form-sel sembunyi" data-form><label>Email baru</label><input type="email" data-email placeholder="sebaiknya Gmail sekolah">' +
       '<button class="btn kecil" data-op="gantiEmail">Simpan email baru</button><div class="kecil">' + (menunggu ? 'Tautan aktivasi baru dikirim ke email baru.' : 'Tautan konfirmasi dikirim ke email baru; email berganti setelah tautan dibuka. Kata sandi tetap.') + '</div></div>' +
       '<div class="form-sel sembunyi" data-formhapus><p class="kecil"><b>Hapus akun hanya bila sekolah sendiri yang meminta</b> (mis. tidak jadi memakai). Semua guru sekolah ini langsung keluar dan tidak bisa masuk lagi. ' +
-      'Spreadsheet nilai sekolah masuk Sampah Drive (bisa dipulihkan 30 hari, lalu terhapus permanen). NPSN ini bisa mendaftar lagi dari awal. Bila hanya ingin menghentikan sementara, pakai ⛔ Nonaktifkan.</p>' +
+      'Spreadsheet nilai sekolah masuk Sampah Drive (bisa dipulihkan 30 hari, lalu terhapus permanen). NPSN ini lalu <b>terkunci</b>: sekolah hanya bisa mendaftar lagi setelah Bapak membukanya di kotak 🔒 Sekolah dihapus. Bila hanya ingin menghentikan sementara, pakai ⛔ Nonaktifkan.</p>' +
       '<label>Alasan</label><input data-alasan maxlength="200" placeholder="mis. sekolah tidak jadi memakai (permintaan lewat WA)">' +
       '<label>Ketik ulang NPSN ' + esc(s.npsn) + '</label><input data-konfirmasi inputmode="numeric" maxlength="8">' +
       '<button class="btn kecil merah" data-op="hapusSekolah">🗑️ Hapus akun ini</button></div>' +
@@ -475,7 +480,7 @@
       if (r.ok && op === 'hapusSekolah') {
         [].forEach.call(k.querySelectorAll('button'), function (el) { el.disabled = true; }); k.querySelector('[data-formhapus]').classList.add('sembunyi');
         if (dndData) dndData.baru = dndData.baru.filter(function (y) { return y.npsn !== npsn; });
-        if (wa.trim()) tampilWa(k, 'Yth. Operator ' + nama + ',\n\nSesuai permintaan, akun Daftar Nilai Digital sekolah Bapak/Ibu sudah kami hapus. Bila suatu saat ingin memakai kembali, silakan daftar lagi di https://bolonulis.github.io/app/.' + TTD, wa.trim());
+        if (wa.trim()) tampilWa(k, 'Yth. Operator ' + nama + ',\n\nSesuai permintaan, akun Daftar Nilai Digital sekolah Bapak/Ibu sudah kami hapus. Bila suatu saat ingin memakai kembali, silakan hubungi Admin lewat WhatsApp ini.' + TTD, wa.trim());
       }
     });
   });
@@ -559,6 +564,46 @@
       jData = r; tampilJarang();
     });
   }
+  /* Sekolah dihapus = NPSN terkunci (op npsnDihapus / bukaNpsn, 9 Des 2026). */
+  var HPILAH = [['kunci', '🔒 Masih terkunci'], ['buka', '🔓 Sudah dibuka'], ['semua', 'Semua']], hPilah = 'kunci', hData = null;
+  function cocokH(x, k) { return k === 'semua' || (k === 'kunci' ? !x.dibuka : !!x.dibuka); }
+  function tampilHapus() {
+    if (!hData) return;
+    $('h-pilah').innerHTML = HPILAH.map(function (p) {
+      return '<button class="btn kecil ' + (p[0] === 'kunci' ? '' : 'abu') + (p[0] === hPilah ? ' pilih' : '') + '" data-hpilah="' + p[0] + '">' + p[1] + ' (' + hData.filter(function (x) { return cocokH(x, p[0]); }).length + ')</button>';
+    }).join('');
+    var isi = hData.filter(function (x) { return cocokH(x, hPilah); });
+    $('h-isi').innerHTML = isi.map(function (x) {
+      return '<div class="baris" data-hnpsn="' + esc(x.npsn) + '" data-hnama="' + esc(x.nama) + '" data-hwa="' + esc(x.wa) + '"><b>' + esc(x.nama) + '</b> · NPSN ' + esc(x.npsn) +
+        '<div class="kecil">' + esc([x.kab, x.prov].filter(Boolean).join(', ')) + (x.wa ? ' · WA ' + esc(x.wa) : '') + (x.email ? ' · ' + esc(x.email) : '') + '</div>' +
+        '<div class="kecil">Dihapus ' + esc(x.dihapus) + ' · status terakhir ' + esc(x.status || '–') + ' · alasan: ' + esc(x.alasan || '–') + '</div>' +
+        (x.dibuka ? '<div class="kecil"><b>🔓 Dibuka ' + esc(x.dibuka) + '</b>' + (x.catatanBuka ? ' · ' + esc(x.catatanBuka) : '') + '</div>'
+          : '<div class="kecil"><b>🔒 Terkunci</b></div><label>Catatan buka (wajib)</label><input data-hcatat maxlength="200" placeholder="mis. mengajukan lewat WA 9 Des, sudah dicek">' +
+            '<button class="btn kecil hijau" data-hbuka>🔓 Buka NPSN</button>') + '<div class="msg" data-hmsg></div><div data-wa></div></div>';
+    }).join('') || '<p class="kecil">Tidak ada.</p>';
+  }
+  function muatHapus() {
+    $('h-isi').innerHTML = '<p class="kecil">Memuat…</p>';
+    dnd('npsnDihapus').then(function (r) {
+      if (!r.ok || !r.daftar) { $('h-isi').innerHTML = '<p class="msg err">' + esc(r.pesan || 'Belum tersedia.') + '</p>'; return; }
+      hData = r.daftar; tampilHapus();
+    });
+  }
+  $('h-muat').onclick = muatHapus;
+  $('h-pilah').onclick = function (e) { var b = e.target.closest('[data-hpilah]'); if (!b) return; hPilah = b.getAttribute('data-hpilah'); tampilHapus(); };
+  $('h-isi').onclick = function (e) {
+    var b = e.target.closest('[data-hbuka]'); if (!b) return;
+    var k = b.closest('[data-hnpsn]'), npsn = k.getAttribute('data-hnpsn'), nama = k.getAttribute('data-hnama'), wa = k.getAttribute('data-hwa'), m = k.querySelector('[data-hmsg]');
+    if (!confirm('Buka NPSN ' + npsn + ' (' + nama + ') agar sekolah ini bisa mendaftar lagi?')) return;
+    sibuk(b, true);
+    dnd('bukaNpsn', { npsn: npsn, catatan: k.querySelector('[data-hcatat]').value }).then(function (r) {
+      sibuk(b, false); m.className = 'msg ' + (r.ok ? 'ok' : 'err'); m.textContent = r.pesan || (r.ok ? 'Berhasil.' : 'Gagal.');
+      if (!r.ok) return;
+      b.disabled = true;
+      hData.forEach(function (x) { if (x.npsn === npsn && !x.dibuka) { x.dibuka = 'baru saja'; x.catatanBuka = k.querySelector('[data-hcatat]').value; } });
+      if (wa) tampilWa(k, 'Yth. Operator ' + nama + ',\n\nPengajuan Bapak/Ibu sudah kami terima. NPSN ' + npsn + ' sudah dibuka kembali. Silakan mendaftar lagi di https://bolonulis.github.io/app/ (menu Daftar akun baru).' + TTD, wa);
+    });
+  };
   $('j-muat').onclick = muatJarang; $('j-jml').onchange = tampilJarang;
   $('j-pilah').onclick = function (e) { var b = e.target.closest('[data-jpilah]'); if (!b) return; jPilah = b.getAttribute('data-jpilah'); tampilJarang(); };
   $('d-muat').onclick = muatDnd; $('d-jml').onchange = tampilDnd; $('d-urut').onchange = tampilDnd;
