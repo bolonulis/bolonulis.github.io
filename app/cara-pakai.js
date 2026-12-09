@@ -43,11 +43,11 @@
       'Mapel bertanda <b>👁</b> diisi guru mapel; guru kelas hanya bisa melihat.',
       'Ke e-Rapor: <b>📋 Salin nilai untuk e-Rapor</b>, setelah TP masuk e-Rapor. Ikuti <b>📖 KLIK PETUNJUK</b>.'] },
     kok: { bab: '9', l: [
-      'Pilih <b>subdimensi</b> yang dinilai semester ini, lalu simpan.',
-      'Isi <b>kegiatan kokurikuler</b>: tema, nama kegiatan, dan tujuan akhir. Sudah punya program sendiri? Salin langsung dari dokumen program Anda.',
-      'Isi capaian tiap siswa: <b>M</b> (Mahir), <b>C</b> (Cakap), atau <b>B</b> (Berkembang), lalu <b>Simpan capaian</b>.',
-      'Ke e-Rapor: <b>📋 Salin nilai untuk e-Rapor</b> → klik tombol kegiatan → salin → tempel di sel <b>F10</b> templat impor → simpan → impor.',
-      'Pakai program kelas lain: <b>📥 Ambil dari Program Kokurikuler sekolah</b> (di bagian Kegiatan kokurikuler).'] },
+      '<b>Langkah 1</b>: isi kegiatan (tema, nama kegiatan, tujuan akhir) dan centang <b>profil lulusan</b>-nya, lalu <b>Simpan kegiatan</b>. Sudah punya program sendiri? Ketik langsung. Program kelas lain: <b>📥 Ambil dari Program Kokurikuler sekolah</b>.',
+      '<b>Langkah 2</b>: klik <b>tombol kegiatan</b>. Tab <b>✏️ A. Isi nilai</b>: pilih <b>M</b>, <b>C</b>, atau <b>B</b> tiap siswa, lalu <b>Simpan</b>.',
+      'Tab <b>📝 B. Lihat deskripsi</b>: deskripsi rapor otomatis yang siap cetak.',
+      'Tab <b>📋 C. Salin ke e-Rapor</b>: salin → tempel di sel <b>F10</b> templat impor kegiatan yang sama → simpan → impor. Ulangi per kegiatan.',
+      'Isian Tema, Kegiatan, dan Kelompok untuk Admin e-Rapor: <b>🗂️ Salin isian ini ke e-Rapor</b> di Langkah 1.'] },
     prog: { bab: '7', l: [
       'Pasang <b>Kunci AI</b> dulu (sekali di setiap perangkat).',
       'Klik <b>+ Program baru</b>, lalu isi 5 bagian. Bila ragu, buka contoh dan klik <b>📋 Salin contoh ke kotak</b>.',

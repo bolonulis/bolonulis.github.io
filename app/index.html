@@ -449,6 +449,25 @@ table.leger td.j{text-align:center;font-weight:800}
   .se-box>summary{background:linear-gradient(135deg,#047857,#0e7490)}
   .se-box>summary:hover,.se-box>summary:focus-visible{background:linear-gradient(135deg,#065f46,#155e75)}
   .se-tombol{display:flex;flex-wrap:wrap;gap:8px}
+  .kk-langkah{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:12px 14px;background:#0f172a;color:#fff;border-radius:14px}
+  .kk-langkah .sub{color:#cbd5e1}
+  .kk-no{flex:0 0 32px;height:32px;border-radius:50%;background:#0f766e;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px}
+  .kk-no.ok{background:#16a34a}
+  .kk-l-status{margin-left:auto;font-weight:700;font-size:13.5px;white-space:nowrap;align-self:center}
+  .kk-keg-b small{display:block;font-weight:600;font-size:12px;opacity:.85}
+  .se-pilih.kurang{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+  .se-pilih.semua{background:#fff;border-style:dashed}
+  .se-pilih.aktif{background:#047857;border-color:#047857;color:#fff}
+  .kk-panel{margin-top:12px;border:2px solid #0f766e}
+  .kk-panel-judul h3{margin:0;font-size:18px}
+  .kk-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;border-bottom:2px solid #e5e7eb}
+  .kk-tabs button{font:inherit;font-weight:800;font-size:14.5px;padding:9px 14px;border:0;border-radius:10px 10px 0 0;background:#f1f5f9;color:#475569;cursor:pointer;min-height:44px}
+  .kk-tabs button.aktif{background:#0f766e;color:#fff}
+  .kk-catatan:empty{display:none}
+  .kk-catatan{margin:8px 0;padding:8px 12px;border-left:4px solid #3b82f6;background:#eff6ff;border-radius:8px;font-size:13.5px}
+  .kk-sembunyi{display:none!important}
+  .profil-tambah{margin-top:6px;max-width:100%}
+  @media (max-width:640px){.kk-l-status{display:block;margin:6px 0 0}.kk-langkah{flex-wrap:wrap}.kk-tabs button{flex:1 1 100%;border-radius:8px}}
   .se-pilih{font:inherit;font-size:14.5px;font-weight:700;text-align:left;padding:10px 14px;border-radius:10px;border:2px solid #99d5c9;background:#effaf7;color:#064e3b;cursor:pointer;min-height:44px}
   .se-pilih.aktif{background:#047857;border-color:#047857;color:#fff}
   .se-ambil,.pg-salin{background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px}
@@ -802,22 +821,15 @@ body.meja-dalam #nav-meja{display:flex}
     </div>
     <div class="msg" id="kk-info"></div>
     <div id="kk-isi" class="hidden">
-      <details class="card" id="kk-dim-box" style="margin-top:14px">
-        <summary><b id="kk-dim-judul">Subdimensi yang dinilai</b> <span class="sub" id="kk-dim-ring"></span></summary>
-        <p class="hint" id="kk-dim-ket" style="margin:10px 0 12px"></p>
-        <div id="kk-dim"></div>
-        <div class="toolbar">
-          <button class="btn add small" type="button" id="kk-dim-tambah">+ Tambah subdimensi</button>
-          <button class="btn small" type="button" id="kk-dim-simpan">Simpan subdimensi</button>
-        </div>
-        <div class="msg" id="kk-dim-msg"></div>
-      </details>
-      <details class="card" id="kk-keg-box" style="margin-top:14px">
+      <div class="kk-langkah"><span class="kk-no" id="kk-l1-no">1</span><div><b>Langkah 1 · Siapkan isian e-Rapor</b>
+        <div class="sub">Profil lulusan, tema, nama kegiatan, dan tujuan akhir (sama dengan menu Data Kokurikuler di e-Rapor). Cukup sekali di awal semester.</div></div>
+        <span class="kk-l-status" id="kk-l1-status"></span></div>
+      <details class="card" id="kk-keg-box" style="margin-top:10px">
         <summary><b id="kk-keg-judul">Kegiatan kokurikuler</b> <span class="sub" id="kk-keg-ring"></span></summary>
         <div class="panduan" style="margin-top:10px">Isian <b>Tema</b>, <b>Nama Kegiatan Kokurikuler</b>, dan <b>Tujuan Akhir Kegiatan</b> untuk e-Rapor. Berlaku untuk semua rombel kelas ini.
           <b>Sudah punya program kokurikuler sendiri?</b> Langsung salin tema, nama kegiatan, dan tujuan akhir dari dokumen program Anda ke sini. Program Kokurikuler (✨) hanya pilihan bagi yang belum punya program.
-          Pilih tema (atau ketik sendiri), beri nama kegiatan, centang subdimensi yang menjadi fokus, lalu klik <b>Susun tujuan otomatis</b>. Kalimatnya boleh diubah.
-          Klik lagi untuk pola kalimat lain.</div>
+          Pilih tema (atau ketik sendiri), beri nama kegiatan, centang <b>profil lulusan</b> (subdimensi) yang menjadi fokus (tambah lewat kotak <b>+ Tambah profil lulusan lain</b>), lalu klik <b>Susun tujuan otomatis</b>. Kalimatnya boleh diubah.
+          Klik lagi untuk pola kalimat lain. Setelah <b>Simpan kegiatan</b>, tombol tiap kegiatan muncul di Langkah 2.</div>
         <details class="alur-er" data-alur="kegiatan"></details>
         <datalist id="dl-tema-kok"></datalist>
         <div id="kk-keg"></div>
@@ -835,6 +847,33 @@ body.meja-dalam #nav-meja{display:flex}
           <div class="msg" id="kk-ambil-msg"></div>
         </details>
       </details>
+      <details class="card" id="kk-dim-box" style="margin-top:14px">
+        <summary><b id="kk-dim-judul">Subdimensi yang dinilai</b> <span class="sub" id="kk-dim-ring"></span></summary>
+        <p class="hint" id="kk-dim-ket" style="margin:10px 0 12px"></p>
+        <div id="kk-dim"></div>
+        <div class="toolbar">
+          <button class="btn add small" type="button" id="kk-dim-tambah">+ Tambah subdimensi</button>
+          <button class="btn small" type="button" id="kk-dim-simpan">Simpan subdimensi</button>
+        </div>
+        <div class="msg" id="kk-dim-msg"></div>
+      </details>
+      <details class="card" id="kk-isian-er" style="margin-top:14px">
+        <summary><b>🗂️ Salin isian ini ke e-Rapor</b> <span class="sub">— Daftar Tema, Kegiatan, dan Kelompok Kokurikuler (menu Admin e-Rapor)</span></summary>
+        <div id="kk-isian-er-isi"></div>
+      </details>
+      <div id="kk-langkah2" class="hidden">
+      <div class="kk-langkah" style="margin-top:22px"><span class="kk-no">2</span><div><b>Langkah 2 · Pilih kegiatan, lalu isi nilainya</b>
+        <div class="sub">Klik tombol kegiatan. Di dalamnya: isi nilai, lihat deskripsi, dan salin ke e-Rapor.</div></div></div>
+      <div class="kk-bebas se-tombol" id="kk-tombol-keg" style="margin-top:10px"></div>
+      <div class="msg" id="kk-l2-msg"></div>
+      <div class="card kk-panel" id="kk-panel">
+        <div class="kk-panel-judul" id="kk-panel-judul"></div>
+        <div class="kk-tabs kk-bebas" id="kk-tabs" role="tablist">
+          <button type="button" data-kk-tab="nilai" role="tab">✏️ A. Isi nilai</button>
+          <button type="button" data-kk-tab="desk" role="tab">📝 B. Lihat deskripsi</button>
+          <button type="button" data-kk-tab="salin" role="tab">📋 C. Salin ke e-Rapor</button>
+        </div>
+        <div class="kk-catatan" id="kk-panel-catatan"></div>
       <div id="kk-editor" class="hidden">
         <div class="panduan" style="margin-top:14px">Pilih capaian tiap siswa: <b>Mahir</b>, <b>Cakap</b>, atau <b>Berkembang</b> (bisa juga mengetik huruf M, C, atau B di kotak pilihan).
           Pilihan di judul kolom mengisi satu kolom sekaligus. Deskripsi rapor dibuat otomatis dari capaian tertinggi dan terendah.
@@ -860,18 +899,21 @@ body.meja-dalam #nav-meja{display:flex}
           <div class="msg" id="kk-narasi-msg"></div>
         </details>
       </div>
-      <details class="card er-operator se-box hidden" id="kk-salin-box" style="margin-top:14px">
-        <summary><span class="er-label">KE e-RAPOR</span> <b>📋 Salin nilai untuk e-Rapor</b> <span class="sub" id="kk-salin-ring"></span> <span class="er-buka">▾ ketuk untuk membuka</span></summary>
+      <div id="kk-desk" class="kk-tab-isi"></div>
+      <div class="se-box hidden kk-tab-isi" id="kk-salin-box">
+        <span class="sub" id="kk-salin-ring" hidden></span>
         <div class="panduan" style="margin-top:10px"><b>Cara memakai (per kegiatan):</b>
           <ol style="margin:6px 0 0 18px;padding:0">
             <li>Di e-Rapor: <b>Nilai Kokurikuler → Import Nilai Kokurikuler</b>, pilih kelompok dan kegiatan, lalu unduh templatnya.</li>
-            <li>Di sini: klik <b>tombol kegiatan yang sama</b>, lalu klik <b>📋 Salin nilai kegiatan ini</b>.</li>
+            <li>Di sini: pastikan <b>tombol kegiatan yang sama</b> sedang terbuka (Langkah 2), lalu klik <b>📋 Salin nilai kegiatan ini</b>.</li>
             <li>Buka templat, klik sel <b>F10</b>, tekan <b>Ctrl+V</b>, lalu <b>simpan</b>.</li>
             <li>Di e-Rapor: pilih berkas tadi, klik <b>Import Nilai Kokurikuler</b>. Ulangi untuk kegiatan berikutnya.</li>
           </ol></div>
         <div class="msg" id="kk-salin-msg"></div>
         <div id="kk-salin-isi"></div>
-      </details>
+      </div>
+      </div>
+      </div>
     </div>
   </section>
 
@@ -3177,6 +3219,16 @@ document.querySelector('#v-nilai [data-ke="beranda"]').addEventListener('click',
 /* ---------- kokurikuler ---------- */
 let KK = null, KK_ISI = {}, KK_DIM = [], KK_NAR = {}, KK_BASI = {}, KK_KEG = [];
 const KK_UBAH = { capaian:false, dimensi:false, narasi:false, kegiatan:false };
+/* Langkah 2: kegiatan yang sedang dibuka (indeks di KK.kegiatan; -1 = tabel semua subdimensi) dan tab di dalamnya. */
+let KK_AKTIF = -1, KK_TAB = 'nilai', KK_AKTIF_KUNCI = '';
+/** Indeks kolom KK.dimensi yang tampil di tabel isian: subdimensi kegiatan yang dibuka, atau semua. */
+function kolomAktifKok(){
+  const semua = KK.dimensi.map((d, j) => j);
+  const g = KK_AKTIF >= 0 ? (KK.kegiatan || [])[KK_AKTIF] : null;
+  if (!g) return semua;
+  const n = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(), sub = (g.subdimensi || []).map(n);
+  return semua.filter(j => sub.includes(n(KK.dimensi[j].subdimensi)));
+}
 $('#t-kok').addEventListener('click', () => bukaKok());
 function tinggalkanKok(){
   const apa = [KK_UBAH.dimensi && 'subdimensi', KK_UBAH.kegiatan && 'kegiatan', KK_UBAH.capaian && 'capaian', KK_UBAH.narasi && 'narasi'].filter(Boolean);
@@ -3224,7 +3276,9 @@ async function muatKok(){
   pakaiKok(res);
   $('#kk-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + labelRombel(res.rombel) + ' · Semester ' + res.semester;
   $('#kk-isi').classList.remove('hidden');
-  $('#kk-dim-box').open = !res.dimensi.length;
+  // Langkah 1 terbuka bila kegiatan belum diisi; subdimensi ikut otomatis dari profil lulusan kegiatan
+  $('#kk-keg-box').open = !(res.kegiatan || []).length;
+  $('#kk-dim-box').open = false;
   renderKok();
 }
 
@@ -3233,15 +3287,17 @@ function renderKok(){
   renderKegKok();
   const ada = KK.dimensi.length > 0;
   $('#kk-editor').classList.toggle('hidden', !ada || !KK.siswa.length);
-  kunciLayar('#kk-isi', KK.terkunci, '#kk-salin-box');
+  $('#kk-langkah2').classList.toggle('hidden', !ada || !KK.siswa.length);
+  if (typeof renderLangkahKok === 'function') renderLangkahKok();
+  kunciLayar('#kk-isi', KK.terkunci, '#kk-salin-box, .kk-bebas');
   if (typeof renderSalinEr === 'function') renderSalinEr();
-  if (!ada) return pesan('#kk-info', 'Pilih dulu subdimensi yang dinilai di kelas ' + KK.rombel.kelas + ' semester ' + KK.semester + ', lalu klik Simpan subdimensi.', false);
+  if (!ada) return pesan('#kk-info', 'Mulai dari Langkah 1: isi kegiatan beserta profil lulusannya (atau pilih subdimensi yang dinilai), lalu simpan.', false);
   if (!KK.siswa.length) return pesan('#kk-info', 'Rombel ini belum punya siswa. Isi dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   $('#kk-info').textContent = '';
   renderTabelKok();
   renderAcuanKok();
   renderNarasiKok();
-  kunciLayar('#kk-isi', KK.terkunci, '#kk-salin-box');
+  kunciLayar('#kk-isi', KK.terkunci, '#kk-salin-box, .kk-bebas');
   if (typeof renderSalinEr === 'function') renderSalinEr();
 }
 
@@ -3254,7 +3310,7 @@ function renderDimKok(){
   $('#kk-dim-judul').textContent = 'Subdimensi yang dinilai — Kelas ' + KK.rombel.kelas + ', Semester ' + KK.semester;
   $('#kk-dim-ring').textContent = KK.dimensi.length ? '(' + KK.dimensi.map(d => d.subdimensi).join(', ') + ')' : '(belum dipilih)';
   $('#kk-dim-ket').textContent = 'Berlaku untuk semua rombel kelas ' + KK.rombel.kelas + '. Pilih 1–' + KK.maks +
-    ' subdimensi sesuai kegiatan kokurikuler semester ini; dimensinya mengikuti otomatis. Subdimensi yang sudah berisi capaian siswa tidak bisa dihapus.';
+    ' subdimensi sesuai kegiatan kokurikuler semester ini; dimensinya mengikuti otomatis. Profil lulusan yang dicentang di kartu kegiatan juga otomatis masuk ke sini saat Simpan kegiatan. Subdimensi yang sudah berisi capaian siswa tidak bisa dihapus.';
   if (!KK_DIM.length) KK_DIM = [''];
   $('#kk-dim').innerHTML = KK_DIM.map((s, i) => {
     const n = KK.terisi[s] || 0;
@@ -3416,12 +3472,8 @@ function renderKegKok(){
   const isi = KK_KEG.filter(g => g.nama || g.tema);
   $('#kk-keg-ring').textContent = isi.length ? '(' + isi.map(g => g.nama || g.tema).join('; ') + ')' : '(belum diisi)';
   $('#dl-tema-kok').innerHTML = (KK.temaKok || []).map(t => '<option value="' + esc(t.tema) + '">').join('');
-  if (!KK.dimensi.length) {
-    $('#kk-keg').innerHTML = '<p class="hint">Pilih dan simpan dulu subdimensi yang dinilai, karena tujuan akhir kegiatan disusun dari subdimensi itu.</p>';
-    $('#kk-keg-tambah').classList.add('hidden');
-    return;
-  }
   if (!KK_KEG.length) KK_KEG = [kegBaru()];
+  const pilihan = subPilihanKeg();
   const maks = KK.panjangKegiatan || { tema:100, nama:150, tujuan:500 };
   $('#kk-keg').innerHTML = KK_KEG.map((g, i) => '<div class="keg" data-i="' + i + '">' +
     '<div class="kepala"><b>Kegiatan ' + (i + 1) + '</b>' + (KK_KEG.length > 1 ? '<button class="btn danger small" type="button" data-hapus-keg="' + i + '">Hapus</button>' : '') + '</div>' +
@@ -3430,8 +3482,9 @@ function renderKegKok(){
     '<div><label>Nama Kegiatan Kokurikuler</label><input type="text" data-f="nama" list="dl-nama-kok-' + i + '" placeholder="mis. Kelasku Bersih, Tubuhku Sehat" value="' + esc(g.nama) + '"' + kelasLewat(g.nama, maks.nama) + '>' +
     '<span class="hitung-kecil' + (panjangLewat(g.nama, maks.nama) ? ' lewat' : '') + '" data-hitung-f="nama">' + teksHitung(g.nama, maks.nama) + '</span>' +
     '<datalist id="dl-nama-kok-' + i + '">' + opsiNamaKeg(g.tema) + '</datalist></div></div>' +
-    '<label>Subdimensi yang menjadi fokus kegiatan ini</label><div class="fokus">' + KK.dimensi.map(d =>
-      '<label><input type="checkbox" data-sub="' + esc(d.subdimensi) + '"' + (g.subdimensi.includes(d.subdimensi) ? ' checked' : '') + '>' + esc(d.subdimensi) + '</label>').join('') + '</div>' +
+    '<label>Profil lulusan (subdimensi) yang menjadi fokus kegiatan ini</label><div class="fokus">' + pilihan.map(s =>
+      '<label><input type="checkbox" data-sub="' + esc(s) + '"' + (g.subdimensi.includes(s) ? ' checked' : '') + '>' + esc(s) + '</label>').join('') + '</div>' +
+    (pilihan.length < KK.maks ? '<select class="profil-tambah" data-profil-tambah="' + i + '" aria-label="Tambah profil lulusan kegiatan ' + (i + 1) + '">' + opsiProfilTambah(pilihan) + '</select>' : '') +
     '<div class="awas" data-awas-sub>' + awasSubKeg(g) + '</div>' +
     '<label>Hasil atau aksi nyata <span class="sub">(opsional, untuk kalimat tujuan)</span></label><input type="text" data-f="hasil" maxlength="120" placeholder="mis. poster ajakan hidup bersih, jadwal piket kelas" value="' + esc(g.hasil || '') + '">' +
     '<label>Tujuan Akhir Kegiatan</label><textarea data-f="tujuan" placeholder="Klik Susun tujuan otomatis, atau tulis sendiri"' + kelasLewat(g.tujuan, maks.tujuan, 'tujuan') + '>' + esc(g.tujuan) + '</textarea>' +
@@ -3458,13 +3511,27 @@ function cekPanjangKeg(daftar){
   return salah;
 }
 function kegBaru(){ return { tema:'', nama:'', tujuan:'', hasil:'', pola:0, subdimensi: KK.dimensi.map(d => d.subdimensi) }; }
+/** Urutan resmi subdimensi (Kepka 058) untuk menyusun daftar centang. */
+function urutSubKok(s){ let n = 0; for (const d of KK.referensi) for (const x of d.sub) { if (x === s) return n; n++; } return 999; }
+/** Subdimensi yang bisa dicentang di kartu kegiatan: yang sudah dinilai di kelas ini + yang baru ditambahkan di kartu kegiatan. */
+function subPilihanKeg(){
+  const daftar = KK.dimensi.map(d => d.subdimensi);
+  KK_KEG.forEach(g => (g.subdimensi || []).forEach(s => { if (s && !daftar.includes(s)) daftar.push(s); }));
+  return daftar.sort((a, b) => urutSubKok(a) - urutSubKok(b));
+}
+function opsiProfilTambah(dipakai){
+  return '<option value="">+ Tambah profil lulusan lain…</option>' + KK.referensi.map(d => {
+    const sisa = d.sub.filter(s => !dipakai.includes(s));
+    return sisa.length ? '<optgroup label="' + esc(d.dimensi) + '">' + sisa.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join('') + '</optgroup>' : '';
+  }).join('');
+}
 function opsiNamaKeg(tema){
   const t = (KK.temaKok || []).find(x => x.tema.toLowerCase() === String(tema || '').trim().toLowerCase());
   return (t ? t.kegiatan : []).map(n => '<option value="' + esc(n) + '">').join('');
 }
 /* Kalimat tujuan dari frasa subdimensi (disarikan dari tahap Cakap Kepka 058) dan pola tetap — tanpa AI. */
 function susunTujuan(g){
-  const frasa = KK.dimensi.map(d => d.subdimensi).filter(s => g.subdimensi.includes(s)).map(s => KK.frasaTujuan[s]).filter(Boolean);
+  const frasa = g.subdimensi.slice().sort((a, b) => urutSubKok(a) - urutSubKok(b)).map(s => KK.frasaTujuan[s]).filter(Boolean);
   if (!frasa.length) return '';
   const daftar = frasa.length === 1 ? frasa[0] : frasa.slice(0, -1).join(', ') + (frasa.length > 2 ? ', serta ' : ' serta ') + frasa[frasa.length - 1];
   const nama = '“' + g.nama.trim() + '”', tema = g.tema.trim(), hasil = (g.hasil || '').trim();
@@ -3496,6 +3563,13 @@ $('#kk-keg').addEventListener('input', e => {
   }
 });
 $('#kk-keg').addEventListener('change', e => {
+  if (e.target.dataset.profilTambah !== undefined) {
+    const g = KK_KEG[Number(e.target.dataset.profilTambah)], s = e.target.value;
+    if (!g || !s) return;
+    if (!g.subdimensi.includes(s)) g.subdimensi = g.subdimensi.concat(s);
+    KK_UBAH.kegiatan = true; renderKegKok();
+    return pesan('#kk-keg-msg', '"' + s + '" ditambahkan ke kegiatan ' + (Number(e.target.dataset.profilTambah) + 1) + '. Klik Simpan kegiatan; subdimensinya ikut dinilai di kelas ini.', true);
+  }
   const sub = e.target.dataset.sub, kartu = e.target.closest('.keg');
   if (sub === undefined || !kartu) return;
   const g = KK_KEG[Number(kartu.dataset.i)];
@@ -3533,6 +3607,19 @@ $('#kk-keg-tambah').addEventListener('click', () => { KK_KEG.push(kegBaru()); KK
 $('#kk-keg-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   const lewat = cekPanjangKeg(KK_KEG);
   if (lewat.length) return pesan('#kk-keg-msg', lewat[0], false, lewat);
+  // profil lulusan yang ditambahkan di kartu kegiatan ikut masuk "Subdimensi yang dinilai" (dimensi lama tidak dilepas)
+  const dinilai = KK.dimensi.map(d => d.subdimensi), baruSub = [];
+  KK_KEG.filter(g => g.tema || g.nama || g.tujuan).forEach(g => g.subdimensi.forEach(s => { if (s && !dinilai.includes(s) && !baruSub.includes(s)) baruSub.push(s); }));
+  if (baruSub.length) {
+    const daftar = dinilai.concat(baruSub);
+    if (daftar.length > KK.maks) return pesan('#kk-keg-msg', 'Paling banyak ' + KK.maks + ' subdimensi dinilai dalam satu kelas per semester. Kurangi profil lulusan yang dicentang.', false);
+    const rd = await api({ aksi:'simpanDimensiKok', rombel: KK.rombel.id, semester: KK.semester, dimensi: daftar });
+    if (rd.sesiHabis) return;
+    if (!rd.ok) return pesan('#kk-keg-msg', rd.pesan, false, rd.salah);
+    const isi0 = KK_ISI, basi0 = KK_BASI, cap0 = KK_UBAH.capaian, nar0 = KK_NAR, unar0 = KK_UBAH.narasi;
+    pakaiKok(rd); // kegiatan yang belum disimpan tetap dipertahankan (KK_UBAH.kegiatan)
+    KK_ISI = isi0; KK_BASI = basi0; KK_UBAH.capaian = cap0; KK_NAR = nar0; KK_UBAH.narasi = unar0;
+  }
   const res = await api({ aksi:'simpanKegiatanKok', rombel: KK.rombel.id, semester: KK.semester,
     kegiatan: KK_KEG.map(g => ({ tema: g.tema, nama: g.nama, tujuan: g.tujuan, subdimensi: g.subdimensi })) });
   if (res.sesiHabis) return;
@@ -3545,31 +3632,33 @@ $('#kk-keg-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   pakaiKok(res);
   KK_KEG.forEach((g, i) => { if (bantu[i]) { g.hasil = bantu[i].hasil; g.pola = bantu[i].pola; } });
   KK_ISI = isi; KK_BASI = basi; KK_UBAH.capaian = ubahCap; KK_NAR = nar; KK_UBAH.narasi = ubahNar; KK_DIM = dim; KK_UBAH.dimensi = ubahDim;
-  renderKegKok();
-  pesan('#kk-keg-msg', res.pesan, true);
+  renderKok();
+  pesan('#kk-keg-msg', res.pesan + (KK.dimensi.length && KK.siswa.length ? ' Lanjut ke Langkah 2: klik tombol kegiatan untuk mengisi nilainya.' : ''), true);
 }));
 
 function renderTabelKok(){
-  const lv = KK.level;
+  const lv = KK.level, kol = kolomAktifKok(), semua = KK_AKTIF < 0;
   $('#kk-head').innerHTML = '<th title="Nomor absen">No. Absen</th><th style="min-width:200px">Nama</th>' +
-    KK.dimensi.map((d, j) => '<th class="sd"><small>' + esc(d.dimensi) + '</small>' + esc(d.subdimensi) +
-      '<select data-semua="' + j + '" aria-label="Isi semua ' + esc(d.subdimensi) + '"><option value="">isi semua…</option>' + lv.map(l => '<option>' + l + '</option>').join('') + '</select></th>').join('') +
-    '<th>Deskripsi rapor / catatan</th>';
+    kol.map(j => { const d = KK.dimensi[j]; return '<th class="sd"><small>' + esc(d.dimensi) + '</small>' + esc(d.subdimensi) +
+      '<select data-semua="' + j + '" aria-label="Isi semua ' + esc(d.subdimensi) + '"><option value="">isi semua…</option>' + lv.map(l => '<option>' + l + '</option>').join('') + '</select></th>'; }).join('') +
+    (semua ? '<th>Deskripsi rapor / catatan</th>' : '');
   $('#kk-body').innerHTML = KK.siswa.map((s, i) => {
     const h = KK.hasil[s.id] || {}, isi = KK_ISI[s.id] || {};
     const ket = esc(h.teks || '') + (h.peringatan && h.peringatan.length ? '<div class="w">⚠ ' + h.peringatan.map(esc).join('<br>⚠ ') + '</div>' : '');
     return '<tr class="' + (KK_BASI[s.id] ? 'basi' : '') + '"><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td>' +
-      KK.dimensi.map((d, j) => {
-        const v = isi[d.subdimensi] || '';
+      kol.map(j => {
+        const d = KK.dimensi[j], v = isi[d.subdimensi] || '';
         return '<td class="lv"><select data-s="' + i + '" data-c="' + j + '" class="' + v + '" aria-label="' + esc(d.subdimensi + ' ' + s.nama) + '"><option value="">–</option>' +
           lv.map(l => '<option' + (l === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></td>';
-      }).join('') + '<td class="ket">' + ket + '</td></tr>';
+      }).join('') + (semua ? '<td class="ket">' + ket + '</td>' : '') + '</tr>';
   }).join('');
   statusKok();
 }
 function statusKok(){
-  const lengkap = KK.siswa.filter(s => KK.dimensi.every(d => (KK_ISI[s.id] || {})[d.subdimensi])).length;
-  $('#kk-status').innerHTML = 'Lengkap ' + teksJumlah(lengkap, KK.siswa.length) + (KK_UBAH.capaian ? ' · <b>belum disimpan</b>' : '');
+  const kol = kolomAktifKok();
+  const lengkap = KK.siswa.filter(s => kol.every(j => (KK_ISI[s.id] || {})[KK.dimensi[j].subdimensi])).length;
+  $('#kk-status').innerHTML = (KK_AKTIF >= 0 ? 'Kegiatan ini lengkap ' : 'Lengkap ') + teksJumlah(lengkap, KK.siswa.length) + (KK_UBAH.capaian ? ' · <b>belum disimpan</b>' : '');
+  if (typeof renderTombolKegKok === 'function') renderTombolKegKok();
   if (typeof renderSalinEr === 'function') renderSalinEr();
 }
 function ubahCapaian(i, j, v){
@@ -3600,6 +3689,7 @@ $('#kk-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   pakaiKok(res);
   KK_NAR = nar; KK_UBAH.narasi = ubahNar; KK_DIM = dim; KK_UBAH.dimensi = ubahDim; // simpan capaian tidak membuang ketikan lain
   renderTabelKok(); renderDimKok();
+  if (typeof renderLangkahKok === 'function') renderLangkahKok();
 }));
 
 function renderAcuanKok(){
@@ -5397,8 +5487,9 @@ mulai();
 <script src="kok-contoh.js?v=1"></script>
 <script src="program.js?v=11"></script>
 <script src="bantu-tulis.js?v=5"></script>
-<script src="cara-pakai.js?v=3"></script>
-<script src="kok-erapor.js?v=1"></script>
+<script src="cara-pakai.js?v=4"></script>
+<script src="kok-erapor.js?v=2"></script>
+<script src="kok-langkah.js?v=1"></script>
 <script src="salin-program.js?v=1"></script>
 </body>
 </html>
