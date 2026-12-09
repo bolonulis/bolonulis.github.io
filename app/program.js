@@ -966,8 +966,52 @@ function kotakPakai(){
   return '<div class="panduan" style="margin-top:12px">Agar tema, nama kegiatan, tujuan akhir, dan subdimensi program ini langsung terpakai di menu <b>Kokurikuler</b> ' +
     '(untuk semua rombel kelas ' + p.kelas + ', semester ' + p.semester + '), klik tombol berikut. Kegiatan yang sudah diisi guru tidak ditimpa tanpa ditanya dulu.' +
     (PR.ta !== PG.tahunAjaran ? ' <b>Catatan:</b> program ini untuk tahun ajaran ' + esc(PR.ta) + ', sedangkan tahun ajaran aktif ' + esc(PG.tahunAjaran) + '.' : '') +
-    '<div class="toolbar" style="margin-bottom:0"><button class="btn small" type="button" id="pg-pakai">↪ Pakai untuk Kegiatan Kokurikuler kelas ini</button></div></div><div class="msg" id="pg-pakai-msg"></div>';
+    '<div class="toolbar" style="margin-bottom:0"><button class="btn small" type="button" id="pg-pakai">↪ Pakai untuk Kegiatan Kokurikuler kelas ini</button></div></div><div class="msg" id="pg-pakai-msg"></div>' +
+    '<details class="pg-salin" id="pg-salin-box" style="margin-top:10px"><summary><b>📑 Salin program ini ke Kegiatan Kokurikuler kelas lain</b> <span class="sub">— pilih kelas berapa saja</span></summary>' +
+    '<div id="pg-salin-isi"><p class="hint">Memuat daftar kelas…</p></div><div class="msg" id="pg-salin-msg"></div></details>';
 }
+/* 📑 Salin ke kelas lain (app/salin-program.js): kegiatan Tahap 1 dipakai untuk kelas yang dicentang, semester yang dipilih. */
+async function isiSalinKelas(){
+  const wadah = $('#pg-salin-isi');
+  if (!wadah || !PR || !window.SalinProgram) return;
+  const boleh = await SalinProgram.kelasBoleh();
+  if (!boleh) { wadah.innerHTML = ''; return pesan('#pg-salin-msg', 'Daftar kelas belum termuat. Muat ulang halaman.', false); }
+  const asal = Number(PR.data.persiapan.kelas), sem = Number(PR.data.persiapan.semester);
+  const kelas = Object.keys(boleh).map(Number).filter(k => k !== asal);
+  const terlarang = kelas.filter(k => !boleh[k]);
+  const petunjukOp = 'Untuk kelas lain, operator dapat memakai <b>Beranda Sekolah → Kokurikuler → 📥 Ambil dari Program Kokurikuler sekolah</b>, atau guru kelasnya dari Meja Guru (menu Kokurikuler, bagian yang sama).';
+  if (!kelas.length) { wadah.innerHTML = '<p class="hint">' + (typeof PERAN !== 'undefined' && PERAN ? 'Di Meja Guru, program hanya bisa disalin ke kelas Anda sendiri. ' + petunjukOp : 'Belum ada rombel kelas lain di sekolah ini.') + '</p>'; return; }
+  wadah.innerHTML = '<p class="hint">Tema, nama kegiatan, tujuan akhir, dan subdimensi program kelas ' + asal + ' ini disalin ke menu <b>Kokurikuler</b> kelas yang dicentang ' +
+    '(untuk semua rombel kelas itu). Kegiatan lama tidak ditimpa tanpa ditanya dulu, dan kelas yang rapornya sudah dikunci dilewati. ' +
+    '<b>Periksa tujuan akhirnya</b> di kelas tujuan, karena program ini disusun untuk kelas ' + asal + '.</p>' +
+    '<div class="pg-salin-kelas">' + kelas.map(k => '<label' + (boleh[k] ? '' : ' style="opacity:.55" title="Hanya operator (Beranda Sekolah) atau guru kelas ' + k + '"') + '><input type="checkbox" data-pg-kelas="' + k + '"' +
+      (boleh[k] ? '' : ' disabled') + '> Kelas ' + ROMAWI[k] + '</label>').join('') + '</div>' +
+    '<div class="toolbar"><label for="pg-salin-sem">Semester</label><select id="pg-salin-sem"><option value="1"' + (sem === 1 ? ' selected' : '') + '>Semester 1 (Ganjil)</option><option value="2"' + (sem === 2 ? ' selected' : '') + '>Semester 2 (Genap)</option></select>' +
+    '<button class="btn small" type="button" id="pg-salin-jalan">📑 Salin ke kelas yang dicentang</button></div>' +
+    (terlarang.length ? '<p class="sub">Kelas ' + terlarang.map(k => ROMAWI[k]).join(', ') + ' bukan kelas Anda. ' + petunjukOp + '</p>' : '');
+}
+async function salinKeKelas(tombol){
+  if (PG_UBAH) return pesan('#pg-salin-msg', 'Ada perubahan yang belum disimpan. Simpan dulu, lalu coba lagi.', false);
+  const pilih = [...document.querySelectorAll('[data-pg-kelas]:checked')].map(x => Number(x.dataset.pgKelas));
+  if (!pilih.length) return pesan('#pg-salin-msg', 'Centang dulu kelas tujuannya.', false);
+  const keg = PR.data.tahap1 && Array.isArray(PR.data.tahap1.kegiatan) ? PR.data.tahap1.kegiatan : [];
+  if (!keg.length) return pesan('#pg-salin-msg', 'Selesaikan dan simpan Tahap 1 (rancangan kegiatan) dulu.', false);
+  const sem = Number($('#pg-salin-sem').value), boleh = await SalinProgram.kelasBoleh(), hasil = [];
+  tombol.disabled = true;
+  try {
+    for (const k of pilih) {
+      if (!boleh || !boleh[k]) { hasil.push({ status: 'gagal', pesan: 'Kelas ' + k + ': bukan kelas Anda.' }); continue; }
+      pesan('#pg-salin-msg', 'Menyalin ke kelas ' + k + '…', true);
+      hasil.push(await SalinProgram.terapkan(keg, boleh[k], sem));
+    }
+  } finally { tombol.disabled = false; }
+  const ok = hasil.filter(h => h.status === 'ok').length, gagal = hasil.filter(h => h.status === 'gagal').length;
+  const ikon = { ok: '✅', lewat: '⏭️', gagal: '❌' };
+  $('#pg-salin-msg').className = 'msg ' + (gagal ? 'err' : 'ok');
+  $('#pg-salin-msg').innerHTML = '<b>' + ok + ' dari ' + hasil.length + ' kelas tersalin.</b><br>' + hasil.map(h => ikon[h.status] + ' ' + esc(h.pesan)).join('<br>');
+}
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'pg-salin-box' && e.target.open) isiSalinKelas(); }, true);
+document.addEventListener('click', e => { if (e.target && e.target.id === 'pg-salin-jalan') salinKeKelas(e.target); });
 const namaBerkas = () => ('Program Kokurikuler Kelas ' + PR.data.persiapan.kelas + ' Smt ' + PR.data.persiapan.semester + ' - ' + PG.sekolah.nama).replace(/[\\/:*?"<>|]/g, '-');
 
 /**

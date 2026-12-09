@@ -445,6 +445,17 @@ table.leger td.j{text-align:center;font-weight:800}
   .er-buka{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;opacity:.9;margin-left:4px}.er-operator[open] .er-buka{display:none}
   @keyframes erDenyut{50%{box-shadow:0 2px 18px rgba(99,102,241,.75)}}
   @media (prefers-reduced-motion:reduce){.er-operator>summary{animation:none}}
+  body.peran-guru #kk-er-box{display:none}
+  .se-box>summary{background:linear-gradient(135deg,#047857,#0e7490)}
+  .se-box>summary:hover,.se-box>summary:focus-visible{background:linear-gradient(135deg,#065f46,#155e75)}
+  .se-tombol{display:flex;flex-wrap:wrap;gap:8px}
+  .se-pilih{font:inherit;font-size:14.5px;font-weight:700;text-align:left;padding:10px 14px;border-radius:10px;border:2px solid #99d5c9;background:#effaf7;color:#064e3b;cursor:pointer;min-height:44px}
+  .se-pilih.aktif{background:#047857;border-color:#047857;color:#fff}
+  .se-ambil,.pg-salin{background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px}
+  .se-ambil>summary,.pg-salin>summary{cursor:pointer}
+  .pg-salin-kelas{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0}.pg-salin-kelas label{display:flex;align-items:center;gap:6px;font-weight:600}
+  .se-kegiatan{margin-top:12px;padding-top:10px;border-top:1px dashed #b6d8cf}
+  @media (max-width:640px){.se-pilih{flex:1 1 100%}}
 .tp-belum{display:flex;flex-direction:column;gap:6px;background:#fff1f2;border:2px solid #c0392b;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-bottom:10px}.tp-belum span{font-size:13.5px}.tp-belum .btn{align-self:flex-start}.tp-kurang{color:#b45309}
 .erapor-info{background:#eef6ff;border:1px solid #b9d6f2;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}.erapor-awas{background:#fff4e5;border:2px solid #e08a00;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}table.erapor{width:100%}table.siswa.erapor td:nth-child(n),table.siswa.erapor th:nth-child(n){position:static;left:auto;box-shadow:none}table.erapor td.angka{text-align:center;font-weight:800;font-size:16px}table.erapor td.cat-erapor{min-width:240px}table.erapor td.cat-erapor .teks{white-space:pre-wrap;font-size:14px;margin-bottom:6px}table.erapor tr.tersalin td{background:#eaf7ee}table.erapor tr.tersalin [data-salin-cat]{background:#1b7f3e}
 @media(max-width:640px){table.erapor thead{display:none}table.erapor tr{display:grid;grid-template-columns:30px 1fr repeat(3,40px);align-items:center;border-bottom:1px solid var(--line)}table.siswa.erapor td:nth-child(n){border:0;width:auto;min-width:0;max-width:none}table.erapor td.cat-erapor{padding-left:40px}table.erapor td.angka::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:#5b6b7f}table.erapor td.cat-erapor{grid-column:1/-1;min-width:0;padding-top:0}}
@@ -804,6 +815,7 @@ body.meja-dalam #nav-meja{display:flex}
       <details class="card" id="kk-keg-box" style="margin-top:14px">
         <summary><b id="kk-keg-judul">Kegiatan kokurikuler</b> <span class="sub" id="kk-keg-ring"></span></summary>
         <div class="panduan" style="margin-top:10px">Isian <b>Tema</b>, <b>Nama Kegiatan Kokurikuler</b>, dan <b>Tujuan Akhir Kegiatan</b> untuk e-Rapor. Berlaku untuk semua rombel kelas ini.
+          <b>Sudah punya program kokurikuler sendiri?</b> Langsung salin tema, nama kegiatan, dan tujuan akhir dari dokumen program Anda ke sini. Program Kokurikuler (✨) hanya pilihan bagi yang belum punya program.
           Pilih tema (atau ketik sendiri), beri nama kegiatan, centang subdimensi yang menjadi fokus, lalu klik <b>Susun tujuan otomatis</b>. Kalimatnya boleh diubah.
           Klik lagi untuk pola kalimat lain.</div>
         <details class="alur-er" data-alur="kegiatan"></details>
@@ -814,6 +826,14 @@ body.meja-dalam #nav-meja{display:flex}
           <button class="btn small" type="button" id="kk-keg-simpan">Simpan kegiatan</button>
         </div>
         <div class="msg" id="kk-keg-msg"></div>
+        <details class="se-ambil" id="kk-ambil-box" style="margin-top:12px">
+          <summary><b>📥 Ambil dari Program Kokurikuler sekolah</b> <span class="sub">— pakai kegiatan program kelas mana pun untuk kelas ini</span></summary>
+          <p class="hint">Pilih program yang sudah disusun (Tahap 1 tersimpan) di sekolah ini. Tema, nama kegiatan, tujuan akhir, dan subdimensinya ditambahkan ke kelas ini;
+            kegiatan lama tidak ditimpa tanpa ditanya dulu. Setelah itu periksa tujuan akhirnya, karena program mungkin disusun untuk kelas lain.</p>
+          <div class="toolbar"><select id="kk-ambil-pilih" style="max-width:100%"><option value="">memuat…</option></select>
+            <button class="btn small" type="button" id="kk-ambil-jalan">📥 Ambil kegiatan program ini</button></div>
+          <div class="msg" id="kk-ambil-msg"></div>
+        </details>
       </details>
       <div id="kk-editor" class="hidden">
         <div class="panduan" style="margin-top:14px">Pilih capaian tiap siswa: <b>Mahir</b>, <b>Cakap</b>, atau <b>Berkembang</b> (bisa juga mengetik huruf M, C, atau B di kotak pilihan).
@@ -840,6 +860,18 @@ body.meja-dalam #nav-meja{display:flex}
           <div class="msg" id="kk-narasi-msg"></div>
         </details>
       </div>
+      <details class="card er-operator se-box hidden" id="kk-salin-box" style="margin-top:14px">
+        <summary><span class="er-label">KE e-RAPOR</span> <b>📋 Salin nilai untuk e-Rapor</b> <span class="sub" id="kk-salin-ring"></span> <span class="er-buka">▾ ketuk untuk membuka</span></summary>
+        <div class="panduan" style="margin-top:10px"><b>Cara memakai (per kegiatan):</b>
+          <ol style="margin:6px 0 0 18px;padding:0">
+            <li>Di e-Rapor: <b>Nilai Kokurikuler → Import Nilai Kokurikuler</b>, pilih kelompok dan kegiatan, lalu unduh templatnya.</li>
+            <li>Di sini: klik <b>tombol kegiatan yang sama</b>, lalu klik <b>📋 Salin nilai kegiatan ini</b>.</li>
+            <li>Buka templat, klik sel <b>F10</b>, tekan <b>Ctrl+V</b>, lalu <b>simpan</b>.</li>
+            <li>Di e-Rapor: pilih berkas tadi, klik <b>Import Nilai Kokurikuler</b>. Ulangi untuk kegiatan berikutnya.</li>
+          </ol></div>
+        <div class="msg" id="kk-salin-msg"></div>
+        <div id="kk-salin-isi"></div>
+      </details>
     </div>
   </section>
 
@@ -3201,14 +3233,16 @@ function renderKok(){
   renderKegKok();
   const ada = KK.dimensi.length > 0;
   $('#kk-editor').classList.toggle('hidden', !ada || !KK.siswa.length);
-  kunciLayar('#kk-isi', KK.terkunci);
+  kunciLayar('#kk-isi', KK.terkunci, '#kk-salin-box');
+  if (typeof renderSalinEr === 'function') renderSalinEr();
   if (!ada) return pesan('#kk-info', 'Pilih dulu subdimensi yang dinilai di kelas ' + KK.rombel.kelas + ' semester ' + KK.semester + ', lalu klik Simpan subdimensi.', false);
   if (!KK.siswa.length) return pesan('#kk-info', 'Rombel ini belum punya siswa. Isi dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   $('#kk-info').textContent = '';
   renderTabelKok();
   renderAcuanKok();
   renderNarasiKok();
-  kunciLayar('#kk-isi', KK.terkunci);
+  kunciLayar('#kk-isi', KK.terkunci, '#kk-salin-box');
+  if (typeof renderSalinEr === 'function') renderSalinEr();
 }
 
 function opsiSubdimensi(pilih, dipakai){
@@ -3536,6 +3570,7 @@ function renderTabelKok(){
 function statusKok(){
   const lengkap = KK.siswa.filter(s => KK.dimensi.every(d => (KK_ISI[s.id] || {})[d.subdimensi])).length;
   $('#kk-status').innerHTML = 'Lengkap ' + teksJumlah(lengkap, KK.siswa.length) + (KK_UBAH.capaian ? ' · <b>belum disimpan</b>' : '');
+  if (typeof renderSalinEr === 'function') renderSalinEr();
 }
 function ubahCapaian(i, j, v){
   const s = KK.siswa[i], sub = KK.dimensi[j].subdimensi;
@@ -5360,8 +5395,10 @@ mulai();
 </script>
 <script src="kunci-ai.js?v=3"></script>
 <script src="kok-contoh.js?v=1"></script>
-<script src="program.js?v=10"></script>
+<script src="program.js?v=11"></script>
 <script src="bantu-tulis.js?v=5"></script>
-<script src="cara-pakai.js?v=1"></script>
+<script src="cara-pakai.js?v=3"></script>
+<script src="kok-erapor.js?v=1"></script>
+<script src="salin-program.js?v=1"></script>
 </body>
 </html>
