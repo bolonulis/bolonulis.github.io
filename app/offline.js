@@ -158,7 +158,7 @@
         '<ol class="ofl-langkah"><li>Bayar <b>tepat Rp' + ps.nominal.toLocaleString('id-ID') + '</b> lewat QRIS di bawah (semua e-wallet / m-banking).</li>' +
         '<li>Kirim pesanan + <b>bukti bayar</b> ke WA Admin: tekan tombol hijau, lalu lampirkan tangkapan layar bukti bayar.</li>' +
         '<li>Setelah Admin memeriksa, <b>kode tercantum otomatis</b> di sini. Tekan <b>🔄 Periksa lagi</b> atau buka lagi 💾 Berkas Offline.</li></ol>' +
-        '<img class="ofl-qris" src="../dukung/qris-bolonulis.jpg?v=1" alt="QRIS Bolo Nulis">' +
+        '<img class="ofl-qris" src="../dukung/qris-bolonulis-kode.png?v=2" alt="QRIS Bolo Nulis">' +
         '<div class="ofl-tombol"><a class="btn" style="background:#1d7a37;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/6281196939694?text=' + encodeURIComponent(pesanWa) + '">💬 Kirim pesanan & bukti ke WA Admin</a>' +
         '<button class="btn ghost" type="button" id="ofl-periksa">🔄 Periksa lagi</button></div>';
       box.classList.remove('hidden'); j.$('#ofl-pesan-isi').classList.add('hidden');
