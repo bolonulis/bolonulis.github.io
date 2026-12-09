@@ -1321,7 +1321,8 @@ body.meja-dalam #nav-meja{display:flex}
     <div class="bar">
       <div><button class="link back" type="button" id="s-kembali">← Kembali ke Rombel &amp; Siswa</button><h2 id="s-judul">Siswa</h2><div class="sub" id="s-sub"></div></div>
     </div>
-    <div class="panduan"><b>Bisa langsung tempel dari Excel atau Dapodik.</b> Susun kolom di Excel sesuai urutan tabel di bawah, blok datanya, salin (Ctrl+C), klik kotak <i>Nama Lengkap</i> di baris pertama, lalu tempel (Ctrl+V).
+    <div class="panduan"><b>📥 Punya berkas Dapodik?</b> Unduh <i>Daftar Peserta Didik</i> (.xlsx) dari Dapodik, klik <b>📥 Ambil dari berkas Dapodik</b>, pilih rombelnya, lalu Simpan. Siswa pindahan yang belum masuk Dapodik tetap bisa ditambah dengan <b>+ Tambah baris</b>.<br>
+      <b>Bisa juga tempel dari Excel.</b> Susun kolom di Excel sesuai urutan tabel di bawah, blok datanya, salin (Ctrl+C), klik kotak <i>Nama Lengkap</i> di baris pertama, lalu tempel (Ctrl+V).
       Baris judul ikut tersalin? Tidak apa-apa, dilewati otomatis. Nama panggilan diisi dari kata pertama nama jika dikosongkan. Kolom bertanda * wajib.
       Siswa mengikuti lebih dari satu seni? Tulis dipisah koma, misalnya <i>Musik, Rupa</i>.</div>
     <div class="toolbar" id="s-seni-semua">
@@ -1338,6 +1339,7 @@ body.meja-dalam #nav-meja{display:flex}
     <div class="toolbar">
       <button class="btn add" type="button" id="s-tambah">+ Tambah baris</button>
       <button class="btn" type="button" id="s-simpan" style="width:auto">Simpan daftar siswa</button>
+      <button class="btn ghost small" type="button" id="s-dapodik" title="Isi tabel dari berkas Daftar Peserta Didik unduhan Dapodik (.xlsx)">📥 Ambil dari berkas Dapodik</button><input type="file" id="s-dapodik-berkas" accept=".xlsx" hidden>
       <span class="sub" id="s-jumlah"></span>
     </div>
     <div class="msg" id="s-msg"></div>
@@ -1390,7 +1392,7 @@ body.meja-dalam #nav-meja{display:flex}
 </div>
 
 <script src="wilayah.js"></script>
-<script src="offline.js?v=6"></script>
+<script src="offline.js?v=7"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -5491,6 +5493,7 @@ mulai();
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-langkah.js?v=1"></script>
 <script src="salin-program.js?v=1"></script>
+<script src="dapodik.js?v=1"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>
 </body>
 </html>
