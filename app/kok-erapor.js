@@ -77,9 +77,9 @@
     const badan = h.r.baris.map((s, n) => '<tr' + (s.kosong ? ' style="background:#fff4f2"' : '') + '><td class="no">' + (n + 1) + '</td><td>' + esc(s.nisn || '–') + '</td><td>' + esc(s.nama) + '</td>' +
       h.isi[n].map(v => '<td style="text-align:center;font-weight:700' + (v === '' ? ';background:#fff4f2' : '') + '">' + (v === '' ? '<span style="color:#b42318">kosong</span>' : v) + '</td>').join('') + '</tr>').join('');
     const peringatan = [];
-    if (!h.kol.length) peringatan.push('Kegiatan ini belum punya subdimensi. Centang subdimensinya di bagian <b>Kegiatan kokurikuler</b> di atas, lalu Simpan kegiatan.');
-    if (h.tanpaNilai.length) peringatan.push('Subdimensi <b>' + h.tanpaNilai.map(esc).join(', ') + '</b> belum ada di <b>Subdimensi yang dinilai</b>, jadi belum ada capaiannya. Tambahkan di bagian Subdimensi yang dinilai, lalu isi capaiannya.');
-    else if (h.kosong) peringatan.push(h.kosong + ' isian masih <b>kosong</b>. Templat e-Rapor tidak menerima sel kosong, jadi lengkapi dulu capaian di tabel di atas lalu klik Simpan capaian.');
+    if (!h.kol.length) peringatan.push('Kegiatan ini belum punya profil lulusan (subdimensi). Centang di <b>Langkah 1 → Kegiatan kokurikuler</b>, lalu Simpan kegiatan.');
+    if (h.tanpaNilai.length) peringatan.push('Subdimensi <b>' + h.tanpaNilai.map(esc).join(', ') + '</b> belum tersimpan sebagai subdimensi yang dinilai, jadi belum ada capaiannya. Buka Langkah 1, klik Simpan kegiatan, lalu isi nilainya.');
+    else if (h.kosong) peringatan.push(h.kosong + ' isian masih <b>kosong</b>. Templat e-Rapor tidak menerima sel kosong, jadi lengkapi dulu di tab <b>✏️ A. Isi nilai</b> lalu klik Simpan.');
     if (h.r.asing.length) peringatan.push('NISN di templat yang tidak ditemukan di aplikasi: ' + h.r.asing.map(a => 'baris ' + (a.no + 9) + ' (' + esc(a.nisn) + ')').join(', ') + '. Periksa data siswa.');
     if (h.r.lebih.length) peringatan.push('Siswa di aplikasi yang tidak ada di templat: ' + h.r.lebih.map(s => esc(s.nama)).join(', ') + '. Nilainya tidak ikut tersalin.');
     return '<div class="se-kegiatan">' +
@@ -129,18 +129,23 @@
     const k = kunciKelas();
     if (SE.kunci !== k) { SE.kunci = k; SE.pilih = keg.length === 1 ? 0 : -1; }
     if (SE.pilih >= keg.length) SE.pilih = keg.length === 1 ? 0 : -1;
+    // Langkah 2: kegiatan yang dibuka di tombol kegiatan menentukan kegiatan yang disalin (tombol pilih di sini disembunyikan)
+    const ikut = typeof KK_AKTIF !== 'undefined' && KK_AKTIF >= 0 && KK_AKTIF < keg.length;
+    if (ikut) SE.pilih = KK_AKTIF;
+    const admin = document.getElementById('kk-isian-er-isi');
+    if (admin) admin.innerHTML = keg.length ? htmlIsianAdmin() : '<p class="hint">Belum ada kegiatan tersimpan. Isi dulu bagian <b>Kegiatan kokurikuler</b> di atas.</p>';
     if (SE.nisnRombel !== KK.rombel.id) muatNisn();
     $('#kk-salin-ring').textContent = keg.length ? '— ' + keg.length + ' kegiatan' : '';
     const wadah = $('#kk-salin-isi');
-    if (!keg.length) { wadah.innerHTML = '<p class="hint">Belum ada kegiatan tersimpan untuk kelas ini. Isi dulu bagian <b>Kegiatan kokurikuler</b> di atas.</p>'; return; }
+    if (!keg.length) { wadah.innerHTML = '<p class="hint">Belum ada kegiatan tersimpan untuk kelas ini. Isi dulu kegiatan di <b>Langkah 1</b>.</p>'; return; }
     const belumSimpan = KK_UBAH.capaian || KK_UBAH.kegiatan || KK_UBAH.dimensi;
     const urutAda = (SE.urutTempel[k] || []).length;
     wadah.innerHTML =
       (belumSimpan ? '<div class="notice" style="margin:8px 0">Ada perubahan yang <b>belum disimpan</b>. Nilai yang disalin adalah yang sudah tersimpan, jadi klik Simpan dulu.</div>' : '') +
-      '<p style="margin:8px 0 6px"><b>Pilih kegiatan:</b></p><div class="se-tombol">' +
+      (ikut ? '' : '<p style="margin:8px 0 6px"><b>Pilih kegiatan:</b></p><div class="se-tombol">' +
       keg.map((g, i) => { const h = hitung(g, i); return '<button type="button" class="se-pilih' + (i === SE.pilih ? ' aktif' : '') + '" data-se-pilih="' + i + '" aria-pressed="' + (i === SE.pilih) + '">' +
         tanda(h, i) + ' ' + (i + 1) + '. ' + esc(g.nama || '(tanpa nama)') + '</button>'; }).join('') + '</div>' +
-      '<p class="sub" style="margin:4px 0 0">✅ lengkap, siap disalin · ⚠️ belum lengkap · ✔️ sudah disalin</p>' +
+      '<p class="sub" style="margin:4px 0 0">✅ lengkap, siap disalin · ⚠️ belum lengkap · ✔️ sudah disalin</p>') +
       (SE.pilih >= 0 ? htmlKegiatan(keg[SE.pilih], SE.pilih) : '<p class="hint" style="margin-top:10px">Klik salah satu kegiatan di atas untuk menampilkan nilainya.</p>') +
       '<details class="se-pengaman" style="margin-top:12px"' + (urutAda ? ' open' : '') + '><summary><b>🔒 Pengaman urutan (pilihan)</b> <span class="sub">— samakan urutan siswa persis dengan templat</span></summary>' +
         '<p class="hint">Bila nama siswa di templat urutannya berbeda, salin kolom <b>NISN</b> di templat (D10 ke bawah), tempel di kotak ini, lalu klik Pakai. Nilai akan disusun persis mengikuti urutan baris templat.</p>' +
@@ -148,12 +153,12 @@
         '<div class="toolbar"><button class="btn small" type="button" id="se-nisn-pakai">Pakai urutan ini</button>' +
         (urutAda ? '<button class="btn ghost small" type="button" id="se-nisn-hapus">Kembali ke urutan abjad</button><span class="sub">Memakai urutan ' + urutAda + ' NISN dari templat.</span>' : '<span class="sub">Bawaan: urut abjad nama, sama dengan templat e-Rapor.</span>') + '</div>' +
       '</details>' +
-      '<details class="se-admin" style="margin-top:12px"><summary><b>🗂️ Isian e-Rapor kelas ini</b> <span class="sub">— Daftar Tema, Kegiatan, dan Kelompok Kokurikuler (menu Admin e-Rapor)</span></summary>' + htmlIsianAdmin() + '</details>';
+      (admin ? '' : '<details class="se-admin" style="margin-top:12px"><summary><b>🗂️ Isian e-Rapor kelas ini</b> <span class="sub">— Daftar Tema, Kegiatan, dan Kelompok Kokurikuler (menu Admin e-Rapor)</span></summary>' + htmlIsianAdmin() + '</details>');
   };
 
   document.addEventListener('click', async e => {
-    const box = document.getElementById('kk-salin-box');
-    if (!box || !box.contains(e.target)) return;
+    const box = document.getElementById('kk-salin-box'), admin = document.getElementById('kk-isian-er');
+    if (!box || !(box.contains(e.target) || (admin && admin.contains(e.target)))) return;
     const t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.sePilih !== undefined) { SE.pilih = Number(t.dataset.sePilih); renderSalinEr(); return; }
@@ -164,7 +169,7 @@
       if (h.kosong && !confirm(h.kosong + ' isian masih kosong. Templat e-Rapor tidak menerima sel kosong. Tetap salin?')) return;
       const teks = h.isi.map(b => b.join('\t')).join('\n');
       const ok = await salinKePapan(teks);
-      if (ok) { SE.disalin[SE.kunci + '|' + i] = true; renderSalinEr(); }
+      if (ok) { SE.disalin[SE.kunci + '|' + i] = true; renderSalinEr(); if (typeof renderTombolKegKok === 'function') renderTombolKegKok(); }
       pesan('#kk-salin-msg', ok ? 'Nilai "' + g.nama + '" tersalin (' + h.r.baris.length + ' siswa). Buka templatnya, klik sel F10, tekan Ctrl+V, simpan, lalu impor di e-Rapor.' : 'Gagal menyalin otomatis. Coba lagi dengan browser Chrome.', ok);
       return;
     }
