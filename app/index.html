@@ -64,6 +64,7 @@ body.peran-guru .op-saja{display:none!important}
 .segera-isi{display:flex;gap:6px;flex:none}
 .segera-kartu{display:flex;align-items:center;gap:5px;padding:3px 9px;border:1.5px dashed #c9d2dd;border-radius:999px;background:#f1f3f6;color:#6b7785;font-size:12.5px;line-height:1.3;cursor:default;user-select:none;filter:grayscale(1);flex:none}
 .segera-kartu b{font-weight:700;color:#4d5a68}.segera-kartu small{font-size:11.5px;color:#7d8896}
+.segera-buka{border-style:solid;border-color:#9fd3b4;background:#e8f6ee;color:#1b6b3a;filter:none;cursor:pointer;text-decoration:none}.segera-buka b{color:#1b6b3a}.segera-buka small{color:#2f7d4c;font-weight:700}
 @media (min-width:700px){.segera{flex-wrap:wrap;overflow:visible;white-space:normal}.segera-isi{flex-wrap:wrap;flex:1 1 auto}}
 @media print{.segera{display:none!important}}
 body:not(.peran-guru) .meja-saja{display:none!important}
@@ -684,7 +685,7 @@ body.meja-dalam #nav-meja{display:flex}
         <div class="t-ai-aksi"><span class="ai-tanda"></span><em>🔑 Aktifkan</em></div></button>
     </div>
 
-    <div class="segera" id="segera" role="note" aria-label="Segera hadir di Bolo Nulis 2027"><div class="segera-judul">🔜 Segera hadir:</div><div class="segera-isi"><div class="segera-kartu" id="sh-induk" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📒</span><b>Buku Induk Sekolah</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-mutasi" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🔄</span><b>Buku Mutasi Sekolah</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-mutasi-kelas" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🔄</span><b>Buku Mutasi Kelas</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-jadwal" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🗓️</span><b>Jadwal Kelas</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-prota" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📅</span><b>Prota</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-promes" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📆</span><b>Promes</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-rpp" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 ⚡</span><b>RPP FLASH, terhubung TP Anda</b><small>· Rilis 2027</small></div></div></div>
+    <div class="segera" id="segera" role="note" aria-label="Segera hadir di Bolo Nulis 2027"><div class="segera-judul">🔜 Segera hadir:</div><div class="segera-isi"><div class="segera-kartu" id="sh-induk" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📒</span><b>Buku Induk Sekolah</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-mutasi" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🔄</span><b>Buku Mutasi Sekolah</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-mutasi-kelas" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🔄</span><b>Buku Mutasi Kelas</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-jadwal" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 🗓️</span><b>Jadwal Kelas</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-prota" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📅</span><b>Prota</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-promes" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 📆</span><b>Promes</b><small>· Rilis 2027</small></div><div class="segera-kartu" id="sh-rpp" aria-disabled="true" title="Segera hadir, rilis 2027"><span aria-hidden="true">🔒 ⚡</span><b>RPP FLASH, terhubung TP Anda</b><small>· Rilis 2027</small></div><a class="segera-kartu segera-buka hidden" id="shb-jadwal" href="https://sdnbugangin.github.io/guru/" target="_blank" rel="noopener" title="Buka di Dashboard Guru sekolah"><span aria-hidden="true">🗓️</span><b>Jadwal Kelas</b><small>· Buka Dashboard Guru ↗</small></a><a class="segera-kartu segera-buka hidden" id="shb-prota" href="https://sdnbugangin.github.io/guru/" target="_blank" rel="noopener" title="Buka di Dashboard Guru sekolah"><span aria-hidden="true">📅</span><b>Prota</b><small>· Buka Dashboard Guru ↗</small></a><a class="segera-kartu segera-buka hidden" id="shb-promes" href="https://sdnbugangin.github.io/guru/" target="_blank" rel="noopener" title="Buka di Dashboard Guru sekolah"><span aria-hidden="true">📆</span><b>Promes</b><small>· Buka Dashboard Guru ↗</small></a><a class="segera-kartu segera-buka hidden" id="shb-rpp" href="https://sdnbugangin.github.io/guru/" target="_blank" rel="noopener" title="Buka di Dashboard Guru sekolah"><span aria-hidden="true">⚡</span><b>RPP SUPER</b><small>· Buka Dashboard Guru ↗</small></a></div></div>
 
     <div class="card akun">
       <div class="aksi">
@@ -1813,6 +1814,7 @@ function tampilLangganan(l){
 }
 
 async function masukBeranda(sekolah){
+  NPSN_AKTIF = String(sekolah.npsn || '');
   $('#b-nama').textContent = sekolah.nama;
   const lgn = tampilLangganan(sekolah.langganan);
   $('#b-sub').textContent = 'NPSN ' + sekolah.npsn + ' · ' + sekolah.email + (lgn ? ' · ' + lgn : '');
@@ -1838,6 +1840,9 @@ async function masukBeranda(sekolah){
    kata sandi) dan hanya melihat/mengisi kelas & mapel tugasnya. Kembali ke Beranda tanpa kata sandi. Server memeriksa
    tugas guru di setiap permintaan (Peran.gs) dan mencatat setiap simpanan atas nama guru. */
 let PERAN = null, PERAN_INFO = null, PILIH = null;
+let NPSN_AKTIF = '';
+/* SD N Bugangin: Jadwal, Prota, Promes, dan RPP SUPER sudah ada di Dashboard Guru sekolah, jadi kartunya menjadi tautan ke sana. */
+const NPSN_DASBOR_GURU = '20321653';
 async function muatPeran(){
   const r = await api({ aksi:'peranInfo' });
   if (r.ok) { PERAN_INFO = r; PERAN = r.peran || null; }
@@ -1876,7 +1881,10 @@ function terapkanPeran(){
   Object.entries(tampilTile).forEach(([id, v]) => $('#' + id).classList.toggle('hidden', !v));
   // Kartu "Segera hadir 2027" (tidak bisa diklik): Beranda Sekolah = buku induk & mutasi sekolah; Meja Guru = jadwal, Prota, Promes, RPP FLASH (+ mutasi kelas untuk guru kelas).
   const segera = { 'sh-induk': !meja, 'sh-mutasi': !meja, 'sh-mutasi-kelas': wali, 'sh-jadwal': meja, 'sh-prota': meja, 'sh-promes': meja, 'sh-rpp': meja };
+  const dasbor = meja && NPSN_AKTIF === NPSN_DASBOR_GURU;
+  ['jadwal', 'prota', 'promes', 'rpp'].forEach(k => { segera['sh-' + k] = meja && !dasbor; segera['shb-' + k] = dasbor; });
   Object.entries(segera).forEach(([id, v]) => { const el = $('#' + id); if (el) el.classList.toggle('hidden', !v); });
+  $('#segera .segera-judul').textContent = Object.entries(segera).some(([id, v]) => v && id.startsWith('sh-')) ? '🔜 Segera hadir:' : '🔗 Tersedia di Dashboard Guru:';
   let no = 0;
   document.querySelectorAll('.menu .tile').forEach(t => { if (meja && !t.classList.contains('hidden')) t.dataset.langkahMeja = String(++no); else delete t.dataset.langkahMeja; });
   tampilkanPanduanAwal(false);
