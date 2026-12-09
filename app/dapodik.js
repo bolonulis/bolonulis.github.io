@@ -241,10 +241,31 @@
     }
   }
 
+  /* Tanda BARU: hilang setelah tombol dipakai sekali di perangkat ini, atau setelah 19 Des 2026. */
+  const KUNCI_BARU = 'baru-dapodik-1';
+  function tandaBaru() {
+    let lihat = false; try { lihat = localStorage.getItem(KUNCI_BARU) === '1'; } catch (x) { /* abaikan */ }
+    if (lihat || Date.now() > Date.UTC(2026, 11, 19, 17)) document.querySelectorAll('.baru-dpd').forEach(el => el.remove());
+  }
+  function sudahDipakai() { try { localStorage.setItem(KUNCI_BARU, '1'); } catch (x) { /* abaikan */ } }
+  function gayaBaru() {
+    const st = document.createElement('style');
+    st.textContent = '.baru-dpd{display:inline-block;background:#d71f2b;color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}' +
+      '.tile{position:relative}.tile .baru-ubin{position:absolute;top:-9px;left:14px;margin:0;font-size:10px;color:#fff!important;line-height:1.6;width:auto;box-shadow:0 2px 6px #0003}#rb-dapodik b:first-child{display:block;margin-bottom:4px}';
+    document.head.appendChild(st);
+  }
   function pasang() {
     const b = document.getElementById('s-dapodik'), f = document.getElementById('s-dapodik-berkas');
     if (!b || !f) return;
-    b.addEventListener('click', () => { f.value = ''; f.click(); });
+    gayaBaru(); tandaBaru();
+    b.addEventListener('click', () => { sudahDipakai(); f.value = ''; f.click(); });
+    const m = document.getElementById('rb-dapodik-mulai');
+    if (m) m.addEventListener('click', () => {
+      const daftar = (typeof DATA !== 'undefined' && DATA && DATA.rombel) || [];
+      if (!daftar.length) return pesan('#rb-msg', 'Tambah rombel dulu (tombol + Tambah rombel di bawah), lalu isi siswanya dari Dapodik.', false);
+      const r = daftar.find(x => !x.jumlah) || daftar[0];
+      bukaSiswa(r.id).then(() => pesan('#s-msg', 'Klik 📥 Ambil dari berkas Dapodik, lalu pilih berkas Daftar Peserta Didik.', true));
+    });
     f.addEventListener('change', () => { if (f.files[0]) mulai(f.files[0]); });
   }
   if (typeof document !== 'undefined') pasang();

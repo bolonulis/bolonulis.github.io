@@ -27,8 +27,8 @@
       '<b>3 · Rombel</b>: tambah rombel dan nama guru kelas, lalu klik <b>Isi data siswa</b>.',
       '<b>4 · Guru Mapel</b>: nama guru, mapel, dan centang kelas yang diajar.'] },
     siswa: { bab: '4.4', l: [
-      'Salin data siswa dari Excel atau Dapodik dengan <b>urutan kolom sama</b> dengan judul tabel.',
-      'Klik kotak pertama baris 1, lalu tekan <b>Ctrl+V</b>.',
+      '<b>📥 Ambil dari berkas Dapodik</b>: pilih berkas <i>Daftar Peserta Didik</i> (.xlsx) unduhan Dapodik, periksa rombelnya, lalu <b>Masukkan ke tabel</b>.',
+      'Siswa pindahan yang belum ada di Dapodik: klik <b>+ Tambah baris</b> (naikkan dulu <i>Jumlah siswa rombel</i> bila perlu). Tanpa berkas Dapodik: tempel dari Excel dengan <b>Ctrl+V</b>.',
       'Periksa NISN (10 digit angka), lalu klik <b>Simpan</b>.',
       'Klik <b>← Kembali ke Rombel &amp; Siswa</b> untuk rombel berikutnya.'] },
     tp: { bab: '6', l: [
