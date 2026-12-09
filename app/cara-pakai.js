@@ -44,9 +44,9 @@
       'Ke e-Rapor: <b>📋 Salin nilai untuk e-Rapor</b>, setelah TP masuk e-Rapor. Ikuti <b>📖 KLIK PETUNJUK</b>.'] },
     kok: { bab: '9', l: [
       'Pilih <b>subdimensi</b> yang dinilai semester ini, lalu simpan.',
-      'Isi <b>kegiatan kokurikuler</b>: tema, nama kegiatan, dan tujuan akhir.',
+      'Isi <b>kegiatan kokurikuler</b>: tema, nama kegiatan, dan tujuan akhir. Sudah punya program sendiri? Salin langsung dari dokumen program Anda.',
       'Isi capaian tiap siswa: <b>M</b> (Mahir), <b>C</b> (Cakap), atau <b>B</b> (Berkembang), lalu <b>Simpan capaian</b>.',
-      'Operator: buka <b>rekap per fase</b> untuk menyalin ke e-Rapor.'] },
+      'Ke e-Rapor: <b>📋 Salin nilai untuk e-Rapor</b> → klik tombol kegiatan → salin → tempel di sel <b>F10</b> templat impor → simpan → impor.'] },
     prog: { bab: '7', l: [
       'Pasang <b>Kunci AI</b> dulu (sekali di setiap perangkat).',
       'Klik <b>+ Program baru</b>, lalu isi 5 bagian. Bila ragu, buka contoh dan klik <b>📋 Salin contoh ke kotak</b>.',
