@@ -150,7 +150,7 @@ async function buatBerkas() {
     judul('B. Identifikasi (pemaknaan data)'),
     tabel(['Pertanyaan pemantik', 'Hasil diskusi'], [['Kinerja yang sudah berjalan baik', idt.baik || '……'], ['Kinerja yang perlu penguatan', idt.penguatan || '……'], ['Penyebab dari kegiatan tahun lalu', idt.penyebab || '……']], [3200, LEBAR - 3200]),
     judul('C. Refleksi dan penetapan prioritas'),
-    par('Kandidat prioritas dinilai bersama dengan empat kriteria: dampak pada capaian belajar murid, urgensi, ketersediaan sumber daya, dan kesesuaian visi-misi. Peserta menyepakati prioritas berikut:', { after: 60 }), par(prioritasTeks),
+    par('Calon prioritas dinilai bersama dengan empat kriteria: dampak pada capaian belajar murid, urgensi, ketersediaan sumber daya, dan kesesuaian visi-misi. Peserta menyepakati prioritas berikut:', { after: 60 }), par(prioritasTeks),
     judul('D. Program benahi'),
     ...(ks.length ? ks.map((k, n) => { const r = R.rencana(k.id) || {}; return par(`${n + 1}. ${k.kodeI} ${k.namaI}: ${r.kegiatan || '……'} (${(r.impl || []).length} rincian implementasi; ${(r.impl || []).filter((m) => m.biaya === 'Ya').length} rincian memerlukan biaya).`, { indent: { left: 360, hanging: 360 } }); }) : [par('……')]),
     par(`Jumlah rancangan anggaran kegiatan prioritas: ${R.rp(R.cekRambu().totPrioritas)}.`, { before: 60 }),
