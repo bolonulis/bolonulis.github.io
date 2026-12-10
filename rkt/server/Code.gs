@@ -1139,9 +1139,10 @@ function aksiSurveiInfo_(b) {
 
 // Publik: menyimpan satu isian. id = penanda acak dari perangkat pengisi agar kirim ulang tidak tercatat dua kali.
 function aksiSurveiKirim_(b) {
-  batasiLaju_('surveiKirim', 900, 60);
+  batasiLaju_('surveiKirim', 600, 60);
   if (!kodeSurveiSah(b.kode)) galat_('TIDAK_ADA', 'Tautan survei tidak dikenal.');
-  batasiLaju_('surveiKirim:' + b.kode, 300, 60);
+  batasiLaju_('surveiKirim:' + b.kode, 120, 60);            // satu kelas mengisi bersamaan masih longgar
+  batasiLaju_('surveiKirimHari:' + b.kode, 2000, 86400);    // satu SD ±100–400 isian; batas ini mencegah banjir kiriman
   var o = kodeSurveiDi_(b.kode);
   if (!o) galat_('TIDAK_ADA', 'Tautan survei tidak dikenal.');
   if (!surveiBuka_(o)) galat_('DITUTUP', 'Survei ini sudah ditutup. Terima kasih.');
