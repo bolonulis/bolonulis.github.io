@@ -55,6 +55,7 @@ function muat() { try { const t = ls.get(SIMPAN); if (!t) return null; const s =
 let S = muat() || kosong();
 let tunda = null;
 function simpan() { clearTimeout(tunda); tunda = setTimeout(() => { try { localStorage.setItem(SIMPAN, JSON.stringify(S)); document.dispatchEvent(new CustomEvent('rkt-berubah')); } catch (e) { pesanSimpan(); document.dispatchEvent(new CustomEvent('rkt-berubah')); } }, 250); }   // tetap beri tahu sinkron: edit dalam memori tetap harus terkirim ke akun
+function simpanSekarang() { clearTimeout(tunda); try { localStorage.setItem(SIMPAN, JSON.stringify(S)); return true; } catch (e) { pesanSimpan(); return false; } }
 function pesanSimpan() { const p = document.getElementById('unggah-pesan'); if (p) { p.className = 'pesan buruk'; p.textContent = 'Penyimpanan browser penuh. Perkecil logo atau hapus data lama.'; } }
 
 const $ = (s, el) => (el || document).querySelector(s);
@@ -240,8 +241,28 @@ const PROFIL = [
   ['guruNon', 'Guru non-ASN', 'mis. 3', 'Guru honorer/GTT. Dipakai menghitung batas honor.'],
   ['tendik', 'Tenaga kependidikan (operator, penjaga, pustakawan)', 'mis. 2', 'Semua tenaga nonguru. Isi 0 bila tidak ada.'],
   ['abk', 'Murid berkebutuhan khusus (bila ada)', 'mis. 0', 'Membantu merencanakan layanan inklusif.'],
-  ['alokasi', 'Alokasi BOS Reguler setahun (Rp)', 'mis. 150000000', 'Lihat surat penetapan/ARKAS. Dipakai menghitung persen rambu anggaran.'],
+  ['alokasi', 'Alokasi BOS Reguler setahun (Rp)', 'mis. 150000000', 'Terisi otomatis dari jumlah murid; ganti dengan angka resmi dari surat penetapan/ARKAS bila sudah ada. Dipakai menghitung persen rambu anggaran.'],
 ];
+/* Perkiraan pagu BOS Reguler = jumlah murid × satuan biaya per murid (bawaan Rp910.000, bisa diubah; tiap daerah bisa berbeda).
+   Hanya mengisi bila alokasi kosong atau masih hasil hitungan (P.alokasiOto); angka yang ditulis sekolah tidak ditimpa. */
+const SATUAN_BOS = 910000;
+const satuanBos = () => num(S.profil.satuanBos) || SATUAN_BOS;
+function hitungPagu() {
+  const P = S.profil, m = num(P.murid);
+  if (String(P.alokasi || '').trim() && !P.alokasiOto) return false;
+  const baru = m ? String(m * satuanBos()) : '';
+  if (baru === String(P.alokasi || '') && (!!baru === !!P.alokasiOto)) return false;
+  P.alokasi = baru; P.alokasiOto = !!baru; return true;
+}
+function teksPagu() {
+  const P = S.profil;
+  return P.alokasiOto && P.alokasi ? `<b>Perkiraan:</b> ${fmt(num(P.murid), 0)} murid × ${rp(satuanBos())} = <b>${rp(P.alokasi)}</b>. Ganti dengan angka resmi dari surat penetapan/ARKAS bila sudah ada.`
+    : (String(P.alokasi || '').trim() ? 'Angka ditulis sekolah. Kosongkan kotak bila ingin dihitung otomatis dari jumlah murid.' : 'Isi jumlah murid; alokasi akan diperkirakan otomatis.');
+}
+function catatanPagu() {
+  const P = S.profil;
+  return `<div class="perkiraan-pagu"><span data-pagu-teks>${teksPagu()}</span><br><label class="satuan-bos">Satuan biaya BOS per murid (Rp): <input ${ANGKA_RP} data-p="satuanBos" value="${esc(P.satuanBos || String(SATUAN_BOS))}"></label> <span class="kecil">(tiap daerah bisa berbeda)</span></div>`;
+}
 const guru = () => num(S.profil.guruAsn) + num(S.profil.guruNon);
 const ptk = () => guru() + num(S.profil.tendik);
 function basisNilai(b) { return { guru: guru(), ptk: ptk(), murid: num(S.profil.murid), rombel: num(S.profil.rombel), paket: 1 }[b] || 1; }
@@ -253,11 +274,12 @@ function gambarUnggah() {
   const P = S.profil;
   $('#profil').hidden = !d;
   if (!d) return;
+  if (hitungPagu()) simpan();
   $('#profil-isi').innerHTML = `<div class="kisi">
     <div><label>Status sekolah</label><select data-p="status">${['Negeri', 'Swasta'].map((x) => `<option ${P.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select><small>Menentukan batas honor (negeri 20%, swasta 40%).</small></div>
     <div><label>Letak sekolah</label><select data-p="lokasi">${['Perkotaan', 'Perdesaan', 'Daerah khusus/terpencil'].map((x) => `<option ${P.lokasi === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
     ${PROFIL.map(([f, t, ph, h]) => f === 'alokasi'
-      ? `<div><label for="p-${f}">${t}</label><input id="p-${f}" ${ANGKA_RP} data-p="${f}" value="${esc(P[f])}" placeholder="${ph}">${bacaRp(P[f])}<small>${PETUNJUK_RP} ${h}</small></div>`
+      ? `<div><label for="p-${f}">${t}</label><input id="p-${f}" ${ANGKA_RP} data-p="${f}" value="${esc(P[f])}" placeholder="${ph}">${bacaRp(P[f])}${catatanPagu()}<small>${PETUNJUK_RP} ${h}</small></div>`
       : `<div><label for="p-${f}">${t}</label><input id="p-${f}" type="number" min="0" inputmode="numeric" data-p="${f}" value="${esc(P[f])}" placeholder="${ph}">${h ? `<small>${h}</small>` : ''}</div>`).join('')}
     <div class="penuh"><label for="p-catatan">Karakteristik sekolah (singkat)</label>
       ${caraIsi('tulis 2–3 hal yang khas di sekolah: pekerjaan sebagian besar orang tua, keadaan murid (jarak rumah, kebiasaan), dan sarana yang menonjol atau kurang. Jangan menulis nama orang. <b>Dipakai untuk:</b> bagian "Gambaran sekolah" di dokumen.')}
@@ -269,7 +291,12 @@ function gambarUnggah() {
 }
 function ubahProfil(e) {
   const f = e.target.dataset.p; if (!f) return;
-  S.profil[f] = e.target.value; simpan();
+  S.profil[f] = e.target.value;
+  if (f === 'alokasi') S.profil.alokasiOto = false;
+  if (f === 'alokasi' && e.type === 'change' && !String(e.target.value).trim() && hitungPagu()) { e.target.value = S.profil.alokasi; const b = e.target.parentElement.querySelector('.rp-baca'); if (b) b.outerHTML = bacaRp(S.profil.alokasi); }
+  if ((f === 'murid' || f === 'satuanBos') && hitungPagu()) { const a = $('#p-alokasi'); if (a) { a.value = S.profil.alokasi; const b = a.parentElement.querySelector('.rp-baca'); if (b) b.outerHTML = bacaRp(S.profil.alokasi); } }
+  if (f === 'murid' || f === 'satuanBos' || f === 'alokasi') { const c = $('#profil [data-pagu-teks]'); if (c) c.innerHTML = teksPagu(); }
+  simpan();
   const r = $('#profil .ringkas-angka'); if (r) r.innerHTML = ringkasProfil();
   navigasi();
 }
@@ -1188,11 +1215,11 @@ async function unduhWord() {
   tambah(mulai('II. ANALISIS LINGKUNGAN OPERASIONAL SEKOLAH'),
     p('Bagian ini menggambarkan keadaan sekolah yang menjadi batas dan modal pelaksanaan program: jumlah murid, pendidik, tenaga kependidikan, anggaran, dan karakteristik lingkungan.'),
     sub('Profil sekolah'),
-    tabel(['Uraian', 'Keterangan'], [['Status / letak', `${P.status} / ${P.lokasi}`], ['Jumlah murid / rombel', `${P.murid || '…'} murid / ${P.rombel || '…'} rombel`], ['Guru ASN / non-ASN', `${P.guruAsn || 0} / ${P.guruNon || 0} orang`], ['Tenaga kependidikan', `${P.tendik || 0} orang`], ['Murid berkebutuhan khusus', `${P.abk || 0} orang`], ['Alokasi BOS Reguler', P.alokasi ? rp(P.alokasi) : '…'], ...(P.catatan ? [['Karakteristik', P.catatan]] : [])], [3200, LEBAR - 3200]),
+    tabel(['Uraian', 'Keterangan'], [['Status / letak', `${P.status} / ${P.lokasi}`], ['Jumlah murid / rombel', `${P.murid || '…'} murid / ${P.rombel || '…'} rombel`], ['Guru ASN / non-ASN', `${P.guruAsn || 0} / ${P.guruNon || 0} orang`], ['Tenaga kependidikan', `${P.tendik || 0} orang`], ['Murid berkebutuhan khusus', `${P.abk || 0} orang`], ['Alokasi BOS Reguler', P.alokasi ? rp(P.alokasi) + (P.alokasiOto ? ` (perkiraan: ${P.murid} murid × ${rp(satuanBos())}; menunggu penetapan resmi)` : '') : '…'], ...(P.catatan ? [['Karakteristik', P.catatan]] : [])], [3200, LEBAR - 3200]),
     sub('Uraian kondisi'),
     p(`${sekolah} berstatus ${String(P.status || '').toLowerCase()} dan berada di wilayah ${String(P.lokasi || '').toLowerCase()}, dengan ${P.murid || '…'} murid dalam ${P.rombel || '…'} rombongan belajar${murid && num(P.rombel) ? ` (rata-rata ${f1(murid / num(P.rombel))} murid per rombel)` : ''}. Sekolah didukung ${guruN} pendidik (${P.guruAsn || 0} ASN dan ${P.guruNon || 0} non-ASN) dan ${P.tendik || 0} tenaga kependidikan${murid && guruN ? `, sehingga satu pendidik rata-rata melayani sekitar ${f1(murid / guruN)} murid` : ''}.`),
     p(num(P.abk) ? `Terdapat ${P.abk} murid berkebutuhan khusus. Program pembelajaran perlu memberi akomodasi yang sesuai, misalnya penyesuaian tugas, waktu, dan pendampingan.` : 'Sekolah tidak mencatat murid berkebutuhan khusus. Bila kelak ada, program pembelajaran perlu memberi akomodasi yang sesuai.'),
-    p(al ? `Alokasi BOS Reguler tahun ini sebesar ${rp(al)}${murid ? `, atau sekitar ${rp(Math.round(al / murid))} per murid` : ''}. Anggaran ini menjadi batas utama program; kegiatan prioritas diusahakan murah dan langsung menyasar akar masalah.` : 'Alokasi BOS Reguler belum diisi; besarnya perlu dicantumkan agar kelayakan anggaran program dapat diperiksa.'),
+    p(al ? `Alokasi BOS Reguler tahun ini ${P.alokasiOto ? "diperkirakan " : ""}sebesar ${rp(al)}${murid ? `, atau sekitar ${rp(Math.round(al / murid))} per murid` : ''}. Anggaran ini menjadi batas utama program; kegiatan prioritas diusahakan murah dan langsung menyasar akar masalah.` : 'Alokasi BOS Reguler belum diisi; besarnya perlu dicantumkan agar kelayakan anggaran program dapat diperiksa.'),
     ...(P.catatan ? [p(`Karakteristik lingkungan yang perlu diperhatikan: ${P.catatan}`)] : []),
     sub('Data yang dipakai'), p('Penyusunan RKT ini memakai data berikut:'), ...butir(['Rapor Pendidikan ' + d.tahun, ...SUMBER_MANDIRI.filter(([k]) => Id.sumber[k]).map(([, t]) => t)]));
   const svBaris = window.RKT_SURVEI ? RKT_SURVEI.barisWord() : [];
@@ -1371,6 +1398,29 @@ $('#profil').addEventListener('change', ubahProfil);
 document.addEventListener('click', (e) => { if (e.target.id === 'pindah-ke-akun') { const b = document.querySelector('[data-akun-pilih]'); if (b) b.click(); } });
 $('#profil').addEventListener('click', (e) => { if (e.target.closest('[data-isi-profil]')) { const t = $('#p-catatan'); if (t.value.trim() && t.value.trim() !== CONTOH_CATATAN && !confirm('Kotak ini sudah berisi. Ganti dengan contoh?')) return; t.value = CONTOH_CATATAN; S.profil.catatan = t.value; simpan(); t.focus(); } });
 document.addEventListener('click', (e) => { if (e.target.id === 'coba-contoh' || e.target.id === 'coba-contoh-2') { if (!S.data || S.demo || confirm('Pekerjaan sekolah Anda akan disimpan dulu, lalu data contoh dimuat. Pekerjaan bisa dikembalikan dengan tombol "Keluar dari data contoh". Lanjutkan?')) cobaContoh(); } if (e.target.id === 'keluar-contoh') keluarContoh(); });
+/* ---------------- 🚪 Selesai (hanya mode tanpa akun) ---------------- */
+(function () {
+  const dlg = $('#selesai-dialog'); if (!dlg) return;
+  const akun = window.RKT_AKUN && RKT_AKUN.aktif;
+  $$('[data-selesai]').forEach((b) => { b.hidden = !!akun; });
+  if (akun) return;
+  const adaGerbang = !!$('#pilih-cara') && typeof RKT_API !== 'undefined' && !!RKT_API;
+  const KUNCI_AI = ['gemini-kunci', 'gemini-kunci-2', 'gemini-habis-1', 'gemini-habis-2', 'rkt-ai-lewati'];
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-selesai]')) { $('#sl-sudah').checked = false; $('[data-sl="hapus"]').disabled = true; $('#sl-opsi-awal').hidden = !adaGerbang; dlg.showModal(); return; }
+    const t = e.target.closest('[data-sl]'); if (!t) return; const a = t.dataset.sl;
+    if (a === 'batal') { dlg.close(); return; }
+    if (a === 'simpan') { if (!simpanSekarang()) return; dlg.close(); location.href = '../'; return; }
+    if (a === 'awal') { if (!simpanSekarang()) return; ls.del('rkt-cara'); location.href = location.pathname; return; }
+    if (a === 'hapus') {
+      clearTimeout(tunda); [SIMPAN, CADANGAN, 'rkt-cara'].forEach((k) => ls.del(k));
+      if ($('#sl-kunci').checked) KUNCI_AI.forEach((k) => ls.del(k));
+      try { Object.keys(localStorage).filter((k) => /^rkt-isi-/.test(k)).forEach((k) => ls.del(k)); } catch (x) { /* abaikan */ }
+      S = kosong(); dlg.close(); alert('Pekerjaan RKT sudah dihapus dari perangkat ini. Terima kasih.'); location.href = location.pathname;
+    }
+  });
+  $('#sl-sudah').addEventListener('change', (e) => { $('[data-sl="hapus"]').disabled = !e.target.checked; });
+})();
 document.addEventListener('click', (e) => { if (e.target.id === 'hapus-data' && S.demo) { keluarContoh(); return; } if (e.target.id === 'hapus-data' && confirm('Hapus semua data RKT dari perangkat ini?')) { ls.del(SIMPAN); S = kosong(); gambar(); document.dispatchEvent(new CustomEvent('rkt-unduh-digambar')); } });
 document.addEventListener('kunci-ai-berubah', () => { gambarAiAwal(); if (S.data) gambarRencana(); });
 /* Kartu "Pasang kunci AI" di awal langkah 1: muncul sampai kunci terpasang atau pengguna memilih lewati. */
