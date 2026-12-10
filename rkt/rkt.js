@@ -240,7 +240,7 @@ const PROFIL = [
   ['guruNon', 'Guru non-ASN', 'mis. 3', 'Guru honorer/GTT. Dipakai menghitung batas honor.'],
   ['tendik', 'Tenaga kependidikan (operator, penjaga, pustakawan)', 'mis. 2', 'Semua tenaga nonguru. Isi 0 bila tidak ada.'],
   ['abk', 'Murid berkebutuhan khusus (bila ada)', 'mis. 0', 'Membantu merencanakan layanan inklusif.'],
-  ['alokasi', 'Alokasi BOS Reguler setahun (Rp)', 'mis. 54000000', 'Lihat surat penetapan/ARKAS. Dipakai menghitung persen rambu anggaran.'],
+  ['alokasi', 'Alokasi BOS Reguler setahun (Rp)', 'mis. 150000000', 'Lihat surat penetapan/ARKAS. Dipakai menghitung persen rambu anggaran.'],
 ];
 const guru = () => num(S.profil.guruAsn) + num(S.profil.guruNon);
 const ptk = () => guru() + num(S.profil.tendik);
@@ -256,7 +256,9 @@ function gambarUnggah() {
   $('#profil-isi').innerHTML = `<div class="kisi">
     <div><label>Status sekolah</label><select data-p="status">${['Negeri', 'Swasta'].map((x) => `<option ${P.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select><small>Menentukan batas honor (negeri 20%, swasta 40%).</small></div>
     <div><label>Letak sekolah</label><select data-p="lokasi">${['Perkotaan', 'Perdesaan', 'Daerah khusus/terpencil'].map((x) => `<option ${P.lokasi === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-    ${PROFIL.map(([f, t, ph, h]) => `<div><label for="p-${f}">${t}</label><input id="p-${f}" type="number" min="0" inputmode="numeric" data-p="${f}" value="${esc(P[f])}" placeholder="${ph}">${h ? `<small>${h}</small>` : ''}</div>`).join('')}
+    ${PROFIL.map(([f, t, ph, h]) => f === 'alokasi'
+      ? `<div><label for="p-${f}">${t}</label><input id="p-${f}" ${ANGKA_RP} data-p="${f}" value="${esc(P[f])}" placeholder="${ph}">${bacaRp(P[f])}<small>${PETUNJUK_RP} ${h}</small></div>`
+      : `<div><label for="p-${f}">${t}</label><input id="p-${f}" type="number" min="0" inputmode="numeric" data-p="${f}" value="${esc(P[f])}" placeholder="${ph}">${h ? `<small>${h}</small>` : ''}</div>`).join('')}
     <div class="penuh"><label for="p-catatan">Karakteristik sekolah (singkat)</label>
       ${caraIsi('tulis 2–3 hal yang khas di sekolah: pekerjaan sebagian besar orang tua, keadaan murid (jarak rumah, kebiasaan), dan sarana yang menonjol atau kurang. Jangan menulis nama orang. <b>Dipakai untuk:</b> bagian "Gambaran sekolah" di dokumen.')}
       <textarea id="p-catatan" data-p="catatan" placeholder="mis. ${esc(CONTOH_CATATAN)}">${esc(P.catatan)}</textarea>
@@ -273,6 +275,18 @@ function ubahProfil(e) {
 }
 
 /* ---------------- 2. identifikasi ---------------- */
+/* Isian rupiah: angka saja. Titik, koma, spasi, dan "Rp" dibuang otomatis (150.000.000 → 150000000);
+   ",00" atau ".00" di akhir dianggap sen dan dibuang. Di bawah kotak tampil cara bacanya. */
+const ANGKA_RP = 'type="text" inputmode="numeric" autocomplete="off" class="angka-rp"';
+const PETUNJUK_RP = 'Tulis <b>angka saja</b>, tanpa titik, koma, atau "Rp". Contoh: <b>150000000</b> untuk seratus lima puluh juta rupiah.';
+function rapikanRp(t) { return String(t || '').replace(/[.,]\d{1,2}\s*$/, '').replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
+function bacaRp(v) { const n = rapikanRp(v); return `<small class="rp-baca" aria-live="polite">${n ? 'Terbaca: <b>' + rp(+n) + '</b>' : ''}</small>`; }
+document.addEventListener('input', (e) => {
+  const t = e.target; if (!t.classList || !t.classList.contains('angka-rp')) return;
+  const bersih = rapikanRp(t.value);
+  if (bersih !== t.value) { const akhir = t.selectionStart === t.value.length; t.value = bersih; if (akhir) t.setSelectionRange(bersih.length, bersih.length); }
+  const baca = t.parentElement && t.parentElement.querySelector('.rp-baca'); if (baca) baca.outerHTML = bacaRp(bersih);
+}, true);   // fase tangkap: dirapikan sebelum penyimpan isian membaca nilainya
 const indDari = (kode) => (S.data ? S.data.ind.find((x) => x.kode === kode) : null);
 const urutLabel = { Kurang: 0, Sedang: 1, Baik: 2 };
 function perluPerhatian() {
@@ -417,17 +431,53 @@ function rekLengkap(k) {
   const kode = k.kodeA || k.kodeI;
   return S.data.rek21.find((x) => x.kodeI === k.kodeI && x.kodeA === k.kodeA) || S.data.rek21.find((x) => x.kodeA === kode) || r;
 }
+/* Usulan skor Bolo Nulis (keputusan pemilik 10 Des 2026): titik awal dari data Rapor, bukan keputusan.
+   Kepala sekolah wajib memeriksa; selama k.usul === true kandidat belum boleh di-ACC. */
+function usulanSkor(k) {
+  const i = indDari(k.kodeI), kode = k.kodeI || '', akar = k.kodeA || kode, A = {};
+  let d;
+  if (/^A\./.test(kode)) { d = 4; A.d = 'indikator hasil belajar murid'; }
+  else if (/^D\.(1|4)\b/.test(kode)) { d = 4; A.d = 'pembelajaran dan iklim kelas langsung dirasakan murid'; }
+  else if (/^D\./.test(kode)) { d = 3; A.d = 'proses sekolah, berdampak tidak langsung pada murid'; }
+  else { d = 2; A.d = 'sarana atau pengelolaan, dampaknya tidak langsung'; }
+  let u = !i || !i.label ? 2 : i.label === 'Kurang' ? 4 : i.label === 'Sedang' ? 3 : 1;
+  const au = [i && i.label ? 'label ' + i.label : 'label belum ada'];
+  if (i && typeof i.ubah === 'number' && i.ubah < 0 && u < 4) { u++; au.push('turun dari tahun lalu'); }
+  if (i && i.kab >= 4 && u < 4) { u++; au.push('peringkat kab/kota ' + (i.kab === 5 ? 'bawah' : 'menengah bawah')); }
+  A.u = au.join(', ');
+  let sd;
+  if (/^E\./.test(akar)) { sd = 2; A.s = 'akar masalah menyangkut sarana atau anggaran'; }
+  else { sd = 3; A.s = 'bisa dikerjakan guru dan kepala sekolah dengan biaya kecil (komunitas belajar, pelatihan, kebiasaan kelas)'; }
+  const L = ((S.rkjm || {}).keadaan === 'baru' ? (S.rkjm.lulusan || []) : []).map((l) => l.kode);
+  const v = L.includes(k.kodeI) || L.includes(k.kodeA) ? 4 : 3;
+  A.v = v === 4 ? 'tercantum dalam tujuan RKJM sekolah' : 'umumnya sejalan; cocokkan dengan visi-misi sekolah';
+  return { d, u, s: sd, v, alasan: A };
+}
+const terisiSemua = (k) => ['d', 'u', 's', 'v'].every((c) => k[c] >= 1 && k[c] <= 4);
+function usulHtml(k) {
+  const us = usulanSkor(k), sama = ['d', 'u', 's', 'v'].every((c) => k[c] === us[c]);
+  const alasan = `<ul class="usul-alasan">${KRIT.map(([c, n]) => `<li><b>${n} ${us[c]}</b>: ${esc(us.alasan[c])}</li>`).join('')}</ul>`;
+  if (k.usul) return `<div class="usul wajib"><p>⚠️ <b>Skor di atas adalah usulan Bolo Nulis, belum keputusan sekolah.</b> Kepala sekolah <b>wajib memeriksa</b> bersama tim: ubah angka yang kurang tepat, lalu klik tombol di bawah.</p>${alasan}<button type="button" class="btn kecil" data-cek-usul${nonaktifAcc()}>✓ Sudah diperiksa kepala sekolah</button></div>`;
+  return `<details class="usul"><summary>💡 Usulan Bolo Nulis: Dampak ${us.d} · Urgensi ${us.u} · Sumber daya ${us.s} · Visi-misi ${us.v}${sama ? ' <span class="kecil">(sama dengan skor sekolah)</span>' : ''}</summary>${alasan}${sama ? '' : '<button type="button" class="btn ghost kecil" data-pakai-usul>Pakai usulan ini, lalu periksa</button>'}</details>`;
+}
+function pakaiUsul(k, semua) {
+  const us = usulanSkor(k); let ubah = false;
+  ['d', 'u', 's', 'v'].forEach((c) => { if (semua || !(k[c] >= 1 && k[c] <= 4)) { if (k[c] !== us[c]) ubah = true; k[c] = us[c]; } });
+  if (ubah) { k.usul = true; k.acc = false; }
+  return ubah;
+}
 function urutan() { const u = S.kandidat.map(total).filter((t) => t !== null).sort((a, b) => b - a); return (t) => (t === null ? '' : u.indexOf(t) + 1); }
 function kartuKandidat(k, rk) {
   const i = indDari(k.kodeI), a = indDari(k.kodeA), t = total(k);
   return `<div class="kand ${k.pilih ? 'dipilih' : ''}" data-id="${k.id}">
-    <div class="kand-kepala"><div><span class="sumber">${k.sumber === '2.2' ? 'Rekomendasi prioritas' : k.sumber === '2.1' ? 'Rekomendasi keseluruhan' : 'Tambahan sekolah'}</span>
+    <div class="kand-kepala"><div><span class="sumber">${k.sumber === '2.2' ? 'Rekomendasi prioritas Rapor' : k.sumber === '2.1' ? 'Tambahan dari daftar Rapor' : 'Tambahan sekolah'}</span>
       <h4>${esc(k.kodeI)} ${esc(k.namaI)} ${lbl(i)} <span class="kecil">${i ? esc(skorTampil(i)) : ''}</span> ${snpTag(k.kodeI)}</h4>
       <p class="akar">Akar masalah: ${k.kodeA ? `<b>${esc(k.kodeA)}</b> ${esc(k.namaA)} ${lbl(a)} <span class="kecil">${a ? esc(skorTampil(a)) : ''}</span> ${snpTag(k.kodeA)}` : '<i>ditulis sendiri di langkah 4</i>'}</p></div>
       <div class="kand-total"><b>${t ?? '–'}</b><span>${rk(t) ? 'urutan #' + rk(t) : 'belum dinilai'}</span></div></div>
     <div class="skor-baris">${KRIT.map(([c, n, tanya]) => `<label title="${esc(tanya)}">${n}<select data-skor="${c}" aria-label="${n}: ${esc(tanya)}"><option value="">–</option>${[1, 2, 3, 4].map((v) => `<option value="${v}" ${k[c] === v ? 'selected' : ''}>${v}${v === 1 ? ' rendah' : v === 4 ? ' tinggi' : ''}</option>`).join('')}</select></label>`).join('')}
       <label class="pilih"><input type="checkbox" data-pilih ${k.pilih ? 'checked' : ''}> Jadikan prioritas</label>
       ${k.sumber === '2.2' ? '' : '<button type="button" class="btn ghost kecil" data-hapus>Hapus</button>'}</div>
+    ${usulHtml(k)}
   </div>`;
 }
 function pilihRkjm(k) {
@@ -440,12 +490,14 @@ function gambarPrioritas() {
   const rk = urutan(), pil = terpilih();
   $('#prioritas').innerHTML = `
   ${lipat('<b>Arti skor 1–4</b> (pertanyaan pemantik Panduan PBD)', `<ul>${KRIT.map(([, n, t]) => `<li><b>${n}</b>: ${esc(t)}</li>`).join('')}</ul><p class="kecil">1 = rendah, 4 = tinggi. Beri skor bersama guru, tendik, dan komite. Jumlah tertinggi menjadi bahan pertimbangan, bukan keputusan otomatis.</p>`)}
+  <div class="usul-atas"><p><b>💡 Belum tahu harus memberi skor berapa?</b> Bolo Nulis bisa mengisi <b>usulan skor</b> dari data Rapor (label, perubahan dari tahun lalu, peringkat, dan jenis indikator). Usulan hanya titik awal: <b>kepala sekolah wajib memeriksa setiap angka</b> bersama tim dan boleh mengubahnya. Kandidat dengan skor usulan baru bisa di-ACC setelah ditandai <b>✓ Sudah diperiksa</b>.</p>
+    <button type="button" class="btn ghost kecil" data-usul-semua${nonaktifAcc()}>💡 Isi skor yang masih kosong dengan usulan Bolo Nulis</button></div>
   ${S.data.rek22.length ? '' : '<div class="awas">Berkas ini tidak memuat rekomendasi prioritas (biasanya karena partisipasi AN/Survei Lingkungan Belajar belum memadai). Tambahkan indikator sendiri di bawah.</div>'}
   <div id="daftar-kandidat">${S.kandidat.map((k) => kartuKandidat(k, rk)).join('') || '<p>Belum ada kandidat.</p>'}</div>
-  ${lipat(`<b>Tambah kandidat</b> dari rekomendasi keseluruhan (${S.data.rek21.length} pasangan) atau indikator lain`, `
-    <p class="kecil">Lembar 2.1 memuat semua pasangan indikator–akar masalah, diurutkan dari skor terendah. Pilih yang paling sesuai kondisi sekolah.</p>
-    <div class="tambah-baris"><select id="tambah-21"><option value="">Pilih dari rekomendasi keseluruhan…</option>${S.data.rek21.map((r) => `<option value="${r.no}">${r.no}. ${esc(r.kodeI)} ${esc(r.namaI)} ← akar ${esc(r.kodeA)} ${esc(r.namaA)}${indDari(r.kodeA) && indDari(r.kodeA).label ? ' (' + indDari(r.kodeA).label + ')' : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-21-btn">+ Tambah</button></div>
-    <div class="tambah-baris"><select id="tambah-indikator"><option value="">Pilih indikator lain…</option>${S.data.ind.filter((x) => !/\.skor$/.test(x.kode)).map((x) => `<option value="${esc(x.kode)}">${esc(x.kode)} ${esc(x.nama)}${x.label ? ' · ' + x.label : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-btn">+ Tambah</button></div>`)}
+  ${lipat(`<b>Ingin menilai masalah lain?</b> Tambahkan calon prioritas dari daftar Rapor (${S.data.rek21.length} pasangan masalah dan penyebab) atau dari indikator lain`, `
+    <p class="kecil">Daftar di atas baru memuat rekomendasi utama Rapor. Bila tim melihat masalah lain yang lebih penting bagi sekolah, tambahkan di sini agar ikut dinilai. <b>Pilihan pertama</b>: pasangan masalah dan penyebabnya dari lembar 2.1 Rapor, diurutkan dari skor terendah. <b>Pilihan kedua</b>: indikator mana saja; penyebabnya ditulis sendiri di langkah 4.</p>
+    <div class="tambah-baris"><select id="tambah-21"><option value="">Pilih masalah dan penyebabnya dari daftar Rapor…</option>${S.data.rek21.map((r) => `<option value="${r.no}">${r.no}. ${esc(r.kodeI)} ${esc(r.namaI)} ← akar ${esc(r.kodeA)} ${esc(r.namaA)}${indDari(r.kodeA) && indDari(r.kodeA).label ? ' (' + indDari(r.kodeA).label + ')' : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-21-btn">+ Masukkan ke daftar</button></div>
+    <div class="tambah-baris"><select id="tambah-indikator"><option value="">Atau pilih indikator lain…</option>${S.data.ind.filter((x) => !/\.skor$/.test(x.kode)).map((x) => `<option value="${esc(x.kode)}">${esc(x.kode)} ${esc(x.nama)}${x.label ? ' · ' + x.label : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-btn">+ Masukkan ke daftar</button></div>`)}
   <div id="acc-prioritas">${pil.length ? `<h3>Persetujuan kepala sekolah (${pil.length} dari maks. ${MAKS_PRIORITAS})</h3><p class="urut-ket">${urutManual() ? '✋ <b>Urutan diatur kepala sekolah.</b> ' : '📊 <b>Urutan mengikuti jumlah skor tertinggi.</b> '}Kepala sekolah boleh mengubahnya: tekan <b>↑</b> untuk menaikkan atau <b>↓</b> untuk menurunkan prioritas. Nomor 1 dikerjakan lebih dulu, dan urutan ini dipakai di semua dokumen.${urutManual() ? ' <button type="button" class="btn ghost kecil" id="urut-skor"${nonaktifAcc()}>Kembalikan urutan menurut skor</button>' : ''}</p>${pil.map((k, i) => `<div class="acc-baris"><div class="urut-tombol"><b>${i + 1}</b><button type="button" class="btn ghost kecil" data-naik="${k.id}" ${i === 0 || !bolehAcc() ? 'disabled' : ''}${bolehAcc() ? '' : ' title="' + TIPE_ACC + '"'} aria-label="Naikkan urutan prioritas ${esc(k.kodeI)}">↑</button><button type="button" class="btn ghost kecil" data-turun="${k.id}" ${i === pil.length - 1 || !bolehAcc() ? 'disabled' : ''}${bolehAcc() ? '' : ' title="' + TIPE_ACC + '"'} aria-label="Turunkan urutan prioritas ${esc(k.kodeI)}">↓</button></div><label class="acc ${k.acc ? 'sudah' : ''}"><input type="checkbox" data-acc="${k.id}" ${k.acc ? 'checked' : ''}${nonaktifAcc()}> <span>ACC kepala sekolah: prioritas ${i + 1} <b>${esc(k.kodeI)} ${esc(k.namaI)}</b>${k.kodeA ? ' dengan akar ' + esc(k.kodeA) + ' ' + esc(k.namaA) : ''}</span></label></div>${pilihRkjm(k)}`).join('')}
     <p class="kecil">Centang setelah disepakati bersama guru, tendik, dan komite. Hanya prioritas yang di-ACC yang masuk dokumen.</p>` : '<div class="catat">Beri skor, lalu centang <b>Jadikan prioritas</b> pada paling banyak 3 kandidat. Sedikit prioritas yang dikerjakan sungguh-sungguh lebih berdampak.</div>'}</div>`;
 }
@@ -462,7 +514,9 @@ $('#prioritas').addEventListener('change', (e) => {
     if (e.target.checked && terpilih().length >= MAKS_PRIORITAS) { e.target.checked = false; alert('Paling banyak ' + MAKS_PRIORITAS + ' prioritas. Hapus centang salah satu dulu.'); return; }
     k.pilih = e.target.checked; if (!k.pilih) { k.acc = false; if (Array.isArray(S.urutPrioritas)) S.urutPrioritas = S.urutPrioritas.filter((x) => x !== k.id); }
   }
-  if (e.target.matches('[data-acc]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.acc); if (!bolehAcc()) { e.target.checked = !!k.acc; return; } k.acc = e.target.checked; }
+  if (e.target.matches('[data-acc]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.acc); if (!bolehAcc()) { e.target.checked = !!k.acc; return; }
+    if (e.target.checked && k.usul) { e.target.checked = false; alert('Skor kandidat ini masih usulan Bolo Nulis. Periksa skornya bersama tim, lalu klik "✓ Sudah diperiksa kepala sekolah" pada kartunya sebelum ACC.'); return; }
+    k.acc = e.target.checked; }
   if (e.target.matches('[data-rkjm-no]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.rkjmNo); k.rkjmNo = e.target.value; simpan(); gambarUnduh(); return; }
   simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
 });
@@ -479,10 +533,19 @@ $('#prioritas').addEventListener('click', (e) => {
     simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
     return;
   }
+  const kartuU = e.target.closest('.kand'), kU = kartuU && S.kandidat.find((x) => x.id === kartuU.dataset.id);
+  if (e.target.closest('[data-usul-semua]') || (kU && (e.target.closest('[data-pakai-usul]') || e.target.closest('[data-cek-usul]')))) {
+    if (!bolehAcc()) return;
+    if (e.target.closest('[data-usul-semua]')) { let n = 0; S.kandidat.forEach((k) => { if (pakaiUsul(k, false)) n++; }); if (!n) alert('Semua skor sudah terisi. Usulan per kandidat bisa dilihat di "💡 Usulan Bolo Nulis" pada setiap kartu.'); }
+    else if (e.target.closest('[data-pakai-usul]')) pakaiUsul(kU, true);
+    else kU.usul = false;
+    simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
+    return;
+  }
   if (e.target.matches('[data-hapus]')) { const id = e.target.closest('.kand').dataset.id; S.kandidat = S.kandidat.filter((x) => x.id !== id); delete S.rencana[id]; if (Array.isArray(S.urutPrioritas)) S.urutPrioritas = S.urutPrioritas.filter((x) => x !== id); simpan(); gambarPrioritas(); navigasi(); }
   if (e.target.id === 'tambah-21-btn') {
     const no = +$('#tambah-21').value; if (!no) return; const r = S.data.rek21.find((x) => x.no === no);
-    if (S.kandidat.some((k) => k.kodeI === r.kodeI && k.kodeA === r.kodeA)) { alert('Pasangan ini sudah ada di daftar kandidat.'); return; }
+    if (S.kandidat.some((k) => k.kodeI === r.kodeI && k.kodeA === r.kodeA)) { alert('Masalah ini sudah ada di daftar.'); return; }
     S.kandidat.push(kandidatDari(r, '2.1')); simpan(); gambarPrioritas();
   }
   if (e.target.id === 'tambah-btn') {
@@ -552,7 +615,7 @@ function arkasHtml(k, R, pad) {
     <td><input type="text" list="pad-${k.id}" data-a="padanan" value="${esc(a.padanan)}" placeholder="klik untuk memilih"><small class="kode-arkas" data-kode-arkas>${kodeArkasHtml(a.padanan)}</small></td><td><input type="text" data-a="uraian" value="${esc(a.uraian)}">${rekeningHtml(a)}</td>
     <td><select data-a="bulan">${BULAN.map((b) => `<option ${a.bulan === b ? 'selected' : ''}>${b}</option>`).join('')}</select></td>
     <td><input type="number" min="0" data-a="jumlah" value="${esc(a.jumlah)}">${a.rumus ? `<small>${esc(a.rumus)}</small>` : ''}</td><td><input type="text" data-a="satuan" value="${esc(a.satuan)}"></td>
-    <td><input type="number" min="0" data-a="harga" value="${esc(a.harga)}" class="${a.contoh ? 'harga-contoh' : ''}">${a.contoh ? '<small class="tanda-contoh">harga contoh</small>' : ''}</td>
+    <td><input ${ANGKA_RP} data-a="harga" value="${esc(a.harga)}" class="angka-rp ${a.contoh ? 'harga-contoh' : ''}" placeholder="mis. 25000" title="${PETUNJUK_RP}">${a.contoh ? '<small class="tanda-contoh">harga contoh</small>' : ''}</td>
     <td class="rp">${rp(num(a.jumlah) * num(a.harga))}</td><td><button type="button" class="btn ghost kecil" data-hapus-a="${j}" aria-label="Hapus baris">×</button></td></tr>`).join('')}
   <tr class="jumlah"><td colspan="7">Jumlah anggaran prioritas ini</td><td class="rp">${rp(tot)}</td><td></td></tr></table></div>
   <button type="button" class="btn ghost kecil" data-tambah-a>+ Baris anggaran</button>
@@ -706,9 +769,10 @@ function gambarRambu() {
   $('#rambu').innerHTML = `<div class="rambu-kotak"><h3>Rambu BOS Reguler <span class="kecil">(Permendikdasmen 8/2026)</span></h3>
   <div id="rambu-hasil"></div>
   ${lipat('<b>Isi rencana belanja RKAS setahun</b> untuk mengecek persen', `<p class="kecil">Isi total rencana belanja RKAS setahun (bukan hanya prioritas). Alokasi diambil dari langkah 1: <b>${S.profil.alokasi ? rp(S.profil.alokasi) : 'belum diisi'}</b>.</p>
-    <div class="kisi"><div><label>Rencana belanja buku setahun (Rp)</label><input type="number" min="0" data-r="buku" value="${esc(r.buku)}"></div>
-    <div><label>Rencana pemeliharaan sarpras setahun (Rp)</label><input type="number" min="0" data-r="pemeliharaan" value="${esc(r.pemeliharaan)}"></div>
-    <div><label>Rencana honor setahun (Rp)</label><input type="number" min="0" data-r="honor" value="${esc(r.honor)}"></div></div>
+    <p class="petunjuk-rp">✏️ ${PETUNJUK_RP}</p>
+    <div class="kisi"><div><label>Rencana belanja buku setahun (Rp)</label><input ${ANGKA_RP} data-r="buku" value="${esc(r.buku)}" placeholder="mis. 15000000">${bacaRp(r.buku)}</div>
+    <div><label>Rencana pemeliharaan sarpras setahun (Rp)</label><input ${ANGKA_RP} data-r="pemeliharaan" value="${esc(r.pemeliharaan)}" placeholder="mis. 20000000">${bacaRp(r.pemeliharaan)}</div>
+    <div><label>Rencana honor setahun (Rp)</label><input ${ANGKA_RP} data-r="honor" value="${esc(r.honor)}" placeholder="mis. 25000000">${bacaRp(r.honor)}</div></div>
     <p class="kecil">Larangan lain (Ps. 66 ayat (1)): kegiatan yang bukan prioritas sekolah, perangkat lunak pelaporan keuangan BOSP/sejenisnya, sewa aplikasi pendataan/PPDB daring, iuran, pemeliharaan rusak sedang/berat, pembangunan gedung/ruang baru, pelatihan BOSP oleh pihak selain dinas/kementerian.</p>`, buka)}
   </div>
   <div class="rambu-kotak" id="cakupan"></div>`;
