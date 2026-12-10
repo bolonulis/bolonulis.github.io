@@ -134,3 +134,16 @@ test('jawaban mentah dihapus 24 bulan setelah survei berakhir', () => {
   const rb = panggil({ aksi: 'surveiBuat', sesi: ks, npsn: NPSN, ta: TA, baru: true }); assert.equal(rb.ok, true, JSON.stringify(rb));
   assert.equal(s.baris('Survei').length, 1, 'hanya baris judul yang tersisa');
 });
+
+test('server lama (sudah punya FOLDER_ID, belum ada lembar survei) menyiapkan lembar baru sendiri', () => {
+  const s = buatServerPalsu();
+  const p = s.palsu;
+  // tiruan server lama: lembar survei belum ada, SKEMA_VERSI belum tercatat
+  delete p.lembar.SurveiKode; delete p.lembar.Survei;
+  p.props.deleteProperty ? p.props.deleteProperty('SKEMA_VERSI') : p.props.setProperty('SKEMA_VERSI', '');
+  assert.ok(p.props.getProperty('FOLDER_ID'));
+  const r = s.layani(JSON.stringify({ aksi: 'surveiInfo', kode: 'ABCDEF' }));
+  assert.equal(r.kode, 'TIDAK_ADA', JSON.stringify(r));
+  assert.ok(p.lembar.SurveiKode && p.lembar.Survei, 'lembar survei dibuat');
+  assert.equal(p.props.getProperty('SKEMA_VERSI'), '2');
+});

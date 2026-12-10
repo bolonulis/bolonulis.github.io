@@ -144,8 +144,17 @@ function siapkan_() {
 // Dapat dijalankan dari editor Apps Script.
 function siapkan() { denganKunci_(siapkan_); }
 
+// Naikkan SKEMA_VERSI setiap kali SKEMA mendapat lembar atau kolom baru: server yang sudah berjalan
+// lalu menyiapkannya sendiri pada permintaan pertama setelah pemasangan.
+var SKEMA_VERSI = '2';   // 2 = lembar SurveiKode dan Survei (10 Des 2026)
 function pastikanSiap_() {
-  if (!PropertiesService.getScriptProperties().getProperty('FOLDER_ID')) denganKunci_(siapkan_);
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('FOLDER_ID') && props.getProperty('SKEMA_VERSI') === SKEMA_VERSI) return;
+  denganKunci_(function () {
+    if (props.getProperty('FOLDER_ID') && props.getProperty('SKEMA_VERSI') === SKEMA_VERSI) return;
+    siapkan_();
+    props.setProperty('SKEMA_VERSI', SKEMA_VERSI);
+  });
 }
 
 function folderUtama_() {

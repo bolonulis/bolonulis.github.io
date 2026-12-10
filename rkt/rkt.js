@@ -530,7 +530,8 @@ function targetAngkaHtml(k, R) {
     <div data-cek-target>${cekTargetHtml(k, R)}</div></div>`;
 }
 function contohChip(f, area) { return contohIsi(contohList(f, area).map((t, j) => ({ teks: t, attr: `data-contoh="${f}" data-j="${j}"` }))); }
-function bidangHtml(k, R, f, t, h, area) { return `<div class="bidang"><label for="${k.id}-${f}">${t}${R.ai[f] ? '<span class="draf-ai">draf AI, tinjau</span>' : ''}</label>${caraIsi(esc(h))}<textarea id="${k.id}-${f}" data-f="${f}">${esc(R[f])}</textarea>${contohChip(f, area)}</div>`; }
+const temuanSurvei = (k) => (window.RKT_SURVEI ? RKT_SURVEI.temuan([k.kodeI, k.kodeA]) : []);
+function bidangHtml(k, R, f, t, h, area) { return `<div class="bidang"><label for="${k.id}-${f}">${t}${R.ai[f] ? '<span class="draf-ai">draf AI, tinjau</span>' : ''}</label>${caraIsi(esc(h))}<textarea id="${k.id}-${f}" data-f="${f}">${esc(R[f])}</textarea>${f === 'bukti' && temuanSurvei(k).length ? `<button type="button" class="btn ghost kecil" data-pakai-survei>📣 Pakai temuan survei (${temuanSurvei(k).length})</button>` : ''}${contohChip(f, area)}</div>`; }
 function implHtml(R) {
   if (!R.impl.length) return '<p class="kecil">Belum ada rincian. Pakai contoh di bawah atau klik "+ Tambah rincian".</p>';
   return R.impl.map((m, j) => `<div class="impl" data-m="${j}"><div class="impl-no">${j + 1}</div><div class="impl-isi">
@@ -674,6 +675,7 @@ $('#rencana').addEventListener('click', async (e) => {
   if (t.matches('[data-contoh]')) { const f = t.dataset.contoh, L = contohList(f, areaK(x.k)); const ta = x.c.querySelector(`textarea[data-f="${f}"]`); const lama = String(x.R[f] || '').trim(); x.R[f] = (f === 'akar' || f === 'baseline' || f === 'risiko') && lama && !lama.includes(L[+t.dataset.j]) ? lama + ' ' + L[+t.dataset.j] : L[+t.dataset.j]; ta.value = x.R[f]; batalAcc(x); simpan(); ta.focus(); return; }
   if (t.matches('[data-pakai-insp]')) { const r = rekLengkap(x.k), ins = r.inspirasi[+t.dataset.pakaiInsp]; x.R.kegiatan = ins.pendek; batalAcc(x); simpan(); gambarUlangKartu(x, 'textarea[data-f="kegiatan"]'); return; }
   if (t.matches('[data-pakai-impl]')) { const A = C.AREA[areaK(x.k)]; tambahImpl(x, [...(A.impl || []), ...C.UMUM][+t.dataset.pakaiImpl]); batalAcc(x); simpan(); gambarUlangKartu(x); return; }
+  if (t.matches('[data-pakai-survei]')) { const L = temuanSurvei(x.k).filter((z) => !(x.R.bukti || '').includes(z)); if (L.length) { const awal = (x.R.bukti || '').trim(), no = (awal.match(/^\d+\./gm) || []).length; x.R.bukti = (awal ? awal + '\n' : '') + L.map((z, i) => (no + i + 1) + '. ' + z).join('\n'); batalAcc(x); simpan(); gambarUlangKartu(x); } return; }
   if (t.matches('[data-pakai-gtk]')) { const r = rekLengkap(x.k); tambahImpl(x, { uraian: 'Guru menuntaskan pelatihan mandiri di Ruang GTK' + (r && r.tautan[0] ? ' (' + r.tautan[0] + ')' : '') + ' tentang ' + (x.k.namaA || x.k.namaI) + ', lalu membagikan hasil dan rencana aksinya di komunitas belajar.', aspek: ASPEK[1], waktu: 'Juli–September', pj: 'Kepala sekolah; semua guru', biaya: 'Tidak' }); batalAcc(x); simpan(); gambarUlangKartu(x); return; }
   if (t.matches('[data-tambah-m]')) { x.R.impl.push({ uraian: '', aspek: ASPEK[0], waktu: '', pj: '', biaya: 'Tidak' }); batalAcc(x); simpan(); gambarUlangKartu(x, '.impl:last-child textarea'); return; }
   if (t.matches('[data-hapus-m]')) {
@@ -1056,6 +1058,10 @@ async function unduhWord() {
     p(al ? `Alokasi BOS Reguler tahun ini sebesar ${rp(al)}${murid ? `, atau sekitar ${rp(Math.round(al / murid))} per murid` : ''}. Anggaran ini menjadi batas utama program; kegiatan prioritas diusahakan murah dan langsung menyasar akar masalah.` : 'Alokasi BOS Reguler belum diisi; besarnya perlu dicantumkan agar kelayakan anggaran program dapat diperiksa.'),
     ...(P.catatan ? [p(`Karakteristik lingkungan yang perlu diperhatikan: ${P.catatan}`)] : []),
     sub('Data yang dipakai'), p('Penyusunan RKT ini memakai data berikut:'), ...butir(['Rapor Pendidikan ' + d.tahun, ...SUMBER_MANDIRI.filter(([k]) => Id.sumber[k]).map(([, t]) => t)]));
+  const svBaris = window.RKT_SURVEI ? RKT_SURVEI.barisWord() : [];
+  if (svBaris.length) tambah(sub('Hasil umpan balik warga sekolah'),
+    p('Sekolah mengumpulkan umpan balik murid, orang tua, dan guru melalui survei singkat tanpa nama. Persentase menunjukkan pengisi yang memberi jawaban baik; butir di bawah 60% ditandai perlu perhatian dan dipakai sebagai bukti akar masalah.', { after: 60 }),
+    tabel(['Kelompok (pengisi)', 'Butir', 'Indikator', 'Jawaban baik', 'Keterangan'], svBaris, [1500, 4238, 1100, 1300, 1500]));
 
   /* III */
   const A1 = indDari('A.1'), A2 = indDari('A.2');
