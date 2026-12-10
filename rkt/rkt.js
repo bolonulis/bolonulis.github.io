@@ -1229,7 +1229,40 @@ document.addEventListener('click', (e) => { if (e.target.id === 'pindah-ke-akun'
 $('#profil').addEventListener('click', (e) => { if (e.target.closest('[data-isi-profil]')) { const t = $('#p-catatan'); if (t.value.trim() && t.value.trim() !== CONTOH_CATATAN && !confirm('Kotak ini sudah berisi. Ganti dengan contoh?')) return; t.value = CONTOH_CATATAN; S.profil.catatan = t.value; simpan(); t.focus(); } });
 document.addEventListener('click', (e) => { if (e.target.id === 'coba-contoh' || e.target.id === 'coba-contoh-2') { if (!S.data || S.demo || confirm('Pekerjaan sekolah Anda akan disimpan dulu, lalu data contoh dimuat. Pekerjaan bisa dikembalikan dengan tombol "Keluar dari data contoh". Lanjutkan?')) cobaContoh(); } if (e.target.id === 'keluar-contoh') keluarContoh(); });
 document.addEventListener('click', (e) => { if (e.target.id === 'hapus-data' && S.demo) { keluarContoh(); return; } if (e.target.id === 'hapus-data' && confirm('Hapus semua data RKT dari perangkat ini?')) { ls.del(SIMPAN); S = kosong(); gambar(); document.dispatchEvent(new CustomEvent('rkt-unduh-digambar')); } });
-document.addEventListener('kunci-ai-berubah', () => { if (S.data) gambarRencana(); });
+document.addEventListener('kunci-ai-berubah', () => { gambarAiAwal(); if (S.data) gambarRencana(); });
+/* Kartu "Pasang kunci AI" di awal langkah 1: muncul sampai kunci terpasang atau pengguna memilih lewati. */
+function gambarAiAwal() {
+  const el = $('#ai-awal'); if (!el || !window.KunciAI) return;
+  const lewat = ls.get('rkt-ai-lewati') === '1';
+  if (KunciAI.ada()) {
+    if (!el.dataset.tadi) { el.hidden = true; return; }
+    el.hidden = false; el.className = 'ai-awal siap';
+    el.innerHTML = '<b>✅ Kunci AI Gemini sudah terpasang.</b> Tombol <b>✨ Kembangkan isian dengan AI</b> di langkah 4 siap dipakai.';
+    return;
+  }
+  el.dataset.tadi = '1'; el.hidden = false;
+  if (lewat) {
+    el.className = 'ai-awal ringkas';
+    el.innerHTML = '🔑 Bantuan AI belum dipasang. <button type="button" class="btn ghost kecil" data-ai-awal="pasang">Pasang kunci AI</button>';
+    return;
+  }
+  el.className = 'ai-awal';
+  el.innerHTML = `<p class="ai-awal-ke">Sebelum mulai · sekali saja · gratis · ±2 menit</p>
+    <h3>🔑 Pasang dulu kunci AI Gemini</h3>
+    <p>Dengan kunci ini, isian kepala sekolah di langkah 4 (akar masalah, kegiatan, hasil, risiko) bisa <b>dikembangkan AI menjadi kalimat yang jelas dan rapi</b>. Pasang sekarang agar tidak terlewat.</p>
+    <ol><li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><b>aistudio.google.com/apikey</b></a>, masuk dengan Gmail atau belajar.id.</li>
+    <li>Klik <b>Create API key</b>, lalu salin kuncinya.</li>
+    <li>Klik tombol di bawah, tempel, lalu <b>Simpan &amp; uji</b>.</li></ol>
+    <div class="ai-awal-tombol"><button type="button" class="btn" data-ai-awal="pasang">🔑 Pasang kunci sekarang</button>
+    <button type="button" class="btn ghost" data-ai-awal="lewati">Lewati, isi sendiri tanpa AI</button></div>
+    <p class="kecil">Kunci disimpan di perangkat ini saja dan dikirim langsung ke Google. Nama sekolah tidak pernah dikirim ke AI. Tanpa kunci, semua langkah tetap bisa dikerjakan dengan contoh yang tersedia.</p>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ai-awal]'); if (!b) return;
+  if (b.dataset.aiAwal === 'pasang' && window.KunciAI) KunciAI.buka();
+  if (b.dataset.aiAwal === 'lewati') { ls.set('rkt-ai-lewati', '1'); gambarAiAwal(); }
+});
+gambarAiAwal();
 ls.del('rkt-pbd-v1'); // data versi lama tidak cocok dengan susunan baru
 if (S.data && syarat(S.aktif)) S.aktif = 'p1';
 gambar();
