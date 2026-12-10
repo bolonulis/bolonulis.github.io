@@ -103,6 +103,7 @@ body:not(.peran-guru) #t-data{order:-4}body:not(.peran-guru) #t-meja{order:-3}bo
 .lk-chip small{font-weight:600;opacity:.85}
 .gm-baris{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .gm-baris .gm-rombel{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.gm-baris .gm-agama{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gm-baris .gm-agama select{width:auto;min-width:200px}.gm-baris .gm-agama label{margin:0}
 .gm-baris .gm-rombel label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;margin:0}
 @media (max-width:640px){.gm-baris{grid-template-columns:1fr}}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -1506,8 +1507,8 @@ const VERSI_KODE_MIN = 2; // 2 = peran guru: loket yang belum menjalankan kode s
 /* 3 = TP khusus rombel (7 Des 2026). Loket berkode lama tidak mengenal TP khusus: menyimpan TP khusus di sana menimpa
    TP kelas, dan nilai/rapor rombel ber-TP khusus memakai TP yang salah. Aksi ini hanya ke loket versi 3 ke atas
    (bila belum ada, loket utama). */
-const VERSI_TP_ROMBEL = 4; // 4 = guru kelas melihat nilai guru mapel (nilaiRombel), 7 Des 2026
-const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanNilai|rekapRombel|lulusData|simpanLulus)$/;
+const VERSI_TP_ROMBEL = 5; // 4 = guru kelas melihat nilai guru mapel (nilaiRombel), 7 Des 2026; 5 = guru agama per agama, 10 Des 2026
+const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanNilai|rekapRombel|lulusData|simpanLulus|peranInfo|pilihPeran|simpanGuruMapel|kelengkapan)$/;
 const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline)$/;
 const LOKET = {
   pilihan(){
@@ -2165,8 +2166,8 @@ async function bukaGuruMapel(){
   GM = [];
   r.guruMapel.forEach(g => {
     const per = {};
-    g.tugas.forEach(t => (per[t.mapel] = per[t.mapel] || []).push(t.rombel));
-    Object.entries(per).forEach(([m, rs]) => GM.push({ nama: g.nama, nip: g.nip || '', mapel: m, rombel: rs }));
+    g.tugas.forEach(t => { const k = t.mapel + '|' + (t.agama || ''); (per[k] = per[k] || []).push(t.rombel); });
+    Object.entries(per).forEach(([k, rs]) => { const [m, a] = k.split('|'); GM.push({ nama: g.nama, nip: g.nip || '', mapel: m, agama: a || '', rombel: rs }); });
   });
   renderGuruMapel();
 }
@@ -2174,6 +2175,11 @@ function mapelSekolahPeran(){
   const peta = {};
   Object.values(PERAN_INFO.mapelKelas || {}).forEach(l => l.forEach(m => { if (!peta[m.kode]) peta[m.kode] = m.nama; }));
   return peta;
+}
+/* Guru agama per agama (10 Des 2026): mapel berjenis agama punya pilihan agama di baris guru mapel. */
+const AGAMA_GM = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Khonghucu', 'Kepercayaan terhadap Tuhan YME'];
+function mapelAgamaPeran(kode){
+  return Object.values(PERAN_INFO.mapelKelas || {}).some(l => l.some(m => m.kode === kode && m.jenis === 'agama'));
 }
 function renderGuruMapel(){
   const mp = mapelSekolahPeran(), rombel = PERAN_INFO.rombel;
@@ -2186,6 +2192,9 @@ function renderGuruMapel(){
       '<div><label>Mapel</label><select data-f="mapel"><option value="">— pilih —</option>' +
         Object.entries(mp).map(([k, n]) => '<option value="' + esc(k) + '"' + (k === b.mapel ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>' +
       '<div><label>&nbsp;</label><button class="btn danger small" type="button" data-hapus-gm="' + i + '">Hapus</button></div>' +
+      (b.mapel && mapelAgamaPeran(b.mapel) ? '<div class="gm-agama"><label>Agama yang diajar</label><select data-f="agama">' +
+        '<option value="">Semua agama</option>' + AGAMA_GM.map(a => '<option value="' + esc(a) + '"' + (a === b.agama ? ' selected' : '') + '>' + esc(a) + '</option>').join('') +
+        '</select><span class="hint">Pilih agamanya agar guru ini hanya mengisi nilai dan TP siswa beragama itu. Agama lain tetap diisi guru kelas.</span></div>' : '') +
       '<div class="gm-rombel">' + (!b.mapel ? '<span class="hint">Pilih mapel dulu, lalu centang rombel yang diajar.</span>'
         : bisa.length ? bisa.map(r => '<label><input type="checkbox" data-r="' + esc(r.id) + '"' + (b.rombel.includes(r.id) ? ' checked' : '') + '> ' + esc(singkatRombel(r.label)) + '</label>').join('')
         : '<span class="hint">Mapel ini belum aktif di rombel mana pun (atur di tab Mata Pelajaran).</span>') + '</div></div>';
@@ -2199,14 +2208,15 @@ $('#gm-daftar').addEventListener('input', e => {
 $('#gm-daftar').addEventListener('change', e => {
   const baris = e.target.closest('.gm-baris'); if (!baris) return;
   const b = GM[Number(baris.dataset.i)];
-  if (e.target.dataset.f === 'mapel') { b.mapel = e.target.value; b.rombel = []; renderGuruMapel(); }
+  if (e.target.dataset.f === 'mapel') { b.mapel = e.target.value; b.rombel = []; b.agama = ''; renderGuruMapel(); }
+  else if (e.target.dataset.f === 'agama') b.agama = e.target.value;
   else if (e.target.dataset.r) b.rombel = e.target.checked ? b.rombel.concat(e.target.dataset.r) : b.rombel.filter(x => x !== e.target.dataset.r);
 });
 $('#gm-daftar').addEventListener('click', e => {
   const t = e.target.closest('[data-hapus-gm]'); if (!t) return;
   GM.splice(Number(t.dataset.hapusGm), 1); renderGuruMapel();
 });
-$('#gm-tambah').addEventListener('click', () => { GM.push({ nama: '', nip: '', mapel: '', rombel: [] }); renderGuruMapel(); });
+$('#gm-tambah').addEventListener('click', () => { GM.push({ nama: '', nip: '', mapel: '', agama: '', rombel: [] }); renderGuruMapel(); });
 $('#gm-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   const per = new Map();
   for (const b of GM) {
@@ -2216,7 +2226,7 @@ $('#gm-simpan').addEventListener('click', e => sibuk(e.target, async () => {
     if (!per.has(k)) per.set(k, { nama, nip: b.nip.trim(), tugas: [] });
     const g = per.get(k);
     if (!g.nip && b.nip.trim()) g.nip = b.nip.trim();
-    b.rombel.forEach(r => g.tugas.push({ rombel: r, mapel: b.mapel }));
+    b.rombel.forEach(r => g.tugas.push(b.agama && mapelAgamaPeran(b.mapel) ? { rombel: r, mapel: b.mapel, agama: b.agama } : { rombel: r, mapel: b.mapel }));
   }
   const res = await api({ aksi:'simpanGuruMapel', guru: [...per.values()] });
   if (res.sesiHabis) return;
@@ -5040,10 +5050,10 @@ function pilihMapelTp(kode, varian){
   // varian: agama terbanyak di kelas ini lebih dulu, atau seni pertama sekolah
   if (varian === undefined) {
     varian = m.varian[0];
-    if (m.jenis === 'agama') varian = Object.keys(TPD.agama).sort((a, b) => TPD.agama[b] - TPD.agama[a])[0] || 'Islam';
+    if (m.jenis === 'agama') varian = Object.keys(TPD.agama).filter(a => m.varian.includes(a)).sort((a, b) => TPD.agama[b] - TPD.agama[a])[0] || m.varian[0] || 'Islam';
   }
   TP_VARIAN = varian;
-  $('#tp-varian-wrap').classList.toggle('hidden', m.varian.length < 2);
+  $('#tp-varian-wrap').classList.toggle('hidden', m.varian.length < 2 && m.jenis !== 'agama'); // guru agama: tetap terlihat agamanya
   $('#tp-varian-label').textContent = m.jenis === 'agama' ? 'Agama' : 'Seni';
   $('#tp-varian').innerHTML = m.varian.map(v => '<option value="' + esc(v) + '">' + esc(v) +
     (m.jenis === 'agama' && TPD.agama[v] ? ' (' + TPD.agama[v] + ' siswa)' : '') + ((TPD.tp[m.kode + '|' + v] || []).length ? ' · ' + TPD.tp[m.kode + '|' + v].length + ' TP' : '') +
