@@ -26,7 +26,10 @@ var SKEMA = {
   Log: ['waktu', 'email', 'aksi', 'npsn', 'rincian'],
   // Pemakai RKT (keputusan pemilik 7 Des 2026: dipantau per sekolah di Kendali). sekolah = NPSN teracak untuk hitungan publik;
   // npsn dan nama = identitas lembaga (data publik) untuk Kendali. Isi RKT, nama guru, dan data Rapor tidak pernah dikirim.
-  Pakai: ['waktu', 'sekolah', 'kabupaten', 'npsn', 'nama', 'akun']
+  Pakai: ['waktu', 'sekolah', 'kabupaten', 'npsn', 'nama', 'akun'],
+  // Survei warga sekolah (keputusan pemilik 10 Des 2026): tanpa nama, NISN, nomor HP, email, atau alamat IP.
+  SurveiKode: ['kode', 'npsn', 'ta', 'nama', 'dibuat', 'sampai', 'status', 'olehEmail'],
+  Survei: ['waktu', 'kode', 'npsn', 'ta', 'peran', 'kelas', 'jawab', 'saran']
 };
 
 // ---------- Jam, galat, balasan ----------
@@ -1028,6 +1031,136 @@ function aksiStatistik_() {
   return hasil;
 }
 
+// ---------- Survei warga sekolah (keputusan pemilik 10 Des 2026) ----------
+// Kepala sekolah (pemilik/penyusun) membuat kode acak 6 huruf; murid, orang tua, dan guru mengisi tanpa akun
+// lewat rkt/isi/?k=KODE&u=murid|ortu|guru. Rekap dihitung di server dan hanya tampil bila pengisi >= 5.
+var SURVEI_HARI_BAWAAN = 7;
+var SURVEI_SIMPAN_MS = 730 * 24 * 3600 * 1000;   // jawaban mentah dihapus 24 bulan setelah survei berakhir
+var SURVEI_CACHE_DETIK = 120;
+
+function kodeSurveiDi_(kode) {
+  var cache = CacheService.getScriptCache(), v = cache.get('svk:' + kode);
+  if (v) { try { return JSON.parse(v); } catch (x) { /* baca ulang */ } }
+  var semua = baca_('SurveiKode'), r = null;
+  for (var i = 0; i < semua.length; i++) if (String(semua[i].kode) === kode) { r = semua[i]; break; }
+  if (!r) return null;
+  var o = { kode: kode, npsn: String(r.npsn), ta: String(r.ta), nama: String(r.nama), sampai: Number(r.sampai), status: String(r.status) };
+  cache.put('svk:' + kode, JSON.stringify(o), SURVEI_CACHE_DETIK);
+  return o;
+}
+function surveiBuka_(o) { return !!o && o.status === 'buka' && o.sampai > sekarang_(); }
+function surveiInfoKode_(o) { return { kode: o.kode, sampai: iso_(o.sampai), status: surveiBuka_(o) ? 'buka' : 'tutup' }; }
+
+function kodeAktif_(npsn, ta) {
+  var semua = baca_('SurveiKode'), akhir = null;
+  for (var i = 0; i < semua.length; i++) {
+    var r = semua[i];
+    if (String(r.npsn) !== npsn || String(r.ta) !== ta) continue;
+    if (!akhir || Number(r.dibuat) >= Number(akhir.dibuat)) akhir = r;
+  }
+  return akhir;
+}
+
+function wajibPenyusun_(npsn, email) {
+  var peran = peranDi_(npsn, email);
+  if (!peranBoleh_(peran)) galat_('TIDAK_BOLEH', 'Hanya pemilik atau penyusun sekolah ini yang bisa mengatur survei.');
+  wajibSetuju_(email);
+  wajibAktif_(npsn);
+}
+
+function bersihkanSurvei_() {
+  var cache = CacheService.getScriptCache();
+  if (cache.get('svbersih')) return 0;
+  cache.put('svbersih', '1', 21600);
+  var batas = sekarang_() - SURVEI_SIMPAN_MS, lama = {};
+  baca_('SurveiKode').forEach(function (r) { if (Number(r.sampai) < batas) lama[String(r.kode)] = true; });
+  if (!Object.keys(lama).length) return 0;
+  var l = lembar_('Survei'), n = l.getLastRow(), kol = SKEMA.Survei.length;
+  if (n < 2) return 0;
+  var nilai = l.getRange(2, 1, n - 1, kol).getValues(), sisa = nilai.filter(function (v) { return !lama[String(v[1])]; });
+  if (sisa.length === nilai.length) return 0;
+  l.getRange(2, 1, n - 1, kol).clearContent();
+  if (sisa.length) l.getRange(2, 1, sisa.length, kol).setNumberFormat('@').setValues(sisa);
+  return nilai.length - sisa.length;
+}
+
+function aksiSurveiBuat_(b, s) {
+  periksaNpsnTa_(b);
+  wajibPenyusun_(b.npsn, s.email);
+  var hari = b.hari === undefined ? SURVEI_HARI_BAWAAN : b.hari;
+  if (typeof hari !== 'number' || Math.floor(hari) !== hari || hari < 1 || hari > 30) galat_('TIDAK_VALID', 'Masa pengisian 1 sampai 30 hari.');
+  batasiLaju_('surveiBuat:' + s.email, 20, 3600);
+  return denganKunci_(function () {
+    bersihkanSurvei_();
+    var now = sekarang_(), akhir = kodeAktif_(b.npsn, b.ta);
+    if (akhir && b.baru !== true && akhir.status === 'buka' && Number(akhir.sampai) > now) {
+      return { survei: surveiInfoKode_({ kode: String(akhir.kode), status: 'buka', sampai: Number(akhir.sampai) }) };
+    }
+    if (akhir && akhir.status === 'buka') { ubahSel_('SurveiKode', akhir._baris, 'status', 'tutup'); CacheService.getScriptCache().remove('svk:' + akhir.kode); }
+    var ada = {}; baca_('SurveiKode').forEach(function (r) { ada[String(r.kode)] = true; });
+    var acak = acakAman_(), kode = buatKodeSurvei(acak), coba = 0;
+    while (ada[kode] && coba++ < 20) kode = buatKodeSurvei(acak);
+    var sk = sekolahDi_(b.npsn), sampai = now + hari * 24 * 3600 * 1000;
+    tambahBaris_('SurveiKode', [kode, b.npsn, b.ta, sk ? String(sk.nama) : '', now, sampai, 'buka', s.email]);
+    catat_(s.email, 'surveiBuat', b.npsn, kode + ' ' + hari + ' hari');
+    return { survei: surveiInfoKode_({ kode: kode, status: 'buka', sampai: sampai }) };
+  });
+}
+
+function aksiSurveiTutup_(b, s) {
+  periksaNpsnTa_(b);
+  wajibPenyusun_(b.npsn, s.email);
+  return denganKunci_(function () {
+    var akhir = kodeAktif_(b.npsn, b.ta);
+    if (!akhir) galat_('TIDAK_ADA', 'Belum ada survei untuk sekolah ini.');
+    if (akhir.status === 'buka') { ubahSel_('SurveiKode', akhir._baris, 'status', 'tutup'); CacheService.getScriptCache().remove('svk:' + akhir.kode); }
+    catat_(s.email, 'surveiTutup', b.npsn, String(akhir.kode));
+    return { survei: surveiInfoKode_({ kode: String(akhir.kode), status: 'tutup', sampai: Number(akhir.sampai) }) };
+  });
+}
+
+// Publik: nama sekolah dan masa pengisian, supaya pengisi yakin tautannya benar.
+function aksiSurveiInfo_(b) {
+  batasiLaju_('surveiInfo', 900, 60);
+  if (!kodeSurveiSah(b.kode)) galat_('TIDAK_ADA', 'Tautan survei tidak dikenal. Periksa kembali tautan dari sekolah.');
+  var o = kodeSurveiDi_(b.kode);
+  if (!o) galat_('TIDAK_ADA', 'Tautan survei tidak dikenal. Periksa kembali tautan dari sekolah.');
+  return { nama: o.nama, sampai: iso_(o.sampai), buka: surveiBuka_(o) };
+}
+
+// Publik: menyimpan satu isian. id = penanda acak dari perangkat pengisi agar kirim ulang tidak tercatat dua kali.
+function aksiSurveiKirim_(b) {
+  batasiLaju_('surveiKirim', 900, 60);
+  if (!kodeSurveiSah(b.kode)) galat_('TIDAK_ADA', 'Tautan survei tidak dikenal.');
+  batasiLaju_('surveiKirim:' + b.kode, 300, 60);
+  var o = kodeSurveiDi_(b.kode);
+  if (!o) galat_('TIDAK_ADA', 'Tautan survei tidak dikenal.');
+  if (!surveiBuka_(o)) galat_('DITUTUP', 'Survei ini sudah ditutup. Terima kasih.');
+  var id = typeof b.id === 'string' && /^[A-Za-z0-9]{12,40}$/.test(b.id) ? b.id : '';
+  if (!id) galat_('TIDAK_VALID', 'Permintaan tidak sah.');
+  var isi = periksaIsianSurvei(b);
+  if (!isi.ok) galat_('TIDAK_VALID', isi.pesan);
+  var cache = CacheService.getScriptCache();
+  if (cache.get('svid:' + id)) return { sudah: true };
+  denganKunci_(function () {
+    tambahBaris_('Survei', [sekarang_(), o.kode, o.npsn, o.ta, isi.peran, isi.kelas, JSON.stringify(isi.jawab), isi.saran]);
+  });
+  cache.put('svid:' + id, '1', 21600);
+  return {};
+}
+
+// Akun sekolah (semua peran): kode yang berlaku dan rekap untuk tahun ajaran itu, gabungan semua kode.
+function aksiSurveiRekap_(b, s) {
+  periksaNpsnTa_(b);
+  if (!peranDi_(b.npsn, s.email)) galat_('TIDAK_BOLEH', 'Anda bukan anggota sekolah ini.');
+  var akhir = kodeAktif_(b.npsn, b.ta);
+  var baris = baca_('Survei').filter(function (r) { return String(r.npsn) === b.npsn && String(r.ta) === b.ta; });
+  return {
+    survei: akhir ? surveiInfoKode_({ kode: String(akhir.kode), status: String(akhir.status), sampai: Number(akhir.sampai) }) : null,
+    rekap: rekapSurvei(baris, SURVEI_AMBANG)
+  };
+}
+
 // ---------- Pintu masuk ----------
 
 // Tugas berikutnya menambah aksi di sini. Tiap fungsi menerima (badan, sesi) dan
@@ -1050,9 +1183,14 @@ var AKSI = {
   buatKodePindah: aksiBuatKodePindah_,
   pakaiKodePindah: aksiPakaiKodePindah_,
   catatPakai: aksiCatatPakai_,
-  statistik: aksiStatistik_
+  statistik: aksiStatistik_,
+  surveiBuat: aksiSurveiBuat_,
+  surveiTutup: aksiSurveiTutup_,
+  surveiInfo: aksiSurveiInfo_,
+  surveiKirim: aksiSurveiKirim_,
+  surveiRekap: aksiSurveiRekap_
 };
-var AKSI_TANPA_SESI = { masuk: true, catatPakai: true, statistik: true };
+var AKSI_TANPA_SESI = { masuk: true, catatPakai: true, statistik: true, surveiInfo: true, surveiKirim: true };
 
 function doGet() {
   return json_({ ok: true, layanan: LAYANAN });
