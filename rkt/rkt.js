@@ -490,16 +490,16 @@ function gambarPrioritas() {
   const rk = urutan(), pil = terpilih();
   $('#prioritas').innerHTML = `
   ${lipat('<b>Arti skor 1–4</b> (pertanyaan pemantik Panduan PBD)', `<ul>${KRIT.map(([, n, t]) => `<li><b>${n}</b>: ${esc(t)}</li>`).join('')}</ul><p class="kecil">1 = rendah, 4 = tinggi. Beri skor bersama guru, tendik, dan komite. Jumlah tertinggi menjadi bahan pertimbangan, bukan keputusan otomatis.</p>`)}
-  <div class="usul-atas"><p><b>💡 Belum tahu harus memberi skor berapa?</b> Bolo Nulis bisa mengisi <b>usulan skor</b> dari data Rapor (label, perubahan dari tahun lalu, peringkat, dan jenis indikator). Usulan hanya titik awal: <b>kepala sekolah wajib memeriksa setiap angka</b> bersama tim dan boleh mengubahnya. Kandidat dengan skor usulan baru bisa di-ACC setelah ditandai <b>✓ Sudah diperiksa</b>.</p>
+  <div class="usul-atas"><p><b>💡 Belum tahu harus memberi skor berapa?</b> Bolo Nulis bisa mengisi <b>usulan skor</b> dari data Rapor (label, perubahan dari tahun lalu, peringkat, dan jenis indikator). Usulan hanya titik awal: <b>kepala sekolah wajib memeriksa setiap angka</b> bersama tim dan boleh mengubahnya. Masalah dengan skor usulan baru bisa di-ACC setelah ditandai <b>✓ Sudah diperiksa</b>.</p>
     <button type="button" class="btn ghost kecil" data-usul-semua${nonaktifAcc()}>💡 Isi skor yang masih kosong dengan usulan Bolo Nulis</button></div>
   ${S.data.rek22.length ? '' : '<div class="awas">Berkas ini tidak memuat rekomendasi prioritas (biasanya karena partisipasi AN/Survei Lingkungan Belajar belum memadai). Tambahkan indikator sendiri di bawah.</div>'}
-  <div id="daftar-kandidat">${S.kandidat.map((k) => kartuKandidat(k, rk)).join('') || '<p>Belum ada kandidat.</p>'}</div>
+  <div id="daftar-kandidat">${S.kandidat.map((k) => kartuKandidat(k, rk)).join('') || '<p>Belum ada masalah di daftar.</p>'}</div>
   ${lipat(`<b>Ingin menilai masalah lain?</b> Tambahkan calon prioritas dari daftar Rapor (${S.data.rek21.length} pasangan masalah dan penyebab) atau dari indikator lain`, `
     <p class="kecil">Daftar di atas baru memuat rekomendasi utama Rapor. Bila tim melihat masalah lain yang lebih penting bagi sekolah, tambahkan di sini agar ikut dinilai. <b>Pilihan pertama</b>: pasangan masalah dan penyebabnya dari lembar 2.1 Rapor, diurutkan dari skor terendah. <b>Pilihan kedua</b>: indikator mana saja; penyebabnya ditulis sendiri di langkah 4.</p>
     <div class="tambah-baris"><select id="tambah-21"><option value="">Pilih masalah dan penyebabnya dari daftar Rapor…</option>${S.data.rek21.map((r) => `<option value="${r.no}">${r.no}. ${esc(r.kodeI)} ${esc(r.namaI)} ← akar ${esc(r.kodeA)} ${esc(r.namaA)}${indDari(r.kodeA) && indDari(r.kodeA).label ? ' (' + indDari(r.kodeA).label + ')' : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-21-btn">+ Masukkan ke daftar</button></div>
     <div class="tambah-baris"><select id="tambah-indikator"><option value="">Atau pilih indikator lain…</option>${S.data.ind.filter((x) => !/\.skor$/.test(x.kode)).map((x) => `<option value="${esc(x.kode)}">${esc(x.kode)} ${esc(x.nama)}${x.label ? ' · ' + x.label : ''}</option>`).join('')}</select><button type="button" class="btn ghost" id="tambah-btn">+ Masukkan ke daftar</button></div>`)}
   <div id="acc-prioritas">${pil.length ? `<h3>Persetujuan kepala sekolah (${pil.length} dari maks. ${MAKS_PRIORITAS})</h3><p class="urut-ket">${urutManual() ? '✋ <b>Urutan diatur kepala sekolah.</b> ' : '📊 <b>Urutan mengikuti jumlah skor tertinggi.</b> '}Kepala sekolah boleh mengubahnya: tekan <b>↑</b> untuk menaikkan atau <b>↓</b> untuk menurunkan prioritas. Nomor 1 dikerjakan lebih dulu, dan urutan ini dipakai di semua dokumen.${urutManual() ? ' <button type="button" class="btn ghost kecil" id="urut-skor"${nonaktifAcc()}>Kembalikan urutan menurut skor</button>' : ''}</p>${pil.map((k, i) => `<div class="acc-baris"><div class="urut-tombol"><b>${i + 1}</b><button type="button" class="btn ghost kecil" data-naik="${k.id}" ${i === 0 || !bolehAcc() ? 'disabled' : ''}${bolehAcc() ? '' : ' title="' + TIPE_ACC + '"'} aria-label="Naikkan urutan prioritas ${esc(k.kodeI)}">↑</button><button type="button" class="btn ghost kecil" data-turun="${k.id}" ${i === pil.length - 1 || !bolehAcc() ? 'disabled' : ''}${bolehAcc() ? '' : ' title="' + TIPE_ACC + '"'} aria-label="Turunkan urutan prioritas ${esc(k.kodeI)}">↓</button></div><label class="acc ${k.acc ? 'sudah' : ''}"><input type="checkbox" data-acc="${k.id}" ${k.acc ? 'checked' : ''}${nonaktifAcc()}> <span>ACC kepala sekolah: prioritas ${i + 1} <b>${esc(k.kodeI)} ${esc(k.namaI)}</b>${k.kodeA ? ' dengan akar ' + esc(k.kodeA) + ' ' + esc(k.namaA) : ''}</span></label></div>${pilihRkjm(k)}`).join('')}
-    <p class="kecil">Centang setelah disepakati bersama guru, tendik, dan komite. Hanya prioritas yang di-ACC yang masuk dokumen.</p>` : '<div class="catat">Beri skor, lalu centang <b>Jadikan prioritas</b> pada paling banyak 3 kandidat. Sedikit prioritas yang dikerjakan sungguh-sungguh lebih berdampak.</div>'}</div>`;
+    <p class="kecil">Centang setelah disepakati bersama guru, tendik, dan komite. Hanya prioritas yang di-ACC yang masuk dokumen.</p>` : '<div class="catat">Beri skor, lalu centang <b>Jadikan prioritas</b> pada paling banyak 3 masalah. Sedikit prioritas yang dikerjakan sungguh-sungguh lebih berdampak.</div>'}</div>`;
 }
 $('#prioritas').addEventListener('change', (e) => {
   const kartu = e.target.closest('.kand');
@@ -515,7 +515,7 @@ $('#prioritas').addEventListener('change', (e) => {
     k.pilih = e.target.checked; if (!k.pilih) { k.acc = false; if (Array.isArray(S.urutPrioritas)) S.urutPrioritas = S.urutPrioritas.filter((x) => x !== k.id); }
   }
   if (e.target.matches('[data-acc]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.acc); if (!bolehAcc()) { e.target.checked = !!k.acc; return; }
-    if (e.target.checked && k.usul) { e.target.checked = false; alert('Skor kandidat ini masih usulan Bolo Nulis. Periksa skornya bersama tim, lalu klik "✓ Sudah diperiksa kepala sekolah" pada kartunya sebelum ACC.'); return; }
+    if (e.target.checked && k.usul) { e.target.checked = false; alert('Skor masalah ini masih usulan Bolo Nulis. Periksa skornya bersama tim, lalu klik "✓ Sudah diperiksa kepala sekolah" pada kartunya sebelum ACC.'); return; }
     k.acc = e.target.checked; }
   if (e.target.matches('[data-rkjm-no]')) { const k = S.kandidat.find((x) => x.id === e.target.dataset.rkjmNo); k.rkjmNo = e.target.value; simpan(); gambarUnduh(); return; }
   simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
@@ -536,7 +536,7 @@ $('#prioritas').addEventListener('click', (e) => {
   const kartuU = e.target.closest('.kand'), kU = kartuU && S.kandidat.find((x) => x.id === kartuU.dataset.id);
   if (e.target.closest('[data-usul-semua]') || (kU && (e.target.closest('[data-pakai-usul]') || e.target.closest('[data-cek-usul]')))) {
     if (!bolehAcc()) return;
-    if (e.target.closest('[data-usul-semua]')) { let n = 0; S.kandidat.forEach((k) => { if (pakaiUsul(k, false)) n++; }); if (!n) alert('Semua skor sudah terisi. Usulan per kandidat bisa dilihat di "💡 Usulan Bolo Nulis" pada setiap kartu.'); }
+    if (e.target.closest('[data-usul-semua]')) { let n = 0; S.kandidat.forEach((k) => { if (pakaiUsul(k, false)) n++; }); if (!n) alert('Semua skor sudah terisi. Usulan untuk tiap masalah bisa dilihat di "💡 Usulan Bolo Nulis" pada setiap kartu.'); }
     else if (e.target.closest('[data-pakai-usul]')) pakaiUsul(kU, true);
     else kU.usul = false;
     simpan(); const y = window.scrollY; gambarPrioritas(); gambarRencana(); gambarRambu(); gambarUnduh(); navigasi(); window.scrollTo(0, y);
@@ -1176,10 +1176,10 @@ async function unduhWord() {
   /* V */
   const dinilai = S.kandidat.filter((k) => total(k) !== null || k.pilih).sort(menurutSkor);
   tambah(mulai('V. TANTANGAN NYATA'),
-    p('Tantangan nyata adalah selisih antara kondisi saat ini dan kondisi yang diharapkan. Kandidat dinilai bersama dengan skor 1–4: D = dampak pada capaian belajar murid, U = urgensi, S = ketersediaan sumber daya, V = kesesuaian visi-misi.', { after: 60 }),
-    sub('Penilaian kandidat prioritas'),
+    p('Tantangan nyata adalah selisih antara kondisi saat ini dan kondisi yang diharapkan. Calon prioritas dinilai bersama dengan skor 1–4: D = dampak pada capaian belajar murid, U = urgensi, S = ketersediaan sumber daya, V = kesesuaian visi-misi.', { after: 60 }),
+    sub('Penilaian calon prioritas'),
     tabel(['Indikator', 'Akar masalah', 'D', 'U', 'S', 'V', 'Total', 'Keputusan'], dinilai.map((k) => [k.kodeI + ' ' + k.namaI, k.kodeA ? k.kodeA + ' ' + k.namaA : '–', String(k.d), String(k.u), String(k.s), String(k.v), String(total(k) ?? '–'), k.pilih && k.acc ? 'Prioritas ' + (ks.indexOf(k) + 1) + ' (disetujui kepala sekolah)' : 'Tidak dipilih tahun ini']), [2300, 2300, 450, 450, 450, 450, 700, 2538]),
-    p(`Dari ${dinilai.length} kandidat yang dinilai, kepala sekolah menyetujui ${ks.length} prioritas. Kandidat yang tidak dipilih tahun ini tetap dicatat dan dapat menjadi prioritas tahun berikutnya. Membatasi jumlah prioritas membuat sekolah dapat fokus dan anggaran tidak terpecah.`, { before: 60 }),
+    p(`Dari ${dinilai.length} calon prioritas yang dinilai, kepala sekolah menyetujui ${ks.length} prioritas. Calon prioritas yang tidak dipilih tahun ini tetap dicatat dan dapat menjadi prioritas tahun berikutnya. Membatasi jumlah prioritas membuat sekolah dapat fokus dan anggaran tidak terpecah.`, { before: 60 }),
     sub('Tantangan dan akar masalah'),
     tabel(['Tantangan (prioritas)', 'Akar masalah', 'Standar akar', 'Bukti yang diperiksa'], ks.map((k) => { const R = S.rencana[k.id]; return [k.kodeI + ' ' + k.namaI, R.akar, k.kodeA ? std(k.kodeA) : '–', R.bukti || '–']; }), [2200, 3638, 1300, 2500]),
     ...ks.flatMap((k, n) => { const R = S.rencana[k.id], a = indDari(k.kodeA);
