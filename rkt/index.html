@@ -6,7 +6,7 @@
 <title>RKT Berbasis Data · Bolo Nulis</title>
 <meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan, susun prioritas bersama, pilih kegiatan dari inspirasi resmi, cek rambu BOS Reguler, lalu unduh draf RKT, Lembar RKJP/ARKAS, dan berkas penyerta. Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
 <link rel="icon" href="../karya.svg?v=2">
-<link rel="stylesheet" href="rkt.css?v=13">
+<link rel="stylesheet" href="rkt.css?v=14">
 <link rel="stylesheet" href="menu-kiri.css?v=5">
 </head>
 <body>
@@ -105,6 +105,7 @@
   <section class="panel" id="p1">
     <p class="ke">Langkah 1 dari 5</p>
     <h2>Unggah berkas Rapor dan isi profil sekolah</h2>
+    <div id="ai-awal" class="ai-awal" hidden></div>
     <div class="petunjuk"><b>Yang dilakukan:</b> buka raporpendidikan.kemendikdasmen.go.id → menu <b>Unduh</b> → unduh <b>Excel PBD</b> sekolah Anda. Berkas itu berisi lembar Panduan, Laporan Rapor, Rekomendasi Keseluruhan, Rekomendasi Prioritas, Lembar RKJP, dan Lembar ARKAS. Pilih berkasnya di kotak di bawah.</div>
     <label class="unggah" id="unggah-area">
       <input type="file" id="berkas" accept=".xlsx">
@@ -201,6 +202,9 @@
 
 <script>
 const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
+/* Dipakai jendela 🔑 Kunci AI (app/kunci-ai.js): pesan di bawah kotak kunci dan tombol sibuk saat menguji. */
+function pesan(sel, teks, ok) { const el = document.querySelector(sel); if (!el) return; el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = teks || ''; }
+async function sibuk(btn, fn) { if (btn.disabled) return; const t = btn.textContent; btn.disabled = true; btn.textContent = 'Memproses…'; try { await fn(); } finally { btn.disabled = false; btn.textContent = t; } }
 </script>
 <script src="../app/kunci-ai.js?v=3"></script>
 <script src="contoh.js?v=4"></script>
@@ -209,7 +213,7 @@ const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}
 <script src="akun.js?v=7"></script>
 <script src="kode-arkas.js?v=1"></script>
 <script src="kode-rekening.js?v=1"></script>
-<script src="rkt.js?v=15"></script>
+<script src="rkt.js?v=16"></script>
 <script src="menu-kiri.js?v=2"></script>
 <script src="penyerta.js?v=5"></script>
 <script src="rkjm.js?v=3"></script>
