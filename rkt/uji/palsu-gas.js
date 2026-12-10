@@ -39,6 +39,12 @@ function buatPalsu() {
             });
             return this;
           },
+          // seperti Sheets: isi dikosongkan; getLastRow() lalu menunjuk baris terakhir yang masih berisi
+          clearContent() {
+            for (let i = 0; i < nr; i++) { const b = baris[r - 1 + i]; if (b) for (let j = 0; j < nc; j++) b[c - 1 + j] = ''; }
+            while (baris.length && baris[baris.length - 1].every((v) => v === '' || v === undefined)) baris.pop();
+            return this;
+          },
           setValue(v) { return this.setValues([[v]]); },
           getValue() { return this.getValues()[0][0]; },
           setNumberFormat(f) { for (let i = 0; i < nr; i++) lembar.formatBaris[r + i] = f; return this; },

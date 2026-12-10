@@ -31,6 +31,7 @@ footer{margin-top:18px;text-align:center;font-size:13.5px;color:var(--muted)}
 <li><b>Data akun</b>: email dan nama akun Google.</li>
 <li><b>Data sekolah</b>: NPSN dan nama sekolah.</li>
 <li><b>Isian RKT dan RKJM</b>, termasuk nama dan NIP yang Bapak/Ibu tulis pada dokumen.</li>
+<li><b>Jawaban survei warga sekolah</b> (tanpa nama), bila sekolah memakai survei. Lihat bagian 4.</li>
 <li><b>Catatan teknis</b>: waktu masuk, riwayat perubahan, dan galat sistem untuk keamanan dan perbaikan.</li>
 </ul>
 <h2>2. Tujuan</h2>
@@ -43,18 +44,29 @@ footer{margin-top:18px;text-align:center;font-size:13.5px;color:var(--muted)}
 <li>Kunci AI tetap di perangkat dan tidak dikirim ke server.</li>
 <li>Bantuan AI Gemini hanya berjalan bila Bapak/Ibu memasang kunci AI sendiri dan menekan tombol AI. Yang dikirim langsung ke Google: kode dan nilai indikator, profil singkat (jumlah murid, rombel, guru), dan isian prioritas yang sedang dikembangkan. <b>Nama sekolah tidak dikirim.</b> Jangan menulis nama orang di isian yang akan dikembangkan AI.</li>
 </ul>
-<h2>4. Lama penyimpanan</h2>
+<h2 id="survei">4. Survei warga sekolah (untuk murid, orang tua, dan guru)</h2>
+<p>Sekolah yang memakai akun dapat membagikan tautan survei singkat. Penjelasan untuk Bapak/Ibu yang mengisi:</p>
+<ul>
+<li><b>Tanpa nama.</b> Survei tidak menanyakan nama, NISN, nomor HP, email, atau alamat. Alamat IP tidak disimpan.</li>
+<li><b>Yang disimpan:</b> kode survei sekolah, jenis pengisi (murid, orang tua, atau guru), kelas bila dipilih, tanggal, dan pilihan jawaban. Orang tua dan guru boleh menulis saran; murid tidak diminta menulis apa pun.</li>
+<li><b>Siapa yang melihat:</b> akun sekolah itu (pemilik, penyusun, dan pembaca), hanya dalam bentuk <b>rekap persentase</b>. Rekap baru tampil bila pengisi sudah <b>minimal 5 orang</b> per kelompok, agar jawaban tidak bisa ditebak orangnya. Jawaban tersimpan di Google Sheets yang dikelola Admin (lihat bagian 3); Admin tidak memakainya untuk keperluan lain dan hanya memantau jumlah isian untuk menjaga beban server.</li>
+<li><b>Saran tertulis</b> hanya tampil di aplikasi sekolah, tidak masuk dokumen RKT, dan <b>tidak dikirim ke AI</b>.</li>
+<li><b>Satu perangkat, satu isian.</b> Tandanya disimpan di perangkat pengisi, bukan di server. Bila internet putus, jawaban disimpan sementara di perangkat lalu dikirim otomatis.</li>
+<li><b>Lama simpan:</b> jawaban mentah dihapus otomatis <b>24 bulan</b> setelah masa survei berakhir. Rekap angka tetap tersimpan di dokumen RKT sekolah.</li>
+<li>Untuk anak: sebaiknya anak menjawab sendiri. Orang tua atau guru boleh membacakan pertanyaan, tetapi mohon tidak mengarahkan jawaban.</li>
+</ul>
+<h2>5. Lama penyimpanan</h2>
 <p>Data disimpan selama sekolah memakai aplikasi. Akun sekolah yang tidak dibuka selama 24 bulan dapat dihapus setelah pemberitahuan ke email pemilik. Sekolah dapat meminta penghapusan kapan saja.</p>
-<h2>5. Hak</h2>
+<h2>6. Hak</h2>
 <ul>
 <li>Mengunduh data sendiri kapan saja.</li>
 <li>Memperbaiki data langsung di aplikasi.</li>
 <li>Meminta penghapusan data.</li>
 <li>Meminta salinan data.</li>
 </ul>
-<h2>6. Peran</h2>
+<h2>7. Peran</h2>
 <p><b>Sekolah adalah pengendali data</b> dan <b>Admin bertindak sebagai prosesor data</b>, sesuai UU 27/2022. Di dalam sekolah, <b>pemilik</b> (kepala sekolah atau Plt) mengatur akses; <b>penyusun</b> boleh mengubah isian, termasuk memberi ACC; <b>pembaca</b> hanya bisa melihat.</p>
-<h2>7. Kontak</h2>
+<h2>8. Kontak</h2>
 <p>Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a></p>
 </article>
 <footer><a href="./">Kembali ke RKT</a> · <a href="../privasi.html">Privasi Daftar Nilai Digital</a></footer>
