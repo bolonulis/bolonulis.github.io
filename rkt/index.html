@@ -6,7 +6,7 @@
 <title>RKT Berbasis Data · Bolo Nulis</title>
 <meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan, susun prioritas bersama, pilih kegiatan dari inspirasi resmi, cek rambu BOS Reguler, lalu unduh draf RKT, Lembar RKJP/ARKAS, dan berkas penyerta. Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
 <link rel="icon" href="../karya.svg?v=2">
-<link rel="stylesheet" href="rkt.css?v=14">
+<link rel="stylesheet" href="rkt.css?v=16">
 <link rel="stylesheet" href="menu-kiri.css?v=5">
 </head>
 <body>
@@ -137,7 +137,7 @@
   <section class="panel" id="p3" hidden>
     <p class="ke">Langkah 3 dari 5</p>
     <h2>Refleksi: pilih paling banyak 3 prioritas</h2>
-    <div class="petunjuk"><b>Yang dilakukan:</b> kandidat di bawah diambil dari lembar <i>2.2 Rekomendasi Prioritas</i>. Untuk tiap kandidat pilih skor <b>Dampak, Urgensi, Sumber daya, Visi-misi</b> (1–4), centang <b>Jadikan prioritas</b> pada paling banyak 3, lalu centang <b>ACC kepala sekolah</b>. Urutan prioritas awalnya mengikuti jumlah skor tertinggi; <b>kepala sekolah boleh mengubahnya dengan tombol ↑ (naikkan) dan ↓ (turunkan)</b> di bagian Persetujuan kepala sekolah. Urutan itu dipakai di semua dokumen. Rekomendasi bukan kewajiban; Anda boleh menambah kandidat lain.</div>
+    <div class="petunjuk"><b>Yang dilakukan:</b> kandidat di bawah diambil dari lembar <i>2.2 Rekomendasi Prioritas</i>. Untuk tiap kandidat pilih skor <b>Dampak, Urgensi, Sumber daya, Visi-misi</b> (1–4), centang <b>Jadikan prioritas</b> pada paling banyak 3, lalu centang <b>ACC kepala sekolah</b>. Urutan prioritas awalnya mengikuti jumlah skor tertinggi; <b>kepala sekolah boleh mengubahnya dengan tombol ↑ (naikkan) dan ↓ (turunkan)</b> di bagian Persetujuan kepala sekolah. Urutan itu dipakai di semua dokumen. Belum tahu skornya? Klik <b>💡 Isi skor dengan usulan Bolo Nulis</b>, lalu periksa dan ubah bersama tim: kepala sekolah wajib menandai <b>✓ Sudah diperiksa</b>. Rekomendasi bukan kewajiban; Anda boleh menambah masalah lain untuk dinilai.</div>
     <div id="prioritas"></div>
     <div class="resmi"></div>
     <div class="bawah"></div>
@@ -147,7 +147,8 @@
   <section class="panel" id="p4" hidden>
     <p class="ke">Langkah 4 dari 5</p>
     <h2>Benahi: rencana, target, dan anggaran</h2>
-    <div class="petunjuk"><b>Yang dilakukan:</b> kerjakan kartu prioritas satu per satu dari atas ke bawah (a sampai e). Gunakan tombol <b>Pakai</b> untuk mengambil contoh, lalu ubah sesuai sekolah. Setelah selesai, centang <b>ACC kepala sekolah</b> di bagian bawah kartu.</div>
+    <div class="petunjuk"><b>Yang dilakukan:</b> paling cepat, klik <b>⚡ Isi semua dengan usulan Bolo Nulis</b>, lalu periksa dan ubah isian tiap kartu. Bisa juga mengerjakan kartu prioritas satu per satu dari atas ke bawah (a sampai e). Gunakan tombol <b>Pakai</b> untuk mengambil contoh, lalu ubah sesuai sekolah. Setelah selesai, centang <b>ACC kepala sekolah</b> di bagian bawah kartu.</div>
+    <div id="isi-semua-wadah"></div>
     <div id="rambu"></div>
     <div id="rencana"></div>
     <div class="resmi"></div>
@@ -213,7 +214,7 @@ async function sibuk(btn, fn) { if (btn.disabled) return; const t = btn.textCont
 <script src="akun.js?v=7"></script>
 <script src="kode-arkas.js?v=1"></script>
 <script src="kode-rekening.js?v=1"></script>
-<script src="rkt.js?v=16"></script>
+<script src="rkt.js?v=18"></script>
 <script src="menu-kiri.js?v=2"></script>
 <script src="penyerta.js?v=5"></script>
 <script src="rkjm.js?v=3"></script>
