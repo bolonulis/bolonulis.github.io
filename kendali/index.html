@@ -113,16 +113,22 @@
   <div class="kartu"><h2>🆕 Pendaftar sekolah</h2>
     <p class="kecil">Pilih yang ingin dilihat. <b>⏳ Menunggu verifikasi</b> diurutkan dari yang paling lama menunggu, supaya bisa dibantu lebih dulu.</p>
     <div id="d-pilah" class="pilah"></div>
+    <button class="btn kecil lipat-b" data-lipat="d-lipat">📖 Tampilkan daftar</button>
+    <div id="d-lipat" hidden>
     <select id="d-jml" style="width:auto"><option>15</option><option selected>30</option><option>60</option><option>100</option><option>200</option></select>
     <select id="d-urut" style="width:auto"><option value="lama">Paling lama menunggu dulu</option><option value="baru">Paling baru dulu</option></select>
     <button class="btn kecil abu" id="d-muat">Muat ulang</button>
-    <div id="d-baru"></div></div>
+    <div id="d-baru"></div>
+    <button class="btn kecil abu" data-lipat="d-lipat" data-bawah>✖ Sembunyikan daftar</button></div></div>
   <div class="kartu"><h2>😴 Lama tidak membuka</h2>
     <p class="kecil">Semua sekolah <b>aktif</b>, diurutkan dari yang <b>paling lama tidak masuk</b> (belum pernah masuk paling atas). Dibaca langsung dari daftar sekolah setiap kali dimuat. "Masuk" = masuk dengan email dan kata sandi sekolah.</p>
     <div id="j-pilah" class="pilah"></div>
+    <button class="btn kecil lipat-b" data-lipat="j-lipat">📖 Tampilkan daftar</button>
+    <div id="j-lipat" hidden>
     <select id="j-jml" style="width:auto"><option>15</option><option selected>30</option><option>60</option><option>100</option><option value="9999">Semua</option></select>
     <button class="btn kecil abu" id="j-muat">Muat ulang</button>
-    <div id="j-isi"></div></div>
+    <div id="j-isi"></div>
+    <button class="btn kecil abu" data-lipat="j-lipat" data-bawah>✖ Sembunyikan daftar</button></div></div>
   <div class="kartu"><h2>🔒 Sekolah dihapus (NPSN terkunci)</h2>
     <p class="kecil">Rekap semua sekolah yang akunnya sudah dihapus. NPSN-nya <b>terkunci</b>: sekolah tidak bisa mendaftar sendiri lagi dan diminta menghubungi Admin. Bila Bapak setuju, klik <b>🔓 Buka NPSN</b> agar sekolah itu bisa mendaftar lagi.</p>
     <div id="h-pilah" class="pilah"></div>
@@ -604,6 +610,19 @@
       if (wa) tampilWa(k, 'Yth. Operator ' + nama + ',\n\nPengajuan Bapak/Ibu sudah kami terima. NPSN ' + npsn + ' sudah dibuka kembali. Silakan mendaftar lagi di https://bolonulis.github.io/app/ (menu Daftar akun baru).' + TTD, wa);
     });
   };
+  /* Daftar panjang dilipat (10 Des 2026): Pendaftar sekolah & Lama tidak membuka tertutup bawaan. */
+  function lipat(id, buka) {
+    var d = $(id); d.hidden = !buka;
+    document.querySelectorAll('[data-lipat="' + id + '"]:not([data-bawah])').forEach(function (b) { b.textContent = buka ? '✖ Sembunyikan daftar' : '📖 Tampilkan daftar'; });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lipat]'); if (!b) return;
+    var id = b.getAttribute('data-lipat'), buka = $(id).hidden;
+    lipat(id, buka);
+    if (b.hasAttribute('data-bawah')) b.closest('.kartu').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('d-pilah').addEventListener('click', function (e) { if (e.target.closest('[data-pilah]')) lipat('d-lipat', true); });
+  $('j-pilah').addEventListener('click', function (e) { if (e.target.closest('[data-jpilah]')) lipat('j-lipat', true); });
   $('j-muat').onclick = muatJarang; $('j-jml').onchange = tampilJarang;
   $('j-pilah').onclick = function (e) { var b = e.target.closest('[data-jpilah]'); if (!b) return; jPilah = b.getAttribute('data-jpilah'); tampilJarang(); };
   $('d-muat').onclick = muatDnd; $('d-jml').onchange = tampilDnd; $('d-urut').onchange = tampilDnd;
