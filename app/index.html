@@ -780,8 +780,10 @@ body.meja-dalam #nav-meja{display:flex}
         <div class="panduan" style="margin:0 0 10px">Urutan siswa mengikuti <b>abjad nama</b>, sama seperti format e-Rapor. Cocokkan nama siswa pertama dan terakhir di Excel dengan daftar di bawah.
           <b>T</b> = TP paling dikuasai (nilai TP tertinggi), <b>R</b> = TP perlu peningkatan (nilai TP terendah), sama dengan deskripsi rapor di aplikasi.</div>
         <div id="nl-erapor-daftar"></div>
-        <details style="margin-top:10px"><summary><b>Ragu urutannya sama?</b> Periksa dengan berkas e-Rapor (lebih aman)</summary>
-          <p class="hint">Pilih berkas format impor dari e-Rapor. Berkas dibaca di perangkat ini saja, <b>tidak dikirim ke server</b>. Siswa dicocokkan lewat NISN dan TP lewat teksnya, mengikuti urutan di berkas.</p>
+        <div class="msg err" style="display:block;margin:10px 0 0">⚠ Urutan kolom TP di berkas e-Rapor <b>bisa berbeda</b> dengan urutan TP di aplikasi
+          (contoh: TP.2110 berada sebelum TP.216). Agar T dan R tidak salah kolom, <b>pilih berkas e-Rapor di bawah</b>, lalu pakai tombol Salin yang muncul.</div>
+        <details style="margin-top:10px" open><summary><b>✅ Paling aman:</b> pilih berkas f_nilai dari e-Rapor</summary>
+          <p class="hint">Pilih berkas format impor dari e-Rapor. Berkas dibaca di perangkat ini saja, <b>tidak dikirim ke server</b>. Siswa dicocokkan lewat NISN (guru mapel: lewat nama) dan TP lewat teksnya, mengikuti urutan kolom di berkas. Kelas dan mapel berkas dicek otomatis.</p>
           <input type="file" id="nl-erapor-berkas" accept=".xlsx">
           <div id="nl-erapor-hasil"></div>
         </details>
@@ -3123,10 +3125,34 @@ async function bacaFormatNilai(berkas){
   const siswa = [];
   for (let r = barisKode + 1; r <= barisKode + 200; r++) {
     if (!/^\d+$/.test(sel(r, 1).trim())) break;
-    siswa.push({ baris: r, nisn: sel(r, kolNisn).trim(), nama: sel(r, kolNama).trim() });
+    const nisn = sel(r, kolNisn).trim(), nama = sel(r, kolNama).trim();
+    if (!nisn && !nama) break;   // e-Rapor menambah baris kosong bernomor di akhir daftar (10 Des 2026)
+    siswa.push({ baris: r, nisn, nama });
   }
   if (!siswa.length) throw new Error('Tidak ada baris siswa di berkas ini.');
   return { judul: sel(1, 1).replace(/\s+/g, ' ').trim(), tp, siswa, kolNilai: kolTp - 1, barisAwal: siswa[0].baris };
+}
+
+/** Judul berkas f_nilai e-Rapor, mis. "FORMAT IMPORT NILAI RAPOR PENDIDIKAN AGAMA ISLAM DAN BUDI PEKERTI, KELAS KELAS 2".
+    Kembalikan pesan bila kelas atau mapel/agama berbeda dengan layar; '' bila cocok atau tidak bisa dipastikan. */
+const EJAAN_AGAMA_ER = { Katolik: 'Katholik', Khonghucu: 'Konghuchu' };
+function cekJudulBerkasNilai(judulAsli){
+  const judul = normTeks(judulAsli);
+  const mk = judul.match(/kelas\s+(?:kelas\s+)?(\d+)\b/);
+  if (mk && Number(mk[1]) !== Number(NL.rombel.kelas))
+    return 'Berkas ini untuk kelas ' + mk[1] + ', sedangkan layar menampilkan kelas ' + NL.rombel.kelas + '. Pilih berkas kelas ' + NL.rombel.kelas + ', atau ganti rombel di atas.';
+  if (NL.mapel.jenis === 'agama' && NL.varian && /pendidikan (agama|kepercayaan)/.test(judul)) {
+    const v = NL.varian, ej = EJAAN_AGAMA_ER[v] || v;
+    const cocok = /^kepercayaan/i.test(v) ? judul.includes('kepercayaan') : (judul.includes('agama ' + normTeks(ej) + ' ') || judul.includes('agama ' + normTeks(v) + ' '));
+    if (!cocok) return 'Berkas ini bukan untuk Pendidikan Agama ' + v + '. Pilih berkas f_nilai Pendidikan Agama ' + ej + ' kelas ' + NL.rombel.kelas + '.';
+  }
+  return '';
+}
+/** Peringatan lunak untuk mapel selain agama (nama mapel di e-Rapor bisa sedikit berbeda ejaannya). */
+const hurufSaja = t => normTeks(t).replace(/[^a-z0-9]+/g, ' ').trim();
+function ingatkanMapelBerkas(judulAsli){
+  if (NL.mapel.jenis === 'agama' || hurufSaja(judulAsli).includes(hurufSaja(NL.mapel.nama))) return '';
+  return 'Judul berkas: "' + judulAsli + '". Pastikan berkas ini untuk ' + NL.mapel.nama + ' kelas ' + NL.rombel.kelas + '.';
 }
 
 const urutAbjad = daftar => daftar.slice().sort((a, b) => a.nama.localeCompare(b.nama, 'id', { sensitivity: 'base' }));
@@ -3154,10 +3180,20 @@ $('#nl-erapor-berkas').addEventListener('change', async e => {
   if (NL_UBAH) { e.target.value = ''; return pesan('#nl-erapor-msg', 'Ada nilai yang belum disimpan. Klik Simpan nilai dulu, lalu pilih berkasnya lagi.', false); }
   let f;
   try { f = await bacaFormatNilai(berkas); } catch (err) { return pesan('#nl-erapor-msg', err.message, false); }
+  // Kelas & mapel berkas harus sama dengan layar (guru mapel memegang banyak berkas sekaligus)
+  const salahBerkas = cekJudulBerkasNilai(f.judul);
+  if (salahBerkas) { e.target.value = ''; return pesan('#nl-erapor-msg', salahBerkas, false); }
+  // Daftar ber-NISN hanya untuk wali kelas/sekolah; guru mapel dicocokkan lewat nama siswa di layar ini
   const daftar = await api({ aksi:'siswaRombel', rombel: NL.rombel.id });
-  if (!daftar.ok) return pesan('#nl-erapor-msg', daftar.pesan, false);
-  const perNisn = {}, perNama = {};
-  daftar.siswa.forEach(s => { if (normNisn(s.nisn)) perNisn[normNisn(s.nisn)] = s.id; perNama[normTeks(s.nama)] = s.id; });
+  if (daftar.sesiHabis) return;
+  const lewatNama = !daftar.ok;
+  const perNisn = {}, perNama = {}, namaGanda = {};
+  (lewatNama ? NL.siswa : daftar.siswa).forEach(s => {
+    if (normNisn(s.nisn)) perNisn[normNisn(s.nisn)] = s.id;
+    const n = normTeks(s.nama);
+    if (perNama[n] && perNama[n] !== s.id) namaGanda[n] = true;
+    perNama[n] = s.id;
+  });
   const diLayar = {}; NL.siswa.forEach(s => { diLayar[s.id] = s; });
   // TP berkas ↔ TP aplikasi (lewat teks; bila tidak ada yang cocok dan jumlahnya sama: lewat urutan)
   const tpApp = NL.tp, peta = {};
@@ -3173,15 +3209,16 @@ $('#nl-erapor-berkas').addEventListener('change', async e => {
   }
   const tpTakCocok = f.tp.filter(t => !peta[t.kode]);
   if (tpTakCocok.length) peringatan.push(tpTakCocok.length + ' TP di berkas tidak cocok dengan TP aplikasi (' + tpTakCocok.map(t => t.kode).join(', ') + ') dan dikosongkan. Samakan dengan Salin TP ke template e-Rapor.');
-  const judul = normTeks(f.judul);
-  if (!judul.includes(normTeks(NL.mapel.nama)) || !new RegExp('kelas\\s+' + NL.rombel.kelas + '\\b').test(judul))
-    peringatan.push('Judul berkas: "' + f.judul + '". Pastikan berkas ini untuk ' + NL.mapel.nama + ' kelas ' + NL.rombel.kelas + '.');
+  const ingat = ingatkanMapelBerkas(f.judul); if (ingat) peringatan.push(ingat);
+  if (lewatNama) peringatan.push('Siswa dicocokkan lewat nama. Periksa nama di tabel di bawah.');
   const dipakai = {};
   const baris = f.siswa.map(fs => {
-    const id = (normNisn(fs.nisn) && perNisn[normNisn(fs.nisn)]) || perNama[normTeks(fs.nama)];
+    const nn = normTeks(fs.nama);
+    const id = (normNisn(fs.nisn) && perNisn[normNisn(fs.nisn)]) || (!namaGanda[nn] && perNama[nn]);
     const s = id && diLayar[id];
     const kosong = { fs, sel: Array(f.tp.length + 1).fill('') };
-    if (!s) return { ...kosong, ket: id ? 'tidak mengikuti mapel/varian ini di aplikasi' : 'tidak ditemukan di rombel ini (cek NISN)', buruk: true };
+    if (!id && namaGanda[nn]) return { ...kosong, ket: 'ada dua siswa bernama sama di aplikasi, isi manual', buruk: true };
+    if (!s) return { ...kosong, ket: id ? 'tidak mengikuti mapel/varian ini di aplikasi' : (lewatNama ? 'nama tidak ditemukan di aplikasi (cek ejaan nama)' : 'tidak ditemukan di rombel ini (cek NISN)'), buruk: true };
     dipakai[id] = true;
     const h = NL.hasil[s.id] || {};
     if (!h.lengkap || !(h.nilai >= 1 && h.nilai <= 100)) return { ...kosong, s, ket: 'nilai belum lengkap', buruk: true };
