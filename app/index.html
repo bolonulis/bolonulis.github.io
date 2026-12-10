@@ -1461,10 +1461,15 @@ const adaKetikanBelumSimpan = () => NL_UBAH || WK_UBAH.hadir;
    di perangkat, lalu dilaporkan ke server paling sering 10 menit sekali begitu server bisa dihubungi lagi.
    Server menjumlahkannya per hari dan mengirim email peringatan ke Admin bila melewati batas. */
 const PANTAU = {
-  catat(jenis, aksi){
+  // loket: alamat loket yang penuh → hanya 8 huruf awal ID penerapan dikirim (server memetakannya ke nama loket).
+  // jenis 'gagal' = tetap gagal setelah semua percobaan ulang otomatis (yang benar-benar terlihat guru).
+  catat(jenis, aksi, loket){
     try {
       const a = JSON.parse(localStorage.getItem('pantau-antre') || '[]');
-      a.push({ jenis, aksi: String(aksi || '').slice(0, 30), jam: new Date().getHours() });
+      const e = { jenis, aksi: String(aksi || '').slice(0, 30), jam: new Date().getHours() };
+      const m = /\/s\/([A-Za-z0-9_-]{8})/.exec(String(loket || ''));
+      if (m) e.loket = m[1];
+      a.push(e);
       localStorage.setItem('pantau-antre', JSON.stringify(a.slice(-50)));
     } catch (e) { /* abaikan */ }
   },
@@ -1668,7 +1673,7 @@ async function apiInti(body){
     // Loket penuh: ditolak Google sebelum kode berjalan, jadi aman diulang (data tidak menjadi ganda).
     // Jeda acak dulu agar perangkat yang ditolak bersamaan tidak menyerbu loket berikutnya pada detik yang sama.
     if (urut[0] !== 0) LOKET.tandai(urut[0], false);
-    PANTAU.catat('sibuk', body.aksi);
+    PANTAU.catat('sibuk', body.aksi, LOKET.url(urut[0]));
     if (urut.length > 1) { await jedaAcak(JEDA_LOKET.pindah); k = 1; res = await kirimKeLoket(LOKET.url(urut[k]), body); }
     if (res.sibuk) {
       // Masih penuh: tunggu sedikit lebih lama, lalu coba sekali lagi sendiri sebelum memberi tahu guru.
@@ -1681,7 +1686,7 @@ async function apiInti(body){
     // Jawaban server tidak terbaca. Di browser, penolakan Google saat server penuh juga tampak seperti "putus"
     // (halaman galat Google tidak bisa dibaca), padahal permintaannya belum dijalankan. Aksi yang hanya membaca,
     // dan simpanan yang hasilnya sama walau terkirim dua kali, diulang paling banyak 2 kali di loket berikutnya.
-    if (body.aksi !== 'laporSibuk') PANTAU.catat('sibuk', body.aksi);
+    if (body.aksi !== 'laporSibuk') PANTAU.catat('sibuk', body.aksi, LOKET.url(urut[k]));
     for (let u = 0; u < 2 && res.putus && !res.batasWaktu; u++) {
       const sub = $('#tunggu-sub'); if (sub) sub.textContent = 'Banyak guru mengisi bersamaan. Mencoba lagi otomatis, data Bapak/Ibu aman.';
       await jedaAcak(u ? JEDA_LOKET.ulang2 : JEDA_LOKET.ulang); k = (k + 1) % urut.length;
@@ -1694,7 +1699,8 @@ async function apiInti(body){
       (AKSI_UBAH.test(body.aksi || '') ? 'tekan Simpan sekali lagi. Ketikan Anda aman tersimpan di perangkat ini.' : 'coba lagi.');
   }
   if (body.aksi !== 'laporSibuk') {
-    if (res.sibuk || res.batasWaktu) PANTAU.catat('sibuk', body.aksi);
+    if (res.sibuk || res.batasWaktu) PANTAU.catat('sibuk', body.aksi, LOKET.url(urut[k]));
+    if (res.sibuk || res.putus) PANTAU.catat('gagal', body.aksi);
     else if (!res.putus && Date.now() - mulai > 15000) PANTAU.catat('lambat', body.aksi);
     if (!res.sibuk && !res.putus) PANTAU.kirim();
   }
