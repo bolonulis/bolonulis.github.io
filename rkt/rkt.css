@@ -320,3 +320,6 @@ body.gerbang-aktif main.wadah>*:not(#pilih-cara),body.gerbang-aktif #akun-kepala
 .pandu-lain{margin:2px 0 4px;font-size:13px}
 .pandu-lain>summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .pindah-akun{margin:6px 0 0;padding:8px 12px;border-radius:10px;background:var(--mist);font-size:13.5px}
+.rek-pilih{display:block;width:100%;max-width:260px;margin-top:3px;font-size:11.5px;color:#0E7C66;padding:2px 4px}
+.ai-kotak{border:1px dashed #C4B5FD;background:#FAF7FF;border-radius:10px;padding:8px 12px;margin:12px 0}.ai-kotak p{margin:6px 0}
+.btn.kecil:not(.ghost){color:#fff}

@@ -6,7 +6,7 @@
 <title>RKT Berbasis Data · Bolo Nulis</title>
 <meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan, susun prioritas bersama, pilih kegiatan dari inspirasi resmi, cek rambu BOS Reguler, lalu unduh draf RKT, Lembar RKJP/ARKAS, dan berkas penyerta. Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
 <link rel="icon" href="../karya.svg?v=2">
-<link rel="stylesheet" href="rkt.css?v=12">
+<link rel="stylesheet" href="rkt.css?v=13">
 <link rel="stylesheet" href="menu-kiri.css?v=5">
 </head>
 <body>
@@ -175,6 +175,7 @@
       <li><b>Kepmendikdasmen 63/2026</b> (Indikator Rapor Pendidikan): aspek input, proses, output dan rentang label; dasar saran kenaikan target 3–10 poin per tahun.</li>
       <li><b>Permendikdasmen 8/2026</b> (Juknis BOSP): rambu belanja buku, pemeliharaan, honor, dan larangan.</li>
       <li><b>Kode kegiatan ARKAS</b>: referensi Kegiatan BOS Reguler 2026 pada aplikasi ARKAS. Kode ditulis otomatis bila nama padanan dari Rapor cocok; bila tidak cocok, kolom kode dibiarkan kosong. Bendahara tetap mencocokkannya saat menginput di ARKAS.</li>
+      <li><b>Kode rekening belanja</b>: referensi lembar BOS 2026 pada "Kode Rekening Belanja 2026" aplikasi ARKAS (112 kode). Saran otomatis dibaca dari uraian barang/jasa (mis. konsumsi, honor narasumber, penggandaan); bendahara dapat memilih kode lain dari daftar.</li>
       <li><b>Instrumen akreditasi 2024</b>, butir 2.6.4: rencana tahunan berdasarkan evaluasi, melibatkan berbagai pihak, mencakup pembelajaran, PTK, dan sarana prasarana.</li>
       <li>Pasal-pasal sudah dicocokkan dengan <b>salinan resmi JDIH Kemendikdasmen</b>: Permendikdasmen 26/2025 (diundangkan 17 Desember 2025), 21/2026 (26 Agustus 2026), dan 8/2026 (6 Februari 2026).</li>
     </ul></div></details>
@@ -207,7 +208,8 @@ const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}
 <script src="konfigurasi.js?v=2"></script>
 <script src="akun.js?v=7"></script>
 <script src="kode-arkas.js?v=1"></script>
-<script src="rkt.js?v=14"></script>
+<script src="kode-rekening.js?v=1"></script>
+<script src="rkt.js?v=15"></script>
 <script src="menu-kiri.js?v=2"></script>
 <script src="penyerta.js?v=5"></script>
 <script src="rkjm.js?v=3"></script>

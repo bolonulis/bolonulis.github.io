@@ -549,14 +549,14 @@ function arkasHtml(k, R, pad) {
   <datalist id="pad-${k.id}">${pad.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
   <div class="gulir"><table class="arkas"><tr><th>Untuk rincian</th><th>Kegiatan ARKAS (padanan)</th><th>Uraian barang/jasa</th><th>Bulan</th><th>Jumlah</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Total</th><th></th></tr>
   ${R.arkas.map((a, j) => `<tr data-j="${j}"><td><select data-a="impl">${ya.map(([m, mj]) => `<option value="${mj}" ${+a.impl === mj ? 'selected' : ''}>${mj + 1}. ${esc(m.uraian.slice(0, 40))}…</option>`).join('')}</select></td>
-    <td><input type="text" list="pad-${k.id}" data-a="padanan" value="${esc(a.padanan)}" placeholder="klik untuk memilih"><small class="kode-arkas" data-kode-arkas>${kodeArkasHtml(a.padanan)}</small></td><td><input type="text" data-a="uraian" value="${esc(a.uraian)}"></td>
+    <td><input type="text" list="pad-${k.id}" data-a="padanan" value="${esc(a.padanan)}" placeholder="klik untuk memilih"><small class="kode-arkas" data-kode-arkas>${kodeArkasHtml(a.padanan)}</small></td><td><input type="text" data-a="uraian" value="${esc(a.uraian)}">${rekeningHtml(a)}</td>
     <td><select data-a="bulan">${BULAN.map((b) => `<option ${a.bulan === b ? 'selected' : ''}>${b}</option>`).join('')}</select></td>
     <td><input type="number" min="0" data-a="jumlah" value="${esc(a.jumlah)}">${a.rumus ? `<small>${esc(a.rumus)}</small>` : ''}</td><td><input type="text" data-a="satuan" value="${esc(a.satuan)}"></td>
     <td><input type="number" min="0" data-a="harga" value="${esc(a.harga)}" class="${a.contoh ? 'harga-contoh' : ''}">${a.contoh ? '<small class="tanda-contoh">harga contoh</small>' : ''}</td>
     <td class="rp">${rp(num(a.jumlah) * num(a.harga))}</td><td><button type="button" class="btn ghost kecil" data-hapus-a="${j}" aria-label="Hapus baris">×</button></td></tr>`).join('')}
   <tr class="jumlah"><td colspan="7">Jumlah anggaran prioritas ini</td><td class="rp">${rp(tot)}</td><td></td></tr></table></div>
   <button type="button" class="btn ghost kecil" data-tambah-a>+ Baris anggaran</button>
-  <p class="kecil">Kolom "Kegiatan ARKAS": klik lalu pilih dari daftar padanan resmi (lembar rekomendasi Rapor). Kode kegiatan ditulis otomatis menurut referensi ARKAS BOS Reguler 2026 bila namanya cocok; tetap cocokkan di aplikasi ARKAS. Kotak harga berwarna = harga contoh; ganti sesuai Standar Satuan Harga (SSH) kabupaten/kota.</p>`;
+  <p class="kecil">Kolom "Kegiatan ARKAS": klik lalu pilih dari daftar padanan resmi (lembar rekomendasi Rapor). Kode kegiatan ditulis otomatis menurut referensi ARKAS BOS Reguler 2026 bila namanya cocok. Di bawah uraian ada <b>kode rekening belanja</b>: disarankan otomatis dari uraian (mis. konsumsi, honor narasumber, penggandaan); bila kosong atau kurang tepat, bendahara memilih sendiri dari daftar. Tetap cocokkan di aplikasi ARKAS. Kotak harga berwarna = harga contoh; ganti sesuai Standar Satuan Harga (SSH) kabupaten/kota.</p>`;
 }
 function gambarRencana() {
   const ks = terpilihAcc(); if (!ks.length) { $('#rencana').innerHTML = ''; return; }
@@ -591,7 +591,9 @@ function gambarRencana() {
       ${bidangHtml(k, R, 'risiko', 'Risiko dan antisipasinya (tindakan preventif)', 'Hal yang bisa menggagalkan rencana, dan cara mencegahnya sejak awal.', area)}
       <h4>e. Anggaran (Lembar ARKAS)</h4>
       <div class="arkas-wadah">${arkasHtml(k, R, pad)}</div>
-      <p><button type="button" class="btn ghost kecil" data-ai="${k.id}">✨ Saran AI untuk isian yang masih kosong</button> <span class="kecil">${window.KunciAI && KunciAI.ada() ? 'Yang dikirim hanya kode, nama, dan nilai indikator; tanpa nama sekolah.' : 'Opsional. Pasang kunci AI (tombol 🔑 di atas) bila ingin dibantu AI.'}</span></p>
+      <div class="ai-kotak"><p><b>✨ Bantuan AI Gemini</b>: tulis dulu poin-poin singkat dengan kata-kata sendiri (boleh juga memakai contoh), lalu klik tombol di bawah. AI melengkapi yang masih kosong dan mengembangkan yang sudah ditulis menjadi kalimat yang jelas dan mudah dipahami guru dan komite. Maksud dan angka dari sekolah tetap dipertahankan. Hasilnya ditandai <span class="draf-ai">draf AI, tinjau</span>; baca lagi dan sesuaikan.</p>
+      <p><button type="button" class="btn kecil" data-ai="${k.id}">✨ Kembangkan isian dengan AI</button>${R.cadanganAI ? ` <button type="button" class="btn ghost kecil" data-ai-batal="${k.id}">↩ Kembalikan isian sebelum AI</button>` : ''}</p>
+      <p class="kecil">${window.KunciAI && KunciAI.ada() ? 'Yang dikirim: kode dan nilai indikator, profil singkat (jumlah murid, rombel, guru), dan isian prioritas ini; tanpa nama sekolah. Jangan menulis nama orang di isian.' : 'Opsional. Pasang kunci AI (tombol 🔑 di atas) bila ingin dibantu AI.'}</p></div>
       <label class="acc ${R.acc ? 'sudah' : ''}"><input type="checkbox" data-racc ${R.acc ? 'checked' : ''}${nonaktifAcc()}> ACC kepala sekolah: rencana prioritas ini sudah ditinjau dan disetujui</label>
       </div></details>`;
   }).join('');
@@ -613,6 +615,7 @@ $('#rencana').addEventListener('input', (e) => {
     const tr = e.target.closest('tr'), j = +tr.dataset.j, A = x.R.arkas[j]; A[a] = e.target.value;
     if (a === 'harga') { A.contoh = false; e.target.classList.remove('harga-contoh'); const t = tr.querySelector('.tanda-contoh'); if (t) t.remove(); }
     if (a === 'padanan') { const s = tr.querySelector('[data-kode-arkas]'); if (s) s.innerHTML = kodeArkasHtml(A.padanan); }
+    if (a === 'uraian') { const s = tr.querySelector('.rek-pilih'); if (s) s.outerHTML = rekeningHtml(A); }
     if (a === 'jumlah') { A.rumus = ''; const s = e.target.parentElement.querySelector('small'); if (s) s.remove(); }
     tr.querySelector('td.rp').textContent = rp(num(A.jumlah) * num(A.harga));
     const tj = x.c.querySelector('tr.jumlah td.rp'); if (tj) tj.textContent = rp(x.R.arkas.reduce((s, b) => s + num(b.jumlah) * num(b.harga), 0));
@@ -640,7 +643,16 @@ $('#rencana').addEventListener('change', (e) => {
     x.R.acc = e.target.checked; simpan(); gambarUlangKartu(x);
   }
 });
-const barisArkas = (impl) => ({ impl, padanan: '', uraian: '', bulan: 'Juli', jumlah: '', satuan: '', harga: '', contoh: false, rumus: '' });
+const barisArkas = (impl) => ({ impl, padanan: '', uraian: '', rekening: '', bulan: 'Juli', jumlah: '', satuan: '', harga: '', contoh: false, rumus: '' });
+const rekening = (a) => a.rekening || (window.KODE_REKENING ? KODE_REKENING.tebak(a.uraian) : '');
+const namaRek = (kode) => (window.KODE_REKENING ? KODE_REKENING.nama(kode) : '').replace(/^Belanja /, '');
+function rekeningHtml(a) {
+  const K = window.KODE_REKENING; if (!K) return '';
+  const t = K.tebak(a.uraian), pilih = a.rekening || '';
+  const oto = t ? `Otomatis: ${t} ${namaRek(t)}` : 'Kode rekening: pilih…';
+  const grup = K.KELOMPOK.map(([p, n]) => `<optgroup label="${esc(n)}">${K.DAFTAR.filter(([k]) => K.kelompok(k) === n).map(([k, u]) => `<option value="${k}" ${pilih === k ? 'selected' : ''}>${k} ${esc(u.replace(/^Belanja /, ''))}</option>`).join('')}</optgroup>`).join('');
+  return `<select data-a="rekening" class="rek-pilih" aria-label="Kode rekening belanja"><option value="" ${pilih ? '' : 'selected'}>${esc(oto)}</option>${grup}</select>`;
+}
 const kodeArkas = (nama) => { const r = window.KODE_ARKAS && window.KODE_ARKAS.cari(nama); return r ? r.kode : ''; };
 const kodeArkasHtml = (nama) => { if (!String(nama || '').trim()) return ''; const k = kodeArkas(nama); return k ? `Kode ARKAS: <b>${esc(k)}</b>` : 'Kode: cari di aplikasi ARKAS'; };
 function cocokPadanan(pad, kunci) { if (!pad.length) return ''; const re = new RegExp(kunci || '.', 'i'); return pad.find((p) => re.test(p)) || pad[0]; }
@@ -671,6 +683,7 @@ $('#rencana').addEventListener('click', async (e) => {
   if (t.matches('[data-tambah-a]')) { const ya = x.R.impl.findIndex((m) => m.biaya === 'Ya'); x.R.arkas.push(barisArkas(ya)); batalAcc(x); simpan(); gambarUlangKartu(x); return; }
   if (t.matches('[data-hapus-a]')) { x.R.arkas.splice(+t.dataset.hapusA, 1); batalAcc(x); simpan(); gambarUlangKartu(x); return; }
   if (t.matches('[data-ai]')) await saranAI(x.id, t);
+  if (t.matches('[data-ai-batal]')) { const c = x.R.cadanganAI; if (c) { Object.keys(x.R).forEach((f) => { delete x.R[f]; }); Object.assign(x.R, c); simpan(); gambarUlangKartu(x); } return; }
 });
 
 /* ---------------- rambu anggaran ---------------- */
@@ -721,12 +734,12 @@ $('#rambu').addEventListener('input', (e) => { const f = e.target.dataset.r; if 
 
 /* ---------------- AI (opsional) ---------------- */
 function bacaJson(t) { try { return JSON.parse(t); } catch (e) { const m = /\{[\s\S]*\}/.exec(t); if (m) return JSON.parse(m[0]); throw new Error('Jawaban AI tidak terbaca.'); } }
-async function gemini(sistem, perintah, suhu = 0.4) {
+async function gemini(sistem, perintah, suhu = 0.4, maks = 4096) {
   if (!window.KunciAI || !KunciAI.ada()) { if (window.KunciAI) KunciAI.buka(); throw new Error('Pasang kunci AI dulu (tombol 🔑), atau isi sendiri dengan contoh yang tersedia.'); }
   let akhir = 'gagal';
   for (const model of MODEL) {
     const henti = new AbortController(), batas = setTimeout(() => henti.abort(), 60000); let r, j;
-    try { ({ r, j } = await KunciAI.kirim(model, { systemInstruction: { parts: [{ text: sistem }] }, contents: [{ role: 'user', parts: [{ text: perintah }] }], generationConfig: { responseMimeType: 'application/json', temperature: suhu, maxOutputTokens: 4096 } }, { signal: henti.signal })); }
+    try { ({ r, j } = await KunciAI.kirim(model, { systemInstruction: { parts: [{ text: sistem }] }, contents: [{ role: 'user', parts: [{ text: perintah }] }], generationConfig: { responseMimeType: 'application/json', temperature: suhu, maxOutputTokens: maks } }, { signal: henti.signal })); }
     catch (e) { throw new Error('Tidak bisa menghubungi Google. Periksa internet.'); } finally { clearTimeout(batas); }
     if (r.ok) { const c = (j.candidates || [])[0] || {}; return bacaJson(((c.content || {}).parts || []).map((p) => p.text || '').join('')); }
     akhir = j.kunciAI && j.kunciAI.harian ? KunciAI.pesanHabis(true) : 'Gemini menolak permintaan (kode ' + r.status + ').';
@@ -737,26 +750,40 @@ async function gemini(sistem, perintah, suhu = 0.4) {
 const SISTEM = 'Anda pendamping perencanaan sekolah dasar di Indonesia yang memahami Perencanaan Berbasis Data (identifikasi, refleksi akar masalah, benahi). ' +
   'Tulis dalam bahasa Indonesia baku, ringkas, konkret, dan dapat dilaksanakan sekolah dasar kecil. Jangan mengarang angka, nama orang, nama sekolah, nomor peraturan, atau tautan. ' +
   'Jangan menyarankan pembangunan ruang baru, perbaikan kerusakan sedang/berat dari BOSP, atau kegiatan dengan iuran. Jawab hanya JSON sesuai format.';
+const BIDANG_AI = ['akar', 'bukti', 'kegiatan', 'hasil', 'proses', 'risiko'];
 async function saranAI(id, tombol) {
   const k = S.kandidat.find((x) => x.id === id), R = S.rencana[id], i = indDari(k.kodeI), a = indDari(k.kodeA), r = rekLengkap(k);
-  const kosongF = ['akar', 'bukti', 'kegiatan', 'hasil', 'proses'].filter((f) => !String(R[f] || '').trim());
-  const butuhImpl = !R.impl.length;
-  if (!kosongF.length && !butuhImpl) { alert('Semua isian sudah terisi. Kosongkan isian yang ingin dibantu AI.'); return; }
+  const isi = (f) => String(R[f] || '').trim();
+  const kosongF = BIDANG_AI.filter((f) => !isi(f)), adaF = BIDANG_AI.filter((f) => isi(f));
+  const butuhImpl = !R.impl.length, adaImpl = R.impl.filter((m) => String(m.uraian || '').trim()).length;
   const data = { indikator: k.kodeI + ' ' + k.namaI, label: i && i.label, skor: i && skorTampil(i), perubahan: i && i.ubahTeks, peringkat_kab: i && i.kab ? NAMA_TINGKAT[i.kab] : null,
     akar_masalah_rapor: k.kodeA ? k.kodeA + ' ' + k.namaA : null, label_akar: a && a.label, mengapa_penting: r ? r.penting : null, inspirasi_rapor: r ? r.inspirasi.map((x) => x.isi).join(' | ').slice(0, 1500) : null,
-    profil: { murid: S.profil.murid, rombel: S.profil.rombel, guru: guru(), tendik: S.profil.tendik, letak: S.profil.lokasi, karakteristik: S.profil.catatan }, isian_sekarang: { akar: R.akar, bukti: R.bukti, kegiatan: R.kegiatan, hasil: R.hasil, proses: R.proses } };
-  const perintah = 'Bantu mengisi rencana kerja tahunan untuk satu prioritas. Isi HANYA: ' + [...kosongF, ...(butuhImpl ? ['impl'] : [])].join(', ') + '.\n' +
-    'akar = sebab yang bisa diubah sekolah, rantai 3 "mengapa" singkat; bukti = daftar data yang perlu DIPERIKSA sekolah (bukan klaim); kegiatan = satu kalimat kegiatan benahi, sebaiknya dari inspirasi Rapor; ' +
-    'hasil = target Rapor berikutnya dirumuskan relatif (naik label/peringkat), tanpa angka karangan; proses = 2-3 target proses yang bisa dicek setiap bulan; ' +
-    'impl = 3 rincian implementasi, masing-masing {"uraian","aspek" (salah satu: "' + ASPEK.join('", "') + '"),"waktu","pj","biaya" ("Ya"/"Tidak")}, mencakup ketiga aspek.\n' +
-    'Format: {"akar":"…","bukti":"…","kegiatan":"…","hasil":"…","proses":"…","impl":[…]} (bidang yang tidak diminta boleh dihilangkan).\nData: ' + JSON.stringify(data);
-  const asli = tombol.textContent; tombol.disabled = true; tombol.textContent = '⏳ Menyusun…';
+    profil: { murid: S.profil.murid, rombel: S.profil.rombel, guru: guru(), tendik: S.profil.tendik, letak: S.profil.lokasi, karakteristik: S.profil.catatan },
+    isian_sekolah: Object.fromEntries(adaF.map((f) => [f, isi(f)])), rincian_sekolah: R.impl.map((m) => m.uraian || '') };
+  const perintah = 'Bantu kepala sekolah menyusun rencana kerja tahunan untuk satu prioritas, supaya mudah dibaca dan dipahami guru, tenaga kependidikan, dan komite.\n' +
+    (kosongF.length ? 'LENGKAPI bidang yang masih kosong: ' + kosongF.join(', ') + '.\n' : '') +
+    (adaF.length ? 'KEMBANGKAN bidang yang sudah ditulis sekolah (isian_sekolah): ' + adaF.join(', ') + '. Ubah poin singkat menjadi kalimat yang jelas, lengkap, dan runtut. Pertahankan maksud, fakta, dan angka dari sekolah; jangan menambah angka, nama orang, atau klaim baru; jangan mengganti kegiatan yang sudah dipilih sekolah.\n' : '') +
+    'Bentuk tiap bidang (bahasa Indonesia baku yang sederhana, kalimat pendek, tanpa istilah asing yang tidak perlu):\n' +
+    'akar = 2-3 kalimat rantai sebab yang bisa diubah sekolah ("… karena … Hal ini terjadi karena …"), maksimal 70 kata; ' +
+    'bukti = daftar bernomor 2-4 butir data yang perlu diperiksa sekolah (bukan klaim), tiap butir satu baris; ' +
+    'kegiatan = satu kalimat utuh: apa yang dilakukan, oleh siapa, untuk siapa, dan tujuannya, maksimal 35 kata; ' +
+    'hasil = 1-2 kalimat target Rapor berikutnya, dirumuskan relatif (naik label/peringkat), tanpa angka karangan; ' +
+    'proses = daftar bernomor 2-3 target proses yang bisa dicek setiap bulan, tiap butir satu baris; ' +
+    'risiko = 1-2 risiko, masing-masing ditulis "Risiko: … Antisipasi: …", tiap risiko satu baris.\n' +
+    (butuhImpl ? 'impl = 3 rincian implementasi baru, masing-masing {"uraian","aspek" (salah satu: "' + ASPEK.join('", "') + '"),"waktu","pj","biaya" ("Ya"/"Tidak")}, mencakup ketiga aspek.\n' : '') +
+    (adaImpl ? 'impl_rapi = array berisi ' + R.impl.length + ' teks, yaitu rincian_sekolah yang dirapikan menjadi satu kalimat jelas (apa, bagaimana, untuk siapa), urutan dan jumlah sama; teks kosong biarkan kosong.\n' : '') +
+    'Format: {"akar":"…","bukti":"…","kegiatan":"…","hasil":"…","proses":"…","risiko":"…"' + (butuhImpl ? ',"impl":[…]' : '') + (adaImpl ? ',"impl_rapi":[…]' : '') + '}. Gunakan \\n untuk baris baru.\nData: ' + JSON.stringify(data);
+  const asli = tombol.textContent; tombol.disabled = true; tombol.textContent = '⏳ AI sedang menyusun… (±30 detik)';
   try {
-    const j = await gemini(SISTEM, perintah);
-    kosongF.forEach((f) => { if (typeof j[f] === 'string' && j[f].trim()) { R[f] = j[f].trim(); R.ai[f] = true; } });
-    if (butuhImpl && Array.isArray(j.impl)) j.impl.slice(0, 5).forEach((m) => { if (m && m.uraian) R.impl.push({ uraian: String(m.uraian), aspek: ASPEK.includes(m.aspek) ? m.aspek : ASPEK[0], waktu: String(m.waktu || ''), pj: String(m.pj || ''), biaya: m.biaya === 'Ya' ? 'Ya' : 'Tidak' }); });
+    const j = await gemini(SISTEM, perintah, 0.4, 8192);
+    const cadangan = JSON.parse(JSON.stringify(R)); delete cadangan.cadanganAI;
+    let ubah = 0;
+    BIDANG_AI.forEach((f) => { if (typeof j[f] === 'string' && j[f].trim() && j[f].trim() !== isi(f)) { R[f] = j[f].trim(); R.ai[f] = true; ubah++; } });
+    if (butuhImpl && Array.isArray(j.impl)) j.impl.slice(0, 5).forEach((m) => { if (m && m.uraian) { R.impl.push({ uraian: String(m.uraian), aspek: ASPEK.includes(m.aspek) ? m.aspek : ASPEK[0], waktu: String(m.waktu || ''), pj: String(m.pj || ''), biaya: m.biaya === 'Ya' ? 'Ya' : 'Tidak' }); ubah++; } });
+    if (adaImpl && Array.isArray(j.impl_rapi) && j.impl_rapi.length === R.impl.length) R.impl.forEach((m, n) => { const t = String(j.impl_rapi[n] || '').trim(); if (t && String(m.uraian || '').trim() && t !== m.uraian) { m.uraian = t; ubah++; } });
     R.impl.forEach((m, mj) => { if (m.biaya === 'Ya' && !R.arkas.some((b) => +b.impl === mj)) R.arkas.push(barisArkas(mj)); });
-    R.acc = false; simpan(); gambarRencana(); gambarRambu(); navigasi();
+    if (!ubah) { alert('AI tidak mengubah apa pun. Coba lagi sebentar lagi.'); return; }
+    R.cadanganAI = cadangan; R.acc = false; simpan(); gambarUlangKartu({ id });
   } catch (e) { alert(e.message || String(e)); } finally { tombol.disabled = false; tombol.textContent = asli; }
 }
 
@@ -1122,8 +1149,8 @@ async function unduhWord() {
       tabel(['No', 'Rincian implementasi', 'Aspek', 'Standar', 'Waktu', 'Penanggung jawab', 'Biaya'], R.impl.map((m, j) => [String(j + 1), m.uraian, m.aspek, M.PENDEK[M.snpRincian(m, k.kodeA)], m.waktu, m.pj, m.biaya]), [520, 3018, 1400, 1100, 1200, 1600, 800]));
   });
   tambah(sub('Rancangan anggaran (Lembar ARKAS)'));
-  if (ark.length) tambah(p(`Seluruh kegiatan prioritas memerlukan anggaran ${rp(c.totPrioritas)}${c.persenPrioritas !== null ? `, atau ${fmt(c.persenPrioritas * 100, 1)}% dari alokasi BOS Reguler` : ''}, yang terbagi dalam ${ark.length} baris belanja. ${ks.map((k, n) => `Prioritas ${n + 1}: ${rp(biayaR(S.rencana[k.id]))}`).join('; ')}. Kode di depan nama kegiatan ARKAS mengikuti referensi ARKAS BOS Reguler 2026; cocokkan kembali saat diinput di aplikasi ARKAS.`),
-    tabel(['No', 'Kegiatan ARKAS', 'Uraian', 'Bulan', 'Volume', 'Harga satuan (Rp)', 'Total (Rp)'], [...ark.map((x, j) => [String(j + 1), (kodeArkas(x.a.padanan) ? kodeArkas(x.a.padanan) + ' ' : '') + x.a.padanan, x.a.uraian, x.a.bulan, `${fmt(num(x.a.jumlah), 0)} ${x.a.satuan}`, fmt(num(x.a.harga), 0), fmt(num(x.a.jumlah) * num(x.a.harga), 0)]), ['', 'JUMLAH', '', '', '', '', fmt(c.totPrioritas, 0)]], [520, 2100, 2080, 1000, 1200, 1300, 1438]));
+  if (ark.length) tambah(p(`Seluruh kegiatan prioritas memerlukan anggaran ${rp(c.totPrioritas)}${c.persenPrioritas !== null ? `, atau ${fmt(c.persenPrioritas * 100, 1)}% dari alokasi BOS Reguler` : ''}, yang terbagi dalam ${ark.length} baris belanja. ${ks.map((k, n) => `Prioritas ${n + 1}: ${rp(biayaR(S.rencana[k.id]))}`).join('; ')}. Kode di depan nama kegiatan ARKAS dan kode rekening di bawah uraian mengikuti referensi ARKAS BOS Reguler 2026; cocokkan kembali saat diinput di aplikasi ARKAS.`),
+    tabel(['No', 'Kegiatan ARKAS', 'Uraian', 'Bulan', 'Volume', 'Harga satuan (Rp)', 'Total (Rp)'], [...ark.map((x, j) => [String(j + 1), (kodeArkas(x.a.padanan) ? kodeArkas(x.a.padanan) + ' ' : '') + x.a.padanan, x.a.uraian + (rekening(x.a) ? `\nRek. ${rekening(x.a)}` : ''), x.a.bulan, `${fmt(num(x.a.jumlah), 0)} ${x.a.satuan}`, fmt(num(x.a.harga), 0), fmt(num(x.a.jumlah) * num(x.a.harga), 0)]), ['', 'JUMLAH', '', '', '', '', fmt(c.totPrioritas, 0)]], [520, 2100, 2080, 1000, 1200, 1300, 1438]));
   else tambah(p('Seluruh kegiatan prioritas dilaksanakan tanpa biaya BOSP.'));
   const belum = c.hasil.filter((h) => h.ok === false), kosongR = c.hasil.filter((h) => h.ok === null);
   tambah(sub('Cek rambu BOS Reguler (Permendikdasmen 8/2026)'),
@@ -1163,15 +1190,15 @@ async function unduhExcel() {
   const XLSX = await pustakaXlsx(), I = S.identitas, ks = terpilihAcc();
   const rkjp = [['LEMBAR RENCANA KERJA JANGKA PENDEK (RKJP)'], [], [], [], [], [], ['Nama Satuan', I.sekolah], ['NPSN', I.npsn], [], ['No', 'Identifikasi', 'Akar Masalah', 'Kegiatan Benahi', 'Penjelasan Implementasi Kegiatan', 'Apakah Kegiatan Membutuhkan Biaya?', 'Aspek', 'Waktu', 'Penanggung Jawab']];
   ks.forEach((k, n) => { const R = S.rencana[k.id]; (R.impl.length ? R.impl : [{}]).forEach((m, j) => rkjp.push([j ? '' : n + 1, j ? '' : k.kodeI + ' ' + k.namaI, j ? '' : R.akar, j ? '' : R.kegiatan, m.uraian || '', m.biaya || '', m.aspek || '', m.waktu || '', m.pj || ''])); });
-  const ark = [['LEMBAR KERJA RANCANGAN ARKAS'], [], [], [], [], [], ['No', 'Kegiatan Benahi', 'Penjelasan Implementasi Kegiatan', 'Kegiatan ARKAS', 'Uraian Kegiatan ARKAS', 'Bulan Dianggarkan', 'Jumlah', 'Satuan', 'Harga Satuan', 'Total', 'Kode Kegiatan ARKAS']];
-  ark[2] = ['Kolom K: kode kegiatan menurut referensi ARKAS BOS Reguler 2026, diisi bila nama padanan cocok. Bila kosong, cari kodenya di aplikasi ARKAS. Tetap cocokkan sebelum diinput.'];
-  let no = 0; semuaArkas().forEach(({ R, a }) => { no++; const r = ark.length + 1; ark.push([no, R.kegiatan, (R.impl[+a.impl] || {}).uraian || '', a.padanan, a.uraian, a.bulan, num(a.jumlah), a.satuan, num(a.harga), { f: `G${r}*I${r}` }, kodeArkas(a.padanan)]); });
+  const ark = [['LEMBAR KERJA RANCANGAN ARKAS'], [], [], [], [], [], ['No', 'Kegiatan Benahi', 'Penjelasan Implementasi Kegiatan', 'Kegiatan ARKAS', 'Uraian Kegiatan ARKAS', 'Bulan Dianggarkan', 'Jumlah', 'Satuan', 'Harga Satuan', 'Total', 'Kode Kegiatan ARKAS', 'Kode Rekening Belanja', 'Nama Rekening']];
+  ark[2] = ['Kolom K: kode kegiatan menurut referensi ARKAS BOS Reguler 2026, diisi bila nama padanan cocok. Kolom L–M: kode rekening belanja (pilihan bendahara atau saran otomatis dari uraian). Bila kosong, cari di aplikasi ARKAS. Tetap cocokkan sebelum diinput.'];
+  let no = 0; semuaArkas().forEach(({ R, a }) => { no++; const r = ark.length + 1; ark.push([no, R.kegiatan, (R.impl[+a.impl] || {}).uraian || '', a.padanan, a.uraian, a.bulan, num(a.jumlah), a.satuan, num(a.harga), { f: `G${r}*I${r}` }, kodeArkas(a.padanan), rekening(a), namaRek(rekening(a))]); });
   if (no) ark.push(['', '', '', '', '', '', '', '', 'Jumlah', { f: `SUM(J8:J${ark.length})` }]);
   const tgt = [['TARGET, EVALUASI, DAN PENGENDALIAN'], [], ['No', 'Prioritas', 'Kondisi awal', 'Target hasil', 'Target angka', 'Target proses (bulanan)', 'Risiko dan antisipasi', ...BULAN.slice(6), ...BULAN.slice(0, 6)]];
   ks.forEach((k, n) => { const R = S.rencana[k.id]; tgt.push([n + 1, namaPrio(k), R.baseline, R.hasil, R.targetAngka || '', R.proses, R.risiko || '']); });
   const wb = XLSX.utils.book_new();
   const w1 = XLSX.utils.aoa_to_sheet(rkjp); w1['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 40 }, { wch: 40 }, { wch: 55 }, { wch: 12 }, { wch: 22 }, { wch: 18 }, { wch: 22 }];
-  const w2 = XLSX.utils.aoa_to_sheet(ark); w2['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 45 }, { wch: 40 }, { wch: 35 }, { wch: 12 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
+  const w2 = XLSX.utils.aoa_to_sheet(ark); w2['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 45 }, { wch: 40 }, { wch: 35 }, { wch: 12 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 19 }, { wch: 40 }];
   const w3 = XLSX.utils.aoa_to_sheet(tgt); w3['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 35 }, { wch: 35 }, { wch: 10 }, { wch: 45 }, { wch: 40 }, ...BULAN.map(() => ({ wch: 10 }))];
   XLSX.utils.book_append_sheet(wb, w1, '3. LEMBAR KERJA RKJP'); XLSX.utils.book_append_sheet(wb, w2, '4. LEMBAR KERJA ARKAS'); XLSX.utils.book_append_sheet(wb, w3, '5. TARGET DAN PEMANTAUAN');
   const namaXlsx = `RKJP-ARKAS ${I.sekolah || 'Sekolah'}.xlsx`.replace(/[\\/:*?"<>|]/g, '-');

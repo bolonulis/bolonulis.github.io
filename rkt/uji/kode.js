@@ -41,6 +41,16 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
   await inp.fill('Kegiatan buatan sendiri');
   cek(/cari di aplikasi ARKAS/.test(await p.locator('[data-kode-arkas]').first().textContent()), 'padanan tak dikenal tidak diberi catatan');
   await inp.fill('Pengembangan kegiatan literasi dan numerasi');
+  // kode rekening: saran otomatis dari uraian, berubah bila uraian diganti, bisa dipilih manual
+  const rek = () => p.locator('select[data-a="rekening"]').first();
+  cek(await p.locator('select[data-a="rekening"]').count() > 0, 'tidak ada pilihan kode rekening');
+  const ur = p.locator('input[data-a="uraian"]').first();
+  await ur.fill('Konsumsi rapat guru');
+  cek(/Otomatis: 5\.1\.02\.01\.01\.0052/.test(await rek().locator('option').first().textContent()), 'saran rekening konsumsi salah: ' + await rek().locator('option').first().textContent());
+  await ur.fill('Honorarium narasumber');
+  cek(/Otomatis: 5\.1\.02\.02\.01\.0003/.test(await rek().locator('option').first().textContent()), 'saran rekening tidak ikut berubah');
+  await rek().selectOption('5.1.02.01.01.0024');
+  cek(await p.evaluate(() => { const S = RKT.S(); return Object.values(S.rencana).some((R) => (R.arkas || []).some((a) => a.rekening === '5.1.02.01.01.0024')); }), 'pilihan rekening manual tidak tersimpan');
   // Excel
   await p.evaluate(() => { RKT.S().aktif = 'p5'; RKT.navigasi(); });
   await p.waitForSelector('#unduh-excel');
@@ -52,6 +62,9 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
   cek(/Kolom K/.test(String((lembar[2] || [])[0])), 'catatan kolom K tidak ada');
   const isi = lembar.slice(7).filter((r) => r[0] !== '' && r[3]);
   cek(isi.length > 0 && isi[0][10] === '03.03.02.', 'kode di Excel salah: ' + JSON.stringify(isi[0]));
+  cek(kepala[11] === 'Kode Rekening Belanja' && kepala[12] === 'Nama Rekening', 'kolom rekening Excel tidak ada: ' + JSON.stringify(kepala));
+  cek(isi[0][11] === '5.1.02.01.01.0024' && /Alat Tulis Kantor/.test(isi[0][12]), 'rekening di Excel salah: ' + JSON.stringify(isi[0]));
+  cek(isi.filter((r) => /^5\./.test(r[11])).length >= Math.min(2, isi.length), 'baris contoh lain tidak mendapat saran rekening');
   // Word: kode di depan nama kegiatan ARKAS
   await p.evaluate(() => { const t = document.getElementById('unduh-word'); t.disabled = false; t.click(); });
   await p.waitForFunction(() => window.__berkas.some(([n]) => /\.docx$/.test(n)), null, { timeout: 60000 });
@@ -60,6 +73,7 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
   const isiDoc = (() => { const i = buf.indexOf('word/document.xml'); if (i < 0) return ''; const lh = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x03, 0x04]), i); const n = buf.readUInt16LE(lh + 26), m = buf.readUInt16LE(lh + 28), cs = buf.readUInt32LE(lh + 18), mt = buf.readUInt16LE(lh + 8); const d = buf.slice(lh + 30 + n + m, lh + 30 + n + m + cs); return mt === 8 ? zip.inflateRawSync(d).toString() : d.toString(); })();
   cek(/03\.03\.02\. Pengembangan kegiatan literasi dan numerasi/.test(isiDoc), 'kode tidak ada di tabel anggaran RKT Word');
   cek(/referensi ARKAS BOS Reguler 2026/.test(isiDoc), 'kalimat referensi kode tidak ada di RKT Word');
+  cek(/Rek\. 5\.1\.02\.01\.01\.0024/.test(isiDoc), 'kode rekening tidak ada di RKT Word');
   cek(galat.length === 0, 'galat: ' + galat.join('; '));
   await b.close();
   if (gagal.length) { console.log('GAGAL\n- ' + gagal.join('\n- ')); process.exit(1); }
