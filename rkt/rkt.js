@@ -549,14 +549,14 @@ function arkasHtml(k, R, pad) {
   <datalist id="pad-${k.id}">${pad.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>
   <div class="gulir"><table class="arkas"><tr><th>Untuk rincian</th><th>Kegiatan ARKAS (padanan)</th><th>Uraian barang/jasa</th><th>Bulan</th><th>Jumlah</th><th>Satuan</th><th>Harga satuan (Rp)</th><th>Total</th><th></th></tr>
   ${R.arkas.map((a, j) => `<tr data-j="${j}"><td><select data-a="impl">${ya.map(([m, mj]) => `<option value="${mj}" ${+a.impl === mj ? 'selected' : ''}>${mj + 1}. ${esc(m.uraian.slice(0, 40))}…</option>`).join('')}</select></td>
-    <td><input type="text" list="pad-${k.id}" data-a="padanan" value="${esc(a.padanan)}" placeholder="klik untuk memilih"></td><td><input type="text" data-a="uraian" value="${esc(a.uraian)}"></td>
+    <td><input type="text" list="pad-${k.id}" data-a="padanan" value="${esc(a.padanan)}" placeholder="klik untuk memilih"><small class="kode-arkas" data-kode-arkas>${kodeArkasHtml(a.padanan)}</small></td><td><input type="text" data-a="uraian" value="${esc(a.uraian)}"></td>
     <td><select data-a="bulan">${BULAN.map((b) => `<option ${a.bulan === b ? 'selected' : ''}>${b}</option>`).join('')}</select></td>
     <td><input type="number" min="0" data-a="jumlah" value="${esc(a.jumlah)}">${a.rumus ? `<small>${esc(a.rumus)}</small>` : ''}</td><td><input type="text" data-a="satuan" value="${esc(a.satuan)}"></td>
     <td><input type="number" min="0" data-a="harga" value="${esc(a.harga)}" class="${a.contoh ? 'harga-contoh' : ''}">${a.contoh ? '<small class="tanda-contoh">harga contoh</small>' : ''}</td>
     <td class="rp">${rp(num(a.jumlah) * num(a.harga))}</td><td><button type="button" class="btn ghost kecil" data-hapus-a="${j}" aria-label="Hapus baris">×</button></td></tr>`).join('')}
   <tr class="jumlah"><td colspan="7">Jumlah anggaran prioritas ini</td><td class="rp">${rp(tot)}</td><td></td></tr></table></div>
   <button type="button" class="btn ghost kecil" data-tambah-a>+ Baris anggaran</button>
-  <p class="kecil">Kolom "Kegiatan ARKAS": klik lalu pilih dari daftar padanan resmi (lembar rekomendasi Rapor). Kotak harga berwarna = harga contoh; ganti sesuai Standar Satuan Harga (SSH) kabupaten/kota.</p>`;
+  <p class="kecil">Kolom "Kegiatan ARKAS": klik lalu pilih dari daftar padanan resmi (lembar rekomendasi Rapor). Kode kegiatan ditulis otomatis menurut referensi ARKAS BOS Reguler 2026 bila namanya cocok; tetap cocokkan di aplikasi ARKAS. Kotak harga berwarna = harga contoh; ganti sesuai Standar Satuan Harga (SSH) kabupaten/kota.</p>`;
 }
 function gambarRencana() {
   const ks = terpilihAcc(); if (!ks.length) { $('#rencana').innerHTML = ''; return; }
@@ -612,6 +612,7 @@ $('#rencana').addEventListener('input', (e) => {
   if (a && e.target.tagName !== 'SELECT') {
     const tr = e.target.closest('tr'), j = +tr.dataset.j, A = x.R.arkas[j]; A[a] = e.target.value;
     if (a === 'harga') { A.contoh = false; e.target.classList.remove('harga-contoh'); const t = tr.querySelector('.tanda-contoh'); if (t) t.remove(); }
+    if (a === 'padanan') { const s = tr.querySelector('[data-kode-arkas]'); if (s) s.innerHTML = kodeArkasHtml(A.padanan); }
     if (a === 'jumlah') { A.rumus = ''; const s = e.target.parentElement.querySelector('small'); if (s) s.remove(); }
     tr.querySelector('td.rp').textContent = rp(num(A.jumlah) * num(A.harga));
     const tj = x.c.querySelector('tr.jumlah td.rp'); if (tj) tj.textContent = rp(x.R.arkas.reduce((s, b) => s + num(b.jumlah) * num(b.harga), 0));
@@ -640,6 +641,8 @@ $('#rencana').addEventListener('change', (e) => {
   }
 });
 const barisArkas = (impl) => ({ impl, padanan: '', uraian: '', bulan: 'Juli', jumlah: '', satuan: '', harga: '', contoh: false, rumus: '' });
+const kodeArkas = (nama) => { const r = window.KODE_ARKAS && window.KODE_ARKAS.cari(nama); return r ? r.kode : ''; };
+const kodeArkasHtml = (nama) => { if (!String(nama || '').trim()) return ''; const k = kodeArkas(nama); return k ? `Kode ARKAS: <b>${esc(k)}</b>` : 'Kode: cari di aplikasi ARKAS'; };
 function cocokPadanan(pad, kunci) { if (!pad.length) return ''; const re = new RegExp(kunci || '.', 'i'); return pad.find((p) => re.test(p)) || pad[0]; }
 function bulanDari(waktu) { const b = BULAN.find((x) => new RegExp(x, 'i').test(waktu || '')); return b || 'Juli'; }
 function tambahImpl(x, m) {
@@ -1119,8 +1122,8 @@ async function unduhWord() {
       tabel(['No', 'Rincian implementasi', 'Aspek', 'Standar', 'Waktu', 'Penanggung jawab', 'Biaya'], R.impl.map((m, j) => [String(j + 1), m.uraian, m.aspek, M.PENDEK[M.snpRincian(m, k.kodeA)], m.waktu, m.pj, m.biaya]), [520, 3018, 1400, 1100, 1200, 1600, 800]));
   });
   tambah(sub('Rancangan anggaran (Lembar ARKAS)'));
-  if (ark.length) tambah(p(`Seluruh kegiatan prioritas memerlukan anggaran ${rp(c.totPrioritas)}${c.persenPrioritas !== null ? `, atau ${fmt(c.persenPrioritas * 100, 1)}% dari alokasi BOS Reguler` : ''}, yang terbagi dalam ${ark.length} baris belanja. ${ks.map((k, n) => `Prioritas ${n + 1}: ${rp(biayaR(S.rencana[k.id]))}`).join('; ')}.`),
-    tabel(['No', 'Kegiatan ARKAS', 'Uraian', 'Bulan', 'Volume', 'Harga satuan (Rp)', 'Total (Rp)'], [...ark.map((x, j) => [String(j + 1), x.a.padanan, x.a.uraian, x.a.bulan, `${fmt(num(x.a.jumlah), 0)} ${x.a.satuan}`, fmt(num(x.a.harga), 0), fmt(num(x.a.jumlah) * num(x.a.harga), 0)]), ['', 'JUMLAH', '', '', '', '', fmt(c.totPrioritas, 0)]], [520, 2100, 2080, 1000, 1200, 1300, 1438]));
+  if (ark.length) tambah(p(`Seluruh kegiatan prioritas memerlukan anggaran ${rp(c.totPrioritas)}${c.persenPrioritas !== null ? `, atau ${fmt(c.persenPrioritas * 100, 1)}% dari alokasi BOS Reguler` : ''}, yang terbagi dalam ${ark.length} baris belanja. ${ks.map((k, n) => `Prioritas ${n + 1}: ${rp(biayaR(S.rencana[k.id]))}`).join('; ')}. Kode di depan nama kegiatan ARKAS mengikuti referensi ARKAS BOS Reguler 2026; cocokkan kembali saat diinput di aplikasi ARKAS.`),
+    tabel(['No', 'Kegiatan ARKAS', 'Uraian', 'Bulan', 'Volume', 'Harga satuan (Rp)', 'Total (Rp)'], [...ark.map((x, j) => [String(j + 1), (kodeArkas(x.a.padanan) ? kodeArkas(x.a.padanan) + ' ' : '') + x.a.padanan, x.a.uraian, x.a.bulan, `${fmt(num(x.a.jumlah), 0)} ${x.a.satuan}`, fmt(num(x.a.harga), 0), fmt(num(x.a.jumlah) * num(x.a.harga), 0)]), ['', 'JUMLAH', '', '', '', '', fmt(c.totPrioritas, 0)]], [520, 2100, 2080, 1000, 1200, 1300, 1438]));
   else tambah(p('Seluruh kegiatan prioritas dilaksanakan tanpa biaya BOSP.'));
   const belum = c.hasil.filter((h) => h.ok === false), kosongR = c.hasil.filter((h) => h.ok === null);
   tambah(sub('Cek rambu BOS Reguler (Permendikdasmen 8/2026)'),
@@ -1160,14 +1163,15 @@ async function unduhExcel() {
   const XLSX = await pustakaXlsx(), I = S.identitas, ks = terpilihAcc();
   const rkjp = [['LEMBAR RENCANA KERJA JANGKA PENDEK (RKJP)'], [], [], [], [], [], ['Nama Satuan', I.sekolah], ['NPSN', I.npsn], [], ['No', 'Identifikasi', 'Akar Masalah', 'Kegiatan Benahi', 'Penjelasan Implementasi Kegiatan', 'Apakah Kegiatan Membutuhkan Biaya?', 'Aspek', 'Waktu', 'Penanggung Jawab']];
   ks.forEach((k, n) => { const R = S.rencana[k.id]; (R.impl.length ? R.impl : [{}]).forEach((m, j) => rkjp.push([j ? '' : n + 1, j ? '' : k.kodeI + ' ' + k.namaI, j ? '' : R.akar, j ? '' : R.kegiatan, m.uraian || '', m.biaya || '', m.aspek || '', m.waktu || '', m.pj || ''])); });
-  const ark = [['LEMBAR KERJA RANCANGAN ARKAS'], [], [], [], [], [], ['No', 'Kegiatan Benahi', 'Penjelasan Implementasi Kegiatan', 'Kegiatan ARKAS', 'Uraian Kegiatan ARKAS', 'Bulan Dianggarkan', 'Jumlah', 'Satuan', 'Harga Satuan', 'Total']];
-  let no = 0; semuaArkas().forEach(({ R, a }) => { no++; const r = ark.length + 1; ark.push([no, R.kegiatan, (R.impl[+a.impl] || {}).uraian || '', a.padanan, a.uraian, a.bulan, num(a.jumlah), a.satuan, num(a.harga), { f: `G${r}*I${r}` }]); });
+  const ark = [['LEMBAR KERJA RANCANGAN ARKAS'], [], [], [], [], [], ['No', 'Kegiatan Benahi', 'Penjelasan Implementasi Kegiatan', 'Kegiatan ARKAS', 'Uraian Kegiatan ARKAS', 'Bulan Dianggarkan', 'Jumlah', 'Satuan', 'Harga Satuan', 'Total', 'Kode Kegiatan ARKAS']];
+  ark[2] = ['Kolom K: kode kegiatan menurut referensi ARKAS BOS Reguler 2026, diisi bila nama padanan cocok. Bila kosong, cari kodenya di aplikasi ARKAS. Tetap cocokkan sebelum diinput.'];
+  let no = 0; semuaArkas().forEach(({ R, a }) => { no++; const r = ark.length + 1; ark.push([no, R.kegiatan, (R.impl[+a.impl] || {}).uraian || '', a.padanan, a.uraian, a.bulan, num(a.jumlah), a.satuan, num(a.harga), { f: `G${r}*I${r}` }, kodeArkas(a.padanan)]); });
   if (no) ark.push(['', '', '', '', '', '', '', '', 'Jumlah', { f: `SUM(J8:J${ark.length})` }]);
   const tgt = [['TARGET, EVALUASI, DAN PENGENDALIAN'], [], ['No', 'Prioritas', 'Kondisi awal', 'Target hasil', 'Target angka', 'Target proses (bulanan)', 'Risiko dan antisipasi', ...BULAN.slice(6), ...BULAN.slice(0, 6)]];
   ks.forEach((k, n) => { const R = S.rencana[k.id]; tgt.push([n + 1, namaPrio(k), R.baseline, R.hasil, R.targetAngka || '', R.proses, R.risiko || '']); });
   const wb = XLSX.utils.book_new();
   const w1 = XLSX.utils.aoa_to_sheet(rkjp); w1['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 40 }, { wch: 40 }, { wch: 55 }, { wch: 12 }, { wch: 22 }, { wch: 18 }, { wch: 22 }];
-  const w2 = XLSX.utils.aoa_to_sheet(ark); w2['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 45 }, { wch: 40 }, { wch: 35 }, { wch: 12 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
+  const w2 = XLSX.utils.aoa_to_sheet(ark); w2['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 45 }, { wch: 40 }, { wch: 35 }, { wch: 12 }, { wch: 8 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
   const w3 = XLSX.utils.aoa_to_sheet(tgt); w3['!cols'] = [{ wch: 4 }, { wch: 30 }, { wch: 35 }, { wch: 35 }, { wch: 10 }, { wch: 45 }, { wch: 40 }, ...BULAN.map(() => ({ wch: 10 }))];
   XLSX.utils.book_append_sheet(wb, w1, '3. LEMBAR KERJA RKJP'); XLSX.utils.book_append_sheet(wb, w2, '4. LEMBAR KERJA ARKAS'); XLSX.utils.book_append_sheet(wb, w3, '5. TARGET DAN PEMANTAUAN');
   const namaXlsx = `RKJP-ARKAS ${I.sekolah || 'Sekolah'}.xlsx`.replace(/[\\/:*?"<>|]/g, '-');

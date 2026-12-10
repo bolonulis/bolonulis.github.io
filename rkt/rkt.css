@@ -136,6 +136,7 @@ table.arkas td{padding:4px}
 table.arkas input,table.arkas select{padding:5px 6px}
 input.harga-contoh{background:var(--lemon);border-color:#F2C94C}
 .tanda-contoh{display:block;color:#9A3412;font-size:11.5px}
+.kode-arkas{display:block;color:#0E7C66;font-size:11.5px;margin-top:2px}
 tr.jumlah td{font-weight:800;background:var(--krem)!important}
 td.rp{text-align:right;white-space:nowrap}
 .rambu-kotak{border:1px solid var(--garis);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:#fbfcfd}
