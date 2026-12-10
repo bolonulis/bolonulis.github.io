@@ -162,6 +162,11 @@ function tampilMasuk(pesan) {
       <li>Sudah terlanjur mengerjakan tanpa akun? Tidak perlu mengulang: setelah masuk, pekerjaan di perangkat ini bisa dipindahkan ke akun.</li>
     </ul>
     <div id="akun-gsi" class="akun-gsi" aria-live="polite"><span class="kecil">Memuat tombol masuk…</span></div>
+    <details class="lipat akun-cara-masuk"><summary><span class="bk">▸ Lihat</span><span class="tt">▾ Sembunyikan</span> <b>Cara masuk bila email belum tersimpan di laptop ini</b></summary><div class="lipat-isi"><ol>
+      <li>Klik tombol biru <b>Masuk dengan Google</b> di atas. Jendela Google terbuka.</li>
+      <li>Bila muncul daftar akun, pilih akun sekolah. Bila akun sekolah tidak ada di daftar, klik <b>Gunakan akun lain</b>.</li>
+      <li>Ketik <b>alamat email</b> (misalnya …@belajar.id), klik <b>Berikutnya</b>, lalu ketik <b>kata sandi email</b> itu.</li>
+    </ol><p class="kecil">Email dan kata sandi diketik di halaman Google, bukan di aplikasi ini, jadi kata sandi tidak pernah dilihat aplikasi. Jendela Google tidak muncul? Izinkan jendela pop-up untuk situs ini, atau buka aplikasi di browser Chrome (bukan dari dalam WhatsApp). Di laptop bersama, setelah selesai klik <b>Keluar</b>, lalu keluar juga dari akun Google di browser.</p></div></details>
     ${pesan ? pesanGagalMasuk(pesan) : ''}
     <p class="kecil">Dengan masuk, Anda menyetujui pengolahan data seperti dijelaskan di <a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p>
     ${PILIH ? '<p><button type="button" class="btn ghost" id="akun-tanpa">← Pakai sekali tanpa akun</button></p><p class="kecil">Tanpa akun, pekerjaan tersimpan di browser perangkat ini saja.</p>' : ''}
