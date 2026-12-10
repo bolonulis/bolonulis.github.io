@@ -6,7 +6,7 @@
 <title>RKT Berbasis Data · Bolo Nulis</title>
 <meta name="description" content="Gratis untuk semua SD: unggah unduhan Rapor Pendidikan, susun prioritas bersama, pilih kegiatan dari inspirasi resmi, cek rambu BOS Reguler, lalu unduh draf RKT, Lembar RKJP/ARKAS, dan berkas penyerta. Berkas dibaca di perangkat Anda, tidak dikirim ke server.">
 <link rel="icon" href="../karya.svg?v=2">
-<link rel="stylesheet" href="rkt.css?v=17">
+<link rel="stylesheet" href="rkt.css?v=18">
 <link rel="stylesheet" href="menu-kiri.css?v=5">
 </head>
 <body>
@@ -17,6 +17,7 @@
       <button type="button" class="btn ghost kecil" data-akun-pilih hidden title="Pilihan, gratis: masuk dengan akun Google agar RKT tersimpan dan bisa dibuka lagi tahun depan, dari perangkat lain, bersama tim">☁️ <span class="pjg">Masuk / buat akun</span><span class="pdk">Akun</span></button>
       <button type="button" class="btn ghost kecil ai-tombol">🔑 Kunci AI <span class="ai-tanda">Belum</span></button>
       <a class="btn ghost kecil" href="../dukung/">☕ Dukung</a>
+      <button type="button" class="btn ghost kecil" data-selesai hidden title="Selesai memakai aplikasi: simpan, hapus dari perangkat ini, atau kembali ke halaman pembuka">🚪 Selesai</button>
     </div>
   </div>
 </header>
@@ -24,6 +25,21 @@
 
 <main class="wadah">
   <section id="akun-layar" class="akun-layar" aria-live="polite" hidden></section>
+  <dialog class="profil" id="selesai-dialog" aria-labelledby="selesai-judul">
+    <h3 id="selesai-judul">🚪 Selesai memakai aplikasi</h3>
+    <p class="kecil">Pekerjaan RKT tanpa akun tersimpan <b>hanya di browser perangkat ini</b>. Pilih yang sesuai:</p>
+    <div class="selesai-pilih">
+      <div class="selesai-opsi"><b>💾 Simpan, lanjutkan nanti</b><p class="kecil">Untuk HP atau laptop pribadi. Pekerjaan tetap ada bila halaman ini dibuka lagi di perangkat dan browser yang sama.</p>
+        <button type="button" class="btn" data-sl="simpan">Simpan dan tutup</button></div>
+      <div class="selesai-opsi bahaya"><b>🗑️ Hapus pekerjaan dari perangkat ini</b><p class="kecil">Untuk perangkat bersama (laptop sekolah, operator, lab, pelatihan), agar pemakai berikutnya tidak melihat pekerjaan Bapak/Ibu. <b>Unduh dulu Word dan Excel</b> di langkah 5; pekerjaan yang dihapus tidak bisa dikembalikan.</p>
+        <label class="kecil"><input type="checkbox" id="sl-sudah"> Saya sudah mengunduh dokumen, atau tidak memerlukannya lagi.</label>
+        <label class="kecil"><input type="checkbox" id="sl-kunci" checked> Hapus juga kunci AI Gemini dari perangkat ini.</label>
+        <button type="button" class="btn merah" data-sl="hapus" disabled>Hapus dari perangkat ini</button></div>
+      <div class="selesai-opsi" id="sl-opsi-awal"><b>↩ Kembali ke halaman pembuka</b><p class="kecil">Untuk berganti cara memakai, misalnya mulai memakai akun. Pekerjaan di perangkat ini tidak dihapus.</p>
+        <button type="button" class="btn ghost" data-sl="awal">Ke halaman pembuka</button></div>
+    </div>
+    <p><button type="button" class="btn ghost kecil" data-sl="batal">Batal, lanjut bekerja</button></p>
+  </dialog>
   <section class="gerbang" id="pilih-cara" hidden aria-labelledby="gerbang-judul">
     <p class="g-ke">RKT Berbasis Data · gratis untuk semua sekolah</p>
     <h1 id="gerbang-judul">Sebelum mulai, pilih cara memakai</h1>
@@ -98,6 +114,7 @@
       <button type="button" data-akun-pilih hidden title="Pilihan, gratis: masuk dengan akun Google agar RKT tersimpan dan bisa dibuka lagi tahun depan, dari perangkat lain, bersama tim"><i aria-hidden="true">☁️</i>Masuk / buat akun</button>
       <button type="button" class="ai-tombol"><i aria-hidden="true">🔑</i>Kunci AI <span class="ai-tanda">Belum</span></button>
       <a href="../dukung/"><i aria-hidden="true">☕</i>Dukung</a>
+      <button type="button" data-selesai hidden title="Selesai memakai aplikasi"><i aria-hidden="true">🚪</i>Selesai</button>
     </div>
   </aside>
 
@@ -215,7 +232,7 @@ async function sibuk(btn, fn) { if (btn.disabled) return; const t = btn.textCont
 <script src="akun.js?v=7"></script>
 <script src="kode-arkas.js?v=1"></script>
 <script src="kode-rekening.js?v=1"></script>
-<script src="rkt.js?v=19"></script>
+<script src="rkt.js?v=20"></script>
 <script src="menu-kiri.js?v=2"></script>
 <script src="penyerta.js?v=5"></script>
 <script src="rkjm.js?v=3"></script>

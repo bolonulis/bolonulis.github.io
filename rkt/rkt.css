@@ -364,3 +364,10 @@ details.usul summary{cursor:pointer;font-weight:700;color:#5B21B6}
 .sv-qr{text-align:center;margin-top:8px}.sv-qr img{max-width:100%}
 tr.sv-kurang td{background:#FFF1E8}
 .sv-saran li{margin:3px 0}
+
+.perkiraan-pagu{font-size:13.5px;background:#FFF8E1;border:1px solid #F0D77A;border-radius:8px;padding:6px 10px;margin:6px 0;line-height:1.5}
+.satuan-bos{font-size:13px;font-weight:600}.satuan-bos input{width:110px;display:inline-block;padding:3px 6px;margin-left:4px}
+.selesai-pilih{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.selesai-opsi{border:1px solid var(--garis);border-radius:10px;padding:8px 12px}.selesai-opsi p{margin:4px 0 6px}.selesai-opsi label{display:block;margin:4px 0}
+.selesai-opsi.bahaya{border-color:#F5A36B;background:#FFF8F3}
+.btn.merah{background:#B42318;border-color:#B42318;color:#fff}.btn.merah:disabled{opacity:.45;cursor:not-allowed}
