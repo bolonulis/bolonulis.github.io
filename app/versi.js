@@ -30,9 +30,10 @@ var CATATAN_VERSI = [
       b.addEventListener('click', bukaCatatan);
       const awal = kaki.firstChild;   // teks "Daftar Nilai Digital · "
       if (awal && awal.nodeType === 3) {
-        awal.textContent = awal.textContent.replace(/\s*·\s*$/, ' ');
-        kaki.insertBefore(document.createTextNode(' · '), awal.nextSibling);
-        kaki.insertBefore(b, awal.nextSibling);
+        // Nama aplikasi sudah ada di kepala halaman; di kaki diganti nomor versi agar Beranda tetap muat satu layar HP.
+        b.title = 'Daftar Nilai Digital Versi ' + VERSI_DND + ': lihat catatan "Apa yang baru"';
+        awal.textContent = ' · ';
+        kaki.insertBefore(b, awal);
       } else kaki.appendChild(b);
     }
     const g = document.createElement('style');
