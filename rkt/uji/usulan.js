@@ -29,7 +29,7 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
 
   // 2. Langkah 3: usulan skor
   await p.evaluate(() => { RKT.S().kandidat.forEach((k) => { k.d = k.u = k.s = k.v = ''; k.pilih = false; k.acc = false; k.usul = false; }); RKT.S().aktif = 'p3'; RKT.navigasi(); RKT.gambarPrioritas(); });
-  cek(/Ingin menilai masalah lain\?/.test(await p.textContent('#prioritas')) && !/Tambah kandidat/.test(await p.textContent('#prioritas')), 'frasa Tambah kandidat belum diganti');
+  cek(/Ingin menilai masalah lain\?/.test(await p.textContent('#prioritas')) && !/kandidat/i.test(await p.textContent('#prioritas')), 'frasa Tambah kandidat belum diganti');
   await p.click('[data-usul-semua]');
   const k0 = await p.evaluate(() => { const k = RKT.S().kandidat[0]; return { d: k.d, u: k.u, s: k.s, v: k.v, usul: k.usul, kode: k.kodeI }; });
   cek([k0.d, k0.u, k0.s, k0.v].every((x) => x >= 1 && x <= 4) && k0.usul === true, 'usulan tidak mengisi skor: ' + JSON.stringify(k0));
