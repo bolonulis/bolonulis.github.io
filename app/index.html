@@ -677,7 +677,8 @@ body.meja-dalam #nav-meja{display:flex}
         <button class="btn ghost" type="button" id="lk-wa">📋 Salin pengingat WA</button>
       </div>
       <p class="hint" style="margin:10px 0 0">Angka = siswa yang nilainya sudah lengkap / jumlah siswa (sama dengan Cek &amp; Cetak Rapor).
-        Hijau = lengkap · kuning = sebagian · merah = belum diisi. Nama di dalam kurung = guru pemegang mapel.</p>
+        Hijau = lengkap · kuning = sebagian · merah = belum diisi. Nama di dalam kurung = guru pemegang mapel.
+        <b>Isian wali kelas</b> (ketidakhadiran, catatan wali, ekstrakurikuler, kokurikuler) tampil di bawah mapel setiap kelas.</p>
       <div class="msg" id="lk-msg"></div>
     </div>
     <div id="lk-isi"><div class="sub">Memuat…</div></div>
@@ -2103,6 +2104,7 @@ async function bukaLengkap(){
       (r.siap !== null ? ' · <b>Rapor siap cetak: ' + r.siap + ' dari ' + r.total + ' siswa</b>' : '') + '</div>' +
       '<div class="lk-chips">' + (r.mapel.length ? r.mapel.map(chip).join('') : '<span class="hint">Tidak ada mapel untuk Anda di kelas ini.</span>') + '</div></div>';
   }).join('') : '<p class="hint">Belum ada kelas untuk ditampilkan.</p>';
+  if (window.LK_WALI) LK_WALI.pasang(res); // isian wali kelas (lk-wali.js, 70.10)
 }
 $('#t-lengkap').addEventListener('click', () => {
   // Pengingat WA: Beranda (KS/operator → semua guru) dan Meja Guru Kelas (wali → guru mapel kelasnya). Guru mapel tidak perlu.
@@ -2121,6 +2123,7 @@ $('#lk-wa').addEventListener('click', async () => {
     const nama = m.pemegang || ('Wali kelas ' + r.label);
     (per[nama] = per[nama] || []).push('• ' + m.nama + ' ' + singkatRombel(r.label) + ': ' + (m.total - m.lengkap) + ' siswa belum lengkap');
   }));
+  if (window.LK_WALI) LK_WALI.tambahWa(per, wali);
   const nama = Object.keys(per);
   const teks = nama.length
     ? 'Assalamu\'alaikum Bapak/Ibu Guru 🙏\nPengingat kelengkapan nilai rapor semester ' + LK.semester +
@@ -5550,7 +5553,8 @@ mulai();
 <script src="versi.js?v=70.10"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
-<script src="cara-pakai.js?v=7"></script>
+<script src="lk-wali.js?v=1"></script>
+<script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-langkah.js?v=1"></script>
 <script src="salin-program.js?v=1"></script>
