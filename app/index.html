@@ -3140,6 +3140,10 @@ async function bacaFormatNilai(berkas){
 /** Judul berkas f_nilai e-Rapor, mis. "FORMAT IMPORT NILAI RAPOR PENDIDIKAN AGAMA ISLAM DAN BUDI PEKERTI, KELAS KELAS 2".
     Kembalikan pesan bila kelas atau mapel/agama berbeda dengan layar; '' bila cocok atau tidak bisa dipastikan. */
 const EJAAN_AGAMA_ER = { Katolik: 'Katholik', Khonghucu: 'Konghuchu' };
+// Baris "Agama" di identitas peserta didik memakai ejaan Dapodik (keputusan pemilik 11 Des 2026);
+// nama MAPEL agama tetap ejaan e-Rapor (Katholik, Buddha, Konghuchu, Kepercayaan terhadap Tuhan YME).
+const EJAAN_AGAMA_DAPODIK = { Katolik: 'Katholik', Buddha: 'Budha', 'Kepercayaan terhadap Tuhan YME': 'Kepercayaan kpd Tuhan YME' };
+const agamaDapodik = a => EJAAN_AGAMA_DAPODIK[a] || (/^kepercayaan/i.test(a || '') ? 'Kepercayaan kpd Tuhan YME' : a);
 function cekJudulBerkasNilai(judulAsli){
   const judul = normTeks(judulAsli);
   const mk = judul.match(/kelas\s+(?:kelas\s+)?(\d+)\b/);
@@ -4779,7 +4783,7 @@ function halamanSampul(s){
   const ttl = [I.tempatLahir, I.tanggalLahirPanjang].filter(Boolean).join(', ');
   const ident = '<div class="hal identitas"><h1>IDENTITAS PESERTA DIDIK</h1><table class="isi"><tbody>' +
     baris(1, 'Nama Peserta Didik', s.nama) + baris(2, 'NISN / NIS', (s.nisn || '-') + ' / ' + (s.nis || '-')) + baris(3, 'Tempat, Tanggal Lahir', ttl) +
-    baris(4, 'Jenis Kelamin', I.jkPanjang) + baris(5, 'Agama', I.agama) + baris(6, 'Pendidikan Sebelumnya', I.pendidikanSebelumnya) +
+    baris(4, 'Jenis Kelamin', I.jkPanjang) + baris(5, 'Agama', agamaDapodik(I.agama)) + baris(6, 'Pendidikan Sebelumnya', I.pendidikanSebelumnya) +
     baris(7, 'Alamat Peserta Didik', I.alamat) +
     baris(8, 'Nama Orang Tua', ' ') + baris('', 'a. Ayah', I.ayah, 1) + baris('', 'b. Ibu', I.ibu, 1) +
     baris(9, 'Pekerjaan Orang Tua', ' ') + baris('', 'a. Ayah', I.pekerjaanAyah, 1) + baris('', 'b. Ibu', I.pekerjaanIbu, 1) +
@@ -4835,7 +4839,7 @@ async function wordSampul(siswa){
     const ttl = [I.tempatLahir, I.tanggalLahirPanjang].filter(Boolean).join(', ');
     const b = (n, k, v) => [par(t(n || '')), par(t(k)), par(t(':')), par(t(isi(v)))];
     const baris = [
-      b(1, 'Nama Peserta Didik', s.nama), b(2, 'NISN / NIS', nisn), b(3, 'Tempat, Tanggal Lahir', ttl), b(4, 'Jenis Kelamin', I.jkPanjang), b(5, 'Agama', I.agama),
+      b(1, 'Nama Peserta Didik', s.nama), b(2, 'NISN / NIS', nisn), b(3, 'Tempat, Tanggal Lahir', ttl), b(4, 'Jenis Kelamin', I.jkPanjang), b(5, 'Agama', agamaDapodik(I.agama)),
       b(6, 'Pendidikan Sebelumnya', I.pendidikanSebelumnya), b(7, 'Alamat Peserta Didik', I.alamat),
       b(8, 'Nama Orang Tua', ''), b('', '    a. Ayah', I.ayah), b('', '    b. Ibu', I.ibu),
       b(9, 'Pekerjaan Orang Tua', ''), b('', '    a. Ayah', I.pekerjaanAyah), b('', '    b. Ibu', I.pekerjaanIbu),
@@ -5550,7 +5554,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.11"></script>
+<script src="versi.js?v=70.12"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
