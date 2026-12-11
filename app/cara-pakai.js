@@ -56,6 +56,7 @@
     wk: { bab: '10', l: [
       '<b>Ekstrakurikuler</b>: pilih ekskul dan predikat tiap siswa, lalu Simpan. Ke e-Rapor: <b>📂 Salin sesuai berkas e-Rapor</b>.',
       '<b>Ketidakhadiran &amp; Catatan</b>: isi hanya siswa yang pernah tidak hadir (kotak kosong = 0). <b>✨ Bantu tulis</b> mengusulkan catatan.',
+      '<b>✨ Bantu tulis</b> juga ada di tab Ekstrakurikuler, dengan pilihan sikap khusus kegiatan ekskul. Pilih satu sikap per siswa, boleh dikosongkan.',
       'Mengisi e-Rapor: klik <b>📋 Lihat seperti e-Rapor</b>. Urutan abjad sama dengan layar e-Rapor; klik <b>Salin</b> per siswa.',
       '<b>Kenaikan</b> diisi di semester 2.'] },
     lengkap: { bab: '11', l: [

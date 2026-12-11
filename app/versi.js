@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.07';
+var VERSI_DND = '70.08';
 var VERSI_OFFLINE_MIN = '70.05';
 var TANGGAL_VERSI_DND = '11 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.08', '11 Des 2026', ['Petunjuk 💡 Cara Pakai di layar Wali Kelas kini menjelaskan Bantu tulis untuk ekstrakurikuler.']],
   ['70.07', '11 Des 2026', ['Bantu tulis: pilihan sikap untuk ekstrakurikuler dan catatan wali kelas kini berbeda, dan cukup satu pilihan per siswa.', 'Usulan keterangan ekstrakurikuler selalu membahas kegiatan ekstrakurikulernya, tidak sama dengan catatan wali kelas.']],
   ['70.06', '11 Des 2026', ['Berkas Offline: bila berkas sudah terlalu lama dan perlu diganti, muncul pemberitahuan saat tersambung internet dan saat unggah. Unduh berkas terbaru dengan kode yang sama, gratis tanpa bayar lagi.']],
   ['70.05', '10 Des 2026', ['Nomor versi tampil di kaki halaman. Klik untuk melihat catatan "Apa yang baru".', 'Pemberitahuan "Ada versi baru" bila halaman di perangkat ini masih versi lama.']],
