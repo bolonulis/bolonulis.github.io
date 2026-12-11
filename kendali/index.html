@@ -701,16 +701,36 @@
       muatPesanan();
     });
   };
-  function muatOffline() { return dnd('offlineDaftar').then(function (r) {
+  // Pesan unduh ulang Berkas Offline 70.10 (11 Des 2026); tanda "sudah" hanya di perangkat ini.
+  var PESAN_ULANG = "Assalamu'alaikum Bapak/Ibu *[Nama]* 🙏\nKami dari Admin Daftar Nilai Digital.\n\nBerkas Offline Bapak/Ibu perlu diganti dengan yang baru (*Versi 70.10*). Tampilannya lebih sederhana: di atas cukup satu tombol, ⬆️ Unggah. Isian Bapak/Ibu tetap aman.\n\nLangkahnya:\n1. Buka Berkas Offline yang lama, sambungkan internet, lalu tekan *⬆️ Unggah* sampai selesai.\n2. Di aplikasi, masuk *Meja Guru*, lalu pilih *💾 Berkas Offline*.\n3. Unduh berkas baru dengan kode yang sama. *Gratis*, tidak bayar lagi.\n\nSetelah itu, pakai berkas yang baru saja. Berkas lama dan berkas bernama \"Cadangan-…\" boleh dihapus kalau isiannya sudah diunggah.\n\nKalau ada kendala, balas pesan ini saja. Terima kasih 🙏";
+  var KUNCI_ULANG = 'kendali-ofl-ulang-70.10', ULANG = {};
+  try { ULANG = JSON.parse(localStorage.getItem(KUNCI_ULANG) || '{}'); } catch (e) { ULANG = {}; }
+  function namaUlang(k) { return String((k.npsn && k.guru) || k.nama || '').trim(); }
+  function tombolUlang(k) {
+    if (k.status !== 'Aktif' || !waNomor(k.wa)) return '';
+    if (ULANG[k.kode]) return ' <span class="lencana l-h" data-oulang-sudah>✓ Pesan unduh ulang terkirim ' + esc(ULANG[k.kode]) + '</span> <button class="btn kecil abu" data-oulang="batal">↩︎ Batal</button>';
+    return ' <a class="btn kecil hijau" target="_blank" rel="noopener" data-oulang-wa href="' + esc(waLink(k.wa, PESAN_ULANG.replace('[Nama]', namaUlang(k) || 'Bapak/Ibu'))) + '">💬 WA unduh ulang</a> <button class="btn kecil abu" data-oulang="sudah">✓ Sudah</button>';
+  }
+  var DATA_OFL = null;
+  function muatOffline() { return dnd('offlineDaftar').then(function (r) { DATA_OFL = r; tampilOffline(); }); }
+  function tampilOffline() { var r = DATA_OFL; if (!r) return;
+    var bisa = (r.kode || []).filter(function (k) { return k.status === 'Aktif' && waNomor(k.wa); }), sdh = bisa.filter(function (k) { return ULANG[k.kode]; }).length;
     tabel('o-daftar', r, (r.kode || []).map(function (k) { var blok = k.status !== 'Aktif';
       return '<tr data-okode="' + esc(k.kode) + '"><td><b>' + esc(k.kode) + '</b><br><span class="lencana ' + (blok ? 'l-m' : 'l-h') + '">' + esc(k.status) + '</span></td><td>' + esc(k.nama) + (k.wa ? ' · ' + esc(k.wa) : '') +
         '<br><span class="kecil">' + (k.npsn ? 'Terikat: ' + esc(k.guru) + ' · NPSN ' + esc(k.npsn) : 'Belum dipakai') + ' · pindah tahun ini ' + k.pindah + '×' +
         '<br>dibuat ' + esc(k.dibuat) + (k.dipakai ? ' · unduh terakhir ' + esc(k.dipakai) : '') + (k.catatan ? ' · ' + esc(k.catatan) : '') + '</span>' +
         (k.riwayat && k.riwayat.length ? '<details><summary class="kecil">Riwayat</summary><span class="kecil">' + k.riwayat.map(function (x) { return esc(x.t + ' ' + x.jenis + (x.guru ? ': ' + x.guru + ' (' + x.npsn + ')' : '') + (x.dari ? ' ← ' + x.dari : '')); }).join('<br>') + '</span></details>' : '') +
         '<br><button class="btn kecil ' + (blok ? 'hijau' : 'abu') + '" data-oop="' + (blok ? 'Aktif' : 'Blokir') + '">' + (blok ? '✅ Aktifkan' : '⛔ Blokir') + '</button>' +
-        (k.npsn ? ' <button class="btn kecil abu" data-oop="lepas">🔓 Lepas ikatan</button>' : '') + '</td></tr>'; }), 'Belum ada kode.'); }); }
+        (k.npsn ? ' <button class="btn kecil abu" data-oop="lepas">🔓 Lepas ikatan</button>' : '') + tombolUlang(k) + '</td></tr>'; }), 'Belum ada kode.');
+    if (r.ok && bisa.length) $('o-daftar').insertAdjacentHTML('afterbegin', '<p class="kecil" id="o-ulang-ringkas">📲 Pesan unduh ulang Versi 70.10: <b>' + sdh + ' dari ' + bisa.length + '</b> guru sudah dikirimi (tanda di perangkat ini). Kirim bertahap, ±10–15 pesan lalu jeda beberapa menit.</p>');
+  }
   tombol('o-daftar-b', muatOffline);
   $('o-daftar').onclick = function (e) {
+    var u = e.target.closest('[data-oulang]');
+    if (u) { var kd = u.closest('[data-okode]').getAttribute('data-okode');
+      if (u.getAttribute('data-oulang') === 'sudah') ULANG[kd] = new Date().toISOString().slice(0, 10); else delete ULANG[kd];
+      try { localStorage.setItem(KUNCI_ULANG, JSON.stringify(ULANG)); } catch (er) {}
+      tampilOffline(); return; }
     var b = e.target.closest('[data-oop]'); if (!b) return; var kode = b.closest('[data-okode]').getAttribute('data-okode'), op = b.getAttribute('data-oop');
     if (op === 'lepas' && !confirm('Lepas ikatan kode ' + kode + '? Pemakaian berikutnya akan mengikat ke sekolah dan nama guru yang baru.')) return;
     if (op === 'Blokir' && !confirm('Blokir kode ' + kode + '? Guru tidak bisa mengunduh berkas baru sampai diaktifkan lagi.')) return;
