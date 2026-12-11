@@ -79,6 +79,7 @@
       '.ofl-kartu span{flex:1 1 220px}.ofl-pita{position:sticky;top:0;z-index:50;background:#12314f;color:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}' +
       '.ofl-pita b{color:#ffd21f}.ofl-pita span{flex:1 1 200px}.ofl-pita button{background:#ffd21f;color:#12314f;border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}' +
       '.ofl-pita button.ofl-ghost{background:transparent;color:#fff;border:1px solid #fff}' +
+      '.ofl-pita button.ofl-darurat{background:#c62828;color:#fff;border:2px solid #fff;font-weight:700}' +
       '.ofl-daftar{list-style:none;padding:0;margin:8px 0}.ofl-daftar li{padding:6px 8px;border-radius:8px;margin:4px 0;background:#f1f5f9}.ofl-daftar li.bentrok{background:#fff1f0;border:1px solid #f5b5b0}' +
       '.ofl-nominal{background:#12314f;color:#fff;border-radius:12px;padding:10px;text-align:center;margin:8px 0}.ofl-nominal b{display:block;font-size:32px;color:#ffd21f;letter-spacing:.5px}.ofl-nominal small{display:block;font-size:12px;opacity:.9}' +
       '.ofl-langkah{padding-left:20px;margin:6px 0}.ofl-langkah li{font-size:14px}.ofl-qris{display:block;width:100%;max-width:320px;margin:8px auto;border-radius:10px}' +
@@ -429,7 +430,11 @@
   async function simpanJurnal() {
     const b = await kunciTeks(O.kunci, JSON.stringify(O.jurnal));
     catatMeta();
-    if (!lsO.set(O.kunciLs, JSON.stringify(b))) alert('Perangkat ini menolak menyimpan isian. Tekan "Simpan cadangan" di pita atas sekarang agar isian tidak hilang.');
+    // 70.10 (pemilik 11 Des 2026): tombol cadangan hanya muncul bila perangkat menolak menyimpan isian (dulu selalu tampil,
+    // diklik berkali-kali → banyak berkas, guru bingung). Pesan hanya sekali per kejadian, bukan setiap simpan.
+    const gagal = !lsO.set(O.kunciLs, JSON.stringify(b));
+    if (gagal && !O.gagalSimpan) alert('Perangkat ini menolak menyimpan isian. Tekan tombol merah "💾 Simpan cadangan sekarang" di pita atas (cukup sekali) agar isian tidak hilang. Atau sambungkan internet lalu tekan Unggah.');
+    O.gagalSimpan = gagal;
     pita();
   }
   /* Ringkasan TANPA isi (hanya jumlah belum diunggah) agar berkas lain dari guru yang sama bisa mengingatkan. */
@@ -499,7 +504,10 @@
     p.innerHTML = '<span>📴 <b>Berkas Offline</b> · ' + esc(O.data.peran.n) + ' · ' +
       (belum ? '<b>' + belum + ' simpanan belum diunggah</b>' : 'semua isian sudah diunggah') +
       '<small>Data berkas: diunduh ' + esc(tglPendek(O.data.dibuat)) + '. Mengubah isian di aplikasi online? <b>Unggah dulu</b>, lalu unduh berkas terbaru.</small></span>' +
-      '<button type="button" id="ofl-unggah">⬆️ Unggah ke aplikasi</button><button type="button" class="ofl-ghost" id="ofl-cadangan">💾 Simpan cadangan</button>';
+      '<button type="button" id="ofl-unggah">⬆️ Unggah ke aplikasi</button>' +
+      (O.gagalSimpan ? (O.cadanganEntri === O.jurnal.entri.length
+        ? '<button type="button" class="ofl-ghost" id="ofl-cadangan" disabled>✅ Cadangan tersimpan</button>'
+        : '<button type="button" class="ofl-darurat" id="ofl-cadangan">💾 Simpan cadangan sekarang</button>') : '');
   }
 
   async function buatPaket() {
@@ -546,6 +554,7 @@
     a.href = URL.createObjectURL(new Blob([isi], { type: 'application/json' }));
     a.download = 'Cadangan-' + String(O.data.peran.n || 'guru').replace(/[^A-Za-z0-9]+/g, '-') + '-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.dndc';
     document.body.appendChild(a); a.click(); a.remove();
+    O.cadanganEntri = O.jurnal.entri.length; pita();   // satu kali cukup; tombol muncul lagi hanya bila ada isian baru
   }
 
   async function pulihkan(berkas, j) {
