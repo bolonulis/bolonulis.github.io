@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.10';
+var VERSI_DND = '70.11';
 var VERSI_OFFLINE_MIN = '70.10';
 var TANGGAL_VERSI_DND = '11 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.11', '11 Des 2026', ['Ambil data siswa dari berkas Dapodik: siswa beragama Kepercayaan terhadap Tuhan YME kini terbaca dengan benar, sehingga daftar siswa kelasnya dapat disimpan.']],
   ['70.10', '11 Des 2026', ['Berkas Offline: pita atas kini cukup satu tombol ⬆️ Unggah ke aplikasi. Tombol cadangan hanya muncul bila perangkat tidak bisa menyimpan isian.', 'Pemakai Berkas Offline lama diminta mengunggah isian, lalu mengunduh berkas terbaru dengan kode yang sama. Gratis, tanpa bayar lagi.', 'Kelengkapan Rapor kini juga memantau isian wali kelas: ketidakhadiran, catatan wali, ekstrakurikuler, dan kokurikuler. Pengingat WA ikut menyebutnya.']],
   ['70.09', '11 Des 2026', ['Ekstrakurikuler: pilih cara mengisi di awal. 📂 Pakai berkas impor e-Rapor: peserta terbaca otomatis dari berkas, tinggal klik predikat, simpan, lalu salin.', 'Ekstrakurikuler: ✍️ Isi langsung di sini untuk sekolah yang belum memakai e-Rapor: centang siswa yang ikut dan klik predikatnya.']],
   ['70.08', '11 Des 2026', ['Petunjuk 💡 Cara Pakai di layar Wali Kelas kini menjelaskan Bantu tulis untuk ekstrakurikuler.']],
