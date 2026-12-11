@@ -3,10 +3,16 @@
    SETIAP PENAYANGAN: naikkan VERSI_DND, tambahkan satu baris di paling atas CATATAN_VERSI, dan ganti ?v= di index.html
    (<script src="versi.js?v=…">) dengan nomor yang sama. Teks catatan memakai bahasa guru (tanpa alasan internal).
    Pemeriksaan "Ada versi baru": membaca berkas ini dari internet tanpa simpanan, lalu membandingkan nomornya.
-   Berkas Offline tidak memeriksa (berkas berdiri sendiri). */
-var VERSI_DND = '70.05';
-var TANGGAL_VERSI_DND = '10 Desember 2026';
+   Berkas Offline tidak memakai pita "Ada versi baru"; berkas hanya diberi tahu bila WAJIB unduh ulang (lihat di bawah).
+   VERSI_OFFLINE_MIN = versi Berkas Offline paling rendah yang masih boleh dipakai. Naikkan HANYA bila perubahan penting
+   menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
+   "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
+   dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
+var VERSI_DND = '70.06';
+var VERSI_OFFLINE_MIN = '70.05';
+var TANGGAL_VERSI_DND = '11 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.06', '11 Des 2026', ['Berkas Offline: bila berkas sudah terlalu lama dan perlu diganti, muncul pemberitahuan saat tersambung internet dan saat unggah. Unduh berkas terbaru dengan kode yang sama, gratis tanpa bayar lagi.']],
   ['70.05', '10 Des 2026', ['Nomor versi tampil di kaki halaman. Klik untuk melihat catatan "Apa yang baru".', 'Pemberitahuan "Ada versi baru" bila halaman di perangkat ini masih versi lama.']],
   ['70.04', '10 Des 2026', ['Ketidakhadiran: angka sakit, izin, dan tanpa keterangan dapat diambil dari aplikasi presensi sekolah (untuk sekolah yang sudah terhubung).']],
   ['70.03', '10 Des 2026', ['Salin nilai ke e-Rapor lewat berkas f_nilai kini bisa dipakai guru mata pelajaran.', 'Berkas untuk kelas atau agama lain langsung ditolak dengan pesan yang jelas.', 'Peringatan: urutan kolom TP di berkas e-Rapor bisa berbeda dengan urutan di aplikasi. Cara paling aman adalah memilih berkas f_nilai.']],
@@ -47,7 +53,13 @@ var CATATAN_VERSI = [
       'padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 20px);box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:15px}' +
       '#versi-pita button{border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}' +
       '#versi-pita .vp-muat{background:#ffd54f;color:#123}#versi-pita .vp-tutup{background:transparent;color:#fff;text-decoration:underline}' +
-      '@media print{#versi-pita,#versi-dlg{display:none!important}}';
+      '#versi-pita-ofl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9500;background:#b71c1c;color:#fff;border-radius:14px;' +
+      'padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:min(640px,calc(100% - 20px));box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:15px}' +
+      '#versi-pita-ofl button{border:0;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer}' +
+      '#versi-pita-ofl .vp-cara{background:#fff;color:#b71c1c}#versi-pita-ofl .vp-tutup{background:transparent;color:#fff;text-decoration:underline}' +
+      '#versi-cara-dlg{max-width:560px;width:calc(100% - 24px);border:0;border-radius:16px;padding:0;box-shadow:0 12px 40px rgba(0,0,0,.25)}' +
+      '#versi-cara-dlg .vd-isi{padding:18px 20px}#versi-cara-dlg h3{margin:0 0 6px}#versi-cara-dlg li{margin:4px 0}#versi-cara-dlg .vd-kaki{padding:10px 20px 16px;text-align:right}' +
+      '@media print{#versi-pita,#versi-dlg,#versi-pita-ofl,#versi-cara-dlg{display:none!important}}';
     document.head.appendChild(g);
   }
 
@@ -88,11 +100,62 @@ var CATATAN_VERSI = [
     p.querySelector('.vp-tutup').addEventListener('click', () => { pitaDitutup = baru; p.remove(); });
   }
 
+  /* ---- Berkas Offline: hanya pemberitahuan WAJIB unduh ulang ---- */
+  const ALAMAT_VERSI = 'https://bolonulis.github.io/app/versi.js';
+  const kedaluwarsa = (versiBerkas, min) => lebihBaru(min || VERSI_OFFLINE_MIN, versiBerkas || '70.05') > 0;
+  window.VERSI_KEDALUWARSA = kedaluwarsa;   // dipakai offline.js saat unggah (di aplikasi online)
+  let pitaOflDitutup = 0;
+  async function periksaBerkas() {
+    if (!BERKAS || document.hidden || navigator.onLine === false) return;
+    if (pitaOflDitutup && Date.now() - pitaOflDitutup < 30 * 60 * 1000) return;
+    let teks = '';
+    try {
+      const r = await fetch(ALAMAT_VERSI + '?cek=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      teks = await r.text();
+    } catch (e) { return; }      // tanpa internet: diam saja, berkas tetap bisa dipakai
+    const min = (teks.match(/VERSI_OFFLINE_MIN\s*=\s*'(\d+\.\d+)'/) || [])[1];
+    const baru = (teks.match(/VERSI_DND\s*=\s*'(\d+\.\d+)'/) || [])[1] || min;
+    if (!min || !kedaluwarsa(VERSI_DND, min)) { const ada = document.getElementById('versi-pita-ofl'); if (ada) ada.remove(); return; }
+    tampilPitaOfl(baru);
+  }
+  function tampilPitaOfl(baru) {
+    let p = document.getElementById('versi-pita-ofl');
+    if (!p) { p = document.createElement('div'); p.id = 'versi-pita-ofl'; p.setAttribute('role', 'alert'); document.body.appendChild(p); }
+    p.innerHTML = '<span>⚠️ <b>Berkas Offline ini sudah kedaluwarsa</b> (Versi ' + esc(VERSI_DND) + '; terbaru Versi ' + esc(baru) + '). ' +
+      'Unggah dulu isian Anda, lalu unduh berkas terbaru dengan kode yang sama. <b>Gratis, tanpa bayar lagi.</b></span>' +
+      '<button type="button" class="vp-cara">Cara unduh ulang</button><button type="button" class="vp-tutup">Nanti</button>';
+    p.querySelector('.vp-cara').addEventListener('click', bukaCaraUnduh);
+    p.querySelector('.vp-tutup').addEventListener('click', () => { pitaOflDitutup = Date.now(); p.remove(); });
+  }
+  function bukaCaraUnduh() {
+    let d = document.getElementById('versi-cara-dlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'versi-cara-dlg'; d.className = 'versi-dlg-ofl';
+      d.innerHTML = '<div class="vd-isi"><h3>🔄 Unduh ulang Berkas Offline</h3><ol>' +
+        '<li>Di berkas ini, tekan <b>⬆️ Unggah ke aplikasi</b> agar isian yang belum diunggah masuk ke aplikasi.</li>' +
+        '<li>Buka aplikasi Daftar Nilai Digital (<b>bolonulis.github.io/app</b>), masuk <b>Meja Guru</b>.</li>' +
+        '<li>Tekan <b>💾 Berkas Offline</b>. Kode Anda sudah tercantum. Buat kata sandi berkas, lalu tekan Unduh.</li>' +
+        '<li>Pakai berkas yang baru. Berkas lama boleh dihapus setelah semua isiannya diunggah.</li></ol>' +
+        '<p><b>Gratis, tanpa bayar lagi.</b> Kode yang sama bisa dipakai mengunduh berkas terbaru kapan saja.</p></div>' +
+        '<div class="vd-kaki"><button class="btn" type="button" id="versi-cara-tutup" style="width:auto">Tutup</button></div>';
+      document.body.appendChild(d);
+      d.querySelector('#versi-cara-tutup').addEventListener('click', () => d.close());
+    }
+    d.showModal();
+  }
+
   pasang();
   window.VERSI_PERIKSA = periksa;           // dipakai uji
+  window.VERSI_PERIKSA_BERKAS = periksaBerkas;
   if (!BERKAS) {
     setTimeout(periksa, 4000);
     setInterval(periksa, 30 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) periksa(); });
+  } else {
+    setTimeout(periksaBerkas, 4000);
+    setInterval(periksaBerkas, 30 * 60 * 1000);
+    window.addEventListener('online', () => setTimeout(periksaBerkas, 1500));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) periksaBerkas(); });
   }
 })();
