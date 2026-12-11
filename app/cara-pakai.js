@@ -54,7 +54,7 @@
       'Periksa hasil setiap tahap, ubah bila perlu, lalu lanjutkan.',
       'Klik <b>Pakai</b> agar program dipakai untuk kokurikuler kelas Anda. Untuk kelas lain: <b>📑 Salin program ini ke Kegiatan Kokurikuler kelas lain</b>.'] },
     wk: { bab: '10', l: [
-      '<b>Ekstrakurikuler</b>: pilih ekskul dan predikat tiap siswa, lalu Simpan. Ke e-Rapor: <b>📂 Salin sesuai berkas e-Rapor</b>.',
+      '<b>Ekstrakurikuler</b>: pilih dulu cara mengisi. <b>📂 Pakai berkas impor e-Rapor</b>: unggah berkas, peserta terbaca otomatis, klik predikat, Simpan, lalu Salin. <b>✍️ Isi langsung di sini</b>: pilih ekskul, centang siswa yang ikut, klik predikat, lalu Simpan. Bisa diganti lewat <b>🔄 Ganti cara mengisi</b>.',
       '<b>Ketidakhadiran &amp; Catatan</b>: isi hanya siswa yang pernah tidak hadir (kotak kosong = 0). <b>✨ Bantu tulis</b> mengusulkan catatan.',
       '<b>✨ Bantu tulis</b> juga ada di tab Ekstrakurikuler, dengan pilihan sikap khusus kegiatan ekskul. Pilih satu sikap per siswa, boleh dikosongkan.',
       'Mengisi e-Rapor: klik <b>📋 Lihat seperti e-Rapor</b>. Urutan abjad sama dengan layar e-Rapor; klik <b>Salin</b> per siswa.',
