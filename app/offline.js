@@ -406,8 +406,13 @@
       n++;
     }
     j.$('#ofl-status').innerHTML = '✅ <b>' + (n - dilewati) + ' simpanan sudah masuk</b> ke aplikasi online' + (dilewati ? ' (' + dilewati + ' dilewati: bagian bentrok yang tidak dicentang, isian online tetap)' : '') + '. Silakan periksa di menu masing-masing.';
+    // Berkas kedaluwarsa (versi.js VERSI_OFFLINE_MIN): isian tetap diterima di atas, lalu guru diminta unduh berkas terbaru.
+    const usang = typeof window.VERSI_KEDALUWARSA === 'function' && window.VERSI_KEDALUWARSA(p.versiDnd);
+    if (usang) j.$('#ofl-status').insertAdjacentHTML('beforeend', '<p class="ofl-usang" style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ffebee;color:#b71c1c;border:1px solid #ef9a9a">' +
+      '⚠️ <b>Berkas Offline ini sudah kedaluwarsa</b> (Versi ' + esc(p.versiDnd || 'lama') + '). Isian Anda sudah diunggah dengan aman. ' +
+      'Sebelum bekerja offline lagi, unduh berkas terbaru di <b>Meja Guru → 💾 Berkas Offline</b> dengan kode yang sama. <b>Gratis, tanpa bayar lagi.</b></p>');
     j.$('#ofl-tombol').innerHTML = '<button class="btn" type="button" id="ofl-ok">Selesai</button>'; j.$('#ofl-ok').onclick = () => { j.tutup(); };
-    balas({ jenis: 'dnd-hasil', ok: true, terproses: n, dilewati });
+    balas({ jenis: 'dnd-hasil', ok: true, terproses: n, dilewati, kedaluwarsa: usang });
   }
 
   /* =====================================================================
@@ -501,7 +506,7 @@
     const belum = O.jurnal.entri.slice(O.jurnal.terunggah);
     const dasarM = buatMesin(O.data, O.jurnal.entri.slice(0, O.jurnal.terunggah)), dasar = {};
     belum.forEach((x) => { const l = lingkup(x.req); if (!(l.kunci in dasar)) dasar[l.kunci] = sidik(l, dasarM.layani(l.baca)); });
-    return { jenis: 'dnd-unggah', versi: 1, npsn: O.data.sekolah.npsn, guru: O.data.peran.n, kode: O.data.kode, dibuat: O.data.dibuat, entri: belum, dasar };
+    return { jenis: 'dnd-unggah', versi: 1, versiDnd: typeof VERSI_DND !== 'undefined' ? VERSI_DND : '', npsn: O.data.sekolah.npsn, guru: O.data.peran.n, kode: O.data.kode, dibuat: O.data.dibuat, entri: belum, dasar };
   }
 
   async function unggah() {
@@ -523,7 +528,9 @@
         if (!paket) paket = await paketJanji;
         const n = Math.max(0, Math.min(Number(e.data.terproses) || 0, paket.entri.length));
         if (n) { O.jurnal.terunggah += n; await simpanJurnal(); }
-        j.$('#ofl-status').textContent = e.data.ok ? '✅ Selesai: ' + n + ' simpanan diproses. Untuk bekerja offline lagi dengan data terbaru, sebaiknya unduh berkas baru.' : (e.data.pesan || 'Belum selesai.');
+        j.$('#ofl-status').textContent = e.data.ok ? '✅ Selesai: ' + n + ' simpanan diproses. ' + (e.data.kedaluwarsa
+          ? '⚠️ Berkas ini sudah kedaluwarsa. Unduh berkas terbaru di Meja Guru → 💾 Berkas Offline dengan kode yang sama (gratis, tanpa bayar lagi).'
+          : 'Untuk bekerja offline lagi dengan data terbaru, sebaiknya unduh berkas baru.') : (e.data.pesan || 'Belum selesai.');
         if (e.data.ok) window.removeEventListener('message', dengar);
       }
     };
