@@ -62,6 +62,7 @@
     lengkap: { bab: '11', l: [
       'Hijau = lengkap, kuning = sebagian, merah = belum.',
       'Pilih semester bila perlu.',
+      '<b>Isian wali kelas</b> (ketidakhadiran, catatan wali, ekstrakurikuler, kokurikuler) tampil di bawah mapel. Di Beranda Sekolah klik <b>📋 Cek isian wali kelas</b>.',
       'Klik tombol <b>pengingat WA</b>, lalu tempel di grup guru agar yang belum segera melengkapi.'] },
     cetak: { bab: '12', l: [
       '<b>Kelengkapan</b>: lengkapi dulu siswa yang belum lengkap, lalu Periksa ulang.',
