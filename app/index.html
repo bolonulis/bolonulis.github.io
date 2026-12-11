@@ -993,9 +993,10 @@ body.meja-dalam #nav-meja{display:flex}
           <div class="toolbar"><button class="btn small" type="button" id="wk-daftar-simpan">Simpan daftar</button></div>
           <div class="msg" id="wk-daftar-msg"></div>
         </details>
+        <div id="eks-jalur"></div>
         <div id="wk-eks-editor">
           <div class="panduan" style="margin-top:14px">Siswa boleh mengikuti lebih dari satu ekstrakurikuler (klik <b>+ ekstrakurikuler</b>). Pilih kegiatan dan predikatnya. Keterangan boleh dikosongkan; rapor akan memakai kalimat otomatis seperti yang tampil samar di kotak keterangan.</div>
-          <div class="toolbar">
+          <div class="toolbar" id="wk-massal-baris">
             <span class="sub">Tambahkan ke semua siswa:</span>
             <select id="wk-massal-keg" style="width:auto"></select>
             <select id="wk-massal-pred" style="width:auto"></select>
@@ -1397,7 +1398,7 @@ body.meja-dalam #nav-meja{display:flex}
 </div>
 
 <script src="wilayah.js"></script>
-<script src="offline.js?v=8"></script>
+<script src="offline.js?v=9"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -3996,11 +3997,12 @@ function samakanEkskul(namaBerkas, daftar){
   const n = normTeks(namaBerkas).replace(/[^a-z0-9]/g, '');
   return daftar.find(k => normTeks(k).replace(/[^a-z0-9]/g, '') === n) || null;
 }
-$('#wk-eks-berkas').addEventListener('change', async e => {
-  const berkas = e.target.files[0];
+$('#wk-eks-berkas').addEventListener('change', e => prosesBerkasEkskul(e.target.files[0], e.target));
+/* Dipakai juga oleh jalur 📂 berkas e-Rapor (eks-jalur.js) setelah isian disimpan. */
+async function prosesBerkasEkskul(berkas, input){
   $('#wk-eks-berkas-hasil').innerHTML = ''; $('#wk-eks-berkas-msg').className = 'msg';
   if (!berkas) return;
-  if (WK_UBAH.eks) { e.target.value = ''; return pesan('#wk-eks-berkas-msg', 'Ada isian ekstrakurikuler yang belum disimpan. Klik Simpan ekstrakurikuler dulu, lalu pilih berkasnya lagi.', false); }
+  if (WK_UBAH.eks) { if (input) input.value = ''; return pesan('#wk-eks-berkas-msg', 'Ada isian ekstrakurikuler yang belum disimpan. Klik Simpan ekstrakurikuler dulu, lalu pilih berkasnya lagi.', false); }
   let f;
   try { f = await bacaFormatEkskul(berkas); } catch (err) { return pesan('#wk-eks-berkas-msg', err.message, false); }
   const daftar = await api({ aksi:'siswaRombel', rombel: WK.rombel.id });
@@ -4044,7 +4046,7 @@ $('#wk-eks-berkas').addEventListener('change', async e => {
     const ok = await salinKePapan(tsv);
     pesan('#wk-eks-berkas-msg', ok ? '✅ Tersalin ' + hasil.length + ' baris. Buka berkas di Excel, klik sel ' + f.sel + ', tekan Ctrl+V.' : 'Gagal menyalin otomatis. Coba lagi dengan browser Chrome.', ok);
   });
-});
+}
 $('#wk-eks-body').addEventListener('click', e => {
   const t = e.target, s = t.dataset.s !== undefined ? WK.siswa[Number(t.dataset.s)] : null;
   if (!s) return;
@@ -5545,9 +5547,10 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.08"></script>
+<script src="versi.js?v=70.09"></script>
 <script src="bantu-tulis.js?v=6"></script>
-<script src="cara-pakai.js?v=6"></script>
+<script src="eks-jalur.js?v=1"></script>
+<script src="cara-pakai.js?v=7"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-langkah.js?v=1"></script>
 <script src="salin-program.js?v=1"></script>
