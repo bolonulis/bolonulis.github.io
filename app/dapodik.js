@@ -27,6 +27,9 @@
     return s.replace(/\s+/g, ' ').trim();
   }
   const isi = v => { const t = rapikanHuruf(v); return KOSONG.test(t) ? '' : t; };
+  /* Dapodik menulis "Kepercayaan kpd Tuhan YME"; aplikasi memakai ejaan baku "Kepercayaan terhadap Tuhan YME"
+     (ejaan singkat itu ditolak saat simpan sebagai agama tidak dikenal). Agama lain dibiarkan apa adanya. */
+  const agamaBaku = t => /^(aliran )?kepercayaan\b/i.test(t) || /^penghayat\b/i.test(t) ? 'Kepercayaan terhadap Tuhan YME' : t;
 
   function teksSel(v) {
     if (v == null) return '';
@@ -86,7 +89,7 @@
         isi(ambil(r, 'kelurahan')), isi(ambil(r, 'kecamatan'))].filter(Boolean).join(', ').slice(0, 300);
       const s = {
         nama: nama.slice(0, 100), nis: isi(ambil(r, 'nipd')).replace(/\s/g, ''), nisn: nisn(ambil(r, 'nisn')),
-        jk: isi(ambil(r, 'jk')).toUpperCase().slice(0, 1), agama: isi(ambil(r, 'agama')),
+        jk: isi(ambil(r, 'jk')).toUpperCase().slice(0, 1), agama: agamaBaku(isi(ambil(r, 'agama'))),
         tempatLahir: isi(ambil(r, 'tempat lahir')).slice(0, 100), tanggalLahir: tanggal(ambil(r, 'tanggal lahir')),
         ayah: isi(ambil(r, 'ayah:nama')).slice(0, 100), pekerjaanAyah: isi(ambil(r, 'ayah:pekerjaan')).slice(0, 100),
         ibu: isi(ambil(r, 'ibu:nama')).slice(0, 100), pekerjaanIbu: isi(ambil(r, 'ibu:pekerjaan')).slice(0, 100),
