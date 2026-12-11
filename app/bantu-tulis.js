@@ -18,20 +18,33 @@ function bacaJson(t){
   return JSON.parse(s);
 }
 
-const BT_SIFAT = [
-  { k: 'disiplin', label: 'Disiplin', frasa: 'dengan sikap disiplin', sifat: 'disiplin' },
-  { k: 'kreatif', label: 'Kreatif', frasa: 'serta menunjukkan kreativitas', sifat: 'kreatif' },
-  { k: 'kerjasama', label: 'Kerja sama', frasa: 'dan mampu bekerja sama dengan baik', sifat: 'mampu bekerja sama' },
-  { k: 'percayadiri', label: 'Percaya diri', frasa: 'dengan penuh percaya diri', sifat: 'percaya diri' },
-  { k: 'rajin', label: 'Rajin berlatih', frasa: 'dan rajin berlatih', sifat: 'rajin berlatih' },
-  { k: 'tanggungjawab', label: 'Bertanggung jawab', frasa: 'serta bertanggung jawab atas tugasnya', sifat: 'bertanggung jawab' },
-  { k: 'peduli', label: 'Peduli teman', frasa: 'dan peduli terhadap teman', sifat: 'peduli terhadap teman' },
-  { k: 'pantang', label: 'Pantang menyerah', frasa: 'dengan semangat pantang menyerah', sifat: 'pantang menyerah' },
-  { k: 'sopan', label: 'Sopan', frasa: 'dengan sikap sopan', sifat: 'sopan' },
-  { k: 'mandiri', label: 'Mandiri', frasa: 'secara mandiri', sifat: 'mandiri' },
-  { k: 'motivasi', label: 'Perlu motivasi', frasa: 'dan perlu terus diberi semangat', sifat: '', dukung: true },
-  { k: 'pendampingan', label: 'Perlu pendampingan', frasa: 'dan masih perlu pendampingan', sifat: '', dukung: true }
+// Sikap dipisah (pemilik 11 Des 2026): ekstrakurikuler = sikap saat latihan/kegiatan; catatan wali = sikap belajar di kelas.
+const BT_SIFAT_EKS = [
+  { k: 'rajin', label: 'Rajin berlatih', frasa: 'dan rajin berlatih' },
+  { k: 'hadir', label: 'Rutin hadir latihan', frasa: 'dan selalu hadir saat latihan' },
+  { k: 'terampil', label: 'Terampil', frasa: 'dengan keterampilan yang baik' },
+  { k: 'kerjasama', label: 'Kerja sama tim', frasa: 'dan mampu bekerja sama dalam tim' },
+  { k: 'sportif', label: 'Sportif', frasa: 'dengan sikap sportif' },
+  { k: 'berani', label: 'Berani tampil', frasa: 'dan berani tampil di depan teman-teman' },
+  { k: 'memimpin', label: 'Bisa memimpin teman', frasa: 'serta mampu memimpin teman-temannya' },
+  { k: 'kreatif', label: 'Kreatif', frasa: 'serta menunjukkan kreativitas' },
+  { k: 'kuranghadir', label: 'Perlu lebih rutin hadir', frasa: 'namun perlu lebih rutin hadir saat latihan', dukung: true },
+  { k: 'motivasi', label: 'Perlu motivasi', frasa: 'dan perlu terus diberi semangat', dukung: true }
 ];
+const BT_SIFAT_CAT = [
+  { k: 'rajinbelajar', label: 'Rajin belajar', sifat: 'rajin belajar' },
+  { k: 'bertanya', label: 'Aktif bertanya', sifat: 'aktif bertanya' },
+  { k: 'teliti', label: 'Teliti', sifat: 'teliti' },
+  { k: 'jujur', label: 'Jujur', sifat: 'jujur' },
+  { k: 'sopan', label: 'Sopan santun', sifat: 'sopan santun' },
+  { k: 'tanggungjawab', label: 'Bertanggung jawab', sifat: 'bertanggung jawab' },
+  { k: 'mandiri', label: 'Mandiri', sifat: 'mandiri' },
+  { k: 'peduli', label: 'Peduli teman', sifat: 'peduli terhadap teman' },
+  { k: 'ingintahu', label: 'Rasa ingin tahu tinggi', sifat: 'gemar mencari tahu' },
+  { k: 'motivasi', label: 'Perlu motivasi', sifat: '', dukung: true },
+  { k: 'pendampingan', label: 'Perlu pendampingan', sifat: '', dukung: true }
+];
+const btDaftarSifat = () => (BT && BT.jenis === 'eks') ? BT_SIFAT_EKS : BT_SIFAT_CAT;
 const BT_BATAS = { eks: 200, hadir: 300 };   // di bawah batas server (300 dan 500 karakter) agar ringkas di rapor
 let BT = null;   // { jenis:'eks'|'hadir', baris:[{ id, s, e?, sifat:[] }] }
 
@@ -72,7 +85,23 @@ const BT_CAT_2 = {
 };
 
 function btNorm(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
-function btSifat(k){ return BT_SIFAT.find(x => x.k === k); }
+function btSifat(k){ return btDaftarSifat().find(x => x.k === k); }
+const BT_KATA_UMUM = new Set(['dengan', 'yang', 'dalam', 'selama', 'sepanjang', 'semester', 'kegiatan', 'mengikuti', 'untuk', 'serta', 'sangat', 'telah', 'lebih', 'agar', 'dapat', 'ananda', 'menunjukkan']);
+/** Dua kalimat dianggap mirip bila sama, saling memuat, atau kata pentingnya sebagian besar sama. */
+function btMirip(a, b){
+  const x = btNorm(a), y = btNorm(b);
+  if (!x || !y) return false;
+  if (x === y || (Math.min(x.length, y.length) >= 25 && (x.includes(y) || y.includes(x)))) return true;
+  const kata = t => new Set(t.split(' ').filter(w => w.length > 3 && !BT_KATA_UMUM.has(w)));
+  const A = kata(x), B = kata(y); if (!A.size || !B.size) return false;
+  let sama = 0; A.forEach(w => { if (B.has(w)) sama++; });
+  return sama / Math.min(A.size, B.size) >= 0.7;
+}
+/** Isian "pasangan" siswa yang sama: untuk ekskul = catatan wali kelas; untuk catatan = keterangan ekskulnya. */
+function btPasangan(b){
+  if (BT.jenis === 'eks') return [String((WK_HADIR[b.s.id] || {}).catatan || '')];
+  return (WK_EKS[b.s.id] || []).map(e => String(e.keterangan || ''));
+}
 function btAcak(n){ return Math.floor(Math.random() * n); }
 
 /** Kalimat bawaan untuk satu baris; `pakai` = himpunan kalimat yang sudah ada di kelas ini (agar tidak kembar). */
@@ -85,7 +114,7 @@ function btBank(b, pakai){
       const x = (mulai + i) % n, o = buka[x % buka.length], t = ekor[Math.floor(x / buka.length) % ekor.length], u = BT_TUTUP[Math.floor(x / (buka.length * ekor.length))];
       if ((/dengan/.test(o) && /^ (dengan|secara)/.test(t)) || (/rutin/i.test(o) && /rutin/.test(t))) continue;   // hindari "dengan … dengan", "rutin … rutin"
       const k = o.replace('{e}', b.e.kegiatan) + t + u + '.';
-      if (!pakai.has(btNorm(k))) return k;
+      if (!pakai.has(btNorm(k)) && !btPasangan(b).some(x => btMirip(k, x))) return k;
     }
     return buka[0].replace('{e}', b.e.kegiatan) + ' dengan semangat yang patut dihargai.';
   }
@@ -96,7 +125,7 @@ function btBank(b, pakai){
   const n = satu.length * dua.length, mulai = btAcak(n);
   for (let i = 0; i < n; i++) {
     const x = (mulai + i) % n, k = satu[x % satu.length] + ' ' + dua[Math.floor(x / satu.length)];
-    if (!pakai.has(btNorm(k))) return k;
+    if (!pakai.has(btNorm(k)) && !btPasangan(b).some(y => btMirip(k, y))) return k;
   }
   for (const u of BT_CAT_2.umum) { const k = satu[0] + ' ' + u; if (!pakai.has(btNorm(k))) return k; }
   return satu[0] + ' Semoga semakin bersemangat.';
@@ -128,6 +157,11 @@ async function btGemini(sistem, perintah){
 /** Label tombol: jelas apakah disusun AI atau kalimat bawaan. */
 const labelBT = () => KunciAI.ada() ? '✨ Bantu tulis (AI)' : '✨ Bantu tulis (tanpa AI)';
 
+const BT_SISTEM_EKS = 'Anda pembina ekstrakurikuler Sekolah Dasar di Indonesia yang menulis keterangan ekstrakurikuler di rapor. ' +
+  'Setiap kalimat WAJIB tentang kegiatan ekstrakurikuler itu sendiri: latihan, keterampilan khas kegiatan tersebut, dan sikap saat kegiatan. ' +
+  'Jangan membahas pelajaran di kelas, nilai, atau belajar di rumah, dan jangan memakai sapaan "Ananda". Jangan mengarang prestasi atau lomba. ' +
+  'Tulis dalam bahasa Indonesia baku, santun, positif, dan mudah dipahami orang tua. Jangan pernah menulis nama siswa, nama orang, atau angka nomor urut. ' +
+  'Setiap kalimat dalam satu kelas WAJIB berbeda. Jawab hanya dengan JSON sesuai format yang diminta.';
 const BT_SISTEM = 'Anda wali kelas Sekolah Dasar di Indonesia yang menulis deskripsi rapor. Tulis dalam bahasa Indonesia baku, santun, positif, ' +
   'membangun, dan mudah dipahami orang tua. Jangan pernah menulis nama siswa, nama orang, atau angka nomor urut di dalam kalimat. ' +
   'Setiap kalimat dalam satu kelas WAJIB berbeda: variasikan susunan kalimat, kata kerja, dan pilihan kata; jangan mengulang pola yang sama. ' +
@@ -137,7 +171,8 @@ function btPerintah(){
   if (BT.jenis === 'eks') {
     const data = BT.baris.map(b => ({ id: b.id, ekskul: b.e.kegiatan, predikat: b.e.predikat, sifat: b.sifat.map(k => btSifat(k).label.toLowerCase()) }));
     return 'Tulis keterangan ekstrakurikuler untuk rapor, satu baris data = satu keterangan.\n' +
-      'Ketentuan: tepat 1 kalimat, paling banyak ' + BT_BATAS.eks + ' karakter, tanpa sapaan dan tanpa nama; sesuai nama ekstrakurikuler dan predikatnya ' +
+      'Ketentuan: tepat 1 kalimat, paling banyak ' + BT_BATAS.eks + ' karakter, tanpa sapaan "Ananda" dan tanpa nama; WAJIB menyebut nama ekstrakurikuler persis seperti data ' +
+      'dan menggambarkan kegiatan atau keterampilan khas ekstrakurikuler itu (bukan pelajaran di kelas); sesuai predikatnya ' +
       '(Sangat Baik, Baik, Cukup, atau Kurang; untuk Cukup/Kurang tetap santun dan beri arah perbaikan); bila ada sifat, masukkan secara wajar. ' +
       'Tidak boleh ada dua keterangan yang sama atau hampir sama.\n' +
       'Format jawaban: {"hasil":[{"id":"…","kalimat":"…"}]} dengan id persis sama seperti data.\nData: ' + JSON.stringify(data);
@@ -148,14 +183,19 @@ function btPerintah(){
     'Ketentuan: paling banyak 2 kalimat dan ' + BT_BATAS.hadir + ' karakter, memakai sapaan "Ananda" (tanpa nama), positif dan memotivasi; ' +
     'bila ada sifat, sebutkan secara wajar; bila tanpa_keterangan lebih dari 0, ajak meningkatkan kehadiran dengan santun; bila sakit banyak, doakan kesehatan; ' +
     '"perlu motivasi" atau "perlu pendampingan" ditulis halus sebagai harapan. Jangan menyebut angka hari. ' +
+    'Catatan ini tentang belajar dan sikap di kelas; jangan membahas ekstrakurikuler. ' +
     'Tidak boleh ada dua catatan yang sama atau hampir sama.\n' +
     'Format jawaban: {"hasil":[{"id":"…","kalimat":"…"}]} dengan id persis sama seperti data.\nData: ' + JSON.stringify(data);
 }
 
 /** Kalimat dari Gemini diterima bila id cocok, panjang wajar, tidak kembar di kelas ini, dan jumlah kalimat sesuai. */
-function btSah(k, pakai){
+function btSah(k, pakai, b){
   const t = String(k || '').replace(/\s+/g, ' ').trim();
   if (!t || t.length > BT_BATAS[BT.jenis] || pakai.has(btNorm(t))) return '';
+  // Ekskul: wajib menyebut nama ekskulnya dan tanpa "Ananda" (agar tidak berbunyi seperti catatan wali kelas).
+  if (BT.jenis === 'eks' && b && (!btNorm(t.replace(/['’`]/g, '')).includes(btNorm(String(b.e.kegiatan).replace(/['’`]/g, ''))) || /\bananda\b/i.test(t))) return '';
+  // Tidak boleh mirip dengan isian pasangannya pada siswa yang sama (keterangan ekskul ↔ catatan wali kelas).
+  if (b && btPasangan(b).some(x => btMirip(t, x))) return '';
   const kalimat = t.split(/[.!?](\s|$)/).filter(x => x && x.trim()).length;
   if (kalimat > (BT.jenis === 'eks' ? 1 : 2)) return '';
   if (BT.jenis === 'hadir' && !/Ananda/.test(t)) return '';
@@ -181,14 +221,15 @@ function btPanduan(jenis){
     '<p style="margin:8px 0 4px"><b>Cara pakai</b></p><ol style="margin:0 0 6px 18px;padding:0;font-size:13.5px;line-height:1.5">' +
     (eks ? '<li>Pastikan setiap siswa sudah punya kegiatan dan predikat di tabel ekstrakurikuler.</li>'
          : '<li>Isi dulu angka sakit, izin, dan tanpa keterangan bila ada.</li>') +
-    '<li>Untuk siswa yang ingin ditonjolkan, pilih 1–2 sifat yang paling terlihat. Boleh dikosongkan.</li>' +
+    '<li>Untuk siswa yang ingin ditonjolkan, pilih <b>satu</b> sikap yang paling terlihat ' + (eks ? 'saat kegiatan ekstrakurikuler' : 'saat belajar di kelas') + '. Boleh dikosongkan.</li>' +
     '<li>Klik <b>Buat usulan</b>. Usulan langsung masuk ke kotak isian di tabel.</li>' +
     '<li>Baca setiap usulan dan ubah bila kurang sesuai dengan pengamatan Bapak/Ibu.</li>' +
     '<li>Klik <b>' + (eks ? 'Simpan ekstrakurikuler' : 'Simpan ketidakhadiran &amp; catatan') + '</b>. Sebelum tombol ini diklik, usulan belum tersimpan.</li></ol>' +
     '<p style="margin:8px 0 4px"><b>Saran</b></p><ul style="margin:0 0 4px 18px;padding:0;font-size:13.5px;line-height:1.5">' +
-    '<li>Memilih sifat membuat kalimat lebih khas untuk setiap anak.</li>' +
+    '<li>Memilih sikap membuat kalimat lebih khas untuk setiap anak.</li>' +
+    (eks ? '<li>Keterangan ekstrakurikuler membahas kegiatan ekstrakurikulernya, berbeda dengan catatan wali kelas.</li>' : '<li>Catatan wali kelas membahas belajar dan sikap di kelas, berbeda dengan keterangan ekstrakurikuler.</li>') +
     '<li>Usulan hanya bantuan. Bapak/Ibu tetap penentu isi rapor.</li>' +
-    '<li>Untuk anak yang masih perlu dukungan, pilih <i>Perlu motivasi</i> atau <i>Perlu pendampingan</i>. Kalimatnya tetap santun dan membangun.</li>' +
+    '<li>Untuk anak yang masih perlu dukungan, pilih ' + (eks ? '<i>Perlu lebih rutin hadir</i> atau <i>Perlu motivasi</i>' : '<i>Perlu motivasi</i> atau <i>Perlu pendampingan</i>') + '. Kalimatnya tetap santun dan membangun.</li>' +
     '<li>Kotak yang sudah Bapak/Ibu ketik tidak diganti, kecuali mencentang <i>Ganti juga</i>.</li>' +
     '<li>Dengan kunci Gemini, kalimat lebih beragam. Tanpa kunci, fitur tetap bisa dipakai dengan kalimat bawaan.</li>' +
     '<li>Nama siswa tidak dikirim ke Gemini.</li>' +
@@ -207,17 +248,18 @@ function bukaBantuTulis(jenis){
   }
   $('#bt-buat').classList.remove('hidden');
   const adaKunci = KunciAI.ada(), sudahDiisi = BT.baris.filter(btIsiLama).length;
-  const opsiSifat = pilih => '<option value="">—</option>' + BT_SIFAT.map(x => '<option value="' + x.k + '"' + (x.k === pilih ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('');
+  const opsiSifat = pilih => '<option value="">— tidak ada —</option>' + btDaftarSifat().map(x => '<option value="' + x.k + '"' + (x.k === pilih ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('');
   $('#bt-isi').innerHTML = btPanduan(jenis) +
-    '<p class="hint" style="margin:0 0 8px">Pilih 1–2 sifat untuk siswa yang ingin ditonjolkan (boleh dikosongkan). Nama siswa <b>tidak</b> dikirim ke Gemini. ' +
+    '<p class="hint" style="margin:0 0 8px">Untuk siswa yang ingin ditonjolkan, pilih <b>satu</b> ' + (jenis === 'eks' ? 'sikap saat kegiatan ekstrakurikuler' : 'sikap belajar di kelas') +
+    ' (boleh dikosongkan). Nama siswa <b>tidak</b> dikirim ke Gemini. ' +
     'Hasilnya berupa usulan di kotak isian; baca dan ubah bila perlu, lalu klik <b>Simpan</b>.</p>' +
     (sudahDiisi ? '<label class="check" style="margin:0 0 8px"><input type="checkbox" id="bt-timpa"> <span>Ganti juga ' + sudahDiisi + ' kotak yang sudah Anda ketik (bawaan: tidak diganti)</span></label>' : '') +
     (adaKunci ? '<p class="bt-mode ai">🤖 <b>Disusun AI Gemini</b> dengan Kunci AI di perangkat ini.</p>'
       : '<p class="bt-mode">📝 <b>Tanpa AI</b>: usulan memakai kalimat bawaan. Agar disusun AI Gemini, <button type="button" class="link ai-tombol">🔑 pasang Kunci AI<span class="ai-tanda" hidden></span></button> (gratis, sekali saja).</p>') +
-    '<div class="bt-daftar">' + BT.baris.map((b, i) => '<div class="bt-baris"><div class="bt-nama"><b>' + esc(b.s.no) + '.</b> ' + esc(b.s.nama) +
+    '<div class="bt-daftar"><div class="bt-baris bt-judul-kolom"><div class="bt-nama">Siswa</div><div>Sikap yang paling terlihat <span class="sub">(boleh dikosongkan)</span></div></div>' +
+      BT.baris.map((b, i) => '<div class="bt-baris"><div class="bt-nama"><b>' + esc(b.s.no) + '.</b> ' + esc(b.s.nama) +
       (b.e ? ' <span class="sub">· ' + esc(b.e.kegiatan) + ' (' + esc(b.e.predikat) + ')</span>' : '') + '</div>' +
-      '<select data-bt="' + i + '" data-n="0" aria-label="Sifat 1">' + opsiSifat(b.sifat[0]) + '</select>' +
-      '<select data-bt="' + i + '" data-n="1" aria-label="Sifat 2">' + opsiSifat(b.sifat[1]) + '</select></div>').join('') + '</div>';
+      '<select data-bt="' + i + '" data-n="0" aria-label="Sikap yang paling terlihat">' + opsiSifat(b.sifat[0]) + '</select></div>').join('') + '</div>';
   d.showModal();
 }
 
@@ -230,11 +272,11 @@ async function buatUsulan(){
   let sumber = 'bank', jadiAI = 0;
   const simpanBT = BT.baris; BT.baris = sasaran;
   try {
-    const j = await btGemini(BT_SISTEM, btPerintah());
+    const j = await btGemini(BT.jenis === 'eks' ? BT_SISTEM_EKS : BT_SISTEM, btPerintah());
     (Array.isArray(j.hasil) ? j.hasil : []).forEach(h => {
       const id = String(h && h.id), b = sasaran.find(x => x.id === id);
       if (!b || usul[id]) return;
-      const k = btSah(h.kalimat, pakai);
+      const k = btSah(h.kalimat, pakai, b);
       if (k) { usul[id] = k; pakai.add(btNorm(k)); jadiAI++; }
     });
     sumber = 'ai';
@@ -256,9 +298,10 @@ async function buatUsulan(){
   document.head.insertAdjacentHTML('beforeend', '<style>' +
     '.bt-mode{margin:0 0 8px;padding:8px 11px;border-radius:10px;font-size:13.5px;background:#fff8e1;border:1px solid #f0d77a;color:#5c4400}.bt-mode.ai{background:#ede7fb;border-color:#c9b8f2;color:#3b2378}.bt-mode .link{font-weight:800}' +
     '#bt-dialog{max-width:620px}#bt-dialog .isi{padding:14px 18px;max-height:62vh;overflow:auto}' +
-    '.bt-baris{display:grid;grid-template-columns:1fr 130px 130px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}' +
+    '.bt-baris{display:grid;grid-template-columns:1fr 210px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}' +
+    '.bt-judul-kolom{font-weight:800;font-size:13px;color:#334155;position:sticky;top:-14px;background:#fff;z-index:1}' +
     '.bt-baris select{font-size:13px;padding:6px}.bt-nama{font-size:13.5px;min-width:0}' +
-    '@media (max-width:520px){.bt-baris{grid-template-columns:1fr 1fr}.bt-nama{grid-column:1/-1}}' +
+    '@media (max-width:520px){.bt-baris{grid-template-columns:1fr}.bt-judul-kolom .bt-nama{display:none}}' +
     '.bt-neon{background:linear-gradient(135deg,#7c3aed,#2563eb)!important;color:#fff!important;font-weight:800!important;border:0!important;' +
     'text-shadow:0 1px 1px rgba(0,0,0,.25);box-shadow:0 2px 10px rgba(99,102,241,.45)!important;animation:btDenyut 2.6s ease-in-out 5}' +
     '.bt-neon:hover,.bt-neon:focus-visible{background:linear-gradient(135deg,#6d28d9,#1d4ed8)!important;box-shadow:0 3px 16px rgba(99,102,241,.6)!important}' +
@@ -290,7 +333,7 @@ async function buatUsulan(){
     if (t.dataset.bt === undefined) return;
     const b = BT.baris[Number(t.dataset.bt)];
     b.sifat[Number(t.dataset.n)] = t.value;
-    b.sifat = b.sifat.filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2);
+    b.sifat = b.sifat.filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, 1);
   });
 })();
 })();
