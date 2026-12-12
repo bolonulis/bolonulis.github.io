@@ -2,6 +2,8 @@
 
 Repo ini **publik**. Semua keputusan, aturan kerja, dan pekerjaan terbuka ada di repo privat `bolonulis/rapor-merdeka-digital-server`, berkas `CLAUDE.md`. Baca berkas itu dulu (biasanya sudah ter-clone di `/home/user/rapor-merdeka-digital-server`).
 
+**Pembagian kerja (12 Des 2026):** tiga chat — Kantor Pusat (beranda & lainnya), DND (`app/`), Kelas Intensif TKA (`tka/`). Ubah hanya folder milik chat Anda; rincian di repo privat `KANTOR-PUSAT.md` bagian "TIGA CHAT KERJA".
+
 Ringkasan aturan yang paling penting untuk repo ini:
 - Bahasa Indonesia yang sederhana. Pemilik hanya memvalidasi rencana; Claude mengerjakan, **dengan izin**.
 - Tanpa identitas pribadi. Kontak cukup "Admin", WA 0811-9693-9694.
