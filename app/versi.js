@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.14';
+var VERSI_DND = '70.15';
 var VERSI_OFFLINE_MIN = '70.10';
 var TANGGAL_VERSI_DND = '12 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.15', '12 Des 2026', ['Halaman masuk: tombol "Coba dulu tanpa akun" kini paling atas, lalu pilihan "Sudah punya akun, MASUK" dan "Belum punya akun, DAFTAR".']],
   ['70.14', '12 Des 2026', ['Mode Coba: tombol Simpan dikunci. Isian contoh bisa dilihat dan dicoba diketik, lalu disimpan setelah sekolah mendaftar.']],
   ['70.13', '12 Des 2026', ['🧪 Mode Coba: lihat dan coba aplikasi tanpa akun, memakai data sekolah contoh. Tombolnya ada di halaman Masuk ("Coba dulu tanpa akun"). Isian di Mode Coba hanya sementara, dan hasil cetaknya diberi tanda CONTOH.']],
   ['70.12', '11 Des 2026', ['Identitas peserta didik di rapor: tulisan agama kini sama dengan data Dapodik (Katholik, Budha, Kepercayaan kpd Tuhan YME). Nama mata pelajaran agama tetap sama dengan e-Rapor.']],
