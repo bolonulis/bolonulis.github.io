@@ -210,7 +210,8 @@
 
 <!-- ============ KELAS INTENSIF TKA ============ -->
 <section data-p="tka" class="sembunyi">
-  <div class="kartu" id="t-kunci-k"><h2>🔑 Kunci admin Try Out TKA</h2>
+  <p class="kecil" id="t-tunggu">⏳ Memuat Kelas Intensif TKA…</p>
+  <div class="kartu sembunyi" id="t-kunci-k"><h2>🔑 Kunci admin Try Out TKA</h2>
     <p class="kecil">Diambil otomatis dari Brankas (baris <b>Simulasi TKA: kunci admin</b>). Bila belum ada di Brankas, ketik di sini; tersimpan selama halaman ini terbuka.</p>
     <input id="t-kunci" type="password" autocomplete="off"><button class="btn" id="t-kunci-b">Buka</button><div class="msg" id="t-kunci-msg"></div></div>
   <div id="t-isi" class="sembunyi">
@@ -327,7 +328,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var pin = sessionStorage.getItem('kendali-pin') || '', pinSr = sessionStorage.getItem('kendali-pin-siraja') || '', kunciTka = sessionStorage.getItem('kendali-kunci-tka') || '';
+  var pin = sessionStorage.getItem('kendali-pin') || '', pinSr = sessionStorage.getItem('kendali-pin-siraja') || '', kunciTka = localStorage.getItem('kendali-kunci-tka') || sessionStorage.getItem('kendali-kunci-tka') || '';
 
   function kirim(url, data, ms) {
     var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, ms || 45000);
@@ -352,7 +353,7 @@
 
   /* ---------- masuk ---------- */
   function keluar(pesan) {
-    pin = ''; pinSr = ''; kunciTka = ''; TKAD = null; sessionStorage.removeItem('kendali-pin'); sessionStorage.removeItem('kendali-pin-siraja'); sessionStorage.removeItem('kendali-kunci-tka');
+    pin = ''; pinSr = ''; kunciTka = ''; TKAD = null; sessionStorage.removeItem('kendali-pin'); sessionStorage.removeItem('kendali-pin-siraja'); sessionStorage.removeItem('kendali-kunci-tka'); localStorage.removeItem('kendali-kunci-tka');
     $('isi').classList.add('sembunyi'); $('masuk').classList.remove('sembunyi'); $('b-keluar').classList.add('sembunyi');
     $('masuk-msg').textContent = pesan || ''; $('pin').value = ''; BRANKAS = []; KUNCI = null; $('b-isi').innerHTML = '';
   }
@@ -360,6 +361,7 @@
     $('masuk').classList.add('sembunyi'); $('isi').classList.remove('sembunyi'); $('b-keluar').classList.remove('sembunyi');
     cekStatus(); muatAngka(); muatLain(); muatPesanan();
     if (pinSr) bukaSiraja();
+    siapkanTka();   // kunci TKA + data Kelas Intensif dimuat di belakang layar, agar tab TKA langsung terbuka
   }
   $('b-masuk').onclick = function () {
     var b = this, p = $('pin').value.trim();
@@ -1041,20 +1043,27 @@
     var isi = cocokT(q);
     $('t-hasil').innerHTML = isi.length ? isi.slice(0, 20).map(function (k) { return barisT(k); }).join('') : (diam ? '' : '<p class="msg err">Kelas dengan kode/nama itu tidak ditemukan. Periksa kode kelas di WA guru.</p>');
   }
-  function bukaTka() {
-    if (!kunciTka && !KUNCI && pin) { $('t-kunci-msg').className = 'msg'; $('t-kunci-msg').textContent = '⏳ Mengambil kunci dari Brankas…';
-      dnd('brankas').then(function (r) { if (r.ok) { KUNCI = {}; r.isi.forEach(function (b) { KUNCI[b.untuk] = b.sandi; }); } kunciTka = sandiDari(BRANKAS_TKA); $('t-kunci-msg').textContent = kunciTka ? '' : 'Kunci admin TKA belum ada di Brankas. Ketik di kotak lalu tekan Buka, atau tambahkan baris "' + BRANKAS_TKA + '" di sheet Kendali Brankas.'; if (kunciTka) muatTka(); });
-      return; }
-    if (!kunciTka) kunciTka = sandiDari(BRANKAS_TKA);
-    if (kunciTka) muatTka();
+  var janjiTka = null;
+  function mintaKunci(pesan) { $('t-tunggu').classList.add('sembunyi'); $('t-kunci-k').classList.remove('sembunyi'); $('t-kunci-msg').className = 'msg'; $('t-kunci-msg').textContent = pesan || ''; }
+  function siapkanTka() {
+    if (TKAD) return Promise.resolve();
+    if (janjiTka) return janjiTka;
+    var ambil = kunciTka || !pin ? Promise.resolve() : (KUNCI ? Promise.resolve() : dnd('brankas').then(function (r) { if (r && r.ok) { KUNCI = {}; r.isi.forEach(function (b) { KUNCI[b.untuk] = b.sandi; }); } }));
+    janjiTka = ambil.then(function () {
+      if (!kunciTka) kunciTka = sandiDari(BRANKAS_TKA);
+      if (!kunciTka) { mintaKunci('Kunci admin TKA belum ada di Brankas. Ketik sekali di kotak lalu tekan Buka; setelah itu diingat di perangkat ini sampai Keluar.'); return; }
+      return muatTka();
+    }).then(function () { janjiTka = null; }, function () { janjiTka = null; });
+    return janjiTka;
   }
+  function bukaTka() { siapkanTka(); }
   function muatTka(segar) {
     var b = $('t-muat'); sibuk(b, true);
     return tka('admin', { segar: !!segar }).then(function (r) {
       sibuk(b, false);
-      if (!r.ok) { $('t-kunci-msg').className = 'msg err'; $('t-kunci-msg').textContent = r.pesan || 'Gagal memuat.'; kunciTka = ''; sessionStorage.removeItem('kendali-kunci-tka'); $('t-isi').classList.add('sembunyi'); $('t-kunci-k').classList.remove('sembunyi'); return; }
-      sessionStorage.setItem('kendali-kunci-tka', kunciTka);
-      TKAD = r; $('t-kunci-k').classList.add('sembunyi'); $('t-isi').classList.remove('sembunyi'); gambarTka();
+      if (!r.ok) { if (TKAD && segar) { msg('t-acc-msg', r); return; } var kunciSalah = /kunci admin salah/i.test(r.pesan || ''); if (kunciSalah) { kunciTka = ''; sessionStorage.removeItem('kendali-kunci-tka'); localStorage.removeItem('kendali-kunci-tka'); } $('t-isi').classList.add('sembunyi'); mintaKunci(); $('t-kunci-msg').className = 'msg err'; $('t-kunci-msg').textContent = r.pesan || 'Gagal memuat. Tekan Buka untuk mencoba lagi.'; return; }
+      localStorage.setItem('kendali-kunci-tka', kunciTka); $('t-tunggu').classList.add('sembunyi');
+      TKAD = r; $('t-kunci-k').classList.add('sembunyi'); $('t-tunggu').classList.add('sembunyi'); $('t-isi').classList.remove('sembunyi'); gambarTka();
     });
   }
   function accTka(kode, tombolnya) {
@@ -1073,6 +1082,12 @@
     });
   }
   /* Kode siswa Rp20.000 (aksi adminBuatKode & adminKodeSiswa) */
+  function pesanSiswa(nama, kode, ulang) {
+    return (ulang ? 'Assalamu’alaikum/Salam sejahtera 🙏\n\nBerikut kode akses Pembahasan Try Out TKA untuk ' + nama + '.' : 'Terima kasih atas dukungannya, ' + nama + ' 🙏') +
+      '\n\nKode akses: *' + kode + '*\n\nCara mengaktifkan (cukup sekali di setiap HP/laptop):\n👉 Ketuk tautan ini: https://bolonulis.github.io/tka/?kode=' + kode +
+      '\nKode langsung terpasang dan muncul tulisan ✅ Akses Pembahasan aktif.\n\nSetelah itu kerjakan soal seperti biasa. Begitu selesai, kunci jawaban dan pembahasan langsung tampil.' +
+      '\n\nBila tautan tidak bisa diketuk: buka bolonulis.github.io/tka, ketuk tombol 🔑 Masukkan kode, ketik kodenya, lalu Aktifkan.' + tutupT;
+  }
   function buatKodeSiswa() {
     var nama = $('t-ks-nama').value.trim(), wa = $('t-ks-wa').value.trim(), b = $('t-ks-b');
     if (!nama) { msg('t-ks-msg', { ok: false, pesan: 'Isi nama siswa dulu.' }); return; }
@@ -1082,7 +1097,7 @@
       sibuk(b, false); msg('t-ks-msg', r, r.ok ? '✅ Kode dibuat: ' + r.kode : '');
       if (!r.ok) return;
       $('t-ks-nama').value = ''; $('t-ks-wa').value = '';
-      var pesan = r.pesan + tutupT;
+      var pesan = pesanSiswa(r.nama, r.kode);
       $('t-ks-hasil').innerHTML = '<p style="font-size:1.4em;margin:.4em 0"><b>' + esc(r.kode) + '</b></p><label>Pesan untuk siswa/orang tua</label><textarea readonly style="min-height:200px">' + esc(pesan) + '</textarea>' +
         (waNomor(r.wa) ? '<a class="btn hijau" target="_blank" rel="noopener" href="' + esc(waLink(r.wa, pesan)) + '">💬 Kirim ke WA</a> ' : '<span class="kecil">Nomor WA tidak diisi; salin pesan lalu kirim manual. </span>') +
         '<button class="btn" data-tsalin="' + esc(pesan) + '">📋 Salin pesan</button>';
@@ -1095,7 +1110,7 @@
       sibuk(b, false);
       if (!r.ok) { msg('t-ks-msg', r); return; }
       $('t-ks-daftar').innerHTML = '<p class="kecil">' + r.jumlah + ' kode siswa' + (r.jumlah > 100 ? ' (100 terbaru)' : '') + '</p>' + (r.daftar.length ? r.daftar.map(function (x) {
-        var pesanUlang = 'Assalamu’alaikum/Salam sejahtera 🙏\n\nKode akses Pembahasan Try Out TKA untuk ' + x.nama + ': ' + x.kode + '\n\nCara memakai:\n1. Buka https://bolonulis.github.io/tka/\n2. Masukkan kode di kotak "Kode akses Pembahasan", lalu tekan Aktifkan.' + tutupT;
+        var pesanUlang = pesanSiswa(x.nama, x.kode, true);
         return '<div class="t-kls"><b>' + esc(x.kode) + '</b> · ' + esc(x.nama || '–') + (x.aktif ? '' : ' <span class="t-st">nonaktif</span>') + '<br><span class="kecil">dibuat ' + tglT(x.dibuat) + ' · ' + (x.perangkat ? x.perangkat + ' perangkat · dipakai ' + x.dipakai + ' kali · terakhir ' + laluT(x.terakhir) : 'belum dipakai') + '</span>' +
           '<div class="t-aksi">' + (waNomor(x.wa) ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(x.wa, pesanUlang)) + '">💬 Kirim ulang</a>' : '<span class="kecil">No. WA tidak diisi</span> ') + '<button class="btn kecil abu" data-tsalin="' + esc(x.kode) + '">📋 Salin kode</button></div></div>';
       }).join('') : '<p class="kecil">Belum ada kode siswa.</p>');
@@ -1108,7 +1123,7 @@
     if (a) accTka(a.getAttribute('data-tacc'), a);
     if (c) salin(c.getAttribute('data-tsalin'), c);
   };
-  $('t-kunci-b').onclick = function () { kunciTka = $('t-kunci').value.trim(); $('t-kunci').value = ''; if (kunciTka) muatTka(); };
+  $('t-kunci-b').onclick = function () { var v = $('t-kunci').value.trim(); $('t-kunci').value = ''; if (v) kunciTka = v; if (kunciTka) muatTka(); };
   $('t-kunci').onkeydown = function (e) { if (e.key === 'Enter') $('t-kunci-b').click(); };
   $('t-muat').onclick = function () { muatTka(true); };
   $('t-cari-b').onclick = function () { cariTka(false); };

@@ -82,6 +82,11 @@ h2{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--blue);margin:0 0 6px;letter-sp
 .salah{color:#c5221f;font-size:13.5px;font-weight:600;min-height:1.2em;margin:6px 0 0}
 .aktif-box{background:#e3f4e7;border:1px solid #a8d5b8;border-radius:14px;padding:12px 14px;color:#145c2d}
 .aktif-box b{display:block;font-size:16px}
+.pintas-kode{display:block;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff6d6;border:2px solid #f0c64a;color:#5a4300;text-decoration:none;font-size:15px}
+.pintas-kode b{color:#12314f}
+#masuk-kode{scroll-margin-top:16px}
+#masuk-kode.sorot{animation:sorotKode 1.6s ease 2}
+@keyframes sorotKode{50%{box-shadow:0 0 0 6px #f0c64a;border-radius:14px}}
 .langkah{counter-reset:l;list-style:none;padding:0;margin:0 0 14px}
 .langkah li{counter-increment:l;position:relative;padding:4px 0 8px 38px;font-size:14.5px}
 .langkah li::before{content:counter(l);position:absolute;left:0;top:3px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
@@ -122,7 +127,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
       <small>LATIHAN TES KEMAMPUAN AKADEMIK · SD</small>
       <h1>Berlatih TKA seperti hari ujian sesungguhnya.</h1>
       <p>30 soal, 75 menit, berbasis komputer dengan tiga bentuk soal TKA: pilihan ganda, pilihan ganda kompleks, dan benar/salah. Soal disusun mengikuti kisi-kisi dan indikator TKA SD tahun lalu.</p>
-      <div class="aksi"><a class="btn" href="#paket">Mulai latihan gratis</a><a class="btn ghost" href="#akses">Kode akses Pembahasan</a><a class="btn ghost" href="guru.html">👩‍🏫 Kelas Intensif TKA</a></div>
+      <div class="aksi"><a class="btn" href="#paket">Mulai latihan gratis</a><a class="btn ghost" href="#masuk-kode">🔑 Masukkan kode</a><a class="btn ghost" href="#akses">Kode akses Pembahasan</a><a class="btn ghost" href="guru.html">👩‍🏫 Kelas Intensif TKA</a></div>
       <p class="statistik" id="statistik"></p>
     </div>
     <div class="layar" aria-hidden="true">
@@ -221,6 +226,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
   <section id="akses">
     <h2>Kode akses Pembahasan</h2>
     <p class="sub">Bayar dulu lewat QRIS, lalu kirim bukti bayar ke Admin. Kode dikirim Admin lewat WhatsApp.</p>
+    <a class="pintas-kode" href="#masuk-kode" id="pintas-kode">🔑 Sudah menerima kode dari Admin? <b>Masukkan kode di sini ⬇️</b></a>
     <div class="akses">
       <div>
         <h3>1. Bayar lewat QRIS, lalu kirim bukti</h3>
@@ -241,13 +247,14 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           <div class="penuh"><button class="btn wa" type="submit">💬 Kirim bukti ke Admin</button></div>
         </form>
       </div>
-      <div>
+      <div id="masuk-kode">
         <h3>2. Masukkan kode akses</h3>
-        <div id="kode-aktif" class="aktif-box" hidden><b>✅ Akses Pembahasan aktif</b><span id="kode-nama"></span><br><button class="btn ghost" type="button" id="kode-lepas" style="margin-top:10px">Lepas kode dari perangkat ini</button></div>
+        <div id="kode-aktif" class="aktif-box" hidden><b>✅ Akses Pembahasan aktif</b><span id="kode-nama"></span><br><span style="font-size:14px">Silakan kerjakan soal. Begitu selesai, kunci jawaban dan pembahasan langsung tampil.</span><br><a class="btn hijau" href="#paket" style="margin-top:10px">📝 Mulai kerjakan soal</a> <button class="btn ghost" type="button" id="kode-lepas" style="margin-top:10px">Lepas kode dari perangkat ini</button></div>
         <div id="kode-form">
           <p>Kode cukup dimasukkan sekali di setiap perangkat. Setelah itu, pembahasan langsung tampil setiap kali selesai mengerjakan, termasuk untuk hasil yang sudah ada di <a href="#riwayat">riwayat</a>.</p>
           <div class="kode-in"><input id="kode-input" placeholder="TKA-XXXX-XXXX" maxlength="20" autocomplete="off" aria-label="Kode akses"><button class="btn hijau" type="button" id="kode-btn">Aktifkan</button></div>
           <p class="salah" id="kode-salah"></p>
+          <p style="font-size:13px;color:var(--muted)">Kode boleh ditulis huruf kecil atau tanpa tanda strip. Bila Admin mengirim tautan, cukup ketuk tautannya; kode terpasang sendiri.</p>
         </div>
         <p style="font-size:13px;color:var(--muted);margin-top:10px">Satu kode dapat dipakai di banyak perangkat (hingga 50), misalnya HP siswa, HP orang tua, dan laptop. Mohon tidak membagikan kode kepada orang lain.</p>
       </div>
@@ -347,6 +354,9 @@ function tampilKode() {
   if (k) $('kode-nama').textContent = (k.nama ? 'Atas nama ' + k.nama + ' · ' : '') + 'Kode ' + k.kode;
 }
 tampilKode();
+function sorotKode() { const el = $('masuk-kode'); el.scrollIntoView({ block: 'start' }); setTimeout(() => el.scrollIntoView({ block: 'start' }), 700); el.classList.remove('sorot'); void el.offsetWidth; el.classList.add('sorot'); if (!$('kode-form').hidden) setTimeout(() => $('kode-input').focus({ preventScroll: true }), 500); }
+document.querySelectorAll('a[href="#masuk-kode"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); sorotKode(); }));
+$('kode-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('kode-btn').click(); });
 $('kode-btn').onclick = async () => {
   const v = $('kode-input').value.trim();
   if (!v) { $('kode-salah').textContent = 'Tuliskan kode akses terlebih dahulu.'; return; }
@@ -358,6 +368,17 @@ $('kode-btn').onclick = async () => {
   $('kode-salah').textContent = '';
   tampilKode();
 };
+(() => {   // tautan dari Admin: ?kode=TKA-XXXX-XXXX → kode diisi dan diaktifkan sendiri
+  const q = new URLSearchParams(location.search), kode = (q.get('kode') || '').trim().slice(0, 20);
+  if (!kode) return;
+  history.replaceState(null, '', location.pathname + '#masuk-kode');
+  setTimeout(sorotKode, 300);
+  const k = TKA.kode.get();
+  if (k && String(k.kode).toUpperCase().replace(/[^A-Z0-9]/g, '') === kode.toUpperCase().replace(/[^A-Z0-9]/g, '')) return;
+  if (k) { $('kode-aktif').hidden = true; $('kode-form').hidden = false; }   // kode lama tetap tersimpan bila kode baru gagal
+  $('kode-input').value = kode.toUpperCase();
+  $('kode-btn').click();
+})();
 $('kode-lepas').onclick = () => { if (confirm('Lepas kode akses dari perangkat ini? Kode masih bisa dimasukkan lagi nanti.')) { TKA.kode.hapus(); tampilKode(); } };
 pasangFormWa('form-kode', d => 'Halo Admin, saya sudah membayar *Kode Pembahasan Try Out TKA* sebesar *Rp20.000* lewat QRIS.\n\n' +
   'Nama siswa: ' + d.nama + '\nKelas: ' + d.kelas + '\nSekolah: ' + d.sekolah + (d.kab ? '\nKabupaten/Kota: ' + d.kab : '') + (d.wa ? '\nNomor WA: ' + d.wa : '') +
