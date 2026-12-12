@@ -91,6 +91,8 @@ function doPost(e) {
     if (req.aksi === 'simpanRilis') return json_(simpanRilis_(req));
     if (req.aksi === 'admin') return json_(admin_(req));
     if (req.aksi === 'adminPremium') return json_(adminPremium_(req));
+    if (req.aksi === 'adminBuatKode') return json_(adminBuatKode_(req));
+    if (req.aksi === 'adminKodeSiswa') return json_(adminKodeSiswa_(req));
     if (req.aksi === 'adminButir') return json_(adminButir_(req));
     if (req.aksi === 'izinUlang') return json_(izinUlang_(req));
     if (req.aksi === 'petaSiswa') return json_(petaSiswa_(req));
@@ -1331,6 +1333,35 @@ function adminPremium_(req) {
   if (!h.ok) return h;
   CacheService.getScriptCache().remove('admin_data');
   return { ok: true, guru: h.guru, kelas: h.kelas, sekolah: h.sekolah, sampai: waktu_(h.sampai) };
+}
+
+/** Pusat Kendali: membuat kode siswa Rp20.000 (sama dengan menu Try Out TKA → Buat kode akses baru). */
+function adminBuatKode_(req) {
+  var tolak = cekAdmin_(req); if (tolak) return tolak;
+  var nama = String(req.nama || '').trim().slice(0, 120), wa = String(req.wa || '').replace(/[^0-9+]/g, '').slice(0, 20);
+  if (!nama) return { ok: false, pesan: 'Nama siswa wajib diisi.' };
+  var kunci = LockService.getScriptLock();
+  if (!kunci.tryLock(20000)) return { ok: false, pesan: 'Sedang sibuk. Coba lagi sebentar.' };
+  try {
+    var kode = buatKode(nama, wa);
+    CacheService.getScriptCache().remove('admin_data');
+    return { ok: true, kode: kode, nama: nama, wa: wa, pesan: pesanKode_(nama, kode) };
+  } finally { kunci.releaseLock(); }
+}
+
+/** Pusat Kendali: daftar kode siswa Rp20.000 yang sudah dibuat (terbaru dulu, maks. 100). */
+function adminKodeSiswa_(req) {
+  var tolak = cekAdmin_(req); if (tolak) return tolak;
+  var daftar = [];
+  lembar_(LEMBAR_AKSES, KEPALA_AKSES).getDataRange().getValues().slice(1).forEach(function (b) {
+    if (String(b[8] || '').indexOf(PENGATURAN.TANDA_KODE_SISWA) !== 0) return;
+    var aktif = String(b[4] || '').trim().toUpperCase();
+    daftar.push({ kode: String(b[0]), nama: String(b[1] || ''), wa: String(b[2] || '').replace(/^'/, ''),
+      dibuat: waktu_(b[3]), aktif: !aktif || aktif === 'YA', perangkat: daftarPerangkat_(b[5]).length,
+      dipakai: Number(b[6]) || 0, terakhir: waktu_(b[7]) });
+  });
+  daftar.sort(function (x, y) { return y.dibuat - x.dibuat; });
+  return { ok: true, jumlah: daftar.length, daftar: daftar.slice(0, 100) };
 }
 
 /** Analisis butir soal untuk admin: per paket, per nomor soal → banyak pengerjaan, rata-rata skor, sebaran jawaban.
