@@ -219,6 +219,12 @@
       <p class="kecil">Guru mengirim WA berisi <b>kode kelas</b> dan bukti dukungan Rp50.000. Cari kodenya di sini, cocokkan, lalu tekan <b>⭐ ACC Premium</b>. Premium berlaku sampai akhir tahun ajaran; pesan balasan untuk guru langsung disiapkan.</p>
       <input id="t-cari" placeholder="Kode kelas, nama guru, atau sekolah" autocomplete="off"><button class="btn" id="t-cari-b">🔎 Cari</button>
       <div class="msg" id="t-acc-msg"></div><div id="t-balas"></div><div id="t-hasil"></div></div>
+    <div class="kartu" id="t-ks-k"><h2>🎟️ Kode siswa Rp20.000</h2>
+      <p class="kecil">Siswa/orang tua mengirim bukti dukungan Rp20.000 lewat WA. Ketik nama siswa (dan sekolahnya) serta nomor WA pengirim, lalu tekan <b>Buat kode</b>. Kode dan pesan cara mengaktifkan langsung disiapkan. Kode ini hanya membuka pembahasan untuk siswa itu, tidak mengaktifkan Kelas Premium.</p>
+      <label for="t-ks-nama">Nama siswa (dan sekolah)</label><input id="t-ks-nama" maxlength="120" placeholder="contoh: Ani, kelas 6 SD … " autocomplete="off">
+      <label for="t-ks-wa">Nomor WA pengirim</label><input id="t-ks-wa" maxlength="20" inputmode="tel" placeholder="contoh: 08123456789" autocomplete="off">
+      <button class="btn" id="t-ks-b">🎟️ Buat kode</button> <button class="btn abu" id="t-ks-daftar-b">📋 Lihat kode yang sudah dibuat</button>
+      <div class="msg" id="t-ks-msg"></div><div id="t-ks-hasil"></div><div id="t-ks-daftar"></div></div>
     <div class="kartu"><h2>💬 Perlu disapa</h2><p class="kecil">Masa coba hampir/sudah berakhir, Premium hampir berakhir, kelas gratis yang aktif, dan kelas baru yang belum merilis latihan. Pesan WA sudah disiapkan.</p><div id="t-sapa"></div></div>
     <div class="kartu"><h2>🏫 Semua kelas</h2><input id="t-saring" placeholder="Saring: kode, guru, sekolah, kelas" autocomplete="off"><div id="t-kelas" style="overflow-x:auto"></div></div>
   </div>
@@ -1066,6 +1072,37 @@
       muatTka(true);
     });
   }
+  /* Kode siswa Rp20.000 (aksi adminBuatKode & adminKodeSiswa) */
+  function buatKodeSiswa() {
+    var nama = $('t-ks-nama').value.trim(), wa = $('t-ks-wa').value.trim(), b = $('t-ks-b');
+    if (!nama) { msg('t-ks-msg', { ok: false, pesan: 'Isi nama siswa dulu.' }); return; }
+    if (!confirm('Buat kode siswa Rp20.000?\n\n' + nama + (wa ? '\nWA ' + wa : '\n(tanpa nomor WA)') + '\n\nLakukan setelah dukungan Rp20.000 diterima.')) return;
+    sibuk(b, true); $('t-ks-hasil').innerHTML = ''; $('t-ks-msg').className = 'msg'; $('t-ks-msg').textContent = '⏳ Membuat kode…';
+    tka('adminBuatKode', { nama: nama, wa: wa }).then(function (r) {
+      sibuk(b, false); msg('t-ks-msg', r, r.ok ? '✅ Kode dibuat: ' + r.kode : '');
+      if (!r.ok) return;
+      $('t-ks-nama').value = ''; $('t-ks-wa').value = '';
+      var pesan = r.pesan + tutupT;
+      $('t-ks-hasil').innerHTML = '<p style="font-size:1.4em;margin:.4em 0"><b>' + esc(r.kode) + '</b></p><label>Pesan untuk siswa/orang tua</label><textarea readonly style="min-height:200px">' + esc(pesan) + '</textarea>' +
+        (waNomor(r.wa) ? '<a class="btn hijau" target="_blank" rel="noopener" href="' + esc(waLink(r.wa, pesan)) + '">💬 Kirim ke WA</a> ' : '<span class="kecil">Nomor WA tidak diisi; salin pesan lalu kirim manual. </span>') +
+        '<button class="btn" data-tsalin="' + esc(pesan) + '">📋 Salin pesan</button>';
+      if ($('t-ks-daftar').innerHTML) daftarKodeSiswa();
+    });
+  }
+  function daftarKodeSiswa() {
+    var b = $('t-ks-daftar-b'); sibuk(b, true);
+    tka('adminKodeSiswa', {}).then(function (r) {
+      sibuk(b, false);
+      if (!r.ok) { msg('t-ks-msg', r); return; }
+      $('t-ks-daftar').innerHTML = '<p class="kecil">' + r.jumlah + ' kode siswa' + (r.jumlah > 100 ? ' (100 terbaru)' : '') + '</p>' + (r.daftar.length ? r.daftar.map(function (x) {
+        var pesanUlang = 'Assalamu’alaikum/Salam sejahtera 🙏\n\nKode akses Pembahasan Try Out TKA untuk ' + x.nama + ': ' + x.kode + '\n\nCara memakai:\n1. Buka https://bolonulis.github.io/tka/\n2. Masukkan kode di kotak "Kode akses Pembahasan", lalu tekan Aktifkan.' + tutupT;
+        return '<div class="t-kls"><b>' + esc(x.kode) + '</b> · ' + esc(x.nama || '–') + (x.aktif ? '' : ' <span class="t-st">nonaktif</span>') + '<br><span class="kecil">dibuat ' + tglT(x.dibuat) + ' · ' + (x.perangkat ? x.perangkat + ' perangkat · dipakai ' + x.dipakai + ' kali · terakhir ' + laluT(x.terakhir) : 'belum dipakai') + '</span>' +
+          '<div class="t-aksi">' + (waNomor(x.wa) ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(x.wa, pesanUlang)) + '">💬 Kirim ulang</a>' : '<span class="kecil">No. WA tidak diisi</span> ') + '<button class="btn kecil abu" data-tsalin="' + esc(x.kode) + '">📋 Salin kode</button></div></div>';
+      }).join('') : '<p class="kecil">Belum ada kode siswa.</p>');
+    });
+  }
+  $('t-ks-b').onclick = buatKodeSiswa;
+  $('t-ks-daftar-b').onclick = daftarKodeSiswa;
   $('t-isi').onclick = function (e) {
     var a = e.target.closest('[data-tacc]'), c = e.target.closest('[data-tsalin]');
     if (a) accTka(a.getAttribute('data-tacc'), a);
