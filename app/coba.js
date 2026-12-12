@@ -68,7 +68,7 @@
     const p = document.createElement('div');
     p.className = 'coba-pita'; p.id = 'coba-pita'; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Mode Coba');
     p.innerHTML = '<span>🧪 <b>Mode Coba</b> · ' + escC(C.data.sekolah.nama) + ' (contoh)' +
-      '<small>Semua data di sini contoh (fiktif). Isian Anda hanya sementara dan hilang saat tab ini ditutup.</small></span>' +
+      '<small>Semua data di sini contoh (fiktif). Silakan lihat dan coba mengetik; tombol Simpan aktif setelah sekolah mendaftar.</small></span>' +
       '<a class="coba-daftar" id="coba-daftar" href="' + escC(ALAMAT_DAFTAR) + '">✍️ Daftarkan sekolah (gratis)</a>' +
       '<button type="button" class="coba-keluar" id="coba-ulang" title="Hapus isian Anda dan kembali ke data contoh awal">🔄 Ulang contoh</button>' +
       '<a class="coba-keluar" id="coba-keluar" href="' + escC(ALAMAT_KELUAR) + '">Keluar</a>';
@@ -119,6 +119,10 @@
     await new Promise((r) => setTimeout(r, 0));
     if (req.aksi === 'info' || req.aksi === 'laporSibuk' || req.aksi === 'statistik') return { ok: true };
     if (req.aksi === 'keluar') { tab.del(); location.href = ALAMAT_KELUAR; return { ok: true }; }
+    if (AKSI_SIMPAN.test(req.aksi)) { // keputusan pemilik 12 Des: semua tombol Simpan dikunci di Mode Coba
+      jendelaKunci('Menyimpan isian');
+      return { ok: false, cobaTidak: true, pesan: '🔒 Menyimpan isian tersedia setelah sekolah Anda mendaftar (gratis). Di Mode Coba isian tidak disimpan.' };
+    }
     const res = C.mesin.layani(req);
     if (res.offlineTidak) res.pesan = '🔒 Bagian ini tersedia setelah sekolah Anda mendaftar (gratis).';
     if (res.ok && (AKSI_SIMPAN.test(req.aksi) || AKSI_PERAN.test(req.aksi))) simpanTab();
