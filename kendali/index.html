@@ -436,7 +436,10 @@
       '<button class="btn kecil merah" data-op="aturSandi">🔑 Atur ulang sandi</button><button class="btn kecil abu" data-op="formEmail">✉️ Ganti email</button><button class="btn kecil abu" data-op="formHapus">🗑️ Hapus akun</button>' +
       (s.status === 'Aktif' ? '<button class="btn kecil abu" data-op="nonaktif">⛔ Nonaktifkan</button>' : s.status === 'Nonaktif' ? '<button class="btn kecil hijau" data-op="aktifKembali">♻️ Aktifkan kembali</button>' : '') +
       (s.wa ? '<a class="btn kecil hijau" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, pesanSekolah(s))) + '">💬 WA siap kirim</a>' : '') +
-      (menunggu && !SUDAH['dnd-tunggu-' + s.npsn] ? '<button class="btn kecil abu" data-disapa="dnd-tunggu-' + esc(s.npsn) + '">✓ Sudah disapa</button>' : '') + '</div>' +
+      (menunggu && !SUDAH['dnd-tunggu-' + s.npsn] ? '<button class="btn kecil abu" data-disapa="dnd-tunggu-' + esc(s.npsn) + '">✓ Sudah disapa</button>' : '') +
+      // 13 Des 2026 (pemilik): tawaran hapus akun untuk sekolah yang lama tidak membuka (>14 hari / belum pernah masuk). Hapus tetap lewat 🗑️ setelah sekolah setuju.
+      (bolehTawar(s) ? (s.wa ? '<a class="btn kecil" style="background:#7c2d12;color:#fff" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, pesanTawarHapus(s))) + '">💬 Tawarkan hapus (WA)</a>' : '') +
+        (SUDAH['dnd-tawar-' + s.npsn] ? '<span class="kecil"> ✓ sudah ditawari ' + esc(SUDAH['dnd-tawar-' + s.npsn]) + '</span>' : '<button class="btn kecil abu" data-disapa="dnd-tawar-' + esc(s.npsn) + '">✓ Sudah ditawari</button>') : '') + '</div>' +
       '<div class="form-sel sembunyi" data-form><label>Email baru</label><input type="email" data-email placeholder="sebaiknya Gmail sekolah">' +
       '<button class="btn kecil" data-op="gantiEmail">Simpan email baru</button><div class="kecil">' + (menunggu ? 'Tautan aktivasi baru dikirim ke email baru.' : 'Tautan konfirmasi dikirim ke email baru; email berganti setelah tautan dibuka. Kata sandi tetap.') + '</div></div>' +
       '<div class="form-sel sembunyi" data-formhapus><p class="kecil"><b>Hapus akun hanya bila sekolah sendiri yang meminta</b> (mis. tidak jadi memakai). Semua guru sekolah ini langsung keluar dan tidak bisa masuk lagi. ' +
@@ -445,6 +448,15 @@
       '<label>Ketik ulang NPSN ' + esc(s.npsn) + '</label><input data-konfirmasi inputmode="numeric" maxlength="8">' +
       '<button class="btn kecil merah" data-op="hapusSekolah">🗑️ Hapus akun ini</button></div>' +
       '<div class="msg" data-msg></div><div data-wa></div></div>';
+  }
+  /* Tawaran hapus akun (13 Des 2026): hanya di daftar Lama tidak membuka, untuk yang belum pernah masuk atau lebih dari 14 hari. */
+  function bolehTawar(s) { if (!s._jarang || s.status !== 'Aktif') return false; var h = lamaHari(s); return h < 0 || h > 14; }
+  function pesanTawarHapus(s) {
+    return 'Yth. Operator ' + s.nama + ',\n\n' + (s.masukTerakhir ? 'Kami lihat akun Daftar Nilai Digital sekolah Bapak/Ibu belum dibuka sejak ' + s.masukTerakhir.slice(0, 10) + '.' : 'Kami lihat akun Daftar Nilai Digital sekolah Bapak/Ibu sudah aktif, tetapi belum pernah dibuka.') +
+      '\n\nApakah aplikasinya masih akan dipakai?\n' +
+      '• Bila masih, silakan masuk di https://bolonulis.github.io/app/ dengan email ' + s.email + '. Ada kendala? Balas pesan ini, kami bantu.\n' +
+      '• Bila tidak jadi dipakai, balas *HAPUS*. Akun beserta data siswa di dalamnya kami hapus agar tidak tersimpan percuma. Kelak ingin memakai lagi? Cukup hubungi kami, akun bisa dibuka kembali.\n\n' +
+      'Aplikasi ini tetap gratis.' + TTD;
   }
   /* Pesan WA siap kirim sesuai keadaan sekolah (gaya Admin). */
   var TTD = '\n\nTerima kasih 🙏☺️\nAdmin\nBolo Nulis';
@@ -638,7 +650,7 @@
     var b = e.target.closest('[data-disapa]'); if (!b) return;
     SUDAH[b.getAttribute('data-disapa')] = new Date().toISOString().slice(0, 10);
     try { localStorage.setItem('kendali-sudah', JSON.stringify(SUDAH)); } catch (er) {}
-    tampilDnd();
+    tampilDnd(); tampilJarang();
   });
   $('d-pilah').onclick = function (e) { var b = e.target.closest('[data-pilah]'); if (!b) return; pilahKini = b.getAttribute('data-pilah'); $('d-urut').value = pilahKini === 'semua' || pilahKini === 'aktif' ? 'baru' : 'lama'; tampilDnd(); };
   $('d-cari').onclick = function () {
