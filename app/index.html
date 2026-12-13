@@ -1371,6 +1371,9 @@ body.meja-dalam #nav-meja{display:flex}
       <button class="btn ghost small" type="button" id="s-dapodik" title="Isi tabel dari berkas Daftar Peserta Didik unduhan Dapodik (.xlsx)">📥 Ambil dari berkas Dapodik <span class="baru-dpd">BARU</span></button><input type="file" id="s-dapodik-berkas" accept=".xlsx" hidden>
       <span class="sub" id="s-jumlah"></span>
     </div>
+    <div class="toolbar" id="s-kapital-baris"><label style="margin:0;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer"><input type="checkbox" id="s-kapital" style="width:20px;height:20px"> 🔠 Nama siswa otomatis HURUF KAPITAL</label>
+      <button class="btn ghost small hidden" type="button" id="s-kapital-jadikan"></button>
+      <span class="sub" id="s-kapital-ket"></span></div>
     <div class="msg" id="s-msg"></div>
     <div class="tbl"><table class="siswa"><thead><tr id="s-head"></tr></thead><tbody id="s-body"></tbody></table></div>
     <datalist id="dl-jk"><option value="L"><option value="P"></datalist>
@@ -2702,9 +2705,29 @@ function renderTabel(){
       (c.list ? ' list="' + c.list + '"' : '') + (c.ph ? ' placeholder="' + c.ph + '"' : '') + ' aria-label="' + esc(c.judul) + ' baris ' + (i + 1) + '"></td>').join('') +
     '<td><button class="hapus" type="button" data-hapus-baris="' + i + '" title="Hapus baris" aria-label="Hapus baris ' + (i + 1) + '">×</button></td></tr>').join('');
   hitungJumlah();
+  tandaKapital();
 }
 
 const barisKosong = s => KOLOM.every(c => !String(s[c.k] || '').trim());
+/* 70.23 (pemilik 13 Des): nama siswa otomatis HURUF KAPITAL saat Simpan (termasuk tempelan Excel & berkas Dapodik).
+   Menyala bawaan; bisa dimatikan bila sekolah/guru ingin menulis nama sendiri (diingat per perangkat per sekolah).
+   Nama panggilan tidak diubah agar kalimat rapor tetap wajar ("Ananda Budi"). */
+const kunciKapital = () => 'nama-kapital-' + (typeof NPSN_AKTIF !== 'undefined' ? NPSN_AKTIF : '');
+const namaKapitalAktif = () => ls.get(kunciKapital()) !== 'tidak';
+const belumKapital = () => SISWA.filter(x => String(x.nama || '').trim() && x.nama !== x.nama.toUpperCase()).length;
+function tandaKapital(){
+  const on = namaKapitalAktif(), n = belumKapital(), b = $('#s-kapital-jadikan');
+  $('#s-kapital').checked = on;
+  b.classList.toggle('hidden', !on || !n);
+  b.textContent = '🔠 Jadikan kapital semua (' + n + ' nama)';
+  $('#s-kapital-ket').textContent = on ? (n ? 'Nama otomatis menjadi huruf kapital saat Simpan.' : 'Semua nama sudah huruf kapital.') : 'Nama disimpan persis seperti yang diketik.';
+}
+$('#s-kapital').addEventListener('change', e => { ls.set(kunciKapital(), e.target.checked ? 'ya' : 'tidak'); tandaKapital(); });
+$('#s-kapital-jadikan').addEventListener('click', () => {
+  SISWA.forEach(x => { if (x.nama) x.nama = String(x.nama).toUpperCase(); });
+  UBAH = true; renderTabel();
+  pesan('#s-msg', 'Semua nama sudah huruf kapital. Klik Simpan daftar siswa.', true);
+});
 function hitungJumlah(){
   const isi = SISWA.filter(s => !barisKosong(s)).length;
   $('#s-jumlah').innerHTML = 'Terisi ' + teksJumlah(isi, TARGET) + (UBAH ? ' · <b>belum disimpan</b>' : '');
@@ -2721,6 +2744,7 @@ $('#s-body').addEventListener('input', e => {
   if (!t.dataset.k) return;
   SISWA[Number(t.dataset.i)][t.dataset.k] = t.value;
   UBAH = true; hitungJumlah();
+  if (t.dataset.k === 'nama') tandaKapital();
 });
 
 $('#s-body').addEventListener('click', e => {
@@ -2791,6 +2815,7 @@ $('#s-tambah').addEventListener('click', () => {
 $('#s-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   // Baris kosong dibuang dulu agar nomor baris di pesan kesalahan sama dengan nomor di tabel.
   SISWA = SISWA.filter(s => !barisKosong(s));
+  if (namaKapitalAktif()) SISWA.forEach(x => { if (x.nama) x.nama = String(x.nama).replace(/\s+/g, ' ').trim().toUpperCase(); });
   renderTabel();
   const res = await api({ aksi:'simpanSiswa', rombel: ROMBEL.id, siswa: SISWA, jumlah: TARGET || '' });
   if (res.sesiHabis) return;
@@ -5607,7 +5632,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.22"></script>
+<script src="versi.js?v=70.23"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
