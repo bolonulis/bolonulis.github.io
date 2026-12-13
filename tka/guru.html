@@ -1262,14 +1262,16 @@ function gambarUjian() {
     '<li>Urutan soal dan pilihan jawaban <b>diacak</b> untuk setiap siswa.</li>' +
     '<li>Jawaban terkirim <b>otomatis</b> saat waktu habis. Bila internet putus, jawaban tetap tersimpan di HP dan dapat dikirim sampai 15 menit setelah ujian berakhir.</li>' +
     '<li>Ujian hanya dapat <b>dibatalkan sebelum dimulai</b>.</li>' +
+    '<li><b>🔒 Mode Ujian Ketat</b> (bawaan menyala): ujian berlayar penuh, soal tertutup setiap kali siswa keluar dari halaman (pindah aplikasi/tab), dan pada keluar ke-3 jawaban <b>dikumpulkan otomatis</b>. Catatan keluar tampil di 👀 Pantau. Halaman web tidak dapat mengunci HP; untuk benar-benar mengunci, pakai fitur <b>Sematkan aplikasi</b> di Android.</li>' +
     '<li>Saran: bagikan tautan sehari sebelumnya, dan minta siswa membuka tautan 10 menit sebelum mulai dengan baterai penuh.</li></ul></details></div>' +
     '<div class="uj-form"><label>Paket<select id="uj-paket">' + (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).concat(JG.paketKelas()).map(p => '<option value="' + p.id + '" data-durasi="' + p.durasi + '">' + (p.eksklusif ? '⭐ ' : '🏁 ') + esc(p.mapel + ' · ' + p.paket) + (p.eksklusif ? ' (eksklusif, soal belum pernah dilihat siswa)' : '') + '</option>').join('') + '</select><span class="bantu">⭐ Paket eksklusif (Paket 3, 🏆 Try Out Bersama 1) · 🏁 Paket edisi kelas. Soalnya tidak ada di halaman umum.</span></label>' +
     '<label>Tanggal<input type="date" id="uj-tgl" value="' + tgl + '"><span class="bantu">Hari pelaksanaan</span></label><label>Jam mulai<input type="time" id="uj-jam" value="08:00"><span class="bantu">Menurut jam di perangkat Anda</span></label>' +
     '<label>Durasi (menit)<input type="number" id="uj-durasi" min="10" max="180" value="' + PAKET_TKA[0].durasi + '"><span class="bantu">TKA asli: 75 menit</span></label>' +
+    '<label class="uj-ketat" style="flex-direction:row;align-items:center;gap:8px;flex-basis:100%"><input type="checkbox" id="uj-ketat" checked style="width:auto"> <span><b>🔒 Mode Ujian Ketat</b> <span class="bantu" style="display:inline">layar penuh, peringatan bila keluar, keluar 3 kali = dikumpulkan otomatis</span></span></label>' +
     '<button class="btn hijau" type="button" id="uj-buat">＋ Jadwalkan</button></div><p class="salah" id="uj-salah" style="margin:6px 0 0"></p>' +
     (daftar.length ? daftar.map(u => {
       const [c, l] = statusUj(u, now), jam = w => new Date(w).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      return '<div class="uj-item" data-uj="' + u.id + '"><div class="info"><b>' + esc(namaPaket(u.paket)) + '</b> <span class="uj-st ' + c + '">' + l + '</span><br><small>' +
+      return '<div class="uj-item" data-uj="' + u.id + '"><div class="info"><b>' + esc(namaPaket(u.paket)) + '</b> <span class="uj-st ' + c + '">' + l + '</span>' + (u.ketat ? ' <span class="uj-st" style="background:#eef2ff;color:#3730a3">🔒 Ketat</span>' : '') + '<br><small>' +
         new Date(u.mulai).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + jam(u.mulai) + '–' + jam(u.selesai) + ' (' + u.durasi + ' menit) · kode ujian ' + u.id + '</small></div>' +
         (c === 'batal' ? '' : '<button class="btn-mini" data-aksi="salin">🔗 Salin tautan</button><button class="btn-mini" data-aksi="wa">💬 Bagikan WA</button><button class="btn-mini" data-aksi="pantau">👀 Pantau</button>' + (c === 'akan' ? '<button class="btn-mini" data-aksi="batal">✕ Batalkan</button>' : '') +
         (c === 'usai' ? (u.piagam ? '<span class="uj-st jalan">🎖️ Piagam dirilis</span><button class="btn-mini" data-aksi="tarikPiagam">Tarik piagam</button>' : '<button class="btn-mini" data-aksi="rilisPiagam" style="background:#fff7e0;border-color:#f6c445;font-weight:800">🎖️ Rilis piagam</button>') : '')) +
@@ -1280,7 +1282,7 @@ function gambarUjian() {
     const mulai = new Date($('uj-tgl').value + 'T' + $('uj-jam').value).getTime();
     if (!mulai) { $('uj-salah').textContent = 'Isi tanggal dan jam mulai.'; return; }
     $('uj-buat').disabled = true; $('uj-salah').textContent = 'Menyimpan…';
-    const r = await TKA.api({ aksi: 'buatUjian', kode: KELAS.kode, pin: KELAS.pin, paket: $('uj-paket').value, mulai, durasi: +$('uj-durasi').value });
+    const r = await TKA.api({ aksi: 'buatUjian', kode: KELAS.kode, pin: KELAS.pin, paket: $('uj-paket').value, mulai, durasi: +$('uj-durasi').value, ketat: $('uj-ketat').checked });
     if (!r.ok) { $('uj-buat').disabled = false; $('uj-salah').textContent = r.pesan || 'Belum berhasil.'; return; }
     DATA.ujian = r.daftar; gambarUjian();
     kirimUjianWA(r.ujian, true);
@@ -1327,11 +1329,13 @@ async function pantauUjian(id, kotak) {
   if (!r.ok) { kotak.innerHTML = esc(r.pesan || 'Gagal memuat.'); return; }
   const k = n => n.trim().toLowerCase().replace(/\s+/g, ' '), peta = new Map(r.peserta.map(p => [k(p.nama), p]));
   const nama = [...new Set([...(r.siswa || []), ...r.peserta.map(p => p.nama)])];
-  const st = n => { const p = peta.get(k(n)); return !p ? ['belum', '⚪ Belum masuk'] : p.selesai ? ['selesai', '✅ Selesai · ' + angka(p.nilai)] : ['jalan', '🟡 Sedang mengerjakan']; };
+  const kel = p => p && p.keluar ? (/otomatis/.test(p.catatanKeluar || '') ? ' · ⛔ dikumpulkan otomatis' : ' · 🚪 keluar ' + p.keluar + '×') : '';
+  const st = n => { const p = peta.get(k(n)); return !p ? ['belum', '⚪ Belum masuk'] : p.selesai ? ['selesai', '✅ Selesai · ' + angka(p.nilai) + kel(p)] : ['jalan', '🟡 Sedang mengerjakan']; };
   const hit = { belum: 0, jalan: 0, selesai: 0 }; nama.forEach(n => hit[st(n)[0]]++);
   const [c] = statusUj(r.ujian, r.sekarang);
   kotak.innerHTML = '<b>' + hit.selesai + ' selesai · ' + hit.jalan + ' sedang mengerjakan · ' + hit.belum + ' belum masuk</b>' + (c === 'jalan' || c === 'akan' ? ' <small>(diperbarui otomatis setiap 30 detik)</small>' : '') +
     '<div class="belum" style="margin-top:8px">' + nama.map(n => { const [s2, l] = st(n); return '<span style="' + (s2 === 'selesai' ? 'background:#e3f4e7;color:#1b7f3e' : s2 === 'jalan' ? 'background:#fff6cc;color:#7a5200' : '') + '">' + esc(n) + ': ' + l + '</span>'; }).join('') + '</div>' +
+    (r.ujian.ketat ? (() => { const kl = r.peserta.filter(p => p.keluar); return '<p class="catatan" style="margin:8px 0 0">🔒 <b>Mode Ujian Ketat.</b> ' + (kl.length ? 'Siswa yang keluar halaman: ' + kl.map(p => esc(p.nama) + ' (' + p.keluar + '×, ' + esc(p.catatanKeluar) + ')').join('; ') + '.' : 'Belum ada siswa yang tercatat keluar halaman (catatan masuk saat siswa mengumpulkan).') + '</p>'; })() : '') +
     (c === 'usai' ? '<p class="catatan" style="margin:8px 0 0">Nilai lengkap dan analisis ada di bagian bawah dasbor (pilih paket ' + esc(namaPaket(r.ujian.paket)) + ', ketuk ↻ Perbarui).</p>' : '');
   if ((c === 'jalan' || c === 'akan') && !kotak.hidden) PANTAU = setTimeout(() => { if (document.body.contains(kotak) && !kotak.hidden) pantauUjian(id, kotak); }, 30000);
 }

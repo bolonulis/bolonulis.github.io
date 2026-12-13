@@ -243,6 +243,15 @@ body.jalur .navbawah{background:#fbfaff}
 .semangat .emo{font-size:40px;line-height:1}
 .semangat b{display:block;font-size:16.5px}
 @media print{body.tanpa-cetak #h-premium{display:none!important}body.tanpa-cetak::after{content:"Pembahasan Kelas Intensif TKA hanya dapat dibaca di layar.";display:block;padding:20px;font:16px sans-serif}}
+/* Mode Ujian Ketat (ujian serentak Premium) */
+.jaga{position:fixed;inset:0;z-index:9999;background:#0f2235;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+.jaga[hidden]{display:none}
+.jaga .kotak{max-width:460px;background:#fff;color:#16202a;border-radius:16px;padding:22px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.jaga h3{margin:0 0 10px;font-size:20px}
+.jaga .isi{font-size:15.5px;line-height:1.55;text-align:left}
+.jaga .isi ul{margin:8px 0 0;padding-left:20px}
+.jaga button{margin-top:16px;width:100%;font-size:16px}
+body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -353,6 +362,11 @@ body.jalur .navbawah{background:#fbfaff}
   <div class="legenda"><span><i style="background:var(--aksen);border-color:var(--aksen)"></i>Sudah dijawab</span><span><i style="background:var(--oranye);border-color:var(--oranye)"></i>Ragu-ragu</span><span><i></i>Belum dijawab</span></div>
   <button class="btn hijau" type="button" id="u-selesai-panel" style="width:100%">Selesai &amp; kirim jawaban</button>
 </aside>
+
+<div class="jaga" id="u-jaga" hidden role="alertdialog" aria-modal="true" aria-labelledby="jg-judul"><div class="kotak">
+  <h3 id="jg-judul"></h3><div class="isi" id="jg-isi"></div>
+  <button class="btn hijau" type="button" id="jg-btn"></button>
+</div></div>
 
 <dialog id="dlg-selesai"><form method="dialog" class="dlg">
   <h3>Selesaikan ujian?</h3>
@@ -586,7 +600,7 @@ function halamanAwal() {
         if (!m.ok || !m.bank) { alert(m.pesan || 'Soal ujian belum dapat dimuat. Coba lagi.'); return; }
         pakaiBank(m.bank);
       }
-      S = s; mulaiUjian();
+      S = s; if (S.ketat) S.lanjutKetat = true; mulaiUjian();
     };
   } else if (s) {
     // waktu habis saat halaman tertutup: kirim jawaban yang ada
@@ -623,7 +637,7 @@ function halamanAwal() {
       if (m.bank) pakaiBank(m.bank);
       if (B.stub) { $('aw-salah').textContent = 'Soal ujian belum dapat dimuat. Coba lagi.'; return; }
       $('aw-salah').textContent = '';
-      S = Object.assign({ paket: ID, ujian: SERENTAK, mulai: Date.now(), batas: UJ.ujian.selesai - SELISIH, jawaban: {}, ragu: {}, posisi: 0, peserta: d }, buatAcakan(SERENTAK + '|' + d.nama.toLowerCase()));
+      S = Object.assign({ paket: ID, ujian: SERENTAK, mulai: Date.now(), batas: UJ.ujian.selesai - SELISIH, jawaban: {}, ragu: {}, posisi: 0, peserta: d, ketat: !!UJ.ujian.ketat, keluar: { n: 0, w: [] } }, buatAcakan(SERENTAK + '|' + d.nama.toLowerCase()));
       simpanSesi(); mulaiUjian(); return;
     }
     S = { paket: ID, mulai: Date.now(), batas: Date.now() + B.durasi * 60000, jawaban: {}, ragu: {}, posisi: 0, peserta: d };
@@ -826,7 +840,83 @@ function mulaiUjian() {
   clearInterval(detak);
   detak = setInterval(jalankanWaktu, 1000);
   jalankanWaktu();
+  Jaga.pasang();
 }
+
+/* ================= MODE UJIAN KETAT =================
+ * Keputusan pemilik 13 Des 2026: khusus ujian serentak Kelas Premium yang dijadwalkan guru dengan Mode Ujian Ketat.
+ * Halaman web tidak dapat mengunci HP/laptop; yang dilakukan: layar penuh, soal ditutup setiap kali siswa keluar
+ * (pindah aplikasi/tab, keluar layar penuh, membuka ulang halaman), peringatan, dan pada keluar ke-3 jawaban dikumpulkan
+ * otomatis. Catatan keluar dikirim bersama jawaban dan tampil di pantauan guru. Teks soal tidak dapat disalin. */
+const BATAS_KELUAR = 3;
+const Jaga = (() => {
+  let aktif = false, terakhir = 0, terpasang = false, pernahFS = false;
+  const el = document.documentElement;
+  const bisaFS = () => !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  const diFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function masukFS() {
+    const f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!f || diFS()) return;
+    try { const p = f.call(el); if (p && p.then) p.then(() => { pernahFS = true; }).catch(() => {}); else pernahFS = true; } catch (e) { /* perangkat tidak mendukung */ }
+  }
+  function keluarFS() { try { if (diFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* abaikan */ } }
+  function layar(judul, isi, tombol, aksi) {
+    $('jg-judul').textContent = judul; $('jg-isi').innerHTML = isi; $('jg-btn').textContent = tombol;
+    $('jg-btn').onclick = aksi; $('u-jaga').hidden = false;
+  }
+  const tutup = () => { $('u-jaga').hidden = true; };
+  function langgar(alasan) {
+    if (!aktif || !S || !S.ketat) return;
+    const kini = Date.now();
+    if (kini - terakhir < 2500) return;   // satu kejadian keluar sering memicu beberapa sinyal sekaligus
+    terakhir = kini;
+    S.keluar = S.keluar || { n: 0, w: [] };
+    S.keluar.n++; S.keluar.w.push(Math.max(0, Math.round((kini - S.mulai) / 60000)));
+    if (S.keluar.n >= BATAS_KELUAR) {
+      S.keluar.otomatis = true; simpanSesi(); aktif = false;
+      let sudah = false; const kumpul = () => { if (sudah) return; sudah = true; tutup(); kirimJawaban(); };
+      layar('⛔ Jawaban dikumpulkan otomatis', 'Kamu sudah keluar dari halaman ujian <b>' + BATAS_KELUAR + ' kali</b>. Sesuai aturan <b>Mode Ujian Ketat</b>, jawabanmu dikumpulkan sekarang.', 'Lihat hasil', kumpul);
+      setTimeout(kumpul, 4000);
+      return;
+    }
+    simpanSesi();
+    layar('⚠️ Kamu keluar dari halaman ujian', alasan + '<br><br><b>Peringatan ' + S.keluar.n + ' dari ' + (BATAS_KELUAR - 1) + '.</b> Bila kamu keluar <b>' + BATAS_KELUAR + ' kali</b>, jawabanmu <b>dikumpulkan otomatis</b>. Waktu ujian terus berjalan.',
+      'Kembali ke ujian', () => { masukFS(); tutup(); });
+  }
+  function pasangSekali() {
+    if (terpasang) return; terpasang = true;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) langgar('Kamu berpindah ke aplikasi atau tab lain.'); });
+    window.addEventListener('blur', () => setTimeout(() => { if (!document.hidden && !document.hasFocus()) langgar('Kamu membuka jendela atau aplikasi lain.'); }, 400));
+    const ubahFS = () => { if (diFS()) pernahFS = true; else if (pernahFS && aktif && $('u-jaga').hidden) langgar('Kamu keluar dari layar penuh.'); };
+    document.addEventListener('fullscreenchange', ubahFS); document.addEventListener('webkitfullscreenchange', ubahFS);
+    ['copy', 'cut', 'contextmenu', 'dragstart'].forEach(ev => document.addEventListener(ev, e => { if (aktif && !$('v-ujian').hidden) e.preventDefault(); }));
+  }
+  return {
+    pasang() {
+      if (!S || !S.ujian || !S.ketat) return;
+      pasangSekali(); aktif = true; document.body.classList.add('ketat');
+      S.keluar = S.keluar || { n: 0, w: [] };
+      if (S.lanjutKetat) {   // keluar saat menutup/memuat ulang halaman sudah tercatat oleh peramban; di sini hanya diingatkan
+        delete S.lanjutKetat;
+        if (!S.keluar.n) { terakhir = 0; langgar('Kamu menutup atau memuat ulang halaman ujian.'); return; }   // perangkat tidak sempat mencatat
+        if (S.keluar.n >= BATAS_KELUAR || S.keluar.otomatis) { S.keluar.otomatis = true; aktif = false; simpanSesi(); kirimJawaban(); return; }
+        simpanSesi();
+        layar('⚠️ Kamu keluar dari halaman ujian', 'Kamu menutup atau memuat ulang halaman ujian.<br><br><b>Peringatan ' + S.keluar.n + ' dari ' + (BATAS_KELUAR - 1) + '.</b> Bila kamu keluar <b>' + BATAS_KELUAR + ' kali</b>, jawabanmu <b>dikumpulkan otomatis</b>. Waktu ujian terus berjalan.',
+          'Kembali ke ujian', () => { masukFS(); tutup(); });
+        return;
+      }
+      const sisa = BATAS_KELUAR - 1 - S.keluar.n;
+      layar('🔒 Mode Ujian Ketat', 'Gurumu menyalakan Mode Ujian Ketat:<ul>' +
+        (bisaFS() ? '<li>Ujian dikerjakan dalam <b>layar penuh</b>.</li>' : '') +
+        '<li><b>Jangan keluar</b> dari halaman ini (pindah aplikasi, membuka tab lain, atau ' + (bisaFS() ? 'keluar layar penuh' : 'menutup halaman') + ') sampai selesai.</li>' +
+        '<li>Setiap kali keluar, kamu mendapat peringatan' + (S.keluar.n ? ' (sudah ' + S.keluar.n + ' kali, sisa ' + Math.max(0, sisa) + ' peringatan)' : '') + '. Keluar <b>' + BATAS_KELUAR + ' kali</b> = jawaban <b>dikumpulkan otomatis</b>.</li>' +
+        '<li>Matikan notifikasi atau aktifkan mode jangan ganggu agar tidak terganggu.</li></ul>',
+        bisaFS() ? 'Mulai mengerjakan (layar penuh)' : 'Mulai mengerjakan', () => { masukFS(); tutup(); });
+    },
+    lepas() { aktif = false; tutup(); document.body.classList.remove('ketat'); keluarFS(); },
+    get aktif() { return aktif; }
+  };
+})();
 
 function jalankanWaktu() {
   const sisa = Math.max(0, S.batas - Date.now());
@@ -943,11 +1033,13 @@ $('dlg-selesai').addEventListener('close', () => { if ($('dlg-selesai').returnVa
 /* ================= KIRIM & HASIL ================= */
 async function kirimJawaban() {
   clearInterval(detak);
+  Jaga.lepas();
   $('waktu').hidden = true;
   $('v-memuat').innerHTML = '<div class="putar"></div>Mengirim jawaban dan menghitung nilai…';
   tampil('v-memuat');
   const r = { id: 'r' + Date.now().toString(36), paket: ID, waktu: Date.now(), peserta: S.peserta, jawaban: S.jawaban, tertunda: true, ujian: S.ujian || '' };
   if (S.item) { r.item = S.item; r.kelas = S.kelas; }
+  if (S.ketat) r.keluar = S.keluar || { n: 0, w: [] };
   if (S.coba) { r.coba = true; TKA.simpan.hapus(KUNCI_SESI); bukaHasil(r, false); return; }   // mode coba guru: tanpa riwayat
   TKA.riwayat.simpan(r);
   TKA.simpan.hapus(KUNCI_SESI);
@@ -970,7 +1062,7 @@ async function bukaHasil(r, lihatUlang) {
   }
   const res = r.item && lihatUlang && !r.tertunda && (r.rinci || r.saranJalur)
     ? { ok: true, nilai: r.nilai, terjawab: r.terjawab, jumlah: r.jumlah, rinci: r.rinci, saranJalur: r.saranJalur, item: r.item, lokal: true }
-    : await TKA.api({ aksi: 'nilai', paket: ID, jawaban: r.jawaban, peserta: r.peserta, kode: kode && kode.kode, lihatUlang: lihatUlang && !r.tertunda, ujian: r.ujian || '' });
+    : await TKA.api({ aksi: 'nilai', paket: ID, jawaban: r.jawaban, peserta: r.peserta, kode: kode && kode.kode, lihatUlang: lihatUlang && !r.tertunda, ujian: r.ujian || '', keluar: r.keluar });
   if (res.ok && r.item && !res.lokal) {
     Object.assign(r, { nilai: res.nilai, terjawab: res.terjawab, jumlah: res.jumlah, tertunda: false, rinci: res.rinci || null, saranJalur: res.saranJalur || [], pertama: res.pertama, terbaik: res.terbaik, jumlahCoba: res.jumlahCoba });
     TKA.riwayat.simpan(r);
