@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.27';
+var VERSI_DND = '70.28';
 var VERSI_OFFLINE_MIN = '70.10';
 var TANGGAL_VERSI_DND = '13 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.28', '13 Des 2026', ['Rapor cetak kini disusun seperti e-Rapor dan format rapor Panduan Pembelajaran dan Asesmen 2025: identitas di atas lalu judul LAPORAN HASIL BELAJAR, Kokurikuler dan Tanggapan Orang Tua/Wali Murid di dalam kotak berkepala, kepala tabel berwarna (ikut tercetak), NIS/NISN, Mata Pelajaran, tanda tangan Orang Tua Murid.']],
   ['70.27', '13 Des 2026', ['Cek & Cetak Rapor: baru ada 👁 Lihat & Cetak per Siswa. Rapor, halaman depan & biodata siswa, dan leger bisa dilihat dulu di layar, pindah siswa dengan ◀ ▶ atau pilih nama, lalu dicetak satu per satu.', 'Rapor cetak kini memakai huruf, ukuran, dan catatan kaki (kelas, nama, NIS, nomor halaman) seperti e-Rapor.']],
   ['70.26', '13 Des 2026', ['Kokurikuler: Langkah 2 kini juga bisa dilihat dan disembunyikan. Tombol kegiatan tertutup sejak awal agar layar ringkas; tekan "✏️ Lihat kegiatan" untuk memilih kegiatan lain (di laptop juga bisa lewat menu kiri).']],
   ['70.25', '13 Des 2026', ['Tujuan Pembelajaran: daftar mata pelajaran kini juga ada di menu kiri (bercabang), sama seperti Input Nilai. Di HP tombol mapel tetap di halaman, tersusun ke bawah.']],
