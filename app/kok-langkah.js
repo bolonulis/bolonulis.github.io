@@ -26,16 +26,22 @@
     if (!KK || !wadah) return;
     pastikanAktif();
     const keg = KK.kegiatan || [], n = KK.siswa.length;
+    /* 70.18 (pemilik 13 Des "setuju satu baris pendek"): satu baris tombol pendek, nama lengkap di judul panel dan saat kursor diarahkan.
+       Di layar sempit baris digeser ke samping. Keterangan ikon tidak ditulis lagi (ikon + angka sudah cukup). */
+    wadah.classList.add('kk-baris');
     wadah.innerHTML = keg.map((g, i) => {
       const f = infoKeg(g), penuh = f.kol.length && f.lengkap === n && !f.tanpa.length, sudah = disalin(i), buka = i === KK_AKTIF;
       const ikon = buka ? '✏️' : sudah ? '✔️' : penuh ? '✅' : '⚠️';
-      const ket = !f.kol.length ? 'belum ada profil lulusan' : f.lengkap + '/' + n + ' siswa lengkap' + (sudah ? ' · sudah disalin' : '') + (buka ? ' · sedang dibuka' : '');
-      return '<button type="button" class="se-pilih kk-keg-b' + (buka ? ' aktif' : penuh ? '' : ' kurang') + '" data-kk-keg="' + i + '" aria-pressed="' + buka + '">' +
-        ikon + ' ' + (i + 1) + '. ' + esc(g.nama || '(tanpa nama)') + '<small>' + ket + '</small></button>';
+      const ket = !f.kol.length ? 'belum ada profil' : f.lengkap + '/' + n + ' siswa' + (sudah ? ' · sudah disalin' : '');
+      const judul = (i + 1) + '. ' + (g.nama || '(tanpa nama)') + ' — ' + (!f.kol.length ? 'belum ada profil lulusan' : f.lengkap + '/' + n + ' siswa lengkap') +
+        (sudah ? ', sudah disalin ke e-Rapor' : '') + (buka ? ', sedang dibuka' : '');
+      return '<button type="button" class="se-pilih kk-keg-b' + (buka ? ' aktif' : penuh ? '' : ' kurang') + '" data-kk-keg="' + i + '" aria-pressed="' + buka + '" title="' + esc(judul) + '">' +
+        '<span class="kk-keg-nama">' + ikon + ' ' + (i + 1) + '. ' + esc(g.nama || '(tanpa nama)') + '</span><small>' + ket + '</small></button>';
     }).join('') +
-      '<button type="button" class="se-pilih kk-keg-b semua' + (KK_AKTIF < 0 ? ' aktif' : '') + '" data-kk-keg="-1" aria-pressed="' + (KK_AKTIF < 0) + '">📊 Tabel semua subdimensi<small>' +
-      (keg.length ? 'semua kolom dalam satu tabel' : 'belum ada kegiatan tersimpan') + '</small></button>' +
-      (keg.length ? '<span class="sub" style="flex-basis:100%">✅ lengkap · ⚠️ belum lengkap · ✔️ sudah disalin ke e-Rapor</span>' : '');
+      '<button type="button" class="se-pilih kk-keg-b semua' + (KK_AKTIF < 0 ? ' aktif' : '') + '" data-kk-keg="-1" aria-pressed="' + (KK_AKTIF < 0) + '" title="Semua subdimensi dalam satu tabel">' +
+      '<span class="kk-keg-nama">📊 Semua</span><small>' + (keg.length ? 'satu tabel' : 'belum ada kegiatan') + '</small></button>';
+    const aktif = wadah.querySelector('.aktif');
+    if (aktif && wadah.scrollWidth > wadah.clientWidth) wadah.scrollLeft = Math.max(0, aktif.offsetLeft - wadah.offsetLeft - 16);
   };
 
   /* 70.17: deskripsi pola e-Rapor (kok-deskripsi.js) untuk disalin ke kotak Deskripsi Kokurikuler e-Rapor, urut abjad seperti layar e-Rapor.
