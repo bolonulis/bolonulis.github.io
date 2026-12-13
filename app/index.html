@@ -459,6 +459,11 @@ table.leger td.j{text-align:center;font-weight:800}
   .kk-no.ok{background:#16a34a}
   .kk-l-status{margin-left:auto;font-weight:700;font-size:13.5px;white-space:nowrap;align-self:center}
   .kk-keg-b small{display:block;font-weight:600;font-size:12px;opacity:.85}
+  .se-tombol.kk-baris{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .kk-baris .kk-keg-b{flex:0 1 auto;min-width:120px;max-width:200px;padding:7px 12px;font-size:14px;scroll-snap-align:start}
+  .kk-baris .kk-keg-b.semua{flex:0 0 auto}
+  .kk-baris .kk-keg-nama{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kk-baris .kk-keg-b.semua{max-width:none}
   .se-pilih.kurang{background:#fffbeb;border-color:#fcd34d;color:#92400e}
   .se-pilih.semua{background:#fff;border-style:dashed}
   .se-pilih.aktif{background:#047857;border-color:#047857;color:#fff}
@@ -479,6 +484,7 @@ table.leger td.j{text-align:center;font-weight:800}
   .pg-salin-kelas{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0}.pg-salin-kelas label{display:flex;align-items:center;gap:6px;font-weight:600}
   .se-kegiatan{margin-top:12px;padding-top:10px;border-top:1px dashed #b6d8cf}
   @media (max-width:640px){.se-pilih{flex:1 1 100%}}
+  @media (max-width:640px){.kk-baris .kk-keg-b{flex:0 0 auto;max-width:190px}}
 .tp-belum{display:flex;flex-direction:column;gap:6px;background:#fff1f2;border:2px solid #c0392b;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin-bottom:10px}.tp-belum span{font-size:13.5px}.tp-belum .btn{align-self:flex-start}.tp-kurang{color:#b45309}
 .erapor-info{background:#eef6ff;border:1px solid #b9d6f2;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}.erapor-awas{background:#fff4e5;border:2px solid #e08a00;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}table.erapor{width:100%}table.siswa.erapor td:nth-child(n),table.siswa.erapor th:nth-child(n){position:static;left:auto;box-shadow:none}table.erapor td.angka{text-align:center;font-weight:800;font-size:16px}table.erapor td.cat-erapor{min-width:240px}table.erapor td.cat-erapor .teks{white-space:pre-wrap;font-size:14px;margin-bottom:6px}table.erapor tr.tersalin td{background:#eaf7ee}table.erapor tr.tersalin [data-salin-cat]{background:#1b7f3e}
 @media(max-width:640px){table.erapor thead{display:none}table.erapor tr{display:grid;grid-template-columns:30px 1fr repeat(3,40px);align-items:center;border-bottom:1px solid var(--line)}table.siswa.erapor td:nth-child(n){border:0;width:auto;min-width:0;max-width:none}table.erapor td.cat-erapor{padding-left:40px}table.erapor td.angka::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:#5b6b7f}table.erapor td.cat-erapor{grid-column:1/-1;min-width:0;padding-top:0}}
@@ -5587,14 +5593,14 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.17"></script>
+<script src="versi.js?v=70.18"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>
-<script src="kok-langkah.js?v=2"></script>
+<script src="kok-langkah.js?v=3"></script>
 <script src="salin-program.js?v=1"></script>
 <script src="dapodik.js?v=3"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>
