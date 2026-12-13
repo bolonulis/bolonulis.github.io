@@ -76,7 +76,7 @@
       '.ofl-msg{margin-top:10px;font-weight:600}.ofl-msg.err{color:#b42318}.ofl-msg.ok{color:#1d7a37}' +
       '.ofl-harga{background:#fff7d6;border:1px solid #f3d36b;border-radius:12px;padding:10px 12px;margin:10px 0}' +
       '.ofl-kartu{background:linear-gradient(135deg,#eef6ff,#f3ecff);border:1px solid #c7d7f5;border-radius:14px;padding:12px 14px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}' +
-      '.ofl-kartu span{flex:1 1 220px}.ofl-pita{position:sticky;top:0;z-index:50;background:#12314f;color:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}' +
+      '.ofl-kartu span{flex:1 1 220px}.ofl-pita{position:sticky;top:0;z-index:50;background:#12314f;color:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.ofl-pita.ofl-tuntas{background:#fff3c4;color:#4a3700;border-bottom:2px solid #f0c000}.ofl-pita.ofl-tuntas small{color:#4a3700}' +
       '.ofl-pita b{color:#ffd21f}.ofl-pita span{flex:1 1 200px}.ofl-pita button{background:#ffd21f;color:#12314f;border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}' +
       '.ofl-pita button.ofl-ghost{background:transparent;color:#fff;border:1px solid #fff}' +
       '.ofl-pita button.ofl-darurat{background:#c62828;color:#fff;border:2px solid #fff;font-weight:700}' +
@@ -333,6 +333,13 @@
     const nama = (PERAN && PERAN.n) || '';
     if (nama.toLowerCase() !== String(p.guru || '').toLowerCase()) return tolak('Berkas ini milik <b>' + esc(p.guru) + '</b>. Di aplikasi ini Anda masuk Meja Guru sebagai <b>' + esc(nama) + '</b>. Kembali ke Beranda Sekolah, lalu masuk Meja Guru sebagai <b>' + esc(p.guru) + '</b>.');
     if (Date.now() - Number(p.dibuat) > MAKS_HARI * 86400000) return tolak('Berkas ini diunduh lebih dari ' + MAKS_HARI + ' hari yang lalu, jadi terlalu lama untuk diunggah. Isian di berkas tetap aman: salin ke aplikasi secara manual, lalu unduh berkas baru.');
+    // 70.19: keterangan ekskul berisi email/nomor HP (mis. terisi otomatis peramban) dikosongkan sebelum diunggah → rapor memakai kalimat bawaan.
+    let ketDisaring = 0;
+    const terlarang = typeof ketTerlarang === 'function' ? ketTerlarang : () => '';
+    p.entri.forEach((x) => {
+      if (!x.req || x.req.aksi !== 'simpanEkskul' || !x.req.ekskul) return;
+      Object.values(x.req.ekskul).forEach((daftar) => (daftar || []).forEach((e) => { if (e && terlarang(e.keterangan)) { e.keterangan = ''; ketDisaring++; } }));
+    });
     const urut = [], per = {};
     p.entri.forEach((x) => { const l = lingkup(x.req); if (!per[l.kunci]) { per[l.kunci] = l; urut.push(l.kunci); } });
     const rombel = {};
@@ -366,6 +373,8 @@
       ? '<b>' + nBentrok + ' bagian</b> sudah diubah di aplikasi online (oleh Anda atau orang lain) setelah berkas diunduh. ' +
         '<b>Centang</b> bagian yang ingin memakai isian offline. Bagian yang <b>tidak dicentang</b> dilewati, isian online-nya tetap. Bagian ✅ selalu diunggah.'
       : 'Semua aman. Tekan <b>Unggah</b> untuk memasukkan isian offline ke aplikasi.';
+    if (ketDisaring) j.$('#ofl-status').insertAdjacentHTML('beforeend', '<p class="ofl-saring" style="margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#fff8e1;border:1px solid #ffe082">🛡️ ' + ketDisaring +
+      ' keterangan ekstrakurikuler berisi email atau nomor HP. Isinya <b>dikosongkan</b> agar tidak tercetak di rapor; rapor memakai kalimat bawaan ("Baik dalam mengikuti kegiatan …").</p>');
     const pilih = await new Promise((r) => {
       j.$('#ofl-tombol').innerHTML = '<button class="btn" type="button" data-p="unggah">⬆️ Unggah</button>' +
         (nBentrok > 1 ? '<button class="btn ghost" type="button" data-p="centang">☑️ Centang semua</button>' : '') +
@@ -412,7 +421,15 @@
     if (usang) j.$('#ofl-status').insertAdjacentHTML('beforeend', '<p class="ofl-usang" style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ffebee;color:#b71c1c;border:1px solid #ef9a9a">' +
       '⚠️ <b>Berkas Offline ini sudah kedaluwarsa</b> (Versi ' + esc(p.versiDnd || 'lama') + '). Isian Anda sudah diunggah dengan aman. ' +
       'Sebelum bekerja offline lagi, unduh berkas terbaru di <b>Meja Guru → 💾 Berkas Offline</b> dengan kode yang sama. <b>Gratis, tanpa bayar lagi.</b></p>');
-    j.$('#ofl-tombol').innerHTML = '<button class="btn" type="button" id="ofl-ok">Selesai</button>'; j.$('#ofl-ok').onclick = () => { j.tutup(); };
+    // 70.19 (pemilik 13 Des): hanya setelah SEMUA isian berhasil masuk → hapus berkas lama, unduh berkas baru.
+    j.$('#ofl-status').insertAdjacentHTML('beforeend', '<div class="ofl-sesudah" style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7">' +
+      '<b>' + (dilewati ? '✅ Unggahan selesai.' : '✅ Semua isian dari berkas sudah masuk.') + '</b> Langkah berikutnya:<ol style="margin:6px 0 0 18px;padding:0">' +
+      '<li>Tutup Berkas Offline yang lama.</li>' +
+      '<li><b>Hapus berkas lama</b> dari folder Unduhan/Download agar tidak terpakai lagi.</li>' +
+      '<li><b>Unduh Berkas Offline terbaru</b> (kode sama, gratis) bila ingin bekerja offline lagi.</li></ol></div>');
+    j.$('#ofl-tombol').innerHTML = '<button class="btn" type="button" id="ofl-baru">⬇️ Unduh berkas terbaru sekarang</button><button class="btn ghost" type="button" id="ofl-ok">Selesai</button>';
+    j.$('#ofl-ok').onclick = () => { j.tutup(); };
+    j.$('#ofl-baru').onclick = () => { j.tutup(); bukaUnduh(); };
     balas({ jenis: 'dnd-hasil', ok: true, terproses: n, dilewati, kedaluwarsa: usang });
   }
 
@@ -501,6 +518,15 @@
       });
     }
     const belum = O.jurnal.entri.length - O.jurnal.terunggah;
+    // 70.19: semua isian berkas ini sudah terunggah → sarankan unduh berkas terbaru (data berkas ini sudah lama).
+    const tuntas = !belum && O.jurnal.entri.length > 0;
+    p.classList.toggle('ofl-tuntas', tuntas);
+    if (tuntas) {
+      p.innerHTML = '<span>📴 <b>Berkas Offline</b> · ' + esc(O.data.peran.n) + ' · <b>Semua isian sudah diunggah.</b>' +
+        '<small>Data di berkas ini sudah lama. Hapus berkas ini, lalu unduh Berkas Offline terbaru di aplikasi (Meja Guru → 💾 Berkas Offline, kode sama, gratis) agar datanya sama dengan aplikasi online.</small></span>' +
+        '<button type="button" id="ofl-unggah">⬆️ Unggah ke aplikasi</button>';
+      return;
+    }
     p.innerHTML = '<span>📴 <b>Berkas Offline</b> · ' + esc(O.data.peran.n) + ' · ' +
       (belum ? '<b>' + belum + ' simpanan belum diunggah</b>' : 'semua isian sudah diunggah') +
       '<small>Data berkas: diunduh ' + esc(tglPendek(O.data.dibuat)) + '. Mengubah isian di aplikasi online? <b>Unggah dulu</b>, lalu unduh berkas terbaru.</small></span>' +
@@ -536,9 +562,16 @@
         if (!paket) paket = await paketJanji;
         const n = Math.max(0, Math.min(Number(e.data.terproses) || 0, paket.entri.length));
         if (n) { O.jurnal.terunggah += n; await simpanJurnal(); }
-        j.$('#ofl-status').textContent = e.data.ok ? '✅ Selesai: ' + n + ' simpanan diproses. ' + (e.data.kedaluwarsa
-          ? '⚠️ Berkas ini sudah kedaluwarsa. Unduh berkas terbaru di Meja Guru → 💾 Berkas Offline dengan kode yang sama (gratis, tanpa bayar lagi).'
-          : 'Untuk bekerja offline lagi dengan data terbaru, sebaiknya unduh berkas baru.') : (e.data.pesan || 'Belum selesai.');
+        const sisa = O.jurnal.entri.length - O.jurnal.terunggah;
+        const namaBerkas = (() => { try { return decodeURIComponent(location.pathname.split('/').pop() || ''); } catch (er) { return ''; } })();
+        // 70.19: "hapus berkas lama" hanya bila SEMUA isian sudah masuk; bila belum, justru dilarang menghapus.
+        j.$('#ofl-status').innerHTML = !e.data.ok ? esc(e.data.pesan || 'Belum selesai.') + (sisa ? '<p class="ofl-jangan" style="margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#ffebee;color:#b71c1c;border:1px solid #ef9a9a"><b>⚠️ Jangan hapus berkas ini.</b> Masih ada ' + sisa + ' simpanan yang belum terunggah dan hanya tersimpan di berkas ini.</p>' : '')
+          : sisa ? '✅ ' + n + ' simpanan diproses.<p class="ofl-jangan" style="margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#ffebee;color:#b71c1c;border:1px solid #ef9a9a"><b>⚠️ Jangan hapus berkas ini dulu.</b> Masih ada ' + sisa + ' simpanan yang belum terunggah. Tekan Unggah lagi.</p>'
+          : '<div class="ofl-sesudah" style="padding:10px 12px;border-radius:10px;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7"><b>✅ Semua isian sudah masuk ke aplikasi online.</b>' +
+            (e.data.kedaluwarsa ? '<br>⚠️ Berkas ini sudah kedaluwarsa.' : '') + '<ol style="margin:6px 0 0 18px;padding:0"><li>Tutup berkas ini.</li>' +
+            '<li><b>Hapus berkas ini</b> dari folder Unduhan/Download' + (namaBerkas ? ' (nama berkas: <b>' + esc(namaBerkas) + '</b>)' : '') + ', juga berkas cadangan .dndc yang lama bila ada.</li>' +
+            '<li><b>Unduh Berkas Offline terbaru</b> di aplikasi: Meja Guru → 💾 Berkas Offline. Kode sama, gratis, tanpa bayar lagi.</li></ol></div>';
+        pita();
         if (e.data.ok) window.removeEventListener('message', dengar);
       }
     };
