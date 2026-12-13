@@ -458,6 +458,9 @@ table.leger td.j{text-align:center;font-weight:800}
   .kk-no{flex:0 0 32px;height:32px;border-radius:50%;background:#0f766e;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px}
   .kk-no.ok{background:#16a34a}
   .kk-l-status{margin-left:auto;font-weight:700;font-size:13.5px;white-space:nowrap;align-self:center}
+  .kk-l1-tombol{align-self:center;font:inherit;font-weight:800;font-size:13.5px;padding:7px 12px;min-height:40px;border-radius:10px;border:2px solid #5eead4;background:#134e4a;color:#fff;cursor:pointer;white-space:nowrap}
+  .kk-l1-tombol:hover{background:#0f766e}
+  .kk-langkah.l1-lipat{padding:8px 14px;align-items:center}
   .kk-keg-b small{display:block;font-weight:600;font-size:12px;opacity:.85}
   .se-tombol.kk-baris{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
   .kk-baris .kk-keg-b{flex:0 1 auto;min-width:120px;max-width:200px;padding:7px 12px;font-size:14px;scroll-snap-align:start}
@@ -843,8 +846,9 @@ body.meja-dalam #nav-meja{display:flex}
     <div class="msg" id="kk-info"></div>
     <div id="kk-isi" class="hidden">
       <div class="kk-langkah"><span class="kk-no" id="kk-l1-no">1</span><div><b>Langkah 1 · Siapkan isian e-Rapor</b>
-        <div class="sub">Profil lulusan, tema, nama kegiatan, dan tujuan akhir (sama dengan menu Data Kokurikuler di e-Rapor). Cukup sekali di awal semester.</div></div>
-        <span class="kk-l-status" id="kk-l1-status"></span></div>
+        <div class="sub" id="kk-l1-sub">Profil lulusan, tema, nama kegiatan, dan tujuan akhir (sama dengan menu Data Kokurikuler di e-Rapor). Cukup sekali di awal semester.</div></div>
+        <span class="kk-l-status" id="kk-l1-status"></span><button type="button" class="kk-l1-tombol hidden" id="kk-l1-tombol" aria-controls="kk-l1-isi" aria-expanded="false">✏️ Lihat / ubah</button></div>
+      <div id="kk-l1-isi">
       <details class="card" id="kk-keg-box" style="margin-top:10px">
         <summary><b id="kk-keg-judul">Kegiatan kokurikuler</b> <span class="sub" id="kk-keg-ring"></span></summary>
         <div class="panduan" style="margin-top:10px">Isian <b>Tema</b>, <b>Nama Kegiatan Kokurikuler</b>, dan <b>Tujuan Akhir Kegiatan</b> untuk e-Rapor. Berlaku untuk semua rombel kelas ini.
@@ -882,6 +886,7 @@ body.meja-dalam #nav-meja{display:flex}
         <summary><b>🗂️ Salin isian ini ke e-Rapor</b> <span class="sub">— Daftar Tema, Kegiatan, dan Kelompok Kokurikuler (menu Admin e-Rapor)</span></summary>
         <div id="kk-isian-er-isi"></div>
       </details>
+      </div>
       <div id="kk-langkah2" class="hidden">
       <div class="kk-langkah" style="margin-top:22px"><span class="kk-no">2</span><div><b>Langkah 2 · Pilih kegiatan, lalu isi nilainya</b>
         <div class="sub">Klik tombol kegiatan. Di dalamnya: isi nilai, lihat deskripsi, dan salin ke e-Rapor.</div></div></div>
@@ -3393,7 +3398,7 @@ function opsiSubdimensi(pilih, dipakai){
 }
 function renderDimKok(){
   $('#kk-dim-judul').textContent = 'Subdimensi yang dinilai — Kelas ' + KK.rombel.kelas + ', Semester ' + KK.semester;
-  $('#kk-dim-ring').textContent = KK.dimensi.length ? '(' + KK.dimensi.map(d => d.subdimensi).join(', ') + ')' : '(belum dipilih)';
+  $('#kk-dim-ring').textContent = KK.dimensi.length ? '(' + KK.dimensi.length + ' subdimensi)' : '(belum dipilih)';
   $('#kk-dim-ket').textContent = 'Berlaku untuk semua rombel kelas ' + KK.rombel.kelas + '. Pilih 1–' + KK.maks +
     ' subdimensi sesuai kegiatan kokurikuler semester ini; dimensinya mengikuti otomatis. Profil lulusan yang dicentang di kartu kegiatan juga otomatis masuk ke sini saat Simpan kegiatan. Subdimensi yang sudah berisi capaian siswa tidak bisa dihapus.';
   if (!KK_DIM.length) KK_DIM = [''];
@@ -3555,7 +3560,7 @@ $('#kk-er-excel').addEventListener('click', e => sibuk(e.target, async () => {
 function renderKegKok(){
   $('#kk-keg-judul').textContent = 'Kegiatan kokurikuler — Kelas ' + KK.rombel.kelas + ', Semester ' + KK.semester;
   const isi = KK_KEG.filter(g => g.nama || g.tema);
-  $('#kk-keg-ring').textContent = isi.length ? '(' + isi.map(g => g.nama || g.tema).join('; ') + ')' : '(belum diisi)';
+  $('#kk-keg-ring').textContent = isi.length ? '(' + isi.length + ' kegiatan)' : '(belum diisi)';
   $('#dl-tema-kok').innerHTML = (KK.temaKok || []).map(t => '<option value="' + esc(t.tema) + '">').join('');
   if (!KK_KEG.length) KK_KEG = [kegBaru()];
   const pilihan = subPilihanKeg();
@@ -5602,14 +5607,14 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.20"></script>
+<script src="versi.js?v=70.21"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>
-<script src="kok-langkah.js?v=3"></script>
+<script src="kok-langkah.js?v=4"></script>
 <script src="salin-program.js?v=1"></script>
 <script src="dapodik.js?v=3"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>
