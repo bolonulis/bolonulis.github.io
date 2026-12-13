@@ -80,12 +80,37 @@
     setTimeout(() => { b.textContent = '📋 Salin'; }, 2000);
   });
 
+  /* 70.21 (pemilik 13 Des "boros tempat"): Langkah 1 yang sudah selesai dilipat jadi satu baris + tombol ✏️ Lihat / ubah.
+     Belum selesai (kelas baru) → selalu terbuka. Bila salah satu kotak dibuka lewat kode/tautan, Langkah 1 ikut terbuka. */
+  let l1Kunci = '', l1Buka = false;
+  function terapkanL1(siap) {
+    if (l1Kunci !== kunci()) { l1Kunci = kunci(); l1Buka = !siap; }
+    if (!siap) l1Buka = true;
+    const isi = document.getElementById('kk-l1-isi'), b = document.getElementById('kk-l1-tombol');
+    if (!isi || !b) return;
+    isi.classList.toggle('kk-sembunyi', !l1Buka);
+    document.getElementById('kk-l1-sub').classList.toggle('kk-sembunyi', !l1Buka);
+    b.closest('.kk-langkah').classList.toggle('l1-lipat', !l1Buka);
+    b.classList.toggle('hidden', !siap);
+    b.textContent = l1Buka ? '✖ Sembunyikan' : '✏️ Lihat / ubah';
+    b.setAttribute('aria-expanded', String(l1Buka));
+  }
+  document.addEventListener('click', e => {
+    if (!KK || !e.target.closest('#kk-l1-tombol')) return;
+    l1Buka = !l1Buka; terapkanL1((KK.kegiatan || []).length > 0 && KK.dimensi.length > 0);
+  });
+  ['kk-keg-box', 'kk-dim-box', 'kk-isian-er'].forEach(id => {
+    const d = document.getElementById(id);
+    if (d) d.addEventListener('toggle', () => { if (d.open && !l1Buka && KK) { l1Buka = true; terapkanL1((KK.kegiatan || []).length > 0 && KK.dimensi.length > 0); } });
+  });
+
   window.renderLangkahKok = function () {
     if (!KK || !document.getElementById('kk-panel')) return;
     pastikanAktif();
     const keg = KK.kegiatan || [], siap = keg.length > 0 && KK.dimensi.length > 0;
     $('#kk-l1-no').classList.toggle('ok', siap);
     $('#kk-l1-status').textContent = siap ? '✅ Selesai · ' + keg.length + ' kegiatan' : '⚠️ Belum lengkap';
+    terapkanL1(siap);
     renderTombolKegKok();
 
     const dipakai = new Set();
