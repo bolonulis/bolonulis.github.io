@@ -385,58 +385,79 @@ table.leger td.j{text-align:center;font-weight:800}
   body>*:not(#area-cetak){display:none!important}
   #area-cetak{display:block!important}
 }
-#area-cetak{font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10pt;line-height:1.3}
-#area-cetak .hal{break-after:page}#area-cetak .hal:last-child{break-after:auto}
-#area-cetak h1{text-align:center;font-size:13pt;margin:0 0 10pt;letter-spacing:.02em}
-#area-cetak table{border-collapse:collapse;width:100%}
-#area-cetak .id td{padding:1.5pt 3pt;vertical-align:top}#area-cetak .id td.t{width:2%}
-#area-cetak .kotak th,#area-cetak .kotak td{border:0.75pt solid #000;padding:3pt 5pt;vertical-align:top}
-#area-cetak .kotak th{background:#e8e8e8;text-align:center;font-weight:700;vertical-align:middle}
-#area-cetak .utuh{break-inside:avoid}
-#area-cetak .kotak tr{break-inside:avoid}
-#area-cetak .c{text-align:center}#area-cetak .sub{padding-left:16pt}
-#area-cetak .cap div+div{margin-top:3pt}
-#area-cetak h2{font-size:10.5pt;margin:10pt 0 4pt}
-#area-cetak .blok{border:0.75pt solid #000;padding:5pt 6pt;min-height:28pt}
-#area-cetak .dua{display:grid;grid-template-columns:42% 1fr;gap:10pt;margin-top:10pt;break-inside:avoid}
-#area-cetak .putusan{border:0.75pt solid #000;padding:6pt 8pt;margin:10pt 0 0 auto;width:62%;break-inside:avoid}
-#area-cetak .ttd{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8pt;margin-top:14pt;text-align:center;break-inside:avoid}
-#area-cetak .ttd .nm{margin-top:52pt;font-weight:700;text-decoration:underline}
-#area-cetak .sampul{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:262mm;padding-top:18mm}
-#area-cetak .sampul .judul{font-size:20pt;font-weight:700;line-height:1.5;letter-spacing:.06em}
-#area-cetak .sampul .kotak-nama{border:1pt solid #000;padding:6pt 10pt;min-width:110mm;font-size:13pt;font-weight:700;margin:4pt 0 14pt}
-#area-cetak .sampul .logo{width:55mm;height:auto;margin:16mm 0 14mm}
-#area-cetak .sampul .label{font-size:11pt;margin-top:10pt}
-#area-cetak .sampul .bawah{margin-top:auto;font-size:12pt;font-weight:700;line-height:1.5}
-#area-cetak .identitas{min-height:262mm}
-#area-cetak .identitas h1{margin-bottom:16pt}
-#area-cetak .identitas table.isi td{padding:3.5pt 4pt;vertical-align:top;font-size:10.5pt}
-#area-cetak .identitas table.isi td.n{width:6%}#area-cetak .identitas table.isi td.k{width:36%}#area-cetak .identitas table.isi td.t{width:2%}
-#area-cetak .identitas table.isi td.sub{padding-left:18pt}
-#area-cetak .identitas .ttd-ks{display:flex;justify-content:flex-end;gap:22mm;margin-top:18pt;align-items:flex-start}
-#area-cetak .identitas .foto{width:30mm;height:40mm;border:0.75pt solid #000;display:flex;align-items:center;justify-content:center;font-size:8.5pt;color:#444}
-#area-cetak .identitas .ttd-ks .nm{margin-top:52pt;font-weight:700;text-decoration:underline}
-#area-cetak .surat{page:surat;font-family:Arial,Helvetica,sans-serif;font-size:12pt;line-height:1.15;color:#000;position:relative}
-#area-cetak .surat .kop{position:relative;text-align:center;border-bottom:3.5pt double #000;padding-bottom:2pt;margin-bottom:12pt;min-height:19mm}
-#area-cetak .surat .kop .l1{font-size:12pt}#area-cetak .surat .kop .l2{font-size:16pt;font-weight:700}#area-cetak .surat .kop .l3{font-size:10pt}
-#area-cetak .surat .kop img{position:absolute;top:0.4mm;object-fit:contain}
-#area-cetak .surat .kop .kiri{left:1.3mm;width:14.1mm;height:18.5mm}#area-cetak .surat .kop .kanan{right:0;width:20.2mm;height:18mm}
-#area-cetak .surat .judul{text-align:center;font-size:14pt;font-weight:700;line-height:1.72}
-#area-cetak .surat .nomor{text-align:center;line-height:1.72}
-#area-cetak .surat table.idn{width:auto;margin:20.6pt 0 0 7.5mm;line-height:1.72}#area-cetak .surat table.idn td{padding:0;vertical-align:top}
-#area-cetak .surat table.idn td.k{width:62.5mm}#area-cetak .surat table.idn td.t{width:5mm}
-#area-cetak .surat table.nilai{width:100%;border-collapse:collapse;margin-top:2pt}
-#area-cetak .surat table.nilai th,#area-cetak .surat table.nilai td{border:0.75pt solid #000;padding:4.4pt 5pt;font-weight:400;font-size:12pt;background:none}
-#area-cetak .surat table.nilai th{text-align:center;padding-top:7.4pt;padding-bottom:7.4pt}#area-cetak .surat table.nilai .c{text-align:center}
-#area-cetak .surat .p{text-align:justify;line-height:1.72;margin:8pt 0}
-#area-cetak .surat .ttd-surat{position:relative;margin-left:88.5mm;margin-top:27pt;line-height:1.72}
-#area-cetak .surat .ttd-surat .spasi{height:61.8pt}
-#area-cetak .surat div,#area-cetak .surat td,#area-cetak .surat th{font-size:12pt}
-#area-cetak .surat .kop .l1{font-size:12pt}#area-cetak .surat .kop .l2{font-size:16pt}#area-cetak .surat .kop .l3{font-size:10pt}
-#area-cetak .surat .judul{font-size:14pt}
-#area-cetak .surat .foto{position:absolute;left:-43.9mm;top:12.7mm;width:22.8mm;height:29.6mm;border:1pt solid #1f3864}
-#area-cetak .surat.halaman{break-after:page}#area-cetak .surat.halaman:last-child{break-after:auto}
-#area-cetak .leger{page:leger;font-size:8.5pt}#area-cetak .leger th,#area-cetak .leger td{padding:2pt 3pt}
+:is(#area-cetak,#ct-prat-isi){font-family:Arial,Helvetica,sans-serif;color:#000;font-size:10pt;line-height:1.3}
+:is(#area-cetak,#ct-prat-isi) .hal{break-after:page}:is(#area-cetak,#ct-prat-isi) .hal:last-child{break-after:auto}
+:is(#area-cetak,#ct-prat-isi) h1{text-align:center;font-size:13pt;margin:0 0 10pt;letter-spacing:.02em}
+:is(#area-cetak,#ct-prat-isi) table{border-collapse:collapse;width:100%}
+:is(#area-cetak,#ct-prat-isi) .id td{padding:1.5pt 3pt;vertical-align:top}:is(#area-cetak,#ct-prat-isi) .id td.t{width:2%}
+:is(#area-cetak,#ct-prat-isi) .kotak th,:is(#area-cetak,#ct-prat-isi) .kotak td{border:0.75pt solid #000;padding:3pt 5pt;vertical-align:top}
+:is(#area-cetak,#ct-prat-isi) .kotak th{background:#e8e8e8;text-align:center;font-weight:700;vertical-align:middle}
+:is(#area-cetak,#ct-prat-isi) .utuh{break-inside:avoid}
+:is(#area-cetak,#ct-prat-isi) .kotak tr{break-inside:avoid}
+:is(#area-cetak,#ct-prat-isi) .c{text-align:center}:is(#area-cetak,#ct-prat-isi) .sub{padding-left:16pt}
+:is(#area-cetak,#ct-prat-isi) .cap div+div{margin-top:3pt}
+:is(#area-cetak,#ct-prat-isi) h2{font-size:10.5pt;margin:10pt 0 4pt}
+:is(#area-cetak,#ct-prat-isi) .blok{border:0.75pt solid #000;padding:5pt 6pt;min-height:28pt}
+:is(#area-cetak,#ct-prat-isi) .dua{display:grid;grid-template-columns:42% 1fr;gap:10pt;margin-top:10pt;break-inside:avoid}
+:is(#area-cetak,#ct-prat-isi) .putusan{border:0.75pt solid #000;padding:6pt 8pt;margin:10pt 0 0 auto;width:62%;break-inside:avoid}
+:is(#area-cetak,#ct-prat-isi) .ttd{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8pt;margin-top:14pt;text-align:center;break-inside:avoid}
+:is(#area-cetak,#ct-prat-isi) .ttd .nm{margin-top:52pt;font-weight:700;text-decoration:underline}
+:is(#area-cetak,#ct-prat-isi) .sampul{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:262mm;padding-top:18mm}
+:is(#area-cetak,#ct-prat-isi) .sampul .judul{font-size:20pt;font-weight:700;line-height:1.5;letter-spacing:.06em}
+:is(#area-cetak,#ct-prat-isi) .sampul .kotak-nama{border:1pt solid #000;padding:6pt 10pt;min-width:110mm;font-size:13pt;font-weight:700;margin:4pt 0 14pt}
+:is(#area-cetak,#ct-prat-isi) .sampul .logo{width:55mm;height:auto;margin:16mm 0 14mm}
+:is(#area-cetak,#ct-prat-isi) .sampul .label{font-size:11pt;margin-top:10pt}
+:is(#area-cetak,#ct-prat-isi) .sampul .bawah{margin-top:auto;font-size:12pt;font-weight:700;line-height:1.5}
+:is(#area-cetak,#ct-prat-isi) .identitas{min-height:262mm}
+:is(#area-cetak,#ct-prat-isi) .identitas h1{margin-bottom:16pt}
+:is(#area-cetak,#ct-prat-isi) .identitas table.isi td{padding:3.5pt 4pt;vertical-align:top;font-size:10.5pt}
+:is(#area-cetak,#ct-prat-isi) .identitas table.isi td.n{width:6%}:is(#area-cetak,#ct-prat-isi) .identitas table.isi td.k{width:36%}:is(#area-cetak,#ct-prat-isi) .identitas table.isi td.t{width:2%}
+:is(#area-cetak,#ct-prat-isi) .identitas table.isi td.sub{padding-left:18pt}
+:is(#area-cetak,#ct-prat-isi) .identitas .ttd-ks{display:flex;justify-content:flex-end;gap:22mm;margin-top:18pt;align-items:flex-start}
+:is(#area-cetak,#ct-prat-isi) .identitas .foto{width:30mm;height:40mm;border:0.75pt solid #000;display:flex;align-items:center;justify-content:center;font-size:8.5pt;color:#444}
+:is(#area-cetak,#ct-prat-isi) .identitas .ttd-ks .nm{margin-top:52pt;font-weight:700;text-decoration:underline}
+:is(#area-cetak,#ct-prat-isi) .surat{page:surat;font-family:Arial,Helvetica,sans-serif;font-size:12pt;line-height:1.15;color:#000;position:relative}
+:is(#area-cetak,#ct-prat-isi) .surat .kop{position:relative;text-align:center;border-bottom:3.5pt double #000;padding-bottom:2pt;margin-bottom:12pt;min-height:19mm}
+:is(#area-cetak,#ct-prat-isi) .surat .kop .l1{font-size:12pt}:is(#area-cetak,#ct-prat-isi) .surat .kop .l2{font-size:16pt;font-weight:700}:is(#area-cetak,#ct-prat-isi) .surat .kop .l3{font-size:10pt}
+:is(#area-cetak,#ct-prat-isi) .surat .kop img{position:absolute;top:0.4mm;object-fit:contain}
+:is(#area-cetak,#ct-prat-isi) .surat .kop .kiri{left:1.3mm;width:14.1mm;height:18.5mm}:is(#area-cetak,#ct-prat-isi) .surat .kop .kanan{right:0;width:20.2mm;height:18mm}
+:is(#area-cetak,#ct-prat-isi) .surat .judul{text-align:center;font-size:14pt;font-weight:700;line-height:1.72}
+:is(#area-cetak,#ct-prat-isi) .surat .nomor{text-align:center;line-height:1.72}
+:is(#area-cetak,#ct-prat-isi) .surat table.idn{width:auto;margin:20.6pt 0 0 7.5mm;line-height:1.72}:is(#area-cetak,#ct-prat-isi) .surat table.idn td{padding:0;vertical-align:top}
+:is(#area-cetak,#ct-prat-isi) .surat table.idn td.k{width:62.5mm}:is(#area-cetak,#ct-prat-isi) .surat table.idn td.t{width:5mm}
+:is(#area-cetak,#ct-prat-isi) .surat table.nilai{width:100%;border-collapse:collapse;margin-top:2pt}
+:is(#area-cetak,#ct-prat-isi) .surat table.nilai th,:is(#area-cetak,#ct-prat-isi) .surat table.nilai td{border:0.75pt solid #000;padding:4.4pt 5pt;font-weight:400;font-size:12pt;background:none}
+:is(#area-cetak,#ct-prat-isi) .surat table.nilai th{text-align:center;padding-top:7.4pt;padding-bottom:7.4pt}:is(#area-cetak,#ct-prat-isi) .surat table.nilai .c{text-align:center}
+:is(#area-cetak,#ct-prat-isi) .surat .p{text-align:justify;line-height:1.72;margin:8pt 0}
+:is(#area-cetak,#ct-prat-isi) .surat .ttd-surat{position:relative;margin-left:88.5mm;margin-top:27pt;line-height:1.72}
+:is(#area-cetak,#ct-prat-isi) .surat .ttd-surat .spasi{height:61.8pt}
+:is(#area-cetak,#ct-prat-isi) .surat div,:is(#area-cetak,#ct-prat-isi) .surat td,:is(#area-cetak,#ct-prat-isi) .surat th{font-size:12pt}
+:is(#area-cetak,#ct-prat-isi) .surat .kop .l1{font-size:12pt}:is(#area-cetak,#ct-prat-isi) .surat .kop .l2{font-size:16pt}:is(#area-cetak,#ct-prat-isi) .surat .kop .l3{font-size:10pt}
+:is(#area-cetak,#ct-prat-isi) .surat .judul{font-size:14pt}
+:is(#area-cetak,#ct-prat-isi) .surat .foto{position:absolute;left:-43.9mm;top:12.7mm;width:22.8mm;height:29.6mm;border:1pt solid #1f3864}
+:is(#area-cetak,#ct-prat-isi) .surat.halaman{break-after:page}:is(#area-cetak,#ct-prat-isi) .surat.halaman:last-child{break-after:auto}
+:is(#area-cetak,#ct-prat-isi) .leger{page:leger;font-size:8.5pt}:is(#area-cetak,#ct-prat-isi) .leger th,:is(#area-cetak,#ct-prat-isi) .leger td{padding:2pt 3pt}
+/* Rapor seperti e-Rapor (70.27): huruf DejaVu Sans Condensed, identitas & judul kolom 10pt, isi 9pt, judul 12pt */
+@font-face{font-family:"DejaVu Rapor";src:url(font/DejaVuSansCondensed.woff2?v=1) format("woff2");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:"DejaVu Rapor";src:url(font/DejaVuSansCondensed-Bold.woff2?v=1) format("woff2");font-weight:700;font-style:normal;font-display:block}
+:is(#area-cetak,#ct-prat-isi) .rapor{font-family:"DejaVu Rapor","DejaVu Sans Condensed","Arial Narrow",Arial,sans-serif;font-size:10pt}
+:is(#area-cetak,#ct-prat-isi) .rapor h1{font-size:12pt}
+:is(#area-cetak,#ct-prat-isi) .rapor h2,:is(#area-cetak,#ct-prat-isi) .rapor .id td,:is(#area-cetak,#ct-prat-isi) .rapor .kotak th,:is(#area-cetak,#ct-prat-isi) .rapor .ttd{font-size:10pt}
+:is(#area-cetak,#ct-prat-isi) .rapor .kotak td,:is(#area-cetak,#ct-prat-isi) .rapor .blok,:is(#area-cetak,#ct-prat-isi) .rapor .putusan{font-size:9pt}
+#ct-prat-isi .kaki-prat{display:flex;justify-content:space-between;border-top:.57pt solid #000;margin-top:14pt;padding-top:2pt;font:italic 700 7.5pt "Courier New",Courier,monospace}
+#area-cetak .kaki-prat{display:none}
+/* Pratinjau di layar: tiap halaman tampil sebagai kertas A4 */
+.prat-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.prat-bar select{width:auto;max-width:100%;min-width:0}.prat-bar #ct-prat-siswa{flex:1 1 200px}
+.prat-bar .urut{font-weight:700;color:var(--muted);font-size:13px;white-space:nowrap}
+.prat-lanjut{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;margin:0}
+.prat-latar{background:#e9e6e1;border-radius:10px;padding:12px;overflow:auto;max-height:78vh}
+#ct-prat-isi .hal{background:#fff;color:#000;width:210mm;min-height:297mm;box-sizing:border-box;padding:12mm 14mm 12mm 16mm;margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.25);display:flex;flex-direction:column}
+#ct-prat-isi .hal.sampul{padding-top:30mm}
+#ct-prat-isi .hal.rapor .kaki-prat{margin-top:auto}
+#ct-prat-isi .hal.rapor .ttd{margin-bottom:14pt}
+#ct-prat-isi .leger-kertas{background:#fff;width:297mm;min-height:210mm;box-sizing:border-box;padding:10mm;margin:0 auto;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+@media print{.prat-latar{display:none}}
   /* Rekap e-Rapor kokurikuler: kotak paling atas untuk operator, gradasi ungu→biru seperti tombol Bantu tulis */
   .er-operator{margin:0 0 14px}
   .er-operator>summary{list-style:none;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:12px;padding:12px 14px;margin:-4px;
@@ -1213,7 +1234,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         <div class="tbl"><table class="siswa cek" style="width:100%"><thead><tr><th>No. Absen</th><th style="min-width:200px">Nama</th><th>Status</th><th>Yang perlu dilengkapi</th></tr></thead><tbody id="ct-cek-body"></tbody></table></div>
       </div>
       <div id="ct-leger" class="hidden">
-        <div class="toolbar"><button class="btn ghost small" type="button" id="ct-cetak-leger">Cetak leger</button><span class="sub">Nilai bercetak miring masih sementara (belum lengkap). Peringkat hanya untuk siswa yang nilainya lengkap.</span></div>
+        <div class="toolbar"><button class="btn ghost small" type="button" id="ct-cetak-leger">Cetak leger</button><button class="btn ghost small" type="button" id="ct-lihat-leger">👁 Lihat hasil cetak</button><span class="sub">Nilai bercetak miring masih sementara (belum lengkap). Peringkat hanya untuk siswa yang nilainya lengkap.</span></div>
         <div class="tbl"><table class="siswa leger" style="width:100%"><thead><tr id="ct-leger-head"></tr></thead><tbody id="ct-leger-body"></tbody></table></div>
       </div>
       <div id="ct-excel" class="hidden">
@@ -1228,6 +1249,24 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         <div class="msg" id="ct-excel-msg"></div>
       </div>
       <div id="ct-cetak" class="hidden">
+        <div class="card" id="ct-prat" style="margin:0 0 14px">
+          <h3 style="margin:0 0 4px">👁 Lihat &amp; Cetak per Siswa</h3>
+          <div class="sub" style="margin-bottom:8px">Lihat dulu hasilnya di layar, lalu cetak satu per satu. Pindah siswa dengan tombol ◀ ▶ atau pilih nama.</div>
+          <div class="prat-bar">
+            <select id="ct-prat-jenis" aria-label="Yang dilihat"><option value="rapor">Rapor</option><option value="sampul">Halaman depan &amp; biodata siswa</option><option value="leger">Leger kelas</option></select>
+            <button class="btn ghost small" type="button" id="ct-prat-sebelum" title="Siswa sebelumnya">◀ Sebelumnya</button>
+            <select id="ct-prat-siswa" aria-label="Pilih siswa"></select>
+            <span class="urut" id="ct-prat-urut"></span>
+            <button class="btn ghost small" type="button" id="ct-prat-berikut" title="Siswa berikutnya">Berikutnya ▶</button>
+          </div>
+          <div class="prat-bar">
+            <button class="btn" type="button" id="ct-prat-cetak" style="width:auto">🖨️ Cetak siswa ini</button>
+            <label class="prat-lanjut" id="ct-prat-lanjut-wrap"><input type="checkbox" id="ct-prat-lanjut" style="width:17px;height:17px"> Setelah cetak, pindah ke siswa berikutnya</label>
+          </div>
+          <div class="msg" id="ct-prat-msg"></div>
+          <div class="prat-latar"><div id="ct-prat-isi"></div></div>
+        </div>
+        <h3 style="margin:4px 0 6px">Cetak banyak siswa sekaligus</h3>
         <div class="panduan">Pilih siswa, lalu klik <b>Cetak / Simpan PDF</b>. Di jendela cetak pilih printer, atau pilih <b>Simpan sebagai PDF</b> untuk menyimpan berkasnya. Ukuran kertas A4, tegak.</div>
         <div class="toolbar">
           <button class="btn" type="button" id="ct-cetak-btn" style="width:auto">Cetak / Simpan PDF</button>
@@ -4791,6 +4830,8 @@ function renderCetak(){
   $('#ct-pilih').innerHTML = CT.siswa.map(s => '<label><input type="checkbox" value="' + esc(s.id) + '"' + (awal || dipilih.has(s.id) ? ' checked' : '') + '>' +
     s.no + '. ' + esc(s.nama) + '<span class="st ' + (s.masalah.length ? 'cek-x">belum lengkap' : 'cek-ok">✓') + '</span></label>').join('');
   jumlahPilih();
+  if (awal) PRAT_I = 0;
+  if (CT_TAB === 'cetak') renderPratinjau();
 }
 function jumlahPilih(){ $('#ct-jumlah').textContent = document.querySelectorAll('#ct-pilih input:checked').length + ' siswa dipilih'; }
 $('#ct-pilih').addEventListener('change', jumlahPilih);
@@ -4878,7 +4919,7 @@ $('#ct-excel-btn').addEventListener('click', e => sibuk(e.target, async () => {
 }));
 
 /* Satu rapor siswa dalam format cetak. */
-function halamanRapor(s){
+function halamanRapor(s, i){
   const R = CT, sem = R.semester === 1 ? '1 (Ganjil)' : '2 (Genap)';
   const kelas = R.rombel.nama === String(R.rombel.kelas) ? R.rombel.romawi : esc(R.rombel.nama);
   const baris = (a, b, c, d) => '<tr><td>' + a + '</td><td class="t">:</td><td>' + b + '</td><td style="width:14%">' + c + '</td><td class="t">:</td><td style="width:18%">' + d + '</td></tr>';
@@ -4897,7 +4938,7 @@ function halamanRapor(s){
   const eks = s.ekskul.length ? s.ekskul.map((e, i) => '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(e.kegiatan) + '</td><td>' + esc(e.keterangan) + '</td></tr>').join('')
     : '<tr><td class="c">1</td><td>-</td><td>-</td></tr>';
   const sekolah = R.sekolah;
-  return '<div class="hal"><h1>LAPORAN HASIL BELAJAR<br>(RAPOR)</h1>' +
+  return '<div class="hal rapor" style="page:rp' + (Number(i) || 0) + '"><h1>LAPORAN HASIL BELAJAR<br>(RAPOR)</h1>' +
     '<table class="id">' + baris('Nama Murid', '<b>' + esc(s.nama) + '</b>', 'Kelas', kelas) +
     baris('NISN / NIS', esc(s.nisn || '-') + ' / ' + esc(s.nis || '-'), 'Fase', R.rombel.fase) +
     baris('Nama Sekolah', esc(sekolah.nama), 'Semester', sem) +
@@ -4913,8 +4954,93 @@ function halamanRapor(s){
     '<div class="ttd"><div>Mengetahui,<br>Orang Tua/Wali<div class="nm">' + '.'.repeat(30) + '</div></div>' +
       '<div>Mengetahui,<br>Kepala Sekolah<div class="nm">' + esc(sekolah.kepala || '') + '</div>' + (sekolah.nipKepala ? 'NIP. ' + esc(sekolah.nipKepala) : '') + '</div>' +
       '<div>' + esc(sekolah.tempat || '') + (sekolah.tanggal ? ', ' + esc(sekolah.tanggal) : '') + '<br>Wali Kelas<div class="nm">' + esc(R.rombel.wali || '') + '</div>' + (R.rombel.nip ? 'NIP. ' + esc(R.rombel.nip) : '') + '</div></div>' +
-    '</div>';
+    '<div class="kaki-prat"><span>' + esc(teksKakiRapor(s)) + '</span><span>Halaman : 1</span></div></div>';
 }
+/* Catatan kaki rapor seperti e-Rapor: "Kelas 6 | NAMA | NIS" di kiri, "Halaman : n" di kanan, di setiap halaman cetak.
+   Dicetak lewat kotak tepi halaman (@page) per siswa. Nomor halaman hanya bila satu siswa dicetak,
+   karena peramban menghitung halaman dari awal berkas, bukan per siswa. */
+function teksKakiRapor(s){ const k = String(CT.rombel.label); return [(/^\d/.test(k) ? 'Kelas ' : '') + k, s.nama, s.nis || s.nisn || '-'].join(' | '); }
+function gayaKakiRapor(siswa){
+  const str = t => '"' + String(t).replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ') + '"';
+  const huruf = 'font:italic 700 7.5pt "Courier New",Courier,monospace;border-top:.57pt solid #000;vertical-align:top;padding-top:2pt';
+  return '<style>' + siswa.map((s, i) => '@page rp' + i + '{@bottom-left{content:' + str(teksKakiRapor(s)) + ';' + huruf + ';width:75%}' +
+    '@bottom-right{content:' + (siswa.length === 1 ? '"Halaman : " counter(page)' : '""') + ';' + huruf + ';width:25%;text-align:right}}').join('') + '</style>';
+}
+function htmlLeger(){
+  const R = CT;
+  return '<div class="leger"><h1>LEGER NILAI ' + esc(R.rombel.label.toUpperCase()) + ' — SEMESTER ' + R.semester + ' TAHUN AJARAN ' + esc(R.tahunAjaran) + '<br>' + esc(R.sekolah.nama) + '</h1>' +
+    '<table class="kotak"><thead><tr><th>No</th><th>Nama</th>' + R.mapel.map(m => '<th>' + esc(m.kode) + '</th>').join('') + '<th>Jumlah</th><th>Rata-rata</th><th>Peringkat</th></tr></thead><tbody>' +
+    R.siswa.map(s => '<tr><td class="c">' + s.no + '</td><td>' + esc(s.nama) + '</td>' + s.mapel.map(m => '<td class="c">' + (m.nilai ?? '') + (m.lengkap ? '' : '*') + '</td>').join('') +
+      '<td class="c">' + (s.jumlah ?? '') + '</td><td class="c">' + (s.rataRata ?? '') + '</td><td class="c">' + (s.peringkat ?? '') + '</td></tr>').join('') + '</tbody></table>' +
+    '<p style="font-size:8pt">Keterangan: ' + R.mapel.map(m => esc(m.kode) + ' = ' + esc(m.nama)).join('; ') + '. Tanda * = nilai belum lengkap.</p></div>';
+}
+/* 👁 Lihat & Cetak per Siswa (70.27): pratinjau di layar + cetak satu siswa, pindah ◀ ▶ */
+let PRAT_I = 0;
+/* huruf rapor harus sudah termuat sebelum jendela cetak dibuka */
+function hurufRapor(){ return Promise.all(['400', '700'].map(b => document.fonts.load(b + ' 10pt "DejaVu Rapor"').catch(() => {}))); }
+function renderPratinjau(){
+  if (!CT || !CT.siswa.length) return;
+  const jenis = $('#ct-prat-jenis').value, leger = jenis === 'leger', n = CT.siswa.length;
+  if (PRAT_I >= n) PRAT_I = n - 1;
+  if (PRAT_I < 0) PRAT_I = 0;
+  const sel = $('#ct-prat-siswa'), kunci = CT.rombel.id + '|' + CT.semester + '|' + n;
+  if (sel.dataset.kunci !== kunci) {
+    sel.dataset.kunci = kunci;
+    sel.innerHTML = CT.siswa.map((s, i) => '<option value="' + i + '">' + s.no + '. ' + esc(s.nama) + (s.masalah.length ? ' (belum lengkap)' : '') + '</option>').join('');
+  }
+  sel.value = String(PRAT_I);
+  ['#ct-prat-sebelum', '#ct-prat-siswa', '#ct-prat-urut', '#ct-prat-berikut', '#ct-prat-lanjut-wrap'].forEach(q => $(q).classList.toggle('hidden', leger));
+  $('#ct-prat-sebelum').disabled = PRAT_I === 0;
+  $('#ct-prat-berikut').disabled = PRAT_I === n - 1;
+  $('#ct-prat-urut').textContent = (PRAT_I + 1) + ' / ' + n;
+  $('#ct-prat-cetak').textContent = leger ? '🖨️ Cetak leger' : '🖨️ Cetak siswa ini';
+  const s = CT.siswa[PRAT_I], isi = $('#ct-prat-isi');
+  isi.innerHTML = leger ? '<div class="leger-kertas">' + htmlLeger() + '</div>' : jenis === 'sampul' ? halamanSampul(s) : halamanRapor(s, 0);
+  const m = [];
+  if (!leger && jenis === 'rapor' && s.masalah.length) m.push('Rapor ' + s.nama + ' belum lengkap (' + s.masalah.length + ' kekurangan, lihat tab Kelengkapan): ' + s.masalah.slice(0, 2).join(' ') + (s.masalah.length > 2 ? ' …' : ''));
+  $('#ct-prat-msg').className = 'msg' + (m.length ? ' err' : '');
+  $('#ct-prat-msg').textContent = m.join(' ');
+  pasKertas();
+}
+/* Di HP kertas A4 diperkecil supaya muat lebar layar */
+function pasKertas(){
+  const latar = document.querySelector('#ct-prat .prat-latar'), isi = $('#ct-prat-isi');
+  if (!latar || !isi.firstElementChild) return;
+  isi.style.zoom = '';
+  const lebar = isi.firstElementChild.offsetWidth, ada = latar.clientWidth - 24;
+  if (lebar && ada > 0 && lebar > ada) isi.style.zoom = String(Math.max(0.3, ada / lebar));
+}
+window.addEventListener('resize', () => { if (CT_TAB === 'cetak' && CT) pasKertas(); });
+$('#ct-prat-jenis').addEventListener('change', renderPratinjau);
+$('#ct-prat-siswa').addEventListener('change', e => { PRAT_I = Number(e.target.value) || 0; renderPratinjau(); });
+$('#ct-prat-sebelum').addEventListener('click', () => { PRAT_I--; renderPratinjau(); });
+$('#ct-prat-berikut').addEventListener('click', () => { PRAT_I++; renderPratinjau(); });
+$('#ct-lihat-leger').addEventListener('click', () => { $('#ct-prat-jenis').value = 'leger'; CT_TAB = 'cetak'; renderCetak(); $('#ct-prat').scrollIntoView({ block:'start' }); });
+$('#ct-prat-cetak').addEventListener('click', async () => {
+  if (!CT) return;
+  const jenis = $('#ct-prat-jenis').value, s = CT.siswa[PRAT_I], tahun = CT.tahunAjaran.replace('/', '-');
+  if (jenis === 'leger') {
+    areaCetak().innerHTML = htmlLeger();
+    document.title = 'Leger ' + CT.rombel.label + ' Semester ' + CT.semester + ' ' + tahun;
+  } else if (jenis === 'sampul') {
+    areaCetak().innerHTML = halamanSampul(s);
+    await Promise.all([...areaCetak().querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+    document.title = 'Sampul Rapor ' + s.nama + ' ' + tahun;
+  } else {
+    if ((s.masalah.length || CT.masalahUmum.length) && !confirm((s.masalah.length ? 'Rapor ' + s.nama + ' belum lengkap. ' : '') +
+      (CT.masalahUmum.length ? 'Profil sekolah/wali kelas belum lengkap. ' : '') + 'Tetap cetak?')) return;
+    areaCetak().innerHTML = gayaKakiRapor([s]) + halamanRapor(s, 0);
+    await hurufRapor();
+    document.title = 'Rapor ' + s.nama + ' Semester ' + CT.semester + ' ' + tahun;
+  }
+  window.print();
+  document.title = 'Daftar Nilai Digital';
+  if (jenis !== 'leger' && $('#ct-prat-lanjut').checked && PRAT_I < CT.siswa.length - 1) {
+    PRAT_I++; renderPratinjau();
+    $('#ct-prat-msg').className = 'msg ok';
+    $('#ct-prat-msg').textContent = '✓ Pindah ke siswa berikutnya: ' + CT.siswa[PRAT_I].nama + '.';
+  }
+});
 /* Sampul rapor (3 halaman): sampul depan, identitas sekolah, identitas peserta didik. */
 function halamanSampul(s){
   const S = CT.sekolah, I = s.identitas || {}, isi = v => esc(v || '') || '&nbsp;';
@@ -5151,26 +5277,22 @@ function areaCetak(){
   if (!a) { a = document.createElement('div'); a.id = 'area-cetak'; document.body.appendChild(a); }
   return a;
 }
-$('#ct-cetak-btn').addEventListener('click', () => {
+$('#ct-cetak-btn').addEventListener('click', async () => {
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
   if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
   const belum = siswa.filter(s => s.masalah.length).length;
   if ((belum || CT.masalahUmum.length) && !confirm((belum ? belum + ' rapor yang dipilih belum lengkap. ' : '') +
     (CT.masalahUmum.length ? 'Profil sekolah/wali kelas belum lengkap. ' : '') + 'Tetap cetak?')) return;
-  areaCetak().innerHTML = siswa.map(halamanRapor).join('');
+  areaCetak().innerHTML = gayaKakiRapor(siswa) + siswa.map(halamanRapor).join('');
+  await hurufRapor();
   document.title = 'Rapor ' + CT.rombel.label + ' Semester ' + CT.semester + ' ' + CT.tahunAjaran.replace('/', '-');
   window.print();
   document.title = 'Daftar Nilai Digital';
   ajakKopi();
 });
 $('#ct-cetak-leger').addEventListener('click', () => {
-  const R = CT;
-  areaCetak().innerHTML = '<div class="leger"><h1>LEGER NILAI ' + esc(R.rombel.label.toUpperCase()) + ' — SEMESTER ' + R.semester + ' TAHUN AJARAN ' + esc(R.tahunAjaran) + '<br>' + esc(R.sekolah.nama) + '</h1>' +
-    '<table class="kotak"><thead><tr><th>No</th><th>Nama</th>' + R.mapel.map(m => '<th>' + esc(m.kode) + '</th>').join('') + '<th>Jumlah</th><th>Rata-rata</th><th>Peringkat</th></tr></thead><tbody>' +
-    R.siswa.map(s => '<tr><td class="c">' + s.no + '</td><td>' + esc(s.nama) + '</td>' + s.mapel.map(m => '<td class="c">' + (m.nilai ?? '') + (m.lengkap ? '' : '*') + '</td>').join('') +
-      '<td class="c">' + (s.jumlah ?? '') + '</td><td class="c">' + (s.rataRata ?? '') + '</td><td class="c">' + (s.peringkat ?? '') + '</td></tr>').join('') + '</tbody></table>' +
-    '<p style="font-size:8pt">Keterangan: ' + R.mapel.map(m => esc(m.kode) + ' = ' + esc(m.nama)).join('; ') + '. Tanda * = nilai belum lengkap.</p></div>';
+  areaCetak().innerHTML = htmlLeger();
   window.print();
 });
 
@@ -5705,7 +5827,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.26"></script>
+<script src="versi.js?v=70.27"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
