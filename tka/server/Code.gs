@@ -31,9 +31,11 @@ var KEPALA_AKSES = ['Kode', 'Nama', 'No. WA', 'Dibuat', 'Aktif', 'Perangkat', 'D
 var KEPALA_NILAI = ['Waktu', 'Nama', 'Sekolah', 'Kelas', 'Paket', 'Nilai', 'Terjawab', 'Kode akses', 'Perangkat', 'Provinsi', 'Kabupaten/Kota', 'Kecamatan', 'Kode kelas', 'Skor per soal', 'Ujian serentak', 'Jawaban'];
 var LEMBAR_KELAS = 'Kelas';
 var LEMBAR_UJIAN = 'Ujian';
-var KEPALA_UJIAN = ['ID ujian', 'Kode kelas', 'Paket', 'Mulai', 'Selesai', 'Durasi (menit)', 'Dibuat', 'Status', 'Piagam dirilis'];
+var KEPALA_UJIAN = ['ID ujian', 'Kode kelas', 'Paket', 'Mulai', 'Selesai', 'Durasi (menit)', 'Dibuat', 'Status', 'Piagam dirilis', 'Mode ketat'];
 var LEMBAR_PESERTA = 'Peserta Ujian';
-var KEPALA_PESERTA = ['ID ujian', 'Nama', 'Mulai mengerjakan', 'Selesai', 'Nilai'];
+var KEPALA_PESERTA = ['ID ujian', 'Nama', 'Mulai mengerjakan', 'Selesai', 'Nilai', 'Keluar halaman', 'Catatan keluar'];
+/** Mode Ujian Ketat (keputusan pemilik 13 Des 2026): ujian serentak Premium, siswa keluar halaman 3 kali = jawaban dikumpulkan otomatis. */
+var BATAS_KELUAR = 3;
 var LEMBAR_RILIS = 'Rilis';
 var KEPALA_RILIS = ['Kode kelas', 'Dibuka', 'Diperbarui', 'Waktu buka'];
 var LEMBAR_KAPASITAS = 'Kapasitas';
@@ -176,7 +178,7 @@ function nilai_(req) {
     if (uj.sudah) return { ok: true, nilai: uj.nilai, terjawab: h.terjawab, jumlah: h.jumlah, premium: false, ujian: true };
   }
   if (!req.lihatUlang) catatNilai_(req, h, akses && akses.ok ? akses.kode : '');
-  if (uj) catatPesertaUjian_(uj.id, req.peserta.nama, h.nilai);
+  if (uj) catatPesertaUjian_(uj.id, req.peserta.nama, h.nilai, req.keluar);
 
   var hasil = { ok: true, nilai: h.nilai, terjawab: h.terjawab, jumlah: h.jumlah, premium: false };
   if (uj) hasil.ujian = true;
@@ -637,7 +639,7 @@ function menuAktifkanPremium() {
 
 function barisUjian_(b) {
   var mulai = waktu_(b[3]), selesai = waktu_(b[4]);
-  return { id: String(b[0]), kode: rapikanKode_(b[1]), paket: String(b[2]), mulai: mulai, selesai: selesai, durasi: Number(b[5]) || 0, status: String(b[7] || 'AKTIF'), piagam: waktu_(b[8]) || 0 };
+  return { id: String(b[0]), kode: rapikanKode_(b[1]), paket: String(b[2]), mulai: mulai, selesai: selesai, durasi: Number(b[5]) || 0, status: String(b[7] || 'AKTIF'), piagam: waktu_(b[8]) || 0, ketat: String(b[9] || '') === 'YA' };
 }
 
 function daftarUjian_(kode) {
@@ -678,7 +680,7 @@ function buatUjian_(req) {
     var sh = lembar_(LEMBAR_UJIAN, KEPALA_UJIAN), ada = {};
     sh.getDataRange().getValues().slice(1).forEach(function (b) { ada[String(b[0])] = 1; });
     do { id = 'U'; for (var i = 0; i < 7; i++) id += huruf.charAt(Math.floor(Math.random() * huruf.length)); } while (ada[id]);
-    sh.appendRow([id, k.kode, req.paket, new Date(mulai), new Date(mulai + durasi * 60000), durasi, new Date(), 'AKTIF']);
+    sh.appendRow([id, k.kode, req.paket, new Date(mulai), new Date(mulai + durasi * 60000), durasi, new Date(), 'AKTIF', '', req.ketat ? 'YA' : '']);
   } finally { kunci.releaseLock(); }
   return { ok: true, ujian: dataUjian_(id), daftar: daftarUjian_(k.kode) };
 }
@@ -775,13 +777,23 @@ function periksaKirimUjian_(req) {
   return { ok: true, id: u.id };
 }
 
-function catatPesertaUjian_(id, nama, nilai) {
+/** Ringkasan keluar halaman dari perangkat siswa (Mode Ujian Ketat): [banyak, catatan]. Kosong bila ujian tidak ketat. */
+function ringkasKeluar_(keluar) {
+  if (!keluar || typeof keluar !== 'object') return ['', ''];
+  var n = Math.max(0, Math.min(99, Math.round(Number(keluar.n) || 0)));
+  var menit = (Array.isArray(keluar.w) ? keluar.w : []).slice(0, 10).map(function (x) { return Math.max(0, Math.round(Number(x) || 0)); });
+  var catatan = n ? 'menit ke-' + menit.join(', ') : '';
+  if (keluar.otomatis) catatan += (catatan ? ' · ' : '') + 'dikumpulkan otomatis (keluar ' + BATAS_KELUAR + ' kali)';
+  return [n, catatan];
+}
+
+function catatPesertaUjian_(id, nama, nilai, keluar) {
   var kunci = LockService.getScriptLock();
   kunci.waitLock(20000);
   try {
-    var p = cariPeserta_(id, nama);
-    if (p.baris) p.sh.getRange(p.baris, 4, 1, 2).setValues([[new Date(), nilai]]);
-    else p.sh.appendRow([id, String(nama).slice(0, 60), '', new Date(), nilai]);
+    var p = cariPeserta_(id, nama), rk = ringkasKeluar_(keluar);
+    if (p.baris) p.sh.getRange(p.baris, 4, 1, 4).setValues([[new Date(), nilai, rk[0], rk[1]]]);
+    else p.sh.appendRow([id, String(nama).slice(0, 60), '', new Date(), nilai, rk[0], rk[1]]);
   } catch (err) { /* abaikan */ } finally { kunci.releaseLock(); }
 }
 
@@ -823,7 +835,8 @@ function statusUjian_(req) {
   if (!u || u.kode !== k.kode) return { ok: false, pesan: 'Ujian tidak ditemukan.' };
   var peserta = [];
   lembar_(LEMBAR_PESERTA, KEPALA_PESERTA).getDataRange().getValues().slice(1).forEach(function (b) {
-    if (String(b[0]) === u.id) peserta.push({ nama: String(b[1]), mulai: waktu_(b[2]), selesai: waktu_(b[3]), nilai: b[3] ? Number(b[4]) : null });
+    if (String(b[0]) === u.id) peserta.push({ nama: String(b[1]), mulai: waktu_(b[2]), selesai: waktu_(b[3]), nilai: b[3] ? Number(b[4]) : null,
+      keluar: b[5] === '' || b[5] === undefined ? null : Number(b[5]) || 0, catatanKeluar: String(b[6] || '') });
   });
   return { ok: true, ujian: u, siswa: k.siswa || [], peserta: peserta, sekarang: Date.now() };
 }
