@@ -6,6 +6,32 @@ Soal resmi **tidak disalin**; dokumen ini hanya mencatat polanya sebagai acuan m
 
 ---
 
+## 0. Resep bentuk soal, kisi-kisi, dan aturan paket baru (keputusan Admin 13 Des 2026)
+Acuan isi tertinggi: **Perkaban BSKAP No. 047/H/AN/2025** (Kerangka Asesmen TKA SD/SMP). Tidak ada kisi-kisi resmi; indikator 1–30 hanya label soal TKA 2026 dan bisa berganti.
+
+**Aturan paket**
+- Soal/paket yang sudah dirilis sebelum 13 Des 2026 **tidak diubah atau dirapikan**. Perbaikan dilakukan dengan **menambah**: indikator baru atau Try Out baru.
+- Indikator baru versi Bolo Nulis melanjutkan nomor (MAT 31+, BI 31+), masing-masing V1–V4, **khusus Kelas Premium**, dan dilatihkan **sebelum** muncul di Try Out.
+- Setiap soal baru dicatat **cakupan Perkaban** dan **tingkat berpikir** (P = Pengetahuan & Pemahaman, A = Aplikasi, N = Penalaran).
+
+**Resep bentuk soal per paket 30 soal (±1)**
+
+| Mapel | Pilihan Ganda | PGK-MCMA | PGK-Kategori |
+|---|---|---|---|
+| Matematika | 16 | 6 | 8 |
+| Bahasa Indonesia | 15 | 9 | 6 |
+
+- PG 4 pilihan (angka diurutkan) · MCMA **3 pilihan, 2–3 benar** · Kategori **3 pernyataan** (boleh berupa gambar).
+- BI: Evaluasi & Apresiasi utamakan Kategori; Pemahaman Tekstual utamakan PG; kolom Kategori bergilir (Benar/Salah, Sesuai/Tidak Sesuai, Setuju/Tidak Setuju, Sebelum/Sesudah).
+- MAT: Kategori untuk penalaran/evaluasi banyak langkah; MCMA untuk soal "yang mungkin"; PG untuk satu–dua langkah. Kesulitan diatur lewat langkah dan penalaran, bukan lewat bentuk.
+
+**Kisi-kisi per paket 30 soal**
+- MAT: Bilangan 11–12 · Objek Geometri 4 · Pengukuran 9–10 · Data 5; tingkat berpikir ±25% P, ±50% A, ±25% N.
+- BI: Pemahaman Tekstual 8 · Pemahaman Inferensial 13–14 · Evaluasi & Apresiasi 8; 10–11 teks 150–200 kata (±60% informasi, ±40% fiksi; fiksi utamakan sudut pandang orang pertama).
+- Paket yang memuat indikator baru: minimal 2 soal dari indikator baru yang V1–V4-nya sudah dirilis.
+
+**Variasi:** setiap cakupan dibuat dalam 3 tingkat berpikir × 3 bentuk soal, dengan representasi (teks, gambar, tabel, diagram, infografik) dan konteks (personal, keluarga, lingkungan) bergilir.
+
 ## 1. Temuan utama (ringkas)
 
 | Aspek | Pola TKA asli | Kondisi Paket 1 kita | Arah perbaikan |
