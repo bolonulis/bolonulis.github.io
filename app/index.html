@@ -3022,6 +3022,7 @@ async function muatNilai(opsi){
   NL = res; NL_UBAH = false; NL_BASI = {};
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
+  catatAsalNilai(res.nilai);
   $('#nl-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + labelRombel(res.rombel) + ' · Semester ' + res.semester;
   // 👁 = mapel guru mapel yang hanya bisa dilihat guru kelas (7 Des 2026)
   $('#nl-mapel').innerHTML = res.mapelKelas.map(m => '<button type="button" role="tab" data-mapel="' + esc(m.kode) + '"' + (m.kode === res.mapel.kode ? ' class="on"' : '') +
@@ -3236,9 +3237,43 @@ $('#nl-body').addEventListener('paste', e => {
   pesan('#nl-msg', n + ' angka ditempel.' + (lebih > 0 ? ' ' + lebih + ' baris terakhir diabaikan karena melebihi jumlah siswa.' : '') + ' Periksa lalu klik Simpan nilai.', lebih <= 0);
 });
 
+/* Pengaman Simpan nilai (13 Des 2026): Simpan mengirim seisi layar, kotak kosong menghapus angka lama.
+   Bila Simpan akan menghapus angka yang sudah tersimpan (layar lama/kosong di tab atau perangkat lain, tempel blok kosong
+   dari Excel), guru ditanya dulu. Layar yang dimuat lebih dari 2 menit lalu dicocokkan dulu dengan isi server terbaru. */
+let NL_ASAL = {}, NL_WAKTU = 0;
+function catatAsalNilai(nilai){
+  NL_ASAL = {}; NL_WAKTU = Date.now();
+  Object.entries(nilai || {}).forEach(([id, isi]) => { NL_ASAL[id] = {}; Object.entries(isi || {}).forEach(([k, v]) => { if (String(v ?? '').trim() !== '') NL_ASAL[id][k] = true; }); });
+}
+function hitungHapusNilai(asal, isi){
+  let angka = 0; const siswa = new Set();
+  Object.entries(asal || {}).forEach(([id, kode]) => Object.keys(kode || {}).forEach(k => {
+    if (!(isi[id] && String(isi[id][k] ?? '').trim() !== '')) { angka++; siswa.add(id); }
+  }));
+  return { angka, siswa: siswa.size };
+}
+async function cekHapusNilai(){
+  let h = hitungHapusNilai(NL_ASAL, NL_ISI);
+  if (Date.now() - NL_WAKTU > 120000) {
+    const kini = await api({ aksi:'nilaiRombel', rombel: NL.rombel.id, semester: NL.semester, mapel: NL.mapel.kode, varian: NL.varian });
+    if (kini.sesiHabis) return false;
+    if (kini.ok && kini.nilai) {
+      const asal = {};
+      Object.entries(kini.nilai).forEach(([id, isi]) => { asal[id] = {}; Object.entries(isi || {}).forEach(([k, v]) => { if (String(v ?? '').trim() !== '') asal[id][k] = true; }); });
+      const h2 = hitungHapusNilai(asal, NL_ISI);
+      if (h2.angka > h.angka) h = h2;
+    }
+  }
+  if (!h.angka) return true;
+  return confirm('PERHATIAN: Simpan ini akan MENGHAPUS ' + h.angka + ' angka ' + NL.mapel.nama + ' yang sudah tersimpan (' + h.siswa + ' siswa).\n\n' +
+    'Bila layar ini terlihat kosong atau angkanya kurang, klik Batal lalu muat ulang halaman. Jangan membuka Daftar Nilai di dua tab atau dua perangkat sekaligus.\n\n' +
+    'Klik OK hanya bila Anda memang sengaja menghapus angka tersebut.');
+}
+
 $('#nl-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   const salah = document.querySelectorAll('#nl-body input.salah').length;
   if (salah) return pesan('#nl-msg', salah + ' kotak berisi angka yang tidak valid (ditandai merah). Perbaiki dulu.', false);
+  if (!(await cekHapusNilai())) return pesan('#nl-msg', 'Belum disimpan. Muat ulang halaman untuk melihat nilai terbaru yang sudah tersimpan.', false);
   const res = await api({ aksi:'simpanNilai', rombel: NL.rombel.id, semester: NL.semester, mapel: NL.mapel.kode, varian: NL.varian, nilai: NL_ISI });
   if (res.sesiHabis) return;
   pesan('#nl-msg', res.pesan, res.ok, res.salah);
@@ -3247,6 +3282,7 @@ $('#nl-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   NL.hasil = res.hasil; NL_UBAH = false; NL_BASI = {};
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
+  catatAsalNilai(res.nilai);
   renderNilai();
 }));
 $('#nl-deskripsi').addEventListener('change', e => $('table.nilai').classList.toggle('tanpa-deskripsi', !e.target.checked));
@@ -5846,7 +5882,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.29"></script>
+<script src="versi.js?v=70.30"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
