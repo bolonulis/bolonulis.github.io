@@ -444,6 +444,9 @@ table.leger td.j{text-align:center;font-weight:800}
 :is(#area-cetak,#ct-prat-isi) .rapor h1{font-size:12pt}
 :is(#area-cetak,#ct-prat-isi) .rapor h2,:is(#area-cetak,#ct-prat-isi) .rapor .id td,:is(#area-cetak,#ct-prat-isi) .rapor .kotak th,:is(#area-cetak,#ct-prat-isi) .rapor .ttd{font-size:10pt}
 :is(#area-cetak,#ct-prat-isi) .rapor .kotak td,:is(#area-cetak,#ct-prat-isi) .rapor .blok,:is(#area-cetak,#ct-prat-isi) .rapor .putusan{font-size:9pt}
+:is(#area-cetak,#ct-prat-isi) .rapor .garis-id{border-top:.57pt solid #000;margin:6pt 0 10pt}
+:is(#area-cetak,#ct-prat-isi) .rapor .kok-isi{white-space:pre-line;height:40pt}
+:is(#area-cetak,#ct-prat-isi) .rapor .kotak th{background:#f8f8ff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #ct-prat-isi .kaki-prat{display:flex;justify-content:space-between;border-top:.57pt solid #000;margin-top:14pt;padding-top:2pt;font:italic 700 7.5pt "Courier New",Courier,monospace}
 #area-cetak .kaki-prat{display:none}
 /* Pratinjau di layar: tiap halaman tampil sebagai kertas A4 */
@@ -4920,7 +4923,7 @@ $('#ct-excel-btn').addEventListener('click', e => sibuk(e.target, async () => {
 
 /* Satu rapor siswa dalam format cetak. */
 function halamanRapor(s, i){
-  const R = CT, sem = R.semester === 1 ? '1 (Ganjil)' : '2 (Genap)';
+  const R = CT, sem = String(R.semester);
   const kelas = R.rombel.nama === String(R.rombel.kelas) ? R.rombel.romawi : esc(R.rombel.nama);
   const baris = (a, b, c, d) => '<tr><td>' + a + '</td><td class="t">:</td><td>' + b + '</td><td style="width:14%">' + c + '</td><td class="t">:</td><td style="width:18%">' + d + '</td></tr>';
   const cap = m => '<td class="cap">' + (m.deskripsi.length ? m.deskripsi.map(d => '<div>' + esc(d) + '</div>').join('') : '') + '</td>';
@@ -4938,21 +4941,22 @@ function halamanRapor(s, i){
   const eks = s.ekskul.length ? s.ekskul.map((e, i) => '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(e.kegiatan) + '</td><td>' + esc(e.keterangan) + '</td></tr>').join('')
     : '<tr><td class="c">1</td><td>-</td><td>-</td></tr>';
   const sekolah = R.sekolah;
-  return '<div class="hal rapor" style="page:rp' + (Number(i) || 0) + '"><h1>LAPORAN HASIL BELAJAR<br>(RAPOR)</h1>' +
+  return '<div class="hal rapor" style="page:rp' + (Number(i) || 0) + '">' +
     '<table class="id">' + baris('Nama Murid', '<b>' + esc(s.nama) + '</b>', 'Kelas', kelas) +
-    baris('NISN / NIS', esc(s.nisn || '-') + ' / ' + esc(s.nis || '-'), 'Fase', R.rombel.fase) +
-    baris('Nama Sekolah', esc(sekolah.nama), 'Semester', sem) +
-    baris('Alamat Sekolah', esc(sekolah.alamat), 'Tahun Ajaran', esc(R.tahunAjaran)) + '</table>' +
-    '<table class="kotak" style="margin-top:8pt"><thead><tr><th style="width:5%">No</th><th style="width:27%">Muatan Pelajaran</th><th style="width:9%">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead><tbody>' + barisMapel + '</tbody></table>' +
-    '<div class="utuh"><h2>KOKURIKULER</h2><div class="blok">' + esc(s.kokurikuler || '-') + '</div></div>' +
+    baris('NIS/NISN', esc(s.nis || '-') + ' / ' + esc(s.nisn || '-'), 'Fase', R.rombel.fase) +
+    baris('Sekolah', esc(sekolah.nama), 'Semester', sem) +
+    baris('Alamat', esc(sekolah.alamat), 'Tahun Ajaran', esc(R.tahunAjaran)) + '</table>' +
+    '<div class="garis-id"></div><h1>LAPORAN HASIL BELAJAR</h1>' +
+    '<table class="kotak" style="margin-top:8pt"><thead><tr><th style="width:5%">No</th><th style="width:27%">Mata Pelajaran</th><th style="width:9%">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead><tbody>' + barisMapel + '</tbody></table>' +
+    '<table class="kotak utuh" style="margin-top:10pt"><thead><tr><th>Kokurikuler</th></tr></thead><tbody><tr><td class="kok-isi">' + esc(s.kokurikuler || '-') + '</td></tr></tbody></table>' +
     '<table class="kotak utuh" style="margin-top:10pt"><thead><tr><th style="width:5%">No</th><th style="width:32%">Ekstrakurikuler</th><th>Keterangan</th></tr></thead><tbody>' + eks + '</tbody></table>' +
     '<div class="dua"><table class="kotak"><thead><tr><th colspan="2">Ketidakhadiran</th></tr></thead><tbody>' +
       '<tr><td>Sakit</td><td>' + hari(s.presensi.sakit) + '</td></tr><tr><td>Izin</td><td>' + hari(s.presensi.izin) + '</td></tr><tr><td>Tanpa Keterangan</td><td>' + hari(s.presensi.alpa) + '</td></tr></tbody></table>' +
       '<table class="kotak"><thead><tr><th>Catatan Wali Kelas</th></tr></thead><tbody><tr><td style="height:52pt">' + esc(s.presensi.catatan || '') + '</td></tr></tbody></table></div>' +
-    '<div class="utuh"><h2>Tanggapan Orang Tua/Wali Murid</h2><div class="blok" style="min-height:40pt"></div></div>' +
+    '<table class="kotak utuh" style="margin-top:10pt"><thead><tr><th>Tanggapan Orang Tua/Wali Murid</th></tr></thead><tbody><tr><td style="height:46pt"></td></tr></tbody></table>' +
     (s.kenaikan.tampil ? '<div class="putusan"><b>Keputusan:</b><br>Berdasarkan pencapaian seluruh kompetensi, ananda ' + esc(s.nama) + ' dinyatakan:<br><b>' + esc(s.kenaikan.teks || '..........................') + '</b></div>' : '') +
-    '<div class="ttd"><div>Mengetahui,<br>Orang Tua/Wali<div class="nm">' + '.'.repeat(30) + '</div></div>' +
-      '<div>Mengetahui,<br>Kepala Sekolah<div class="nm">' + esc(sekolah.kepala || '') + '</div>' + (sekolah.nipKepala ? 'NIP. ' + esc(sekolah.nipKepala) : '') + '</div>' +
+    '<div class="ttd"><div><br>Orang Tua Murid<div class="nm">' + '.'.repeat(30) + '</div></div>' +
+      '<div><br>Kepala Sekolah<div class="nm">' + esc(sekolah.kepala || '') + '</div>' + (sekolah.nipKepala ? 'NIP. ' + esc(sekolah.nipKepala) : '') + '</div>' +
       '<div>' + esc(sekolah.tempat || '') + (sekolah.tanggal ? ', ' + esc(sekolah.tanggal) : '') + '<br>Wali Kelas<div class="nm">' + esc(R.rombel.wali || '') + '</div>' + (R.rombel.nip ? 'NIP. ' + esc(R.rombel.nip) : '') + '</div></div>' +
     '<div class="kaki-prat"><span>' + esc(teksKakiRapor(s)) + '</span><span>Halaman : 1</span></div></div>';
 }
@@ -5827,7 +5831,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.27"></script>
+<script src="versi.js?v=70.28"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
