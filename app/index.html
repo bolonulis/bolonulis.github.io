@@ -543,12 +543,12 @@ body.meja-dalam section > .bar > div:first-child{display:flex;align-items:baseli
 body.meja-dalam section > .bar h2{font-size:20px}
 body.meja-dalam section > .bar .sub{margin:0}
 body.meja-dalam .link.back[data-ke="beranda"]{display:none}
-body.meja-dalam section > .card:has(> .grid2 > div > select[id$="-rombel"]){padding:8px 14px}
-body.meja-dalam section > .card:has(> .grid2 > div > select[id$="-rombel"]) .grid2{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
-body.meja-dalam section > .card:has(> .grid2 > div > select[id$="-rombel"]) .grid2 > div{display:flex;align-items:center;gap:8px;min-width:0}
-body.meja-dalam section > .card:has(> .grid2 > div > select[id$="-rombel"]) .grid2 > div.hidden{display:none}
-body.meja-dalam section > .card:has(> .grid2 > div > select[id$="-rombel"]) label{margin:0;white-space:nowrap}
-body.meja-dalam section > .card:has(> .grid2 > div > select[id$="-rombel"]) select{width:auto;max-width:300px;padding:6px 10px;font-size:14px}
+body.meja-dalam section > .card:has(> .grid2 > div > :is(select[id$="-rombel"], select#tp-kelas)){padding:8px 14px}
+body.meja-dalam section > .card:has(> .grid2 > div > :is(select[id$="-rombel"], select#tp-kelas)) .grid2{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+body.meja-dalam section > .card:has(> .grid2 > div > :is(select[id$="-rombel"], select#tp-kelas)) .grid2 > div{display:flex;align-items:center;gap:8px;min-width:0}
+body.meja-dalam section > .card:has(> .grid2 > div > :is(select[id$="-rombel"], select#tp-kelas)) .grid2 > div.hidden{display:none}
+body.meja-dalam section > .card:has(> .grid2 > div > :is(select[id$="-rombel"], select#tp-kelas)) label{margin:0;white-space:nowrap}
+body.meja-dalam section > .card:has(> .grid2 > div > :is(select[id$="-rombel"], select#tp-kelas)) select{width:auto;max-width:300px;padding:6px 10px;font-size:14px}
 #nav-meja .nm-sub{display:flex;flex-direction:column;gap:3px;margin:-2px 0 4px 14px;padding-left:8px;border-left:3px solid #cbd5e1}
 #nav-meja .nm-sub button{font:inherit;font-size:12.5px;font-weight:700;text-align:left;border:0;border-radius:8px;background:transparent;color:#334155;padding:5px 8px;cursor:pointer;white-space:normal;display:block;line-height:1.3}
 #nav-meja .nm-sub button:hover{background:#eef2f7}
@@ -556,8 +556,8 @@ body.meja-dalam section > .card:has(> .grid2 > div > select[id$="-rombel"]) sele
 #nav-meja .nm-sub small{display:block;font-weight:600;opacity:.75;font-size:11px}
 #nav-meja button.on.punya-sub::after{content:'▼'}
 @media (max-width:640px){body.meja-dalam section > .bar{flex-wrap:wrap}}
-@media (max-width:999px){#nav-meja .nm-sub{display:none}body.meja-dalam section > .card:has(> .grid2 > div > select[id$="-rombel"]) select{max-width:100%}}
-@media (min-width:1000px){body.nav-sub-nilai #nl-mapel,body.nav-sub-kok #kk-tombol-keg{display:none!important}}
+@media (max-width:999px){#nav-meja .nm-sub{display:none}body.meja-dalam section > .card:has(> .grid2 > div > :is(select[id$="-rombel"], select#tp-kelas)) select{max-width:100%}}
+@media (min-width:1000px){body.nav-sub-nilai #nl-mapel,body.nav-sub-tp #tp-mapel,body.nav-sub-kok #kk-tombol-keg{display:none!important}}
 @media (max-width:999px){.se-tombol.kk-baris{flex-wrap:wrap;overflow-x:visible}.kk-baris .kk-keg-b{flex:1 1 auto;max-width:none}.kk-baris .kk-keg-nama{white-space:normal}}
 .kk-l2-tombol{align-self:center;margin-left:auto;font:inherit;font-weight:800;font-size:13px;padding:6px 12px;min-height:38px;border-radius:10px;border:2px solid #5eead4;background:#134e4a;color:#fff;cursor:pointer;white-space:nowrap}
 body.meja-dalam #kk-langkah2 > .kk-langkah{margin-top:12px!important;padding:8px 14px;align-items:center}
@@ -1939,12 +1939,12 @@ function navMeja(){
   subMenuNav();
 }
 /* 70.24: cabang menu kiri seperti e-Rapor. Isinya salinan tombol di halaman (mapel / kegiatan); diklik = tombol aslinya diklik. */
-const SUMBER_SUB = { nilai: '#nl-mapel button[data-mapel]', kok: '#kk-tombol-keg [data-kk-keg]' };
+const SUMBER_SUB = { nilai: '#nl-mapel button[data-mapel]', tp: '#tp-mapel button[data-mapel]', kok: '#kk-tombol-keg [data-kk-keg]' };   // tp: 70.25
 function subMenuNav(){
   const nav = $('#nav-meja'); if (!nav) return;
   nav.querySelectorAll('.nm-sub').forEach(x => x.remove());
   nav.querySelectorAll('.punya-sub').forEach(x => x.classList.remove('punya-sub'));
-  document.body.classList.remove('nav-sub-nilai', 'nav-sub-kok');
+  document.body.classList.remove('nav-sub-nilai', 'nav-sub-kok', 'nav-sub-tp');
   const on = nav.querySelector('button.on'), sel = SUMBER_SUB[TAMPIL];
   if (!on || !sel || !document.body.classList.contains('meja-dalam')) return;
   const bs = [...document.querySelectorAll(sel)];
@@ -1952,7 +1952,7 @@ function subMenuNav(){
   const isi = bs.map((b, i) => {
     const aktif = b.classList.contains('on') || b.classList.contains('aktif');
     let nama, ket = '';
-    if (TAMPIL === 'nilai') { nama = [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); ket = ((b.querySelector('.n') || {}).textContent || '').trim(); }
+    if (TAMPIL === 'nilai' || TAMPIL === 'tp') { nama = [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); ket = ((b.querySelector('.n') || {}).textContent || '').trim(); }
     else { nama = ((b.querySelector('.kk-keg-nama') || b).textContent || '').trim(); ket = ((b.querySelector('small') || {}).textContent || '').trim(); }
     return '<button type="button" class="nm-sub-b' + (aktif ? ' on-sub' : '') + '" data-sub="' + i + '"' + (aktif ? ' aria-current="true"' : '') + '>' +
       (aktif ? '➤ ' : '→ ') + esc(nama) + (ket ? '<small>' + esc(ket) + '</small>' : '') + '</button>';
@@ -1967,7 +1967,7 @@ $('#nav-meja').addEventListener('click', e => {
   if (asli) asli.click();
 });
 { let tunda = 0; const amati = new MutationObserver(() => { cancelAnimationFrame(tunda); tunda = requestAnimationFrame(subMenuNav); });
-  ['#nl-mapel', '#kk-tombol-keg'].forEach(q => { const el = $(q); if (el) amati.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }); }
+  ['#nl-mapel', '#tp-mapel', '#kk-tombol-keg'].forEach(q => { const el = $(q); if (el) amati.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }); }
 $('#kk-l2-tombol').addEventListener('click', e => {
   const t = $('#kk-tombol-keg'), sembunyi = !t.classList.contains('kk-sembunyi');
   t.classList.toggle('kk-sembunyi', sembunyi);
@@ -5708,7 +5708,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.24"></script>
+<script src="versi.js?v=70.25"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
