@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.19';
+var VERSI_DND = '70.20';
 var VERSI_OFFLINE_MIN = '70.10';
 var TANGGAL_VERSI_DND = '13 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.20', '13 Des 2026', ['Menu kiri Meja Guru: halaman yang sedang dibuka kini jelas terlihat (warna tebal, panah ▶, tulisan "sedang dibuka"). Tombol lain dibuat polos agar tidak ramai.']],
   ['70.19', '13 Des 2026', ['Berkas Offline: setelah semua isian berhasil diunggah, muncul petunjuk menghapus berkas lama dan mengunduh berkas terbaru (gratis, kode sama). Bila unggahan belum tuntas, muncul peringatan agar berkas tidak dihapus dulu.', 'Saat mengunggah dari Berkas Offline, keterangan ekstrakurikuler yang berisi email atau nomor HP dikosongkan agar tidak tercetak di rapor.']],
   ['70.18', '13 Des 2026', ['Kokurikuler: tombol kegiatan kini satu baris pendek agar tidak penuh. Nama lengkap kegiatan tampil di judul di bawahnya. Di HP, baris tombol bisa digeser ke samping.']],
   ['70.17', '13 Des 2026', ['Kokurikuler → tab B. Deskripsi: deskripsi untuk e-Rapor dengan susunan kalimat yang sama seperti e-Rapor dan ejaan yang rapi. Urut abjad, tinggal tekan Salin lalu tempel di Deskripsi Kokurikuler e-Rapor.']],
