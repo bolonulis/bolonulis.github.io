@@ -444,6 +444,8 @@ table.leger td.j{text-align:center;font-weight:800}
 :is(#area-cetak,#ct-prat-isi) .rapor h1{font-size:12pt}
 :is(#area-cetak,#ct-prat-isi) .rapor h2,:is(#area-cetak,#ct-prat-isi) .rapor .id td,:is(#area-cetak,#ct-prat-isi) .rapor .kotak th,:is(#area-cetak,#ct-prat-isi) .rapor .ttd{font-size:10pt}
 :is(#area-cetak,#ct-prat-isi) .rapor .kotak td,:is(#area-cetak,#ct-prat-isi) .rapor .blok,:is(#area-cetak,#ct-prat-isi) .rapor .putusan{font-size:9pt}
+/* tabel 2px lebih sempit dari bidang cetak: garis kanan tidak terpotong (lebar bidang cetak tidak bulat piksel) */
+:is(#area-cetak,#ct-prat-isi) table.kotak{width:calc(100% - 2px)}
 :is(#area-cetak,#ct-prat-isi) .rapor .garis-id{border-top:.57pt solid #000;margin:6pt 0 10pt}
 :is(#area-cetak,#ct-prat-isi) .rapor .kok-isi{white-space:pre-line;height:40pt}
 :is(#area-cetak,#ct-prat-isi) .rapor .kotak th{background:#f8f8ff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
