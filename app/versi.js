@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.24';
+var VERSI_DND = '70.25';
 var VERSI_OFFLINE_MIN = '70.10';
 var TANGGAL_VERSI_DND = '13 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.25', '13 Des 2026', ['Tujuan Pembelajaran: daftar mata pelajaran kini juga ada di menu kiri (bercabang), sama seperti Input Nilai. Di HP tombol mapel tetap di halaman, tersusun ke bawah.']],
   ['70.24', '13 Des 2026', ['Halaman kerja lebih ringkas: judul aplikasi satu baris tipis, tombol Kembali yang dobel dihapus (pakai menu kiri), judul dan pilihan rombel/semester satu baris.', 'Menu kiri bercabang: Input Nilai menampilkan daftar mata pelajaran, Kokurikuler menampilkan daftar kegiatan. Di HP tombolnya tetap di halaman dan tersusun ke bawah.']],
   ['70.23', '13 Des 2026', ['Data Siswa: nama siswa otomatis menjadi HURUF KAPITAL saat disimpan, termasuk yang ditempel dari Excel atau diambil dari berkas Dapodik. Nama lama bisa dijadikan kapital dengan satu tombol. Pilihan ini bisa dimatikan bila ingin menulis nama sendiri.']],
   ['70.22', '13 Des 2026', ['Transkrip & SKL → Pengaturan surat: urutan isian mengikuti urutan surat, yaitu SK penetapan kelulusan dan tanggal kelulusan dulu, lalu SKL, lalu transkrip.']],
