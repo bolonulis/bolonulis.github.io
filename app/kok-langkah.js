@@ -38,19 +38,41 @@
       (keg.length ? '<span class="sub" style="flex-basis:100%">✅ lengkap · ⚠️ belum lengkap · ✔️ sudah disalin ke e-Rapor</span>' : '');
   };
 
+  /* 70.17: deskripsi pola e-Rapor (kok-deskripsi.js) untuk disalin ke kotak Deskripsi Kokurikuler e-Rapor, urut abjad seperti layar e-Rapor.
+     Deskripsi lama (dipakai rapor cetak/Word Daftar Nilai) tetap ada di bagian lipat sampai server diperbarui. */
+  const urutAbjad = () => KK.siswa.slice().sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id', { sensitivity: 'base' }));
+  const teksEr = s => typeof deskripsiPolaErapor === 'function' ? deskripsiPolaErapor(KK.kegiatan || [], KK.dimensi || [], (KK.capaian || {})[s.id] || {}, s.panggilan) : '';
   function renderDeskKok() {
     const el = document.getElementById('kk-desk');
     if (!el) return;
+    const daftar = urutAbjad();
     el.innerHTML = (KK_UBAH.capaian ? '<div class="notice" style="margin:8px 0">Ada nilai yang <b>belum disimpan</b>. Deskripsi di bawah memakai nilai yang sudah tersimpan; buka tab A lalu klik Simpan agar ikut berubah.</div>' : '') +
-      '<p class="hint" style="margin:8px 0">Deskripsi dibuat otomatis dari capaian tertinggi dan terendah <b>semua subdimensi kelas ini</b> (satu deskripsi per siswa, bukan per kegiatan), ' +
-      'dan langsung dipakai di rapor cetak dan rapor Word. Kalimatnya mengikuti <b>Narasi deskripsi</b> (tab A, bagian bawah).</p>' +
+      '<p class="hint" style="margin:8px 0">📋 <b>Deskripsi untuk e-Rapor.</b> Susunan kalimatnya sama dengan tombol <b>Generate Otomatis</b> di e-Rapor, dengan ejaan yang dirapikan. ' +
+      'Urutan siswa sama dengan e-Rapor (abjad). Tekan <b>📋 Salin</b>, lalu di e-Rapor buka <b>Nilai Kokurikuler → Deskripsi Kokurikuler</b> dan tempel di kotak siswa yang sama. Setelah semua ditempel, klik Simpan di e-Rapor.</p>' +
+      '<div class="tbl"><table class="siswa kok"><thead><tr><th>No</th><th style="min-width:160px">Nama</th><th>Deskripsi untuk e-Rapor</th><th></th></tr></thead><tbody>' +
+      daftar.map((s, i) => {
+        const t = teksEr(s);
+        return '<tr><td class="no">' + (i + 1) + '</td><td>' + esc(s.nama) + '</td><td class="ket" style="white-space:pre-line">' + (esc(t) || '<span class="sub">belum ada nilai tersimpan</span>') + '</td>' +
+          '<td>' + (t ? '<button type="button" class="btn small" style="width:auto;white-space:nowrap" data-kk-salin-desk="' + esc(s.id) + '">📋 Salin</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<details style="margin-top:12px"><summary class="sub" style="cursor:pointer">Deskripsi di rapor cetak dan rapor Word Daftar Nilai (cara lama)</summary>' +
+      '<p class="hint" style="margin:8px 0">Rapor cetak dan rapor Word Daftar Nilai masih memakai deskripsi ini: dibuat dari capaian tertinggi dan terendah, mengikuti <b>Narasi deskripsi</b> (tab A, bagian bawah).</p>' +
       '<div class="tbl"><table class="siswa kok"><thead><tr><th>No. Absen</th><th style="min-width:180px">Nama</th><th>Deskripsi rapor</th></tr></thead><tbody>' +
       KK.siswa.map(s => {
         const h = KK.hasil[s.id] || {};
         return '<tr><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td><td class="ket">' + (esc(h.teks || '') || '<span class="sub">belum ada capaian tersimpan</span>') +
           (h.peringatan && h.peringatan.length ? '<div class="w">⚠ ' + h.peringatan.map(esc).join('<br>⚠ ') + '</div>' : '') + '</td></tr>';
-      }).join('') + '</tbody></table></div>';
+      }).join('') + '</tbody></table></div></details>';
   }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-kk-salin-desk]');
+    if (!b || !KK) return;
+    const s = KK.siswa.find(x => String(x.id) === b.dataset.kkSalinDesk);
+    if (!s) return;
+    const ok = await salinKePapan(teksEr(s));
+    b.textContent = ok ? '✅ Tersalin' : '⚠️ Gagal, coba lagi';
+    setTimeout(() => { b.textContent = '📋 Salin'; }, 2000);
+  });
 
   window.renderLangkahKok = function () {
     if (!KK || !document.getElementById('kk-panel')) return;
