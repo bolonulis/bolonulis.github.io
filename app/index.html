@@ -562,7 +562,9 @@ body.meja-dalam section > .card:has(> .grid2 > div > :is(select[id$="-rombel"], 
 .kk-l2-tombol{align-self:center;margin-left:auto;font:inherit;font-weight:800;font-size:13px;padding:6px 12px;min-height:38px;border-radius:10px;border:2px solid #5eead4;background:#134e4a;color:#fff;cursor:pointer;white-space:nowrap}
 body.meja-dalam #kk-langkah2 > .kk-langkah{margin-top:12px!important;padding:8px 14px;align-items:center}
 body.meja-dalam #kk-langkah2 > .kk-langkah .sub{display:none}
-@media (min-width:1000px){body.nav-sub-kok .kk-l2-tombol{display:none}}
+/* 70.26: tombol kegiatan Langkah 2 tertutup bawaan (laptop & HP); dibuka lewat ✏️ Lihat kegiatan (kok-langkah.js terapkanL2). */
+body.meja-dalam:not(.kk-l2-buka) #kk-langkah2 #kk-tombol-keg{display:none!important}
+body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
 </style>
 </head>
@@ -928,7 +930,7 @@ body.meja-dalam #kk-langkah2 > .kk-langkah .sub{display:none}
       <div id="kk-langkah2" class="hidden">
       <div class="kk-langkah" style="margin-top:22px"><span class="kk-no">2</span><div><b>Langkah 2 · Pilih kegiatan, lalu isi nilainya</b>
         <div class="sub">Klik tombol kegiatan. Di dalamnya: isi nilai, lihat deskripsi, dan salin ke e-Rapor.</div></div>
-        <button type="button" class="kk-l2-tombol" id="kk-l2-tombol" aria-controls="kk-tombol-keg" aria-expanded="true">▲ Sembunyikan kegiatan</button></div>
+        <button type="button" class="kk-l2-tombol" id="kk-l2-tombol" aria-controls="kk-tombol-keg" aria-expanded="false">✏️ Lihat kegiatan</button></div>
       <div class="kk-bebas se-tombol" id="kk-tombol-keg" style="margin-top:10px"></div>
       <div class="msg" id="kk-l2-msg"></div>
       <div class="card kk-panel" id="kk-panel">
@@ -1968,12 +1970,7 @@ $('#nav-meja').addEventListener('click', e => {
 });
 { let tunda = 0; const amati = new MutationObserver(() => { cancelAnimationFrame(tunda); tunda = requestAnimationFrame(subMenuNav); });
   ['#nl-mapel', '#tp-mapel', '#kk-tombol-keg'].forEach(q => { const el = $(q); if (el) amati.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }); }
-$('#kk-l2-tombol').addEventListener('click', e => {
-  const t = $('#kk-tombol-keg'), sembunyi = !t.classList.contains('kk-sembunyi');
-  t.classList.toggle('kk-sembunyi', sembunyi);
-  e.target.textContent = sembunyi ? '▼ Tampilkan kegiatan' : '▲ Sembunyikan kegiatan';
-  e.target.setAttribute('aria-expanded', String(!sembunyi));
-});
+
 
 function pesan(sel, teks, ok, salah){
   const el = $(sel);
@@ -5708,14 +5705,14 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.25"></script>
+<script src="versi.js?v=70.26"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>
-<script src="kok-langkah.js?v=4"></script>
+<script src="kok-langkah.js?v=5"></script>
 <script src="salin-program.js?v=1"></script>
 <script src="dapodik.js?v=3"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>

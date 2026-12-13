@@ -99,6 +99,22 @@
     if (!KK || !e.target.closest('#kk-l1-tombol')) return;
     l1Buka = !l1Buka; terapkanL1((KK.kegiatan || []).length > 0 && KK.dimensi.length > 0);
   });
+  /* 70.26 (pemilik 13 Des): Langkah 2 juga bisa dilihat/disembunyikan. Tombol kegiatan tertutup bawaan bila kegiatan sudah ada;
+     kegiatan yang sedang dibuka tetap tertulis di judul panel, dan di laptop bisa dipilih lewat cabang menu kiri. */
+  let l2Kunci = '', l2Buka = false;
+  function terapkanL2(adaKeg) {
+    if (l2Kunci !== kunci()) { l2Kunci = kunci(); l2Buka = !adaKeg; }
+    if (!adaKeg) l2Buka = true;
+    document.body.classList.toggle('kk-l2-buka', l2Buka);
+    const b = document.getElementById('kk-l2-tombol'); if (!b) return;
+    b.classList.toggle('hidden', !adaKeg);
+    b.textContent = l2Buka ? '✖ Sembunyikan' : '✏️ Lihat kegiatan';
+    b.setAttribute('aria-expanded', String(l2Buka));
+  }
+  document.addEventListener('click', e => {
+    if (!KK || !e.target.closest('#kk-l2-tombol')) return;
+    l2Buka = !l2Buka; terapkanL2((KK.kegiatan || []).length > 0);
+  });
   ['kk-keg-box', 'kk-dim-box', 'kk-isian-er'].forEach(id => {
     const d = document.getElementById(id);
     if (d) d.addEventListener('toggle', () => { if (d.open && !l1Buka && KK) { l1Buka = true; terapkanL1((KK.kegiatan || []).length > 0 && KK.dimensi.length > 0); } });
@@ -111,6 +127,7 @@
     $('#kk-l1-no').classList.toggle('ok', siap);
     $('#kk-l1-status').textContent = siap ? '✅ Selesai · ' + keg.length + ' kegiatan' : '⚠️ Belum lengkap';
     terapkanL1(siap);
+    terapkanL2(keg.length > 0);
     renderTombolKegKok();
 
     const dipakai = new Set();
