@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.16';
+var VERSI_DND = '70.17';
 var VERSI_OFFLINE_MIN = '70.10';
 var TANGGAL_VERSI_DND = '13 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.17', '13 Des 2026', ['Kokurikuler → tab B. Deskripsi: deskripsi untuk e-Rapor dengan susunan kalimat yang sama seperti e-Rapor dan ejaan yang rapi. Urut abjad, tinggal tekan Salin lalu tempel di Deskripsi Kokurikuler e-Rapor.']],
   ['70.16', '13 Des 2026', ['Ekstrakurikuler: kotak keterangan tidak lagi diisi otomatis oleh HP/laptop. Keterangan yang berisi email atau nomor HP diberi tanda merah dan tidak ikut disalin ke e-Rapor.', 'Nama ekstrakurikuler yang ditulis huruf besar semua kini dirapikan di kalimat keterangan untuk e-Rapor, misalnya "Karya Ilmiah (TKA)".']],
   ['70.15', '12 Des 2026', ['Halaman masuk: tombol "Coba dulu tanpa akun" kini paling atas, lalu pilihan "Sudah punya akun, MASUK" dan "Belum punya akun, DAFTAR".']],
   ['70.14', '12 Des 2026', ['Mode Coba: tombol Simpan dikunci. Isian contoh bisa dilihat dan dicoba diketik, lalu disimpan setelah sekolah mendaftar.']],
