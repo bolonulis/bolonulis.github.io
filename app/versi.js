@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.21';
+var VERSI_DND = '70.22';
 var VERSI_OFFLINE_MIN = '70.10';
 var TANGGAL_VERSI_DND = '13 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.22', '13 Des 2026', ['Transkrip & SKL → Pengaturan surat: urutan isian mengikuti urutan surat, yaitu SK penetapan kelulusan dan tanggal kelulusan dulu, lalu SKL, lalu transkrip.']],
   ['70.21', '13 Des 2026', ['Kokurikuler: Langkah 1 yang sudah selesai kini dilipat menjadi satu baris agar layar lebih lega. Tekan "✏️ Lihat / ubah" untuk membukanya, "✖ Sembunyikan" untuk menutup lagi.']],
   ['70.20', '13 Des 2026', ['Menu kiri Meja Guru: halaman yang sedang dibuka kini jelas terlihat (warna tebal, panah ▶, tulisan "sedang dibuka"). Tombol lain dibuat polos agar tidak ramai.']],
   ['70.19', '13 Des 2026', ['Berkas Offline: setelah semua isian berhasil diunggah, muncul petunjuk menghapus berkas lama dan mengunduh berkas terbaru (gratis, kode sama). Bila unggahan belum tuntas, muncul peringatan agar berkas tidak dihapus dulu.', 'Saat mengunggah dari Berkas Offline, keterangan ekstrakurikuler yang berisi email atau nomor HP dikosongkan agar tidak tercetak di rapor.']],
