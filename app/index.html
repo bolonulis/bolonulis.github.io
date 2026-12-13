@@ -349,6 +349,8 @@ body.di-dalam header .ke-beranda{order:2;float:none;margin:0 0 0 auto}
 .eks{display:flex;flex-direction:column;gap:6px;padding:6px 4px;min-width:560px}
 .eks .e{display:grid;grid-template-columns:170px 130px 1fr 34px;gap:6px;align-items:center}
 .eks select,.eks input{padding:6px 8px!important;font-size:13px!important;border:1px solid #e3d8c0!important;border-radius:8px!important;background:#fff!important}
+.eks input.ket-buruk{border:2px solid #c2362b!important;background:#fdecea!important}
+.eks .e .ket-peringatan{grid-column:1/-1;color:#c2362b;font-size:13px;font-weight:600}
 .eks .tambah{align-self:flex-start;border:1px dashed #bcae8c;background:#fff;color:var(--blue);border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 table.wk{width:100%}table.wk td.hari input{width:58px;text-align:center;font-weight:600}table.wk td.hari input.salah{border-color:var(--bad);background:#fde4e1;color:var(--bad)}
 table.wk th.hari{text-align:center;min-width:66px}
@@ -3909,7 +3911,23 @@ document.querySelectorAll('[data-wk]').forEach(b => b.addEventListener('click', 
 /* ekstrakurikuler */
 const opsi = (daftar, pilih, kosong) => (kosong !== undefined ? '<option value="">' + esc(kosong) + '</option>' : '') +
   daftar.map(v => '<option' + (v === pilih ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
-const ketOtomatis = e => e.kegiatan && e.predikat ? e.predikat.charAt(0) + e.predikat.slice(1).toLowerCase() + ' dalam mengikuti kegiatan ' + e.kegiatan + '.' : 'Keterangan (isi jika tanpa predikat)';
+/* Nama ekskul yang diketik huruf besar semua dirapikan di kalimat bawaan: "KARYA ILMIAH (TKA)" → "Karya Ilmiah (TKA)".
+   Singkatan ≤3 huruf dan isi kurung tetap huruf besar. Nama yang sudah campur huruf tidak diubah. (70.16) */
+const rapikanNamaEks = k => {
+  k = String(k || '');
+  if (!/[A-Z]{2}/.test(k) || k !== k.toUpperCase()) return k;
+  return k.replace(/\([^)]*\)|[A-Z][A-Z'-]*/g, (w, i) => w.charAt(0) === '(' || w.length <= 3 && !/^(DAN|DI|KE|YANG)$/.test(w) ? w
+    : /^(DAN|DI|KE|YANG|ATAU|UNTUK)$/.test(w) && i > 0 ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase());
+};
+const ketOtomatis = e => e.kegiatan && e.predikat ? e.predikat.charAt(0) + e.predikat.slice(1).toLowerCase() + ' dalam mengikuti kegiatan ' + rapikanNamaEks(e.kegiatan) + '.' : 'Keterangan (isi jika tanpa predikat)';
+/* Keterangan ekskul yang berisi email/nomor HP (mis. terisi otomatis oleh peramban) tidak boleh sampai ke rapor. (70.16) */
+const ketTerlarang = t => {
+  t = String(t || '');
+  if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(t)) return 'alamat email';
+  if (/(\+62|\b0)8\d/.test(t) && /\d{9,}/.test(t.replace(/[\s.-]/g, '')) || /\d{10,}/.test(t.replace(/[\s.-]/g, ''))) return 'nomor HP';
+  return '';
+};
+const pesanKetTerlarang = t => '⚠️ Keterangan ini berisi ' + ketTerlarang(t) + '. Hapus agar tidak tercetak di rapor.';
 /* Kegiatan yang sudah dipilih di baris lain siswa yang sama tidak bisa dipilih lagi. */
 function opsiKegiatan(daftar, isi, pilih){
   const lain = isi.map(e => e.kegiatan).filter(k => k && k !== pilih);
@@ -3927,8 +3945,10 @@ function renderEkskul(){
     return '<tr><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td><td><div class="eks">' +
       isi.map((e, j) => '<div class="e"><select data-s="' + i + '" data-j="' + j + '" data-f="kegiatan" aria-label="Kegiatan">' + opsiKegiatan(daftar, isi, e.kegiatan) + '</select>' +
         '<select data-s="' + i + '" data-j="' + j + '" data-f="predikat" aria-label="Predikat">' + opsi(WK.predikat, e.predikat, '— predikat —') + '</select>' +
-        '<input data-s="' + i + '" data-j="' + j + '" data-f="keterangan" maxlength="300" value="' + esc(e.keterangan || '') + '" placeholder="' + esc(ketOtomatis(e)) + '" aria-label="Keterangan">' +
-        '<button class="hapus" type="button" data-s="' + i + '" data-hapus="' + j + '" title="Hapus">✕</button></div>').join('') +
+        '<input data-s="' + i + '" data-j="' + j + '" data-f="keterangan" maxlength="300" value="' + esc(e.keterangan || '') + '" placeholder="' + esc(ketOtomatis(e)) + '" aria-label="Keterangan"' +
+          ' type="text" name="ket-eks-' + i + '-' + j + '" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"' + (ketTerlarang(e.keterangan) ? ' class="ket-buruk"' : '') + '>' +
+        '<button class="hapus" type="button" data-s="' + i + '" data-hapus="' + j + '" title="Hapus">✕</button>' +
+        '<div class="ket-peringatan"' + (ketTerlarang(e.keterangan) ? '' : ' hidden') + '>' + esc(ketTerlarang(e.keterangan) ? pesanKetTerlarang(e.keterangan) : '') + '</div></div>').join('') +
       (isi.length < daftar.length ? '<button class="tambah" type="button" data-s="' + i + '" data-tambah="1">+ ekstrakurikuler</button>' : '') +
       '</div></td></tr>';
   }).join('');
@@ -3955,10 +3975,10 @@ function tombolEkskulErapor(){
   const adaSiap = !WK_UBAH.eks && keg.some(k => pesertaEkskul(k).every(x => KODE_EKSKUL_ERAPOR[x.e.predikat]));
   kiniAlur('ekskul', adaSiap ? 2 : 1, adaSiap ? '✅ Tombol salin sudah muncul di bawah. Lanjutkan langkah 2.' : '⏳ Langkah 1 belum: ' + (WK_UBAH.eks ? 'klik Simpan ekstrakurikuler dulu.' : 'lengkapi predikat semua peserta.'));
   el.innerHTML = '<span class="sub">Salin untuk e-Rapor:</span>' + keg.map(k => {
-    const p = pesertaEkskul(k), kurang = p.filter(x => !KODE_EKSKUL_ERAPOR[x.e.predikat]).length;
-    const siap = !WK_UBAH.eks && !kurang;
+    const p = pesertaEkskul(k), kurang = p.filter(x => !KODE_EKSKUL_ERAPOR[x.e.predikat]).length, ketBuruk = p.filter(x => ketTerlarang(x.e.keterangan)).length;
+    const siap = !WK_UBAH.eks && !kurang && !ketBuruk;
     return siap ? '<button class="btn small btn-3d" type="button" style="width:auto" data-salin-eks="' + esc(k) + '">📋 ' + esc(k) + ' (' + p.length + ' siswa)</button>'
-      : '<span class="sub" style="border:1px dashed var(--line);border-radius:10px;padding:5px 9px">' + esc(k) + ': ' + (WK_UBAH.eks ? 'simpan dulu' : kurang + ' siswa belum berpredikat') + '</span>';
+      : '<span class="sub" style="border:1px dashed var(--line);border-radius:10px;padding:5px 9px">' + esc(k) + ': ' + (WK_UBAH.eks ? 'simpan dulu' : kurang ? kurang + ' siswa belum berpredikat' : ketBuruk + ' keterangan berisi email/nomor HP (kotak merah), betulkan dulu') + '</span>';
   }).join('');
 }
 $('#wk-eks-erapor').addEventListener('click', async e => {
@@ -4032,6 +4052,7 @@ async function prosesBerkasEkskul(berkas, input){
     const en = (WK_EKS[s.id] || []).find(x => x.kegiatan === k);
     if (!en) return { ...kosong, s, ket: 'tidak mengikuti ' + k + ' di aplikasi: hapus dari peserta ekskul di e-Rapor, atau tambahkan di aplikasi bila memang ikut' };
     if (!KODE_EKSKUL_ERAPOR[en.predikat]) return { ...kosong, s, ket: 'predikat ' + k + ' belum diisi di aplikasi' };
+    if (ketTerlarang(en.keterangan)) return { ...kosong, s, ket: 'keterangan ' + k + ' berisi ' + ketTerlarang(en.keterangan) + ': hapus di kotak keterangan, Simpan, lalu pilih berkasnya lagi' };
     terpakai[s.id + '|' + k] = 1;
     return { fb, s, kode: KODE_EKSKUL_ERAPOR[en.predikat], pred: en.predikat, desk: String((en.keterangan || '').trim() || ketOtomatis(en)).replace(/[\t\r\n]+/g, ' '), buruk: false, ket: '' };
   });
@@ -4072,6 +4093,11 @@ $('#wk-eks-body').addEventListener('click', e => {
   en[t.dataset.f] = t.value; WK_UBAH.eks = true;
   if (t.dataset.f === 'kegiatan' && e.type === 'change') { renderEkskul(); return; }
   if (t.dataset.f !== 'keterangan') t.closest('.e').querySelector('input').placeholder = ketOtomatis(en);
+  else {
+    const buruk = ketTerlarang(t.value), w = t.closest('.e').querySelector('.ket-peringatan');
+    t.classList.toggle('ket-buruk', !!buruk);
+    if (w) { w.hidden = !buruk; w.textContent = buruk ? pesanKetTerlarang(t.value) : ''; }
+  }
   statusEkskul();
 }));
 $('#wk-massal').addEventListener('click', () => {
@@ -4086,6 +4112,9 @@ $('#wk-massal').addEventListener('click', () => {
   pesan('#wk-eks-msg', keg + ' ditambahkan ke ' + n + ' siswa' + (n < WK.siswa.length ? ' (siswa lain sudah mengikutinya)' : '') + '. Klik Simpan ekstrakurikuler.', true);
 });
 $('#wk-eks-simpan').addEventListener('click', e => sibuk(e.target, async () => {
+  const ketBuruk = [];
+  WK.siswa.forEach(s => (WK_EKS[s.id] || []).forEach(x => { if (ketTerlarang(x.keterangan)) ketBuruk.push(s.nama + ' (' + (x.kegiatan || 'ekstrakurikuler') + ')'); }));
+  if (ketBuruk.length && !confirm('Keterangan ' + ketBuruk.join(', ') + ' berisi email atau nomor HP dan bisa tercetak di rapor (kotak merah). Tetap simpan?')) return;
   const res = await api({ aksi:'simpanEkskul', rombel: WK.rombel.id, semester: WK.semester, ekskul: WK_EKS });
   if (res.sesiHabis) return;
   pesan('#wk-eks-msg', res.pesan, res.ok, res.salah);
@@ -5558,7 +5587,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.15"></script>
+<script src="versi.js?v=70.16"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
