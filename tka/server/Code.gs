@@ -832,6 +832,7 @@ function statusUjian_(req) {
 /* ============================ JALUR BELAJAR BERTAHAP ============================ */
 /* Soal Kelas Intensif hanya ada di server dan baru terbuka setelah dirilis guru.
  *  - Latihan per indikator: jb-<mapel>-<NN>-v<1..4>. V1 boleh diulang; V2–V4 sekali kesempatan; V4 khusus Kelas Premium.
+ *    Indikator baru versi Bolo Nulis (nomor 31 ke atas, keputusan pemilik 13 Des 2026): V1–V4 seluruhnya khusus Kelas Premium.
  *    Setelah selesai, siswa langsung melihat pembahasan.
  *  - Paket tes akhir edisi kelas: kls-<mapel>-<1|2>. Sekali kesempatan, siswa hanya melihat nilai.
  * Lembar "Rilis": soal yang dibuka guru per kelas. Lembar "Kemajuan": satu baris per siswa per kelas (data percobaan dalam JSON). */
@@ -842,7 +843,7 @@ function infoItem_(id) {
   var m = /^jb-(mat|bi)-(\d\d)-v([1-4])$/.exec(id);
   if (m) {
     var v = Number(m[3]);
-    return { id: id, jenis: 'jb', mapel: m[1], no: Number(m[2]), versi: v, sekali: v > 1, premium: v === 4, durasi: v === 4 ? 30 : v === 3 ? 20 : 15 };
+    return { id: id, jenis: 'jb', mapel: m[1], no: Number(m[2]), versi: v, sekali: v > 1, premium: v === 4 || Number(m[2]) > 30, durasi: v === 4 ? 30 : v === 3 ? 20 : 15 };
   }
   m = /^kls-(mat|bi)-([12])$/.exec(id);
   if (m) return { id: id, jenis: 'kls', mapel: m[1], paket: Number(m[2]), sekali: true, premium: false, durasi: 75 };

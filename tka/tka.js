@@ -433,7 +433,7 @@ const TKA = (() => {
     /** Info item dari ID (sama dengan aturan server). */
     info(id) {
       let m = /^jb-(mat|bi)-(\d\d)-v([1-4])$/.exec(id || '');
-      if (m) { const v = +m[3]; return { id, jenis: 'jb', m: m[1], no: +m[2], versi: v, sekali: v > 1, premium: v === 4, durasi: v === 4 ? 30 : v === 3 ? 20 : 15, soal: v === 4 ? 10 : 5 }; }
+      if (m) { const v = +m[3]; return { id, jenis: 'jb', m: m[1], no: +m[2], versi: v, sekali: v > 1, premium: v === 4 || +m[2] > 30, durasi: v === 4 ? 30 : v === 3 ? 20 : 15, soal: v === 4 ? 10 : 5 }; }
       m = /^kls-(mat|bi)-([12])$/.exec(id || '');
       if (m) return { id, jenis: 'kls', m: m[1], paket: +m[2], sekali: true, premium: false, durasi: 75, soal: 30 };
       return null;

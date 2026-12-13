@@ -639,7 +639,7 @@ const JG = (() => {
   /** Rata-rata kelas per indikator dari latihan tahun ini (versi tertinggi yang sudah ada nilainya). */
   function rataIndikator(m) {
     const km = petaKemajuan(), siswa = namaSiswa(), hasil = {};
-    for (let no = 1; no <= 30; no++) {
+    for (const { no } of JALUR_TKA.mapel[m].indikator) {
       for (let v = 4; v >= 1; v--) {
         const id = J.id(m, no, v), n = siswa.map(s => keadaan(id, (km.get(kn(s)) || { data: {} }).data[id])).filter(x => x.k === 'nilai').map(x => x.n);
         if (n.length) { hasil[no] = { r: n.reduce((a, b) => a + b, 0) / n.length, v, jml: n.length }; break; }
