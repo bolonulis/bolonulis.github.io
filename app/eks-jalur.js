@@ -38,7 +38,9 @@ function gaya(){
     '#eks-jalur input[type=checkbox]{width:22px;height:22px}',
     '#wk-eks[data-jalur="tanya"] #wk-eks-editor{display:none}',
     '#wk-eks[data-jalur="erapor"] #wk-massal-baris{display:none}',
-    '#wk-eks[data-jalur="langsung"] #wk-eks-erapor,#wk-eks[data-jalur="langsung"] #wk-eks-berkas-box,#wk-eks[data-jalur="langsung"] #wk-erapor,#wk-eks[data-jalur="langsung"] .alur-er[data-alur="ekskul"]{display:none!important}',
+    /* 70.35 (pemilik 14 Des 2026): tombol "📋 Salin untuk e-Rapor" per ekskul (#wk-eks-erapor) dan hasil salinannya (#wk-erapor)
+       tetap tampil di cara ✍️ Isi langsung; guru tetap perlu menyalin ke e-Rapor. Yang disembunyikan hanya bagian berkas impor. */
+    '#wk-eks[data-jalur="langsung"] #wk-eks-berkas-box,#wk-eks[data-jalur="langsung"] .alur-er[data-alur="ekskul"]{display:none!important}',
     '@media (max-width:640px){#eks-jalur .ej-pilih{grid-template-columns:1fr}#eks-jalur .ej-pred button{padding:8px 8px}#eks-jalur table.ej-tabel td{padding:5px 3px}}',
     '@media print{#eks-jalur{display:none}}'
   ].join('\n');
