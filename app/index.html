@@ -2976,21 +2976,25 @@ function tinggalkanNilai(){
   DRAF.hapus('nilai', kunciNilai());
   return true;
 }
-/* Ketikan yang belum tersimpan dari kunjungan sebelumnya (sesi habis, server sibuk, halaman tertutup) ditawarkan untuk dipulihkan. */
+/* Ketikan yang belum tersimpan dari kunjungan sebelumnya (sesi habis, server sibuk, halaman tertutup) ditawarkan untuk dipulihkan.
+   70.34 (pemilik 14 Des 2026): hanya kotak yang BERISI angka di ketikan lama yang dipulihkan. Kotak kosong di ketikan lama
+   tidak lagi mengosongkan nilai yang sudah tersimpan (kasus "91 isian dipulihkan" → layar kosong, NPSN 20321994). */
+const isiDraf = v => String(v ?? '').trim() !== '';
 function pulihkanDrafNilai(){
   const d = DRAF.ambil('nilai', kunciNilai());
   if (!d) return;
-  let beda = 0;
-  NL.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => { if (String(v) !== String(NL_ISI[s.id][k] ?? '')) beda++; }));
-  if (!beda) { DRAF.hapus('nilai', kunciNilai()); return; }
-  if (!confirm('Ada ' + beda + ' isian nilai ' + NL.mapel.nama + ' yang Anda ketik pada ' + jamDraf(d.waktu) + ' tetapi BELUM TERSIMPAN.\n\nPulihkan ketikan itu? (OK = pulihkan, Batal = buang)')) {
+  const ganti = [];
+  NL.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => {
+    if (isiDraf(v) && String(v).trim() !== String(NL_ISI[s.id][k] ?? '').trim()) ganti.push([s, k, String(v).trim()]);
+  }));
+  if (!ganti.length) { DRAF.hapus('nilai', kunciNilai()); return; }
+  if (!confirm('Ada ' + ganti.length + ' angka ' + NL.mapel.nama + ' yang Anda ketik pada ' + jamDraf(d.waktu) + ' tetapi BELUM TERSIMPAN.\n\n' +
+    'Pulihkan angka itu? Nilai lain yang sudah tersimpan tidak berubah.\n(OK = pulihkan, Batal = buang)')) {
     DRAF.hapus('nilai', kunciNilai()); return;
   }
-  NL.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => {
-    if (String(v) !== String(NL_ISI[s.id][k] ?? '')) { NL_ISI[s.id][k] = String(v); NL_BASI[s.id] = true; }
-  }));
+  ganti.forEach(([s, k, v]) => { NL_ISI[s.id][k] = v; NL_BASI[s.id] = true; });
   NL_UBAH = true;
-  pesan('#nl-msg', beda + ' isian dipulihkan dari perangkat ini. Periksa lalu klik Simpan nilai.', true);
+  pesan('#nl-msg', ganti.length + ' angka dipulihkan dari perangkat ini (ditandai baris berwarna). Nilai lain tetap. Periksa lalu klik Simpan nilai.', true);
 }
 
 async function bukaNilai(){
@@ -3022,6 +3026,7 @@ async function muatNilai(opsi){
   NL = res; NL_UBAH = false; NL_BASI = {};
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
+  catatAsalNilai(res.nilai);
   $('#nl-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + labelRombel(res.rombel) + ' · Semester ' + res.semester;
   // 👁 = mapel guru mapel yang hanya bisa dilihat guru kelas (7 Des 2026)
   $('#nl-mapel').innerHTML = res.mapelKelas.map(m => '<button type="button" role="tab" data-mapel="' + esc(m.kode) + '"' + (m.kode === res.mapel.kode ? ' class="on"' : '') +
@@ -3236,9 +3241,43 @@ $('#nl-body').addEventListener('paste', e => {
   pesan('#nl-msg', n + ' angka ditempel.' + (lebih > 0 ? ' ' + lebih + ' baris terakhir diabaikan karena melebihi jumlah siswa.' : '') + ' Periksa lalu klik Simpan nilai.', lebih <= 0);
 });
 
+/* Pengaman Simpan nilai (13 Des 2026): Simpan mengirim seisi layar, kotak kosong menghapus angka lama.
+   Bila Simpan akan menghapus angka yang sudah tersimpan (layar lama/kosong di tab atau perangkat lain, tempel blok kosong
+   dari Excel), guru ditanya dulu. Layar yang dimuat lebih dari 2 menit lalu dicocokkan dulu dengan isi server terbaru. */
+let NL_ASAL = {}, NL_WAKTU = 0;
+function catatAsalNilai(nilai){
+  NL_ASAL = {}; NL_WAKTU = Date.now();
+  Object.entries(nilai || {}).forEach(([id, isi]) => { NL_ASAL[id] = {}; Object.entries(isi || {}).forEach(([k, v]) => { if (String(v ?? '').trim() !== '') NL_ASAL[id][k] = true; }); });
+}
+function hitungHapusNilai(asal, isi){
+  let angka = 0; const siswa = new Set();
+  Object.entries(asal || {}).forEach(([id, kode]) => Object.keys(kode || {}).forEach(k => {
+    if (!(isi[id] && String(isi[id][k] ?? '').trim() !== '')) { angka++; siswa.add(id); }
+  }));
+  return { angka, siswa: siswa.size };
+}
+async function cekHapusNilai(){
+  let h = hitungHapusNilai(NL_ASAL, NL_ISI);
+  if (Date.now() - NL_WAKTU > 120000) {
+    const kini = await api({ aksi:'nilaiRombel', rombel: NL.rombel.id, semester: NL.semester, mapel: NL.mapel.kode, varian: NL.varian });
+    if (kini.sesiHabis) return false;
+    if (kini.ok && kini.nilai) {
+      const asal = {};
+      Object.entries(kini.nilai).forEach(([id, isi]) => { asal[id] = {}; Object.entries(isi || {}).forEach(([k, v]) => { if (String(v ?? '').trim() !== '') asal[id][k] = true; }); });
+      const h2 = hitungHapusNilai(asal, NL_ISI);
+      if (h2.angka > h.angka) h = h2;
+    }
+  }
+  if (!h.angka) return true;
+  return confirm('PERHATIAN: Simpan ini akan MENGHAPUS ' + h.angka + ' angka ' + NL.mapel.nama + ' yang sudah tersimpan (' + h.siswa + ' siswa).\n\n' +
+    'Bila layar ini terlihat kosong atau angkanya kurang, klik Batal lalu muat ulang halaman. Jangan membuka Daftar Nilai di dua tab atau dua perangkat sekaligus.\n\n' +
+    'Klik OK hanya bila Anda memang sengaja menghapus angka tersebut.');
+}
+
 $('#nl-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   const salah = document.querySelectorAll('#nl-body input.salah').length;
   if (salah) return pesan('#nl-msg', salah + ' kotak berisi angka yang tidak valid (ditandai merah). Perbaiki dulu.', false);
+  if (!(await cekHapusNilai())) return pesan('#nl-msg', 'Belum disimpan. Muat ulang halaman untuk melihat nilai terbaru yang sudah tersimpan.', false);
   const res = await api({ aksi:'simpanNilai', rombel: NL.rombel.id, semester: NL.semester, mapel: NL.mapel.kode, varian: NL.varian, nilai: NL_ISI });
   if (res.sesiHabis) return;
   pesan('#nl-msg', res.pesan, res.ok, res.salah);
@@ -3247,6 +3286,7 @@ $('#nl-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   NL.hasil = res.hasil; NL_UBAH = false; NL_BASI = {};
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
+  catatAsalNilai(res.nilai);
   renderNilai();
 }));
 $('#nl-deskripsi').addEventListener('change', e => $('table.nilai').classList.toggle('tanpa-deskripsi', !e.target.checked));
@@ -4004,16 +4044,21 @@ const simpanDrafHadir = () => { if (WK && WK_UBAH.hadir) DRAF.simpan('hadir', ku
 function pulihkanDrafHadir(){
   const d = DRAF.ambil('hadir', kunciHadir());
   if (!d) return;
-  let beda = 0;
-  WK.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => { if (k in WK_HADIR[s.id] && String(v) !== String(WK_HADIR[s.id][k] ?? '')) beda++; }));
-  if (!beda) { DRAF.hapus('hadir', kunciHadir()); return; }
-  if (!confirm('Ada ' + beda + ' isian ketidakhadiran/catatan wali kelas yang Anda ketik pada ' + jamDraf(d.waktu) + ' tetapi BELUM TERSIMPAN.\n\nPulihkan ketikan itu? (OK = pulihkan, Batal = buang)')) {
+  // 70.34: sama seperti nilai, isian kosong di ketikan lama tidak mengosongkan isian yang sudah tersimpan.
+  const ganti = [];
+  WK.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => {
+    if (k in WK_HADIR[s.id] && isiDraf(v) && String(v) !== String(WK_HADIR[s.id][k] ?? '')) ganti.push([s, k, String(v)]);
+  }));
+  if (!ganti.length) { DRAF.hapus('hadir', kunciHadir()); return; }
+  if (!confirm('Ada ' + ganti.length + ' isian ketidakhadiran/catatan wali kelas yang Anda ketik pada ' + jamDraf(d.waktu) + ' tetapi BELUM TERSIMPAN.\n\n' +
+    'Pulihkan isian itu? Isian lain yang sudah tersimpan tidak berubah.\n(OK = pulihkan, Batal = buang)')) {
     DRAF.hapus('hadir', kunciHadir()); return;
   }
-  WK.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => { if (k in WK_HADIR[s.id]) WK_HADIR[s.id][k] = String(v); }));
+  ganti.forEach(([s, k, v]) => { WK_HADIR[s.id][k] = v; });
   WK_UBAH.hadir = true;
-  pesan('#wk-hadir-msg', beda + ' isian dipulihkan dari perangkat ini. Periksa lalu klik Simpan.', true);
+  pesan('#wk-hadir-msg', ganti.length + ' isian dipulihkan dari perangkat ini. Isian lain tetap. Periksa lalu klik Simpan.', true);
 }
+
 
 async function bukaWali(){
   tampil('wk');
@@ -4800,6 +4845,19 @@ async function bukaCetak(){
   $('#ct-semester').value = String(CT ? CT.semester : DATA.semester);
   await muatCetak();
 }
+/* 70.32: deskripsi kokurikuler di rapor cetak, rapor Word, dan Excel sama dengan yang disalin ke e-Rapor
+   (pola e-Rapor, kok-deskripsi.js; sama persis dengan tab B. Deskripsi di Kokurikuler). Bila data kokurikuler
+   tidak bisa dibaca, tetap memakai deskripsi dari server. */
+async function samakanKokCetak(R){
+  if (typeof deskripsiPolaErapor !== 'function' || !R || !R.rombel || !(R.siswa || []).length) return;
+  let k;
+  try { k = await api({ aksi:'kokRombel', rombel: R.rombel.id, semester: R.semester }); } catch (e) { return; }
+  if (!k || !k.ok) return;
+  R.siswa.forEach(s => {
+    const t = deskripsiPolaErapor(k.kegiatan || [], k.dimensi || [], (k.capaian || {})[s.id] || {});
+    if (t) s.kokurikuler = t;
+  });
+}
 async function muatCetak(){
   $('#ct-info').textContent = ''; $('#ct-msg').textContent = '';
   $('#ct-info').className = 'msg'; $('#ct-info').textContent = 'Memeriksa data rombel…';
@@ -4807,6 +4865,7 @@ async function muatCetak(){
   $('#ct-info').textContent = '';
   if (res.sesiHabis) return;
   if (!res.ok) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', res.pesan, false); }
+  await samakanKokCetak(res);
   CT = res; $('#ct-kunci-msg').textContent = '';
   $('#ct-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + res.rombel.label + ' · Semester ' + res.semester;
   if (!res.siswa.length) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', 'Rombel ini belum punya siswa.', false); }
@@ -4927,7 +4986,8 @@ $('#ct-excel-btn').addEventListener('click', e => sibuk(e.target, async () => {
 function halamanRapor(s, i){
   const R = CT, sem = String(R.semester);
   const kelas = R.rombel.nama === String(R.rombel.kelas) ? R.rombel.romawi : esc(R.rombel.nama);
-  const baris = (a, b, c, d) => '<tr><td>' + a + '</td><td class="t">:</td><td>' + b + '</td><td style="width:14%">' + c + '</td><td class="t">:</td><td style="width:18%">' + d + '</td></tr>';
+  // 70.31: label identitas ("Nama Murid", "Tahun Ajaran") tidak terpecah dua baris walau nama/alamat panjang
+  const baris = (a, b, c, d) => '<tr><td style="width:15%;white-space:nowrap">' + a + '</td><td class="t">:</td><td>' + b + '</td><td style="width:14%;white-space:nowrap">' + c + '</td><td class="t">:</td><td style="width:18%">' + d + '</td></tr>';
   const cap = m => '<td class="cap">' + (m.deskripsi.length ? m.deskripsi.map(d => '<div>' + esc(d) + '</div>').join('') : '') + '</td>';
   let no = 0, huruf = 0, adaMulok = false;
   const barisMapel = s.mapel.map(m => {
@@ -5846,14 +5906,15 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.29"></script>
+<script src="versi.js?v=70.35"></script>
 <script src="bantu-tulis.js?v=6"></script>
-<script src="eks-jalur.js?v=1"></script>
+<script src="eks-jalur.js?v=2"></script>
+<script src="unduh-nilai.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>
-<script src="kok-langkah.js?v=5"></script>
+<script src="kok-langkah.js?v=6"></script>
 <script src="salin-program.js?v=1"></script>
 <script src="dapodik.js?v=3"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>
