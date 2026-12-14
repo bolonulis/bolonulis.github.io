@@ -149,11 +149,10 @@ const teksWa = (href) => decodeURIComponent((href || '').split('?text=')[1] || '
   cek(/Peran: pembaca/.test(await A.innerText('#akun-kepala')) && (await A.locator('#akun-bagikan').count()) === 0, 'kepala A bukan pembaca atau masih ada Bagikan');
   await A.click('#akun-ganti'); await A.waitForSelector('#akun-sekolah-saya');
 
-  // 4. Tautan Admin untuk pemilik lama, dengan NPSN
-  const pl = await A.getAttribute('#akun-pemilik-lama', 'href');
-  cek(pl.startsWith('https://wa.me/6281196939694?text='), 'tautan pemilik lama bukan ke Admin: ' + pl);
-  await A.fill('#akun-pl-npsn', '99887766');
-  cek(teksWa(await A.getAttribute('#akun-pemilik-lama', 'href')).includes('99887766'), 'tautan pemilik lama tanpa NPSN');
+  // 4. Pemilik lama tidak bisa dihubungi: pengajuan ke Admin (NPSN belum terdaftar -> diberi tahu untuk menambah sendiri)
+  await A.fill('#akun-pl-npsn', '99887766'); await A.click('#akun-pl-ajukan');
+  await A.waitForSelector('#akun-pl-hasil .pesan', { timeout: 10000 });
+  cek(/belum terdaftar/.test(await A.innerText('#akun-pl-hasil')), 'NPSN belum terdaftar tidak diberi tahu: ' + await A.innerText('#akun-pl-hasil'));
 
   // 5. Pindah akun: A -> a2@x.id, dengan konfirmasi Google baru
   await A.click('#akun-akun-daftar');

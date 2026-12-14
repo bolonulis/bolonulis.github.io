@@ -118,6 +118,12 @@ Agar tab itu bisa dipakai, server RKT perlu tahu PIN Kendali:
 Selama `PIN_KENDALI` kosong, Kendali untuk RKT mati. Lima kali PIN salah mengunci Kendali RKT selama 15 menit.
 Bila PIN Kendali diganti, ganti juga nilai `PIN_KENDALI` ini.
 
+**Pengajuan serah terima.** Bila pemilik lama tidak bisa dihubungi, kepala sekolah menekan **Ajukan serah terima ke Admin**
+di aplikasi. Pengajuannya tersimpan di lembar **Pengajuan** dan muncul di kotak **📨 Pengajuan serah terima** (tab 📋 RKT
+diberi lencana merah berisi jumlahnya). Cek foto SK yang dikirim lewat WA, centang **Foto SK sudah saya cek**, lalu tekan
+**ACC**: pemohon menjadi pemilik dan pemilik lama menjadi pembaca. Atau tekan **Tolak** dengan alasan; pemohon melihat
+alasannya di halaman Sekolah saya selama 14 hari. Teks balasan untuk WA disiapkan sesudahnya.
+
 ## Mengaktifkan akun
 
 Akun dinyalakan bertahap:

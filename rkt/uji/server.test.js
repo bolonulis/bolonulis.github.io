@@ -380,7 +380,7 @@ test('daftarSekolah: peran, ta, taTerakhir, langkah; hanya sekolah milik sendiri
   assert.equal(s.langkah, 'p3');
   assert.ok(s.diubah);
   assert.deepEqual(r.undangan, []);
-  assert.deepEqual(t.panggil({ aksi: 'daftarSekolah', sesi: b }), { ok: true, sekolah: [], undangan: [] });
+  assert.deepEqual(t.panggil({ aksi: 'daftarSekolah', sesi: b }), { ok: true, sekolah: [], undangan: [], pengajuan: [] });
 });
 
 test('daftarSekolah: ta lebih dari satu terurut; undangan menunggu muncul', () => {
@@ -1351,4 +1351,68 @@ test('Pemakai: lembar Pakai lama (3 kolom) dilengkapi kolom baru tanpa menghapus
   const r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'ringkas' });
   assert.deepEqual(r.pemakaiDaftar.map((x) => x.npsn), ['20300009'], 'baris lama tanpa NPSN tidak masuk daftar');
   assert.equal(r.hitung.pemakai, 2, 'baris lama tetap terhitung');
+});
+
+test('Pengajuan serah terima: diajukan pemohon, muncul di Kendali, ACC menjadikan pemilik, tolak terlihat pemohon', () => {
+  const t = siap();
+  t.p.props.setProperty('PIN_KENDALI', '24680');
+  const K = (op, x) => t.panggil(Object.assign({ aksi: 'kendali', pin: '24680', op }, x || {}));
+  const a = t.masuk(KS), c = t.masuk(B), d = t.masuk('ks.lain@contoh.id');
+  assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: NPSN, nama: 'SD NEGERI CONTOH' }).ok, true);
+  // NPSN belum terdaftar: tidak perlu pengajuan
+  let r = t.panggil({ aksi: 'ajukanSerah', sesi: c, npsn: '87654321' });
+  assert.equal(r.kode, 'TIDAK_ADA');
+  // pemilik sendiri tidak bisa mengajukan
+  assert.equal(t.panggil({ aksi: 'ajukanSerah', sesi: a, npsn: NPSN }).kode, 'TIDAK_VALID');
+  assert.equal(t.panggil({ aksi: 'ajukanSerah', sesi: c, npsn: 'abc' }).kode, 'TIDAK_VALID');
+  r = t.panggil({ aksi: 'ajukanSerah', sesi: c, npsn: NPSN });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.match(r.id, /^[0-9a-f]{32}$/);
+  const id = r.id;
+  r = t.panggil({ aksi: 'ajukanSerah', sesi: c, npsn: NPSN });
+  assert.equal(r.id, id); assert.equal(r.sudah, true);
+  assert.equal(t.panggil({ aksi: 'ajukanSerah', sesi: d, npsn: NPSN }).ok, true);
+  // pemohon melihat pengajuannya
+  r = t.panggil({ aksi: 'daftarSekolah', sesi: c });
+  assert.deepEqual(r.pengajuan.map((x) => [x.npsn, x.nama, x.status]), [[NPSN, 'SD NEGERI CONTOH', 'menunggu']]);
+  assert.equal(r.sekolah.length, 0);
+  // Kendali: ringkas memuat pengajuan menunggu beserta rincian
+  r = K('ringkas');
+  assert.equal(r.pengajuan.length, 2);
+  assert.equal(r.pengajuan[0].email, B); assert.equal(r.pengajuan[0].pemilik, KS); assert.equal(r.pengajuan[0].nama, 'SD NEGERI CONTOH');
+  assert.deepEqual(r.pengajuan[0].anggota, [{ email: KS, peran: 'pemilik' }]);
+  // ACC
+  r = K('accPengajuan', { id });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.baru, B); assert.equal(r.lama, KS);
+  r = t.panggil({ aksi: 'daftarSekolah', sesi: c });
+  assert.deepEqual(r.sekolah.map((x) => [x.npsn, x.peran]), [[NPSN, 'pemilik']]);
+  assert.equal(r.pengajuan.length, 0);
+  assert.deepEqual(t.panggil({ aksi: 'daftarSekolah', sesi: a }).sekolah.map((x) => x.peran), ['pembaca']);
+  // pengajuan lain untuk sekolah yang sama ikut dibatalkan; ACC ulang ditolak
+  assert.equal(K('ringkas').pengajuan.length, 0);
+  assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: d }).pengajuan.length, 0);
+  r = K('accPengajuan', { id }); assert.equal(r.ok, false); assert.match(r.pesan, /sudah diputus/);
+  assert.equal(K('accPengajuan', { id: 'x' }).ok, false);
+  // tolak dengan alasan: terlihat pemohon
+  const e = t.panggil({ aksi: 'ajukanSerah', sesi: a, npsn: NPSN }).id;
+  r = K('tolakPengajuan', { id: e, alasan: 'SK belum dikirim.' });
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.equal(r.email, KS);
+  r = t.panggil({ aksi: 'daftarSekolah', sesi: a });
+  assert.deepEqual(r.pengajuan.map((x) => [x.status, x.catatan]), [['tolak', 'SK belum dikirim.']]);
+  t.p.waktu.maju(15 * HARI);
+  assert.equal(t.panggil({ aksi: 'daftarSekolah', sesi: a }).pengajuan.length, 0, 'tolakan lama tidak tampil lagi');
+  assert.ok(t.baris('Log').some((x) => x[1] === 'ADMIN' && x[2] === 'accPengajuan'));
+  assert.ok(t.baris('Log').some((x) => x[1] === 'ADMIN' && x[2] === 'tolakPengajuan'));
+});
+
+test('Pengajuan serah terima: paling banyak 3 menunggu per email; hapus sekolah ikut menghapus pengajuannya', () => {
+  const t = siap();
+  t.p.props.setProperty('PIN_KENDALI', '24680');
+  const a = t.masuk(KS), c = t.masuk(B);
+  const N = ['11111111', '22222222', '33333333', '44444444'];
+  N.forEach((n, i) => { if (i) t.p.waktu.maju(HARI); assert.equal(t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: n, nama: 'SD ' + n }).ok, true); });
+  for (const n of N.slice(0, 3)) assert.equal(t.panggil({ aksi: 'ajukanSerah', sesi: c, npsn: n }).ok, true);
+  const r = t.panggil({ aksi: 'ajukanSerah', sesi: c, npsn: N[3] });
+  assert.equal(r.kode, 'TIDAK_BOLEH'); assert.match(r.pesan, /3 pengajuan/);
+  assert.equal(t.panggil({ aksi: 'kendali', pin: '24680', op: 'hapusSekolah', npsn: N[0], konfirmasi: 'HAPUS' }).ok, true);
+  assert.equal(t.baris('Pengajuan').length, 3, 'judul + 2 pengajuan');
 });

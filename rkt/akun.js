@@ -216,7 +216,7 @@ function lanjut() {
 }
 
 /* ---------- Sekolah saya ---------- */
-let daftar = { sekolah: [], undangan: [] };
+let daftar = { sekolah: [], undangan: [], pengajuan: [] };
 const namaPeran = { pemilik: 'pemilik', penyusun: 'penyusun', pembaca: 'pembaca' };
 function pilihanTa(s) {
   const ada = (s.ta || []).slice().sort().reverse(), baru = taSekarang();
@@ -269,16 +269,18 @@ async function tampilSekolah(pesan, ok) {
   layar('<div class="akun-kotak"><p class="kecil">Memuat daftar sekolah…</p></div>');
   const r = await apiLayar('daftarSekolah'); if (!r) return;
   if (!r.ok) { layar(`<div class="akun-kotak"><p class="pesan buruk" role="alert">${esc(r.pesan || 'Daftar sekolah belum bisa dimuat.')}</p><p><button type="button" class="btn" data-akun-ulang>Coba lagi</button> <button type="button" class="btn ghost" data-akun-keluar>Keluar</button></p></div>`); return; }
-  daftar = { sekolah: r.sekolah || [], undangan: r.undangan || [] };
+  daftar = { sekolah: r.sekolah || [], undangan: r.undangan || [], pengajuan: r.pengajuan || [] };
   const lama = lamaLokal(), p = pengguna() || {};
   layar(`<div id="akun-sekolah-saya">
     <div class="akun-bar"><h2>Sekolah saya</h2><span class="kecil">${p.email ? 'Masuk sebagai <b>' + esc(p.email) + '</b>' : ''} <button type="button" class="btn ghost kecil" id="akun-akun-daftar">Akun</button> <button type="button" class="btn ghost kecil" id="akun-keluar-daftar" data-akun-keluar>Keluar</button></span></div>
     ${pesan ? `<p class="pesan ${ok ? '' : 'buruk'}" role="status">${esc(pesan)}</p>` : ''}
     ${daftar.undangan.length ? `<h3>Undangan untuk Anda</h3>${daftar.undangan.map(kartuUndangan).join('')}` : ''}
+    ${daftar.pengajuan.length ? `<h3>Pengajuan ke Admin</h3>${daftar.pengajuan.map(kartuPengajuan).join('')}` : ''}
     ${lama ? kotakPindah(lama) : ''}
     ${daftar.sekolah.length ? daftar.sekolah.map(kartuSekolah).join('') : '<p class="akun-kosong">Anda belum punya sekolah di sini. Tambahkan sekolah Anda di bawah, atau terima undangan dari pemilik sekolah.</p>'}
     <p><button type="button" class="btn sage" id="akun-tambah-buka">+ Tambah sekolah</button> <button type="button" class="btn ghost" id="akun-kode-buka">Saya punya kode pindah</button></p>
-    <p class="kecil akun-pemilik-lama"><a id="akun-pemilik-lama" href="${esc(tautPemilikLama(''))}" target="_blank" rel="noopener">Pemilik lama tidak bisa dihubungi?</a> Isi NPSN sekolahnya agar pesan ke Admin lengkap: <input type="text" id="akun-pl-npsn" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="NPSN sekolah"></p>
+    <p class="kecil akun-pemilik-lama">Pemilik lama tidak bisa dihubungi? Isi NPSN sekolahnya: <input type="text" id="akun-pl-npsn" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="NPSN sekolah"> <button type="button" class="btn ghost kecil" id="akun-pl-ajukan">Ajukan serah terima ke Admin</button></p>
+    <div id="akun-pl-hasil"></div>
     <form id="akun-tambah" class="akun-kotak" hidden>
       <h3>Tambah sekolah</h3>
       <p class="akun-baris"><label>NPSN (8 angka)<br><input type="text" id="akun-npsn" inputmode="numeric" maxlength="8" autocomplete="off"></label>
@@ -304,15 +306,31 @@ async function tambahSekolah() {
   pe.textContent = r.pesan || 'Sekolah belum bisa ditambahkan.';
 }
 function tampilSudahAda(r, npsn, nama) {
-  const email = (pengguna() || {}).email || '';
-  const teks = `Halo Admin, saya ingin mengajukan serah terima sekolah di RKT Berbasis Data.\nNPSN: ${npsn}\nNama sekolah: ${nama}\nEmail saya: ${email}`;
   const el = $('#akun-sudah-ada');
   el.innerHTML = `<h3>NPSN ${esc(npsn)} sudah terdaftar</h3>
     <p>Pemilik yang tercatat: <b>${esc(r.pemilikSamar || '(disamarkan)')}</b>. Yang bisa dilakukan:</p>
     <ol><li>Minta pemilik itu membagikan sekolah ke email Anda, atau menyerahkannya, lewat tombol <b>Bagikan / Serahkan</b>. Undangannya akan muncul di halaman ini.</li>
-    <li>Bila pemilik tidak bisa dihubungi, ajukan serah terima ke Admin. Admin memeriksa buktinya (misalnya SK pengangkatan atau Plt) di luar aplikasi, lalu memindahkan kepemilikan. Tidak ada pengambilalihan otomatis.</li></ol>
-    <p><a class="btn" href="${esc(tautWa(teks))}" target="_blank" rel="noopener">Ajukan serah terima ke Admin</a> <span class="kecil">(${KONTAK})</span></p>`;
+    <li>Bila pemilik tidak bisa dihubungi, ajukan serah terima ke Admin. Admin memeriksa buktinya (misalnya SK pengangkatan atau Plt), lalu menyetujui. Tidak ada pengambilalihan otomatis.</li></ol>
+    <p><button type="button" class="btn" id="akun-ajukan" data-npsn="${esc(npsn)}" data-nama="${esc(nama)}">Ajukan serah terima ke Admin</button></p>
+    <div id="akun-ajukan-hasil"></div>`;
   el.hidden = false;
+}
+
+/* Pengajuan serah terima ke Admin: tersimpan di server dan muncul di Kendali; Admin tinggal menyetujui. */
+const teksBuktiSk = (npsn, nama) => `Halo Admin, saya sudah mengajukan serah terima sekolah di RKT Berbasis Data. Berikut foto SK saya.\nNPSN: ${npsn}${nama ? '\nNama sekolah: ' + nama : ''}\nEmail saya: ${(pengguna() || {}).email || ''}`;
+async function ajukanSerah(npsn, nama, w, tombol) {
+  if (!/^\d{8}$/.test(npsn)) { w.innerHTML = '<p class="pesan buruk" role="alert">NPSN harus 8 angka.</p>'; return; }
+  tombol.disabled = true;
+  const r = await apiLayar('ajukanSerah', { npsn }); if (!r) return;
+  if (!r.ok) { tombol.disabled = false; w.innerHTML = `<p class="pesan buruk" role="alert">${esc(r.pesan || 'Pengajuan belum bisa dikirim.')}</p>`; return; }
+  w.innerHTML = `<div class="pesan" role="status" id="akun-ajukan-ok"><p>${r.sudah ? 'Pengajuan untuk sekolah ini sudah ada dan sedang menunggu Admin.' : 'Pengajuan terkirim ke Admin.'} Setelah disetujui, sekolah ini muncul di halaman Sekolah saya dengan peran pemilik.</p>
+    <p>Agar cepat diperiksa, kirim foto SK pengangkatan atau Plt ke Admin: ${waAdmin(teksBuktiSk(npsn, nama), 'Kirim bukti SK lewat WA')}</p></div>`;
+}
+function kartuPengajuan(a) {
+  const sk = `<b>${esc(a.nama || 'sekolah')}</b> (NPSN ${esc(a.npsn)})`;
+  if (a.status === 'tolak') return `<div class="akun-kartu akun-awas" data-pengajuan="${esc(a.id)}"><p>Pengajuan serah terima ${sk} <b>tidak disetujui</b> Admin${a.catatan ? ': ' + esc(a.catatan) : '.'}</p><p class="kecil">Bila ada pertanyaan, hubungi Admin, ${KONTAK}.</p></div>`;
+  return `<div class="akun-kartu" data-pengajuan="${esc(a.id)}"><p>Pengajuan serah terima ${sk} <b>menunggu pemeriksaan Admin</b>${a.dibuat ? ' (diajukan ' + esc(waktu(a.dibuat)) + ')' : ''}.</p>
+    <p class="kecil">Setelah disetujui, sekolah ini muncul di bawah dengan peran pemilik. Belum mengirim SK? ${waAdmin(teksBuktiSk(a.npsn, a.nama), 'Kirim bukti SK lewat WA')}</p></div>`;
 }
 
 async function jawabUndangan(id, terima) {
@@ -446,7 +464,6 @@ function periksaNpsn() {
 
 /* ---------- jendela: bagikan / serahkan, akun, kode pindah ---------- */
 const emailSah = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254;
-const tautPemilikLama = (npsn) => tautWa(`Halo Admin, pemilik lama sekolah di RKT Berbasis Data tidak bisa dihubungi. Mohon bantuan serah terima.\nNPSN: ${npsn || '(isi NPSN)'}\nEmail saya: ${(pengguna() || {}).email || ''}`);
 function bukaDialog(judul) {
   tutupDialog();
   const d = document.createElement('div'); d.className = 'akun-lapis'; d.id = 'akun-dialog';
@@ -620,9 +637,6 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.matches('[data-ubah-peran]') && bag) { const em = e.target.closest('[data-anggota]').dataset.anggota; aksiAnggota('ubahPeran', { npsn: bag.npsn, email: em, peran: e.target.value }, 'Peran ' + em + ' diubah menjadi ' + e.target.value + '.'); }
 });
-document.addEventListener('input', (e) => {
-  if (e.target.id === 'akun-pl-npsn') { const a = $('#akun-pemilik-lama'); if (a) a.setAttribute('href', tautPemilikLama(e.target.value.replace(/\D/g, '').slice(0, 8))); }
-});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#akun-dialog')) tutupDialog(); });
 document.addEventListener('submit', (e) => {
   const f = e.target.id;
@@ -652,6 +666,8 @@ document.addEventListener('click', (e) => {
   else if (t.id === 'akun-setuju-lanjut') simpanSetuju();
   else if (t.id === 'akun-tambah-buka') { $('#akun-tambah').hidden = false; $('#akun-npsn').focus(); }
   else if (t.id === 'akun-tambah-batal') { $('#akun-tambah').hidden = true; $('#akun-sudah-ada').hidden = true; }
+  else if (t.id === 'akun-ajukan') ajukanSerah(t.dataset.npsn, t.dataset.nama, $('#akun-ajukan-hasil'), t);
+  else if (t.id === 'akun-pl-ajukan') ajukanSerah($('#akun-pl-npsn').value.replace(/\D/g, ''), '', $('#akun-pl-hasil'), t);
   else if (t.id === 'akun-pindah-ya') pindahkan();
   else if (t.id === 'akun-pindah-nanti') $('#akun-pindah').remove();
   else if (t.id === 'akun-pindah-tidak') { lsSet(K_PINDAH, 'tolak'); $('#akun-pindah').remove(); }
