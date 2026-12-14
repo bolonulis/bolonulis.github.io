@@ -45,7 +45,7 @@
   };
 
   /* 70.17: deskripsi pola e-Rapor (kok-deskripsi.js) untuk disalin ke kotak Deskripsi Kokurikuler e-Rapor, urut abjad seperti layar e-Rapor.
-     Deskripsi lama (dipakai rapor cetak/Word Daftar Nilai) tetap ada di bagian lipat sampai server diperbarui. */
+     Sejak 70.32 rapor cetak/Word/Excel Daftar Nilai juga memakai deskripsi ini; deskripsi lama tinggal untuk perbandingan. */
   const urutAbjad = () => KK.siswa.slice().sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id', { sensitivity: 'base' }));
   const teksEr = s => typeof deskripsiPolaErapor === 'function' ? deskripsiPolaErapor(KK.kegiatan || [], KK.dimensi || [], (KK.capaian || {})[s.id] || {}, s.panggilan) : '';
   function renderDeskKok() {
@@ -61,8 +61,8 @@
         return '<tr><td class="no">' + (i + 1) + '</td><td>' + esc(s.nama) + '</td><td class="ket" style="white-space:pre-line">' + (esc(t) || '<span class="sub">belum ada nilai tersimpan</span>') + '</td>' +
           '<td>' + (t ? '<button type="button" class="btn small" style="width:auto;white-space:nowrap" data-kk-salin-desk="' + esc(s.id) + '">📋 Salin</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<details style="margin-top:12px"><summary class="sub" style="cursor:pointer">Deskripsi di rapor cetak dan rapor Word Daftar Nilai (cara lama)</summary>' +
-      '<p class="hint" style="margin:8px 0">Rapor cetak dan rapor Word Daftar Nilai masih memakai deskripsi ini: dibuat dari capaian tertinggi dan terendah, mengikuti <b>Narasi deskripsi</b> (tab A, bagian bawah).</p>' +
+      '<details style="margin-top:12px"><summary class="sub" style="cursor:pointer">Deskripsi cara lama (tidak dipakai lagi di rapor cetak)</summary>' +
+      '<p class="hint" style="margin:8px 0">Rapor cetak dan rapor Word Daftar Nilai kini memakai deskripsi untuk e-Rapor di atas. Deskripsi cara lama ini (dari capaian tertinggi dan terendah, mengikuti <b>Narasi deskripsi</b>) hanya untuk perbandingan.</p>' +
       '<div class="tbl"><table class="siswa kok"><thead><tr><th>No. Absen</th><th style="min-width:180px">Nama</th><th>Deskripsi rapor</th></tr></thead><tbody>' +
       KK.siswa.map(s => {
         const h = KK.hasil[s.id] || {};
