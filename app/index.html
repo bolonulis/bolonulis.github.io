@@ -4963,7 +4963,8 @@ $('#ct-excel-btn').addEventListener('click', e => sibuk(e.target, async () => {
 function halamanRapor(s, i){
   const R = CT, sem = String(R.semester);
   const kelas = R.rombel.nama === String(R.rombel.kelas) ? R.rombel.romawi : esc(R.rombel.nama);
-  const baris = (a, b, c, d) => '<tr><td>' + a + '</td><td class="t">:</td><td>' + b + '</td><td style="width:14%">' + c + '</td><td class="t">:</td><td style="width:18%">' + d + '</td></tr>';
+  // 70.32: label identitas ("Nama Murid", "Tahun Ajaran") tidak terpecah dua baris walau nama/alamat panjang
+  const baris = (a, b, c, d) => '<tr><td style="width:15%;white-space:nowrap">' + a + '</td><td class="t">:</td><td>' + b + '</td><td style="width:14%;white-space:nowrap">' + c + '</td><td class="t">:</td><td style="width:18%">' + d + '</td></tr>';
   const cap = m => '<td class="cap">' + (m.deskripsi.length ? m.deskripsi.map(d => '<div>' + esc(d) + '</div>').join('') : '') + '</td>';
   let no = 0, huruf = 0, adaMulok = false;
   const barisMapel = s.mapel.map(m => {
@@ -5882,7 +5883,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.30"></script>
+<script src="versi.js?v=70.31"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="lk-wali.js?v=1"></script>
