@@ -2976,21 +2976,25 @@ function tinggalkanNilai(){
   DRAF.hapus('nilai', kunciNilai());
   return true;
 }
-/* Ketikan yang belum tersimpan dari kunjungan sebelumnya (sesi habis, server sibuk, halaman tertutup) ditawarkan untuk dipulihkan. */
+/* Ketikan yang belum tersimpan dari kunjungan sebelumnya (sesi habis, server sibuk, halaman tertutup) ditawarkan untuk dipulihkan.
+   70.34 (pemilik 14 Des 2026): hanya kotak yang BERISI angka di ketikan lama yang dipulihkan. Kotak kosong di ketikan lama
+   tidak lagi mengosongkan nilai yang sudah tersimpan (kasus "91 isian dipulihkan" → layar kosong, NPSN 20321994). */
+const isiDraf = v => String(v ?? '').trim() !== '';
 function pulihkanDrafNilai(){
   const d = DRAF.ambil('nilai', kunciNilai());
   if (!d) return;
-  let beda = 0;
-  NL.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => { if (String(v) !== String(NL_ISI[s.id][k] ?? '')) beda++; }));
-  if (!beda) { DRAF.hapus('nilai', kunciNilai()); return; }
-  if (!confirm('Ada ' + beda + ' isian nilai ' + NL.mapel.nama + ' yang Anda ketik pada ' + jamDraf(d.waktu) + ' tetapi BELUM TERSIMPAN.\n\nPulihkan ketikan itu? (OK = pulihkan, Batal = buang)')) {
+  const ganti = [];
+  NL.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => {
+    if (isiDraf(v) && String(v).trim() !== String(NL_ISI[s.id][k] ?? '').trim()) ganti.push([s, k, String(v).trim()]);
+  }));
+  if (!ganti.length) { DRAF.hapus('nilai', kunciNilai()); return; }
+  if (!confirm('Ada ' + ganti.length + ' angka ' + NL.mapel.nama + ' yang Anda ketik pada ' + jamDraf(d.waktu) + ' tetapi BELUM TERSIMPAN.\n\n' +
+    'Pulihkan angka itu? Nilai lain yang sudah tersimpan tidak berubah.\n(OK = pulihkan, Batal = buang)')) {
     DRAF.hapus('nilai', kunciNilai()); return;
   }
-  NL.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => {
-    if (String(v) !== String(NL_ISI[s.id][k] ?? '')) { NL_ISI[s.id][k] = String(v); NL_BASI[s.id] = true; }
-  }));
+  ganti.forEach(([s, k, v]) => { NL_ISI[s.id][k] = v; NL_BASI[s.id] = true; });
   NL_UBAH = true;
-  pesan('#nl-msg', beda + ' isian dipulihkan dari perangkat ini. Periksa lalu klik Simpan nilai.', true);
+  pesan('#nl-msg', ganti.length + ' angka dipulihkan dari perangkat ini (ditandai baris berwarna). Nilai lain tetap. Periksa lalu klik Simpan nilai.', true);
 }
 
 async function bukaNilai(){
@@ -4040,16 +4044,21 @@ const simpanDrafHadir = () => { if (WK && WK_UBAH.hadir) DRAF.simpan('hadir', ku
 function pulihkanDrafHadir(){
   const d = DRAF.ambil('hadir', kunciHadir());
   if (!d) return;
-  let beda = 0;
-  WK.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => { if (k in WK_HADIR[s.id] && String(v) !== String(WK_HADIR[s.id][k] ?? '')) beda++; }));
-  if (!beda) { DRAF.hapus('hadir', kunciHadir()); return; }
-  if (!confirm('Ada ' + beda + ' isian ketidakhadiran/catatan wali kelas yang Anda ketik pada ' + jamDraf(d.waktu) + ' tetapi BELUM TERSIMPAN.\n\nPulihkan ketikan itu? (OK = pulihkan, Batal = buang)')) {
+  // 70.34: sama seperti nilai, isian kosong di ketikan lama tidak mengosongkan isian yang sudah tersimpan.
+  const ganti = [];
+  WK.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => {
+    if (k in WK_HADIR[s.id] && isiDraf(v) && String(v) !== String(WK_HADIR[s.id][k] ?? '')) ganti.push([s, k, String(v)]);
+  }));
+  if (!ganti.length) { DRAF.hapus('hadir', kunciHadir()); return; }
+  if (!confirm('Ada ' + ganti.length + ' isian ketidakhadiran/catatan wali kelas yang Anda ketik pada ' + jamDraf(d.waktu) + ' tetapi BELUM TERSIMPAN.\n\n' +
+    'Pulihkan isian itu? Isian lain yang sudah tersimpan tidak berubah.\n(OK = pulihkan, Batal = buang)')) {
     DRAF.hapus('hadir', kunciHadir()); return;
   }
-  WK.siswa.forEach(s => Object.entries((d.isi || {})[s.id] || {}).forEach(([k, v]) => { if (k in WK_HADIR[s.id]) WK_HADIR[s.id][k] = String(v); }));
+  ganti.forEach(([s, k, v]) => { WK_HADIR[s.id][k] = v; });
   WK_UBAH.hadir = true;
-  pesan('#wk-hadir-msg', beda + ' isian dipulihkan dari perangkat ini. Periksa lalu klik Simpan.', true);
+  pesan('#wk-hadir-msg', ganti.length + ' isian dipulihkan dari perangkat ini. Isian lain tetap. Periksa lalu klik Simpan.', true);
 }
+
 
 async function bukaWali(){
   tampil('wk');
@@ -5897,7 +5906,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.33"></script>
+<script src="versi.js?v=70.34"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=1"></script>
 <script src="unduh-nilai.js?v=1"></script>
