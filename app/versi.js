@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.37';
+var VERSI_DND = '70.38';
 var VERSI_OFFLINE_MIN = '70.10';
 var TANGGAL_VERSI_DND = '15 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.38', '15 Des 2026', ['Rapor cetak dan rapor Word kini disusun seperti rapor e-Rapor: kelas ditulis "Kelas 1", nama mata pelajaran sama dengan e-Rapor, muatan lokal satu baris bernomor, identitas siswa diulang di setiap halaman, nama mapel dan nilai di tengah kotak, deskripsi rata kiri-kanan, dan ketidakhadiran tiga kolom.']],
   ['70.37', '15 Des 2026', ['Meja Guru: guru kelas yang juga mengajar mapel di kelas lain (misalnya Agama kelas 1–6) kini lebih mudah berpindah. Pilihan rombel menulis tugasnya ("kelas Anda" atau nama mapel), kelas sendiri dibuka lebih dulu, dan ada tombol pindah cepat di atas daftar mapel di Input Nilai dan Tujuan Pembelajaran.']],
   ['70.36', '15 Des 2026', ['Rapor cetak dan rapor Word: deskripsi capaian mata pelajaran kini sama dengan e-Rapor, yaitu "Mencapai Kompetensi dengan sangat baik dalam hal …" (TP tertinggi) dan "Perlu peningkatan dalam hal …" (TP terendah), memakai kalimat TP, dengan tanda baca yang rapi.']],
   ['70.35', '14 Des 2026', ['Ekstrakurikuler: tombol 📋 Salin untuk e-Rapor per ekstrakurikuler kini juga tampil bila memilih cara ✍️ Isi langsung di sini. Tombol muncul setelah isian disimpan dan semua peserta berpredikat.']],

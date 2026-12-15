@@ -455,6 +455,12 @@ table.leger td.j{text-align:center;font-weight:800}
 /* tabel 2px lebih sempit dari bidang cetak: garis kanan tidak terpotong (lebar bidang cetak tidak bulat piksel) */
 :is(#area-cetak,#ct-prat-isi) table.kotak{width:calc(100% - 2px)}
 :is(#area-cetak,#ct-prat-isi) .rapor .garis-id{border-top:.57pt solid #000;margin:6pt 0 10pt}
+:is(#area-cetak,#ct-prat-isi) .rapor table.bingkai{width:100%;border-collapse:collapse}
+:is(#area-cetak,#ct-prat-isi) .rapor table.bingkai > thead > tr > td,:is(#area-cetak,#ct-prat-isi) .rapor table.bingkai > tbody > tr > td{padding:0;border:0;vertical-align:top}
+:is(#area-cetak,#ct-prat-isi) .rapor table.bingkai > thead{display:table-header-group}
+:is(#area-cetak,#ct-prat-isi) .rapor .kotak td.tengah{vertical-align:middle}
+:is(#area-cetak,#ct-prat-isi) .rapor .kotak td.cap{text-align:justify}
+:is(#area-cetak,#ct-prat-isi) .rapor .cap div+div{margin-top:0}
 :is(#area-cetak,#ct-prat-isi) .rapor .kok-isi{white-space:pre-line;height:40pt}
 :is(#area-cetak,#ct-prat-isi) .rapor .kotak th{background:#f8f8ff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #ct-prat-isi .kaki-prat{display:flex;justify-content:space-between;border-top:.57pt solid #000;margin-top:14pt;padding-top:2pt;font:italic 700 7.5pt "Courier New",Courier,monospace}
@@ -5096,49 +5102,48 @@ $('#ct-excel-btn').addEventListener('click', e => sibuk(e.target, async () => {
 }));
 
 /* Satu rapor siswa dalam format cetak. */
+/* 70.38: rapor seperti e-Rapor (dicocokkan pemilik dengan rapor e-Rapor SD N Bugangin kelas 1 dan 6).
+   Nama mapel bawaan diganti nama yang dipakai e-Rapor; nama yang sudah diubah sekolah tetap. */
+const NAMA_MAPEL_ERAPOR = { 'Pendidikan Pancasila':'Pendidikan Pancasila dan Kewarganegaraan', 'Ilmu Pengetahuan Alam dan Sosial':'Ilmu Pengetahuan Alam dan Sosial (IPAS)',
+  'Seni dan Budaya':'Seni Budaya', 'Matematika':'Matematika (Umum)', 'Bahasa Jawa':'Muatan Lokal Bahasa Daerah' };
+function namaMapelRapor(m){ const n = String(m.nama || ''); return NAMA_MAPEL_ERAPOR[n] || n; }
+function kelasRapor(rb){ const n = String(rb.nama || ''); return n === String(rb.kelas) ? 'Kelas ' + rb.kelas : (/^kelas\b/i.test(n) ? n : 'Kelas ' + n); }
 function halamanRapor(s, i){
   const R = CT, sem = String(R.semester);
-  const kelas = R.rombel.nama === String(R.rombel.kelas) ? R.rombel.romawi : esc(R.rombel.nama);
+  const kelas = esc(kelasRapor(R.rombel));
   // 70.31: label identitas ("Nama Murid", "Tahun Ajaran") tidak terpecah dua baris walau nama/alamat panjang
   const baris = (a, b, c, d) => '<tr><td style="width:15%;white-space:nowrap">' + a + '</td><td class="t">:</td><td>' + b + '</td><td style="width:14%;white-space:nowrap">' + c + '</td><td class="t">:</td><td style="width:18%">' + d + '</td></tr>';
   const cap = m => '<td class="cap">' + (m.deskripsi.length ? m.deskripsi.map(d => '<div>' + esc(d) + '</div>').join('') : '') + '</td>';
-  let no = 0, huruf = 0, adaMulok = false;
-  const barisMapel = s.mapel.map(m => {
-    if (m.jenis === 'mulok') {
-      let kepala = '';
-      if (!adaMulok) { adaMulok = true; no++; kepala = '<tr><td class="c">' + no + '</td><td colspan="3"><b>Muatan Lokal</b></td></tr>'; }
-      return kepala + '<tr><td></td><td class="sub">' + String.fromCharCode(97 + huruf++) + '. ' + esc(m.nama) + '</td><td class="c">' + (m.nilai ?? '') + '</td>' + cap(m) + '</tr>';
-    }
-    no++;
-    return '<tr><td class="c">' + no + '</td><td>' + esc(m.nama) + '</td><td class="c">' + (m.nilai ?? '') + '</td>' + cap(m) + '</tr>';
-  }).join('');
+  // e-Rapor: setiap mapel (termasuk muatan lokal) satu baris bernomor; No, nama, nilai di tengah kotak
+  const barisMapel = s.mapel.map((m, k) => '<tr><td class="c tengah">' + (k + 1) + '</td><td class="tengah">' + esc(namaMapelRapor(m)) + '</td><td class="c tengah">' + (m.nilai ?? '') + '</td>' + cap(m) + '</tr>').join('');
   const hari = v => (v === '' || v === null || v === undefined ? '-' : v) + ' hari';
   const eks = s.ekskul.length ? s.ekskul.map((e, i) => '<tr><td class="c">' + (i + 1) + '</td><td>' + esc(e.kegiatan) + '</td><td>' + esc(e.keterangan) + '</td></tr>').join('')
     : '<tr><td class="c">1</td><td>-</td><td>-</td></tr>';
   const sekolah = R.sekolah;
-  return '<div class="hal rapor" style="page:rp' + (Number(i) || 0) + '">' +
+  // identitas + garis diulang di atas setiap halaman cetak (kepala tabel bingkai), seperti e-Rapor
+  return '<div class="hal rapor" style="page:rp' + (Number(i) || 0) + '"><table class="bingkai"><thead><tr><td>' +
     '<table class="id">' + baris('Nama Murid', '<b>' + esc(s.nama) + '</b>', 'Kelas', kelas) +
     baris('NIS/NISN', esc(s.nis || '-') + ' / ' + esc(s.nisn || '-'), 'Fase', R.rombel.fase) +
     baris('Sekolah', esc(sekolah.nama), 'Semester', sem) +
     baris('Alamat', esc(sekolah.alamat), 'Tahun Ajaran', esc(R.tahunAjaran)) + '</table>' +
-    '<div class="garis-id"></div><h1>LAPORAN HASIL BELAJAR</h1>' +
+    '<div class="garis-id"></div></td></tr></thead><tbody><tr><td><h1>LAPORAN HASIL BELAJAR</h1>' +
     '<table class="kotak" style="margin-top:8pt"><thead><tr><th style="width:5%">No</th><th style="width:27%">Mata Pelajaran</th><th style="width:9%">Nilai Akhir</th><th>Capaian Kompetensi</th></tr></thead><tbody>' + barisMapel + '</tbody></table>' +
     '<table class="kotak utuh" style="margin-top:10pt"><thead><tr><th>Kokurikuler</th></tr></thead><tbody><tr><td class="kok-isi">' + esc(s.kokurikuler || '-') + '</td></tr></tbody></table>' +
     '<table class="kotak utuh" style="margin-top:10pt"><thead><tr><th style="width:5%">No</th><th style="width:32%">Ekstrakurikuler</th><th>Keterangan</th></tr></thead><tbody>' + eks + '</tbody></table>' +
-    '<div class="dua"><table class="kotak"><thead><tr><th colspan="2">Ketidakhadiran</th></tr></thead><tbody>' +
-      '<tr><td>Sakit</td><td>' + hari(s.presensi.sakit) + '</td></tr><tr><td>Izin</td><td>' + hari(s.presensi.izin) + '</td></tr><tr><td>Tanpa Keterangan</td><td>' + hari(s.presensi.alpa) + '</td></tr></tbody></table>' +
+    '<div class="dua"><table class="kotak"><thead><tr><th colspan="3">Ketidakhadiran</th></tr></thead><tbody>' +
+      [['Sakit', s.presensi.sakit], ['Izin', s.presensi.izin], ['Tanpa Keterangan', s.presensi.alpa]].map(([k, v]) => '<tr><td>' + k + '</td><td class="c" style="width:8%">:</td><td>' + hari(v) + '</td></tr>').join('') + '</tbody></table>' +
       '<table class="kotak"><thead><tr><th>Catatan Wali Kelas</th></tr></thead><tbody><tr><td style="height:52pt">' + esc(s.presensi.catatan || '') + '</td></tr></tbody></table></div>' +
     '<table class="kotak utuh" style="margin-top:10pt"><thead><tr><th>Tanggapan Orang Tua/Wali Murid</th></tr></thead><tbody><tr><td style="height:46pt"></td></tr></tbody></table>' +
     (s.kenaikan.tampil ? '<div class="putusan"><b>Keputusan:</b><br>Berdasarkan pencapaian seluruh kompetensi, ananda ' + esc(s.nama) + ' dinyatakan:<br><b>' + esc(s.kenaikan.teks || '..........................') + '</b></div>' : '') +
     '<div class="ttd"><div><br>Orang Tua Murid<div class="nm">' + '.'.repeat(30) + '</div></div>' +
       '<div><br>Kepala Sekolah<div class="nm">' + esc(sekolah.kepala || '') + '</div>' + (sekolah.nipKepala ? 'NIP. ' + esc(sekolah.nipKepala) : '') + '</div>' +
       '<div>' + esc(sekolah.tempat || '') + (sekolah.tanggal ? ', ' + esc(sekolah.tanggal) : '') + '<br>Wali Kelas<div class="nm">' + esc(R.rombel.wali || '') + '</div>' + (R.rombel.nip ? 'NIP. ' + esc(R.rombel.nip) : '') + '</div></div>' +
-    '<div class="kaki-prat"><span>' + esc(teksKakiRapor(s)) + '</span><span>Halaman : 1</span></div></div>';
+    '</td></tr></tbody></table><div class="kaki-prat"><span>' + esc(teksKakiRapor(s)) + '</span><span>Halaman : 1</span></div></div>';
 }
 /* Catatan kaki rapor seperti e-Rapor: "Kelas 6 | NAMA | NIS" di kiri, "Halaman : n" di kanan, di setiap halaman cetak.
    Dicetak lewat kotak tepi halaman (@page) per siswa. Nomor halaman hanya bila satu siswa dicetak,
    karena peramban menghitung halaman dari awal berkas, bukan per siswa. */
-function teksKakiRapor(s){ const k = String(CT.rombel.label); return [(/^\d/.test(k) ? 'Kelas ' : '') + k, s.nama, s.nis || s.nisn || '-'].join(' | '); }
+function teksKakiRapor(s){ return [kelasRapor(CT.rombel), s.nama, s.nis || s.nisn || '-'].join(' | '); }
 function gayaKakiRapor(siswa){
   const str = t => '"' + String(t).replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ') + '"';
   const huruf = 'font:italic 700 7.5pt "Courier New",Courier,monospace;border-top:.57pt solid #000;vertical-align:top;padding-top:2pt';
@@ -5336,7 +5341,7 @@ async function wordRapor(siswa){
   const tanpa = { top: n, bottom: n, left: n, right: n, insideHorizontal: n, insideVertical: n };
   const penuh = { top: g, bottom: g, left: g, right: g, insideHorizontal: g, insideVertical: g };
   const sel = (isi, w, o = {}) => new D.TableCell({ width: { size: w, type: D.WidthType.DXA }, borders: o.tanpaGaris ? kosong : garis, columnSpan: o.span,
-    shading: o.kepala ? { type: D.ShadingType.CLEAR, color: 'auto', fill: 'F8F8FF' } : undefined, verticalAlign: o.kepala ? D.VerticalAlign.CENTER : D.VerticalAlign.TOP,
+    shading: o.kepala ? { type: D.ShadingType.CLEAR, color: 'auto', fill: 'F8F8FF' } : undefined, verticalAlign: o.kepala || o.tengah ? D.VerticalAlign.CENTER : D.VerticalAlign.TOP,
     margins: { top: sp(o.pad ?? 3), bottom: sp(o.pad ?? 3), left: sp(o.kiri ?? 5), right: sp(5) }, children: Array.isArray(isi) ? isi : [isi] });
   const tabel = (lebar, baris, o = {}) => new D.Table({ width: { size: lebar.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: lebar, alignment: o.align,
     borders: o.tanpaGaris ? tanpa : penuh, layout: D.TableLayoutType.FIXED, rows: baris });
@@ -5347,27 +5352,23 @@ async function wordRapor(siswa){
   siswa.forEach(s => {
     const anak = [];
     const sem = String(R.semester);
-    const kelas = R.rombel.nama === String(R.rombel.kelas) ? R.rombel.romawi : R.rombel.nama;
-    // identitas, garis, lalu judul (seperti e-Rapor)
+    const kelas = kelasRapor(R.rombel);
+    // 70.38: identitas + garis di kepala halaman Word (berulang tiap halaman, seperti e-Rapor), judul hanya di halaman 1
+    const kepalaHal = [];
     const wId = [mm(30), mm(3), mm(72), mm(25), mm(3), mm(47)];
     const id = (a, b, c, d, tebal) => brs([[a], [':'], [b, tebal], [c], [':'], [d]].map(([x, tb], i) => sel(par(t(x, { bold: !!tb, size: 10 })), wId[i], { tanpaGaris: true, pad: 1.5, kiri: 3 })));
-    anak.push(tabel(wId, [id('Nama Murid', s.nama, 'Kelas', kelas, true), id('NIS/NISN', (s.nis || '-') + ' / ' + (s.nisn || '-'), 'Fase', R.rombel.fase),
+    kepalaHal.push(tabel(wId, [id('Nama Murid', s.nama, 'Kelas', kelas, true), id('NIS/NISN', (s.nis || '-') + ' / ' + (s.nisn || '-'), 'Fase', R.rombel.fase),
       id('Sekolah', S.nama, 'Semester', sem), id('Alamat', S.alamat, 'Tahun Ajaran', R.tahunAjaran)], { tanpaGaris: true }));
-    anak.push(new D.Paragraph({ border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: '000000', space: 1 } }, spacing: { before: sp(4), after: sp(8) }, children: [t('')] }));
+    kepalaHal.push(new D.Paragraph({ border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: '000000', space: 1 } }, spacing: { before: sp(4), after: sp(8) }, children: [t('')] }));
     anak.push(par(t('LAPORAN HASIL BELAJAR', { size: 12, bold: true }), { align: tengah, after: 8 }));
     // nilai mapel
     const wM = [mm(9), mm(49), mm(16), mm(106)];
     const baris = [brs([judul('No', wM[0]), judul('Mata Pelajaran', wM[1]), judul('Nilai Akhir', wM[2]), judul('Capaian Kompetensi', wM[3])], { kepala: true })];
-    const cap = m => m.deskripsi.length ? m.deskripsi.map((d, i) => par(t(d), { before: i ? 3 : 0 })) : [par(t(''))];
-    let no = 0, huruf = 0, adaMulok = false;
-    s.mapel.forEach(m => {
-      if (m.jenis === 'mulok') {
-        if (!adaMulok) { adaMulok = true; no++; baris.push(brs([sel(par(t(no), { align: tengah }), wM[0]), sel(par(t('Muatan Lokal', { bold: true })), wM[1] + wM[2] + wM[3], { span: 3 })])); }
-        baris.push(brs([sel(par(t('')), wM[0]), sel(par(t(String.fromCharCode(97 + huruf++) + '. ' + m.nama)), wM[1], { kiri: 16 }), sel(par(t(m.nilai ?? ''), { align: tengah }), wM[2]), sel(cap(m), wM[3])]));
-        return;
-      }
-      no++;
-      baris.push(brs([sel(par(t(no), { align: tengah }), wM[0]), sel(par(t(m.nama)), wM[1]), sel(par(t(m.nilai ?? ''), { align: tengah }), wM[2]), sel(cap(m), wM[3])]));
+    const cap = m => m.deskripsi.length ? m.deskripsi.map(d => par(t(d), { align: D.AlignmentType.JUSTIFIED })) : [par(t(''))];
+    // e-Rapor: setiap mapel (termasuk muatan lokal) satu baris bernomor; No, nama, nilai di tengah kotak
+    s.mapel.forEach((m, k) => {
+      baris.push(brs([sel(par(t(k + 1), { align: tengah }), wM[0], { tengah: true }), sel(par(t(namaMapelRapor(m))), wM[1], { tengah: true }),
+        sel(par(t(m.nilai ?? ''), { align: tengah }), wM[2], { tengah: true }), sel(cap(m), wM[3])]));
     });
     anak.push(tabel(wM, baris));
     // kokurikuler
@@ -5381,9 +5382,9 @@ async function wordRapor(siswa){
         (s.ekskul.length ? s.ekskul : [{ kegiatan: '-', keterangan: '-' }]).map((e, i) =>
           brs([sel(par(t(i + 1), { align: tengah }), wE[0]), sel(par(t(e.kegiatan)), wE[1]), sel(par(t(e.keterangan)), wE[2])])))));
     // ketidakhadiran + catatan wali kelas (berdampingan)
-    const wK = [mm(73), mm(4), mm(103)], wH = [mm(36), mm(37)];
-    const hadir = tabel(wH, [brs([judul('Ketidakhadiran', wK[0], 2)], { kepala: true })].concat(
-      [['Sakit', s.presensi.sakit], ['Izin', s.presensi.izin], ['Tanpa Keterangan', s.presensi.alpa]].map(([k, v]) => brs([sel(par(t(k)), wH[0]), sel(par(t(hari(v))), wH[1])]))));
+    const wK = [mm(73), mm(4), mm(103)], wH = [mm(36), mm(6), mm(31)];
+    const hadir = tabel(wH, [brs([judul('Ketidakhadiran', wK[0], 3)], { kepala: true })].concat(
+      [['Sakit', s.presensi.sakit], ['Izin', s.presensi.izin], ['Tanpa Keterangan', s.presensi.alpa]].map(([k, v]) => brs([sel(par(t(k)), wH[0]), sel(par(t(':'), { align: tengah }), wH[1]), sel(par(t(hari(v))), wH[2])]))));
     const catatan = tabel([wK[2]], [brs([judul('Catatan Wali Kelas', wK[2])], { kepala: true }), brs([sel(par(t(s.presensi.catatan || '')), wK[2])], { tinggi: sp(52) })]);
     anak.push(jarak(10),
       tabel(wK, [brs([sel([hadir, jarak(0)], wK[0], { tanpaGaris: true, pad: 0, kiri: 0 }), sel(par(t('')), wK[1], { tanpaGaris: true, pad: 0 }),
@@ -5411,8 +5412,8 @@ async function wordRapor(siswa){
     const kaki = new D.Footer({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: LEBAR }],
       border: { top: { style: D.BorderStyle.SINGLE, size: 4, color: '000000', space: 1 } },
       children: [new D.TextRun(kk({ text: teksKakiRapor(s) })), new D.TextRun(kk({ children: [new D.Tab(), 'Halaman : ', D.PageNumber.CURRENT] }))] })] });
-    bagian.push({ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: mm(12), bottom: mm(12), left: mm(16), right: mm(14), footer: mm(5) },
-      pageNumbers: { start: 1 } } }, footers: { default: kaki }, children: anak });
+    bagian.push({ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: mm(12), bottom: mm(12), left: mm(16), right: mm(14), header: mm(10), footer: mm(5) },
+      pageNumbers: { start: 1 } } }, headers: { default: new D.Header({ children: kepalaHal }) }, footers: { default: kaki }, children: anak });
   });
   const dok = new D.Document({ creator: 'Daftar Nilai Digital', title: 'Rapor ' + R.rombel.label, styles: { default: { document: { run: { font: HURUF, size: 18 } } } },
     sections: bagian });
@@ -6021,7 +6022,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.37"></script>
+<script src="versi.js?v=70.38"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
