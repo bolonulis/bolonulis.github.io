@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.47';
+var VERSI_DND = '70.48';
 var VERSI_OFFLINE_MIN = '70.41';
-var TANGGAL_VERSI_DND = '15 Desember 2026';
+var TANGGAL_VERSI_DND = '16 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.48', '16 Des 2026', ['Program Kokurikuler: sebelum Unduh Word atau Buat Google Docs, nama guru dan NIP yang tertulis di dokumen bisa diganti. Guru kelas paralel (misalnya 5A memakai program 5B) mendapat dokumen atas namanya sendiri.']],
   ['70.47', '15 Des 2026', ['Saat alamat aplikasi dibagikan di Facebook atau WhatsApp, gambar yang tampil adalah logo Bolo Nulis.']],
   ['70.46', '15 Des 2026', ['Data Siswa: tombol 🔡 Jadikan Huruf Besar Kecil untuk mengubah nama seperti ANI FIKTIF menjadi Ani Fiktif. Pilihan kapital otomatis ikut dimatikan supaya nama tidak berubah lagi saat Simpan.']],
   ['70.45', '15 Des 2026', ['Rapor cetak dan rapor Word: bagian Tanggapan Orang Tua/Wali Murid selalu satu halaman dengan tanda tangan, jadi halaman terakhir tidak hanya berisi tanda tangan. Identitas di bagian atas rapor Word dibuat lebih rapat.']],

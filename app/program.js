@@ -926,15 +926,51 @@ function renderT3(){
   });
 }
 
+/* 70.48 (pemilik 16 Des 2026): nama guru & NIP yang ditulis di dokumen bisa diganti sebelum Unduh Word / Google Docs,
+   supaya guru kelas paralel (mis. 5A memakai program 5B) mendapat dokumen atas namanya sendiri. Program tersimpan tidak berubah. */
+let DOK_GURU = null;
+function guruBawaanDok(p){
+  const nama = (typeof PERAN !== 'undefined' && PERAN && PERAN.n) ? PERAN.n : (p.guru || '');
+  let nip = '';
+  try {
+    const n = String(nama).toLowerCase().replace(/\s+/g, ' ').trim();
+    const rb = (typeof DATA !== 'undefined' && DATA && DATA.rombel ? DATA.rombel : []).find(x => String(x.wali || '').toLowerCase().replace(/\s+/g, ' ').trim() === n && x.nip);
+    if (rb) nip = rb.nip;
+  } catch (e) {}
+  return { nama, nip };
+}
+function kotakGuruDok(p){
+  if (!DOK_GURU || DOK_GURU.id !== PR.id) DOK_GURU = Object.assign({ id: PR.id }, guruBawaanDok(p));
+  return '<div class="pg-dok-guru" style="background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;margin:10px 0">' +
+    '<b>Nama guru di dokumen</b> <span class="sub">— tertulis di identitas program dan lembar pengesahan. Guru kelas paralel bisa mengganti dengan namanya sendiri.</span>' +
+    '<div class="toolbar" style="margin:8px 0 0;flex-wrap:wrap"><input id="pg-dok-guru" style="flex:2 1 220px" placeholder="Nama guru dan gelar" value="' + esc(DOK_GURU.nama) + '" aria-label="Nama guru di dokumen">' +
+    '<input id="pg-dok-nip" style="flex:1 1 160px" inputmode="numeric" placeholder="NIP (boleh kosong)" value="' + esc(DOK_GURU.nip) + '" aria-label="NIP guru di dokumen"></div>' +
+    (p.guru && DOK_GURU.nama !== p.guru ? '<p class="sub" style="margin:6px 0 0">Penyusun program ini: ' + esc(p.guru) + '.</p>' : '') + '</div>';
+}
+/* NIP bawaan: data rombel belum tentu termuat di Meja Guru, jadi dimuat dulu lalu kotak NIP diisi bila masih kosong. */
+async function lengkapiNipDok(){
+  if (!DOK_GURU || DOK_GURU.nip || DOK_GURU.diketik || !window.SalinProgram) return;
+  try { await window.SalinProgram.pastikanData(); } catch (e) { return; }
+  const g = guruBawaanDok(PR.data.persiapan), el = document.getElementById('pg-dok-nip');
+  if (g.nip && DOK_GURU && !DOK_GURU.nip && !DOK_GURU.diketik && String(DOK_GURU.nama) === String(g.nama)) { DOK_GURU.nip = g.nip; if (el && !el.value) el.value = g.nip; }
+}
+document.addEventListener('input', e => {
+  if (!DOK_GURU || !e.target) return;
+  if (e.target.id === 'pg-dok-guru' || e.target.id === 'pg-dok-nip') DOK_GURU.diketik = true;
+  if (e.target.id === 'pg-dok-guru') DOK_GURU.nama = e.target.value;
+  if (e.target.id === 'pg-dok-nip') DOK_GURU.nip = e.target.value;
+});
 function renderDokumen(){
   const k1 = PR.data.tahap1.kegiatan, p = PR.data.persiapan;
   $('#pg-panel').innerHTML = '<h3 style="margin-top:0">Dokumen program</h3><p>Program sudah tervalidasi. Dokumen (A4, Arial 11, spasi 1,5) berisi: identitas dan dasar penyusunan, alur pengembangan, alokasi waktu dan jadwal, ' +
     'data untuk e-Rapor, perencanaan tiap kegiatan format A–H sesuai Panduan Kokurikuler (termasuk perangkat asesmen), dan lembar pengesahan.</p>' +
+    kotakGuruDok(p) +
     '<div class="toolbar"><button class="btn small" type="button" id="pg-word">⬇️ Unduh Word (.docx)</button><button class="btn ghost small" type="button" id="pg-docs">📄 Buat Google Docs</button></div><div class="msg" id="pg-dok-msg"></div>' +
     '<h4>Isian untuk e-Rapor</h4><table class="pg-tabel"><thead><tr><th>Tema</th><th>Nama kegiatan</th><th>Tujuan akhir kegiatan</th><th>Dimensi (subdimensi)</th><th></th></tr></thead><tbody>' +
     k1.map((k, i) => '<tr><td>' + esc(k.tema) + '</td><td>' + esc(k.nama) + '</td><td>' + esc(k.tujuan) + '</td><td>' + esc(k.subdimensi.map(s => dimensiDari(s) + ' (' + s + ')').join('; ')) + '</td>' +
       '<td><button class="btn ghost small" type="button" data-salin="' + i + '">📋 Salin</button></td></tr>').join('') + '</tbody></table>' +
     kotakPakai();
+  lengkapiNipDok();
   $('#pg-word').addEventListener('click', e => sibuk(e.target, async () => {
     try {
       const dok = await dokumenProgram(), blob = await docx.Packer.toBlob(dok);
@@ -1053,6 +1089,8 @@ async function pakaiDiRapor(){
 async function dokumenProgram(){
   await muatPustaka('docx');
   const D = docx, p = PR.data.persiapan, k1 = PR.data.tahap1.kegiatan, k2 = PR.data.tahap2.kegiatan, k3 = PR.data.tahap3.kegiatan;
+  const guruDok = String((DOK_GURU && DOK_GURU.id === PR.id ? DOK_GURU.nama : p.guru) || '').replace(/\s+/g, ' ').trim();
+  const nipDok = String((DOK_GURU && DOK_GURU.id === PR.id ? DOK_GURU.nip : '') || '').replace(/\s+/g, ' ').trim();
   const MARGIN = 1701, LEBAR = 11906 - 2 * MARGIN, UNGU = '4B2A8C', HURUF = 'Arial', UKURAN = 22, SPASI = 360;
   // teks berisi "\n" menjadi baris terpisah di Word
   const runs = (t, o = {}) => String(t == null ? '' : t).split('\n').map((x, i) => new D.TextRun({ text: x, break: i ? 1 : undefined, font: HURUF, size: o.size || UKURAN, bold: o.bold, italics: o.italic, color: o.color }));
@@ -1097,7 +1135,7 @@ async function dokumenProgram(){
     ['Satuan pendidikan', PG.sekolah.nama + ' (NPSN ' + PG.sekolah.npsn + ')'], ['Kelas / fase / semester', ROMAWI[p.kelas] + ' / ' + fase(p.kelas) + ' / ' + (p.semester === 1 ? '1 (Ganjil)' : '2 (Genap)')],
     ['Alokasi waktu', p.jp + ' JP semester ini; ' + p.jpMinggu + ' JP per minggu × ' + p.minggu + ' minggu efektif (alokasi setahun ' + PG.jpTahun[p.kelas] + ' JP; 1 JP = 35 menit)'],
     ['Pola waktu', ketPola(p) + (p.mulai ? '; mulai ' + tglPanjang(p.mulai) : '')],
-    ['Kegiatan', k1.map((k, i) => (i + 1) + '. ' + k.nama + ' (' + k.bentuk + ')').join('\n')], ['Fokus profil lulusan', p.subdimensi.map(nomorSub).join('\n')], ['Guru penyusun', p.guru || '—']
+    ['Kegiatan', k1.map((k, i) => (i + 1) + '. ' + k.nama + ' (' + k.bentuk + ')').join('\n')], ['Fokus profil lulusan', p.subdimensi.map(nomorSub).join('\n')], ['Guru penyusun', guruDok || '—']
   ], [30, 70], { lbl: true }));
 
   isi.push(judul('I. Dasar Penyusunan', 1));
@@ -1211,7 +1249,7 @@ async function dokumenProgram(){
   isi.push(new D.Table({ width: { size: LEBAR, type: D.WidthType.DXA }, columnWidths: [k3w, k3w, LEBAR - 2 * k3w],
     borders: { top: tanpa, bottom: tanpa, left: tanpa, right: tanpa, insideHorizontal: tanpa, insideVertical: tanpa }, rows: [new D.TableRow({ children: [
     sel(ttd('Mengetahui,\nKepala Sekolah', '……………………………\nNIP. …………………'), { w: k3w }), sel(ttd('Mengetahui,\nKoordinator Kokurikuler', '……………………………\nNIP. …………………'), { w: k3w }),
-    sel(ttd('……………, ……………\nGuru Kelas ' + ROMAWI[p.kelas], (p.guru || '……………………………') + '\nNIP. …………………'), { w: LEBAR - 2 * k3w })] })] }));
+    sel(ttd('……………, ……………\nGuru Kelas ' + ROMAWI[p.kelas], (guruDok || '……………………………') + '\nNIP. ' + (nipDok || '…………………')), { w: LEBAR - 2 * k3w })] })] }));
 
   return new D.Document({
     creator: 'Daftar Nilai Digital', title: 'Program Kokurikuler ' + PG.sekolah.nama,
