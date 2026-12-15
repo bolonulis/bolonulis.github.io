@@ -4858,6 +4858,26 @@ async function samakanKokCetak(R){
     if (t) s.kokurikuler = t;
   });
 }
+/* 70.36: deskripsi capaian mapel di rapor cetak, Lihat & Cetak per Siswa, dan rapor Word memakai pola e-Rapor
+   (dicocokkan pemilik dengan e-Rapor SD N Bugangin kelas 3 dan 6): baris 1 dari TP tertinggi (dicentang T di e-Rapor),
+   baris 2 dari TP terendah (dicentang R). Kata "sangat baik" tetap untuk semua nilai, sama seperti e-Rapor (nilai 60 pun
+   "sangat baik"). Isi = teks TP, bukan lingkup materi, sehingga dua baris tidak pernah menyebut materi yang sama.
+   Titik ganda e-Rapor ("..") dirapikan. Bila TP tertinggi belum ada (nilai kosong), deskripsi dari server dipakai. */
+function deskMapelErapor(m){
+  const teks = d => (d || []).map(t => String(t.tp || '').trim().replace(/[\s.]+$/, '')).filter(Boolean)
+    .filter((x, i, a) => a.indexOf(x) === i);
+  const tinggi = teks(m.tpTinggi), rendah = teks(m.tpRendah).filter(x => tinggi.indexOf(x) < 0);
+  if (!tinggi.length) return null;
+  const baris = ['Mencapai Kompetensi dengan sangat baik dalam hal ' + tinggi.join(', ') + '.'];
+  if (rendah.length) baris.push('Perlu peningkatan dalam hal ' + rendah.join(', ') + '.');
+  return baris;
+}
+function samakanDeskMapel(R){
+  ((R && R.siswa) || []).forEach(s => (s.mapel || []).forEach(m => {
+    const d = deskMapelErapor(m);
+    if (d) m.deskripsi = d;
+  }));
+}
 async function muatCetak(){
   $('#ct-info').textContent = ''; $('#ct-msg').textContent = '';
   $('#ct-info').className = 'msg'; $('#ct-info').textContent = 'Memeriksa data rombel…';
@@ -4866,6 +4886,7 @@ async function muatCetak(){
   if (res.sesiHabis) return;
   if (!res.ok) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', res.pesan, false); }
   await samakanKokCetak(res);
+  samakanDeskMapel(res);
   CT = res; $('#ct-kunci-msg').textContent = '';
   $('#ct-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + res.rombel.label + ' · Semester ' + res.semester;
   if (!res.siswa.length) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', 'Rombel ini belum punya siswa.', false); }
@@ -5906,7 +5927,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.35"></script>
+<script src="versi.js?v=70.36"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
