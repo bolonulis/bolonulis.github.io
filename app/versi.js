@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.41';
-var VERSI_OFFLINE_MIN = '70.10';
+var VERSI_DND = '70.42';
+var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '15 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.42', '15 Des 2026', ['Berkas Offline yang diunduh sebelum hari ini diberi tanda kedaluwarsa. Unggah dulu isiannya, lalu unduh Berkas Offline terbaru (kode sama, gratis) agar rapor yang dicetak dari berkas ikut susunan rapor baru seperti e-Rapor.']],
   ['70.41', '15 Des 2026', ['Input Nilai: tombol 📋 Tempel dari Excel untuk menempel nilai semua TP, Tes, dan Praktik sekaligus (dicocokkan lewat nama atau urutan, ada pratinjau sebelum masuk), dan tombol 🧹 Kosongkan nilai bila banyak nilai salah. Nilai tersimpan baru berubah setelah menekan Simpan nilai.']],
   ['70.40', '15 Des 2026', ['Rapor cetak dan rapor Word: bila semua TP seorang siswa bernilai sama, baris "Perlu peningkatan dalam hal …" tetap ditulis dari TP yang sama dengan tanda R di salinan e-Rapor, karena e-Rapor mewajibkan minimal satu T dan satu R.']],
   ['70.39', '15 Des 2026', ['Ambil data siswa dari Dapodik: siswa yang NISN-nya berbeda dengan Dapodik tetapi namanya sama kini dikenali sebagai siswa yang sama (tidak dobel, nilainya tetap) dan diberi tanda. Setiap perbedaan data tampil sebagai daftar centang (data lama → data Dapodik), dan siswa baru bisa dipilih satu per satu sebelum dimasukkan ke tabel.']],
