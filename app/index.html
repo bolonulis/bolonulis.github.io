@@ -411,6 +411,8 @@ table.leger td.j{text-align:center;font-weight:800}
 :is(#area-cetak,#ct-prat-isi) .ttd{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:8pt;margin-top:14pt;text-align:center;break-inside:avoid}
 :is(#area-cetak,#ct-prat-isi) .ttd .nm{margin-top:52pt;font-weight:700;text-decoration:underline}
 :is(#area-cetak,#ct-prat-isi) .nm.sebaris{white-space:nowrap}
+/* 70.45: tanggapan orang tua + keputusan + tanda tangan selalu satu halaman */
+:is(#area-cetak,#ct-prat-isi) .akhir-rapor{break-inside:avoid;page-break-inside:avoid}
 :is(#area-cetak,#ct-prat-isi) .sampul{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:262mm;padding-top:18mm}
 :is(#area-cetak,#ct-prat-isi) .sampul .judul{font-size:20pt;font-weight:700;line-height:1.5;letter-spacing:.06em}
 :is(#area-cetak,#ct-prat-isi) .sampul .kotak-nama{border:1pt solid #000;padding:6pt 10pt;min-width:110mm;font-size:13pt;font-weight:700;margin:4pt 0 14pt}
@@ -5169,11 +5171,11 @@ function halamanRapor(s, i){
     '<div class="dua"><table class="kotak"><thead><tr><th colspan="3">Ketidakhadiran</th></tr></thead><tbody>' +
       [['Sakit', s.presensi.sakit], ['Izin', s.presensi.izin], ['Tanpa Keterangan', s.presensi.alpa]].map(([k, v]) => '<tr><td>' + k + '</td><td class="c" style="width:8%">:</td><td>' + hari(v) + '</td></tr>').join('') + '</tbody></table>' +
       '<table class="kotak"><thead><tr><th>Catatan Wali Kelas</th></tr></thead><tbody><tr><td style="height:52pt">' + esc(s.presensi.catatan || '') + '</td></tr></tbody></table></div>' +
-    '<table class="kotak utuh" style="margin-top:10pt"><thead><tr><th>Tanggapan Orang Tua/Wali Murid</th></tr></thead><tbody><tr><td style="height:46pt"></td></tr></tbody></table>' +
+    '<div class="akhir-rapor"><table class="kotak utuh" style="margin-top:10pt"><thead><tr><th>Tanggapan Orang Tua/Wali Murid</th></tr></thead><tbody><tr><td style="height:46pt"></td></tr></tbody></table>' +
     (s.kenaikan.tampil ? '<div class="putusan"><b>Keputusan:</b><br>Berdasarkan pencapaian seluruh kompetensi, ananda ' + esc(s.nama) + ' dinyatakan:<br><b>' + esc(s.kenaikan.teks || '..........................') + '</b></div>' : '') +
     '<div class="ttd"><div><br>Orang Tua Murid<div class="nm">' + '.'.repeat(30) + '</div></div>' +
       '<div><br>Kepala Sekolah' + namaTtdHtml(sekolah.kepala) + '' + (sekolah.nipKepala ? 'NIP. ' + esc(sekolah.nipKepala) : '') + '</div>' +
-      '<div>' + esc(sekolah.tempat || '') + (sekolah.tanggal ? ', ' + esc(sekolah.tanggal) : '') + '<br>Wali Kelas' + namaTtdHtml(R.rombel.wali) + '' + (R.rombel.nip ? 'NIP. ' + esc(R.rombel.nip) : '') + '</div></div>' +
+      '<div>' + esc(sekolah.tempat || '') + (sekolah.tanggal ? ', ' + esc(sekolah.tanggal) : '') + '<br>Wali Kelas' + namaTtdHtml(R.rombel.wali) + '' + (R.rombel.nip ? 'NIP. ' + esc(R.rombel.nip) : '') + '</div></div></div>' +
     '</td></tr></tbody></table><div class="kaki-prat"><span>' + esc(teksKakiRapor(s)) + '</span><span>Halaman : 1</span></div></div>';
 }
 /* Catatan kaki rapor seperti e-Rapor: "Kelas 6 | NAMA | NIS" di kiri, "Halaman : n" di kanan, di setiap halaman cetak.
@@ -5412,11 +5414,11 @@ async function wordRapor(siswa){
     // 70.38: identitas + garis di kepala halaman Word (berulang tiap halaman, seperti e-Rapor), judul hanya di halaman 1
     const kepalaHal = [];
     const wId = [mm(30), mm(3), mm(72), mm(25), mm(3), mm(47)];
-    const id = (a, b, c, d, tebal) => brs([[a], [':'], [b, tebal], [c], [':'], [d]].map(([x, tb], i) => sel(par(t(x, { bold: !!tb, size: 10 })), wId[i], { tanpaGaris: true, pad: 1.5, kiri: 3 })));
+    const id = (a, b, c, d, tebal) => brs([[a], [':'], [b, tebal], [c], [':'], [d]].map(([x, tb], i) => sel(par(t(x, { bold: !!tb, size: 10 })), wId[i], { tanpaGaris: true, pad: 0.5, kiri: 3 })));
     kepalaHal.push(tabel(wId, [id('Nama Murid', s.nama, 'Kelas', kelas, true), id('NIS/NISN', (s.nis || '-') + ' / ' + (s.nisn || '-'), 'Fase', R.rombel.fase),
       id('Sekolah', S.nama, 'Semester', sem), id('Alamat', S.alamat, 'Tahun Ajaran', R.tahunAjaran)], { tanpaGaris: true }));
-    kepalaHal.push(new D.Paragraph({ border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: '000000', space: 1 } }, spacing: { before: sp(4), after: sp(8) }, children: [t('')] }));
-    anak.push(par(t('LAPORAN HASIL BELAJAR', { size: 12, bold: true }), { align: tengah, after: 8 }));
+    kepalaHal.push(new D.Paragraph({ border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: '000000', space: 1 } }, spacing: { before: sp(2), after: sp(4), line: 200 }, children: [t('', { size: 4 })] }));   // 70.45: kop lebih rapat
+    anak.push(par(t('LAPORAN HASIL BELAJAR', { size: 12, bold: true }), { align: tengah, after: 6 }));
     // nilai mapel
     const wM = [mm(9), mm(49), mm(16), mm(106)];
     const baris = [brs([judul('No', wM[0]), judul('Mata Pelajaran', wM[1]), judul('Nilai Akhir', wM[2]), judul('Capaian Kompetensi', wM[3])], { kepala: true })];
@@ -5446,19 +5448,23 @@ async function wordRapor(siswa){
       tabel(wK, [brs([sel([hadir, jarak(0)], wK[0], { tanpaGaris: true, pad: 0, kiri: 0 }), sel(par(t('')), wK[1], { tanpaGaris: true, pad: 0 }),
         sel([catatan, jarak(0)], wK[2], { tanpaGaris: true, pad: 0, kiri: 0 })])], { tanpaGaris: true }));
     // tanggapan orang tua
+    // 70.45 (pemilik 15 Des 2026): tanggapan orang tua, keputusan, dan tanda tangan selalu satu halaman (keepNext berantai),
+    // supaya halaman terakhir tidak hanya berisi tanda tangan.
+    const ikut = { keepNext: true };
     anak.push(jarak(6),
-      tabel([LEBAR], [brs([judul('Tanggapan Orang Tua/Wali Murid', LEBAR)], { kepala: true }), brs([sel(par(t('')), LEBAR)], { tinggi: sp(46) })]));
+      tabel([LEBAR], [brs([sel(par(t('Tanggapan Orang Tua/Wali Murid', { bold: true, size: 10 }), { align: tengah, keepNext: true }), LEBAR, { kepala: true })]),
+        brs([sel(par(t(''), ikut), LEBAR)], { tinggi: sp(46) })]));
     // keputusan (semester 2)
     if (s.kenaikan.tampil) {
       const wP = mm(112);
       anak.push(jarak(10),
-        tabel([wP], [brs([sel([par(t('Keputusan:', { bold: true })), par(t('Berdasarkan pencapaian seluruh kompetensi, ananda ' + s.nama + ' dinyatakan:')),
-          par(t(s.kenaikan.teks || '..........................', { bold: true }))], wP, { pad: 6, kiri: 8 })])], { align: kanan }));
+        tabel([wP], [brs([sel([par(t('Keputusan:', { bold: true }), ikut), par(t('Berdasarkan pencapaian seluruh kompetensi, ananda ' + s.nama + ' dinyatakan:'), ikut),
+          par(t(s.kenaikan.teks || '..........................', { bold: true }), ikut)], wP, { pad: 6, kiri: 8 })])], { align: kanan }));
     }
     // tanda tangan
     const wT = [mm(48), mm(66), mm(66)];   // 70.44: kolom nama lebih lebar, nama satu baris (huruf mengecil bila sangat panjang)
-    const ttd = (atas, nama, nip, garisNama, w) => sel([par(atas.map((x, i) => t(x, { br: i ? 1 : 0, size: 10 })), { align: tengah }),
-      par(t(nama, { bold: true, garis: garisNama, size: garisNama ? Math.floor(ukuranNamaTtd(nama, TTD_LEBAR_MM) * 2) / 2 : 10 }), { align: tengah, before: 40 }), par(t(nip, { size: 10 }), { align: tengah })], w, { tanpaGaris: true, pad: 0 });
+    const ttd = (atas, nama, nip, garisNama, w) => sel([par(atas.map((x, i) => t(x, { br: i ? 1 : 0, size: 10 })), { align: tengah, keepNext: true }),
+      par(t(nama, { bold: true, garis: garisNama, size: garisNama ? Math.floor(ukuranNamaTtd(nama, TTD_LEBAR_MM) * 2) / 2 : 10 }), { align: tengah, before: 40, keepNext: true }), par(t(nip, { size: 10 }), { align: tengah })], w, { tanpaGaris: true, pad: 0 });
     anak.push(jarak(8),
       tabel(wT, [brs([ttd(['', 'Orang Tua Murid'], '.'.repeat(30), '', false, wT[0]),
         ttd(['', 'Kepala Sekolah'], S.kepala || '', S.nipKepala ? 'NIP. ' + S.nipKepala : '', true, wT[1]),
@@ -5468,7 +5474,7 @@ async function wordRapor(siswa){
     const kaki = new D.Footer({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: LEBAR }],
       border: { top: { style: D.BorderStyle.SINGLE, size: 4, color: '000000', space: 1 } },
       children: [new D.TextRun(kk({ text: teksKakiRapor(s) })), new D.TextRun(kk({ children: [new D.Tab(), 'Halaman : ', D.PageNumber.CURRENT] }))] })] });
-    bagian.push({ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: mm(12), bottom: mm(12), left: mm(16), right: mm(14), header: mm(10), footer: mm(5) },
+    bagian.push({ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: mm(12), bottom: mm(12), left: mm(16), right: mm(14), header: mm(8), footer: mm(5) },
       pageNumbers: { start: 1 } } }, headers: { default: new D.Header({ children: kepalaHal }) }, footers: { default: kaki }, children: anak });
   });
   const dok = new D.Document({ creator: 'Daftar Nilai Digital', title: 'Rapor ' + R.rombel.label, styles: { default: { document: { run: { font: HURUF, size: 18 } } } },
@@ -6078,7 +6084,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.44"></script>
+<script src="versi.js?v=70.45"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
