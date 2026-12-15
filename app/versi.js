@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.35';
+var VERSI_DND = '70.36';
 var VERSI_OFFLINE_MIN = '70.10';
-var TANGGAL_VERSI_DND = '14 Desember 2026';
+var TANGGAL_VERSI_DND = '15 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.36', '15 Des 2026', ['Rapor cetak dan rapor Word: deskripsi capaian mata pelajaran kini sama dengan e-Rapor, yaitu "Mencapai Kompetensi dengan sangat baik dalam hal …" (TP tertinggi) dan "Perlu peningkatan dalam hal …" (TP terendah), memakai kalimat TP, dengan tanda baca yang rapi.']],
   ['70.35', '14 Des 2026', ['Ekstrakurikuler: tombol 📋 Salin untuk e-Rapor per ekstrakurikuler kini juga tampil bila memilih cara ✍️ Isi langsung di sini. Tombol muncul setelah isian disimpan dan semua peserta berpredikat.']],
   ['70.34', '14 Des 2026', ['Input Nilai dan Catatan Wali Kelas: saat memulihkan ketikan yang belum tersimpan, hanya angka yang memang diketik yang dikembalikan. Nilai yang sudah tersimpan tidak lagi ikut terkosongkan.']],
   ['70.33', '14 Des 2026', ['Input Nilai: tombol baru ⬇️ Unduh Excel. Daftar nilai mapel yang sedang dibuka (nilai TP, sumatif, rata-rata, dan nilai akhir) bisa diunduh sebagai berkas Excel yang rapi dan siap cetak, lengkap dengan daftar TP dan tempat tanda tangan Kepala Sekolah dan Guru. Kotak abu-abu = belum diisi, kotak kuning = di bawah 75.']],
