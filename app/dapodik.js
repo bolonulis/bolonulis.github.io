@@ -3,8 +3,11 @@
  * Hasilnya hanya MENGISI TABEL siswa rombel yang sedang dibuka. Tersimpan setelah guru menekan "Simpan daftar siswa"
  * (aksi lama simpanSiswa), jadi semua pemeriksaan server tetap berlaku.
  * Aturan gabung:
- *  - siswa yang sudah ada dicocokkan lewat NISN, bila tidak ada NISN lewat nama; ID siswa lama tetap (nilai tidak hilang);
- *  - isian lama tidak ditimpa, kecuali guru mencentang "Ganti isian yang berbeda";
+ *  - siswa yang sudah ada dicocokkan lewat NISN dulu, lalu lewat nama (juga bila NISN di aplikasi berbeda dengan Dapodik,
+ *    70.39: ditandai "NISN berbeda"); ID siswa lama tetap (nilai tidak hilang);
+ *  - 70.39: setiap perbedaan isian (aplikasi vs Dapodik) tampil sebagai daftar centang. Kotak yang masih kosong
+ *    bawaannya dicentang (diisi), isian yang berbeda bawaannya tidak dicentang (tidak ditimpa) sampai guru memilih;
+ *  - siswa baru juga bisa dipilih satu per satu (bawaan: semua dicentang);
  *  - siswa di tabel yang tidak ada di berkas (mis. pindahan yang belum masuk Dapodik) TETAP di tabel;
  *  - siswa baru ditambahkan di bawah. Nama panggilan dan seni tidak diambil dari Dapodik.
  * Data yang dibaca hanya kolom yang ada di tabel siswa. NIK, KK, rekening, KIP, dan sejenisnya tidak dibaca. */
@@ -121,33 +124,61 @@
    * Menggabungkan siswa Dapodik ke daftar siswa tabel. Tidak mengubah larik asli.
    * @returns {{daftar, baru, diperbarui, sama, tidakAda, dobel}}
    */
-  function gabung(lama, dap, timpa) {
+  const nisnSama = (a, b) => nisn(a) === nisn(b);
+  /**
+   * Menggabungkan siswa Dapodik ke daftar siswa tabel. Tidak mengubah larik asli.
+   * pilih: Set kunci perbedaan yang diambil dari Dapodik ("<baris>|<bidang>"), undefined = bawaan (hanya mengisi kotak kosong).
+   * pilihBaru: Set kunci siswa baru ("baru|<urutan>") yang ditambahkan, undefined = semua.
+   * @returns {{daftar, baru, diperbarui, sama, tidakAda, dobel, beda, nisnBeda, calonBaru}}
+   */
+  function gabung(lama, dap, pilih, pilihBaru) {
     const daftar = lama.map(s => Object.assign({}, s));
-    const dipakai = new Set(), baru = [], diperbarui = [], sama = [], dobel = [];
-    const sudahNisn = new Set();
+    const dipakai = new Set(), baru = [], diperbarui = [], sama = [], dobel = [], beda = [], nisnBeda = [], calonBaru = [];
+    const sudahNisn = new Set(), antre = [];
     dap.forEach(d => {
       if (d.nisn && sudahNisn.has(d.nisn)) { dobel.push(d.nama); return; }
       if (d.nisn) sudahNisn.add(d.nisn);
-      let i = d.nisn ? daftar.findIndex((s, k) => !dipakai.has(k) && String(s.nisn || '').replace(/\s/g, '') === d.nisn) : -1;
-      if (i < 0) i = daftar.findIndex((s, k) => !dipakai.has(k) && kunciNama(s.nama) && kunciNama(s.nama) === kunciNama(d.nama) &&
-        (!String(s.nisn || '').trim() || !d.nisn));
-      if (i < 0) {
+      antre.push(d);
+    });
+    // Tahap 1: NISN sama. Tahap 2: nama sama (NISN kosong di salah satu, atau berbeda → ditandai).
+    const pas = new Map();
+    antre.forEach(d => {
+      if (!d.nisn) return;
+      const i = daftar.findIndex((s, k) => !dipakai.has(k) && String(s.nisn || '').trim() && nisnSama(s.nisn, d.nisn));
+      if (i >= 0) { dipakai.add(i); pas.set(d, i); }
+    });
+    antre.forEach(d => {
+      if (pas.has(d)) return;
+      const i = daftar.findIndex((s, k) => !dipakai.has(k) && kunciNama(s.nama) && kunciNama(s.nama) === kunciNama(d.nama));
+      if (i < 0) return;
+      dipakai.add(i); pas.set(d, i);
+      const lamaNisn = String(daftar[i].nisn || '').trim();
+      if (lamaNisn && d.nisn && !nisnSama(lamaNisn, d.nisn)) nisnBeda.push({ nama: daftar[i].nama, lama: lamaNisn, baru: d.nisn });
+    });
+    antre.forEach((d, urut) => {
+      if (!pas.has(d)) {
+        const kunci = 'baru|' + urut;
+        calonBaru.push({ kunci, nama: d.nama, nisn: d.nisn });
+        if (pilihBaru && !pilihBaru.has(kunci)) return;
         const s = {}; BIDANG.forEach(b => { if (d[b]) s[b] = d[b]; });
-        daftar.push(s); dipakai.add(daftar.length - 1); baru.push(d.nama); return;
+        daftar.push(s); dipakai.add(daftar.length - 1); baru.push(d.nama);
+        return;
       }
-      dipakai.add(i);
-      const s = daftar[i], ubah = [];
+      const i = pas.get(d), s = daftar[i], namaAwal = s.nama, ubah = [];
       BIDANG.forEach(b => {
         const v = d[b], ada = String(s[b] == null ? '' : s[b]).trim();
         if (!v || ada === v) return;
-        if (ada && !timpa) return;
         if (b === 'nama' && ada && kunciNama(ada) === kunciNama(v)) return; // hanya beda huruf besar/kecil
-        s[b] = v; ubah.push(JUDUL_BIDANG[b]);
+        if (b === 'nisn' && ada && nisnSama(ada, v)) return;               // hanya beda nol di depan
+        const kunci = i + '|' + b, kosong = !ada;
+        const ambil = pilih ? pilih.has(kunci) : kosong;
+        beda.push({ kunci, nama: namaAwal, bidang: b, judul: JUDUL_BIDANG[b], lama: ada, baru: v, kosong, ambil });
+        if (ambil) { s[b] = v; ubah.push(JUDUL_BIDANG[b]); }
       });
       (ubah.length ? diperbarui : sama).push(ubah.length ? { nama: s.nama, ubah } : s.nama);
     });
     const tidakAda = daftar.filter((s, k) => !dipakai.has(k)).map(s => s.nama);
-    return { daftar, baru, diperbarui, sama, tidakAda, dobel };
+    return { daftar, baru, diperbarui, sama, tidakAda, dobel, beda, nisnBeda, calonBaru };
   }
 
   async function bacaBerkas(berkas) {
@@ -171,13 +202,18 @@
   function gaya() {
     if (document.getElementById('dpd-gaya')) return;
     const st = document.createElement('style'); st.id = 'dpd-gaya';
-    st.textContent = '#dpd-jendela{max-width:620px;width:calc(100% - 24px);border:0;border-radius:18px;padding:0;box-shadow:0 20px 60px #0004}' +
+    st.textContent = '#dpd-jendela{max-width:720px;width:calc(100% - 24px);border:0;border-radius:18px;padding:0;box-shadow:0 20px 60px #0004}' +
       '#dpd-jendela::backdrop{background:#0006}#dpd-jendela .isi{padding:18px 20px;max-height:80vh;overflow:auto}' +
       '#dpd-jendela h3{margin:0 0 6px}#dpd-jendela .kotak{border:1px solid #e5dcc6;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fffdf7}' +
       '#dpd-jendela .kotak b.angka{font-size:18px}#dpd-jendela ul{margin:6px 0 0;padding-left:20px;max-height:160px;overflow:auto;font-size:14px}' +
       '#dpd-jendela .baru{border-color:#9fd3a8;background:#f1fbf3}#dpd-jendela .tetap{border-color:#f0c98a;background:#fff8ec}' +
       '#dpd-jendela select{font:inherit;padding:8px 10px;border:1px solid #d9cfb8;border-radius:10px;max-width:100%}' +
-      '#dpd-jendela .tombol{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#dpd-jendela .aman{font-size:13px;color:#5b5446}';
+      '#dpd-jendela .tombol{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#dpd-jendela .aman{font-size:13px;color:#5b5446}' +
+      '#dpd-jendela .bd-siswa{margin:6px 0 8px;max-height:none}#dpd-jendela .bd-siswa > b{display:block;font-size:14px;margin:8px 0 2px}' +
+      '#dpd-jendela label.bd{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;font-size:13.5px;padding:4px 6px;border-radius:8px;margin:2px 0;cursor:pointer}' +
+      '#dpd-jendela label.bd:hover{background:#f6f0e2}#dpd-jendela label.bd input{margin-top:2px;width:17px;height:17px;flex:none}' +
+      '#dpd-jendela .bd-judul{font-weight:700}#dpd-jendela .bd-lama{color:#8a2b2b;text-decoration:line-through}#dpd-jendela .bd-kosong .bd-lama{text-decoration:none;color:#8a8170}' +
+      '#dpd-jendela .bd-baru{color:#1d6b33;font-weight:700}#dpd-jendela .bd-nisn{background:#fff3e0}';
     document.head.appendChild(st);
   }
   function jendela() {
@@ -187,39 +223,68 @@
   }
   const isiTabel = () => SISWA.filter(s => !barisKosong(s));
 
-  function render() {
+  function render(gantiRombel) {
     const d = jendela(), pilih = d.querySelector('#dpd-rombel') ? d.querySelector('#dpd-rombel').value : HASIL.pilih;
-    const timpa = !!(d.querySelector('#dpd-timpa') && d.querySelector('#dpd-timpa').checked);
+    if (gantiRombel || pilih !== HASIL.pilih) { HASIL.cek = undefined; HASIL.cekBaru = undefined; }
     HASIL.pilih = pilih;
     const dap = HASIL.data.siswa.filter(s => s.rombel === pilih);
-    const g = gabung(isiTabel(), dap, timpa);
+    const g = gabung(isiTabel(), dap, HASIL.cek, HASIL.cekBaru);
     HASIL.g = g;
+    if (!HASIL.cek) HASIL.cek = new Set(g.beda.filter(x => x.ambil).map(x => x.kunci));
+    if (!HASIL.cekBaru) HASIL.cekBaru = new Set(g.calonBaru.map(x => x.kunci));
     const label = labelRombel(ROMBEL);
     const daftarLi = a => '<ul>' + a.map(x => '<li>' + e(typeof x === 'string' ? x : x.nama + ' (' + x.ubah.join(', ') + ')') + '</li>').join('') + '</ul>';
+    const tampilNilai = v => v ? e(v) : '<i>(kosong)</i>';
+    // daftar centang perbedaan, dikelompokkan per siswa
+    const perSiswa = {};
+    g.beda.forEach(x => { (perSiswa[x.nama] = perSiswa[x.nama] || []).push(x); });
+    const nBeda = g.beda.filter(x => !x.kosong).length, nKosong = g.beda.filter(x => x.kosong).length;
+    const daftarBeda = Object.keys(perSiswa).map(n => '<div class="bd-siswa"><b>' + e(n) + '</b>' +
+      perSiswa[n].map(x => '<label class="bd' + (x.kosong ? ' bd-kosong' : '') + (x.bidang === 'nisn' && !x.kosong ? ' bd-nisn' : '') + '"><input type="checkbox" data-kunci="' + e(x.kunci) + '"' + (HASIL.cek.has(x.kunci) ? ' checked' : '') + '> ' +
+        '<span class="bd-judul">' + e(x.judul) + ':</span> <span class="bd-lama">' + tampilNilai(x.lama) + '</span> → <span class="bd-baru">' + e(x.baru) + '</span></label>').join('') + '</div>').join('');
     d.innerHTML = '<div class="isi"><h3>📥 Data siswa dari Dapodik</h3>' +
       '<p class="aman">🔒 Berkas dibaca di perangkat ini saja. Yang diambil hanya isian tabel siswa (NIK, KK, rekening, dan KIP tidak dibaca).</p>' +
       '<label for="dpd-rombel"><b>Rombel di Dapodik</b> untuk ' + e(label) + ':</label><br>' +
       '<select id="dpd-rombel">' + (pilih ? '' : '<option value="">— pilih rombel —</option>') +
       HASIL.data.rombel.map(r => '<option value="' + e(r.nama) + '"' + (r.nama === pilih ? ' selected' : '') + '>' + e(r.nama || '(tanpa rombel)') + ' · ' + r.jumlah + ' siswa</option>').join('') + '</select>' +
-      (pilih ? '<div class="kotak baru"><b class="angka">' + g.baru.length + '</b> siswa baru akan ditambahkan' + (g.baru.length ? daftarLi(g.baru) : '') + '</div>' +
-        '<div class="kotak"><b class="angka">' + g.diperbarui.length + '</b> siswa yang sudah ada dilengkapi' + (g.diperbarui.length ? daftarLi(g.diperbarui) : '') +
-        (g.sama.length ? '<div class="aman" style="margin-top:6px">' + g.sama.length + ' siswa lain sudah sama, tidak berubah.</div>' : '') + '</div>' +
-        '<label style="display:block;margin:6px 0"><input type="checkbox" id="dpd-timpa"' + (timpa ? ' checked' : '') + '> Ganti juga isian yang berbeda dengan Dapodik (bawaan: hanya mengisi kotak yang masih kosong)</label>' +
+      (pilih ?
+        (g.nisnBeda.length ? '<div class="kotak tetap">⚠️ <b>' + g.nisnBeda.length + ' siswa NISN-nya berbeda</b> dengan Dapodik, tetapi namanya sama, jadi dianggap siswa yang sama (nilainya tetap). ' +
+          'Periksa NISN mana yang benar, lalu centang di daftar bawah bila NISN Dapodik yang dipakai.' +
+          '<ul>' + g.nisnBeda.map(x => '<li>' + e(x.nama) + ': aplikasi <b>' + e(x.lama) + '</b>, Dapodik <b>' + e(x.baru) + '</b></li>').join('') + '</ul></div>' : '') +
+        '<div class="kotak baru"><b class="angka">' + g.calonBaru.length + '</b> siswa baru akan ditambahkan' +
+          (g.calonBaru.length ? '<div class="bd-siswa">' + g.calonBaru.map(x => '<label class="bd"><input type="checkbox" data-baru="' + e(x.kunci) + '"' + (HASIL.cekBaru.has(x.kunci) ? ' checked' : '') + '> ' + e(x.nama) + (x.nisn ? ' <span class="aman">· NISN ' + e(x.nisn) + '</span>' : '') + '</label>').join('') + '</div>' : '') + '</div>' +
+        '<div class="kotak"><b class="angka">' + Object.keys(perSiswa).length + '</b> siswa yang sudah ada dilengkapi atau berbeda dengan Dapodik' +
+          (g.beda.length ? '<div class="aman" style="margin:6px 0">Centang data yang ingin diambil dari Dapodik. ' + (nKosong ? nKosong + ' kotak yang masih kosong sudah dicentang. ' : '') +
+            (nBeda ? nBeda + ' isian berbeda belum dicentang (data di aplikasi tetap).' : '') + '</div>' +
+            '<div class="tombol" style="margin:4px 0 6px"><button class="btn ghost small" type="button" id="dpd-semua">Centang semua</button><button class="btn ghost small" type="button" id="dpd-kosongkan">Hapus semua centang</button></div>' +
+            daftarBeda : '') +
+          (g.sama.length && !g.beda.length ? '<div class="aman" style="margin-top:6px">Semua siswa yang sudah ada sama dengan Dapodik.</div>' : '') +
+          (g.sama.length && g.beda.length ? '<div class="aman" style="margin-top:6px">' + g.sama.length + ' siswa lain sudah sama, tidak berubah.</div>' : '') + '</div>' +
         (g.tidakAda.length ? '<div class="kotak tetap"><b class="angka">' + g.tidakAda.length + '</b> siswa di tabel tidak ada di rombel Dapodik ini. <b>Tetap di daftar</b> (misalnya siswa pindahan yang belum masuk Dapodik). Hapus sendiri bila memang sudah keluar.' + daftarLi(g.tidakAda) + '</div>' : '') +
         (g.dobel.length ? '<div class="kotak tetap">' + g.dobel.length + ' baris di berkas punya NISN kembar, dilewati: ' + e(g.dobel.join(', ')) + '</div>' : '') +
         (g.daftar.length > 100 ? '<div class="kotak tetap">Jumlah siswa menjadi ' + g.daftar.length + ', padahal satu rombel paling banyak 100. Pilih rombel Dapodik yang benar.</div>' : '')
         : '<p>Pilih rombel Dapodik yang sesuai dengan ' + e(label) + '.</p>') +
-      '<div class="tombol"><button class="btn" type="button" id="dpd-pakai"' + (pilih && g.daftar.length <= 100 && (g.baru.length || g.diperbarui.length) ? '' : ' disabled') + '>Masukkan ke tabel</button>' +
+      '<div class="tombol"><button class="btn" type="button" id="dpd-pakai">Masukkan ke tabel</button>' +
       '<button class="btn ghost" type="button" id="dpd-batal">Batal</button></div>' +
       '<p class="aman">Belum tersimpan. Setelah masuk ke tabel, periksa, lalu tekan <b>Simpan daftar siswa</b>.</p></div>';
-    d.querySelector('#dpd-rombel').onchange = render;
-    const t = d.querySelector('#dpd-timpa'); if (t) t.onchange = render;
+    const tombolPakai = () => {
+      const h = gabung(isiTabel(), dap, HASIL.cek, HASIL.cekBaru);
+      HASIL.g = h;
+      d.querySelector('#dpd-pakai').disabled = !(pilih && h.daftar.length <= 100 && (h.baru.length || h.diperbarui.length));
+    };
+    d.querySelector('#dpd-rombel').onchange = () => render(true);
+    d.querySelectorAll('input[data-kunci]').forEach(c => { c.onchange = () => { c.checked ? HASIL.cek.add(c.dataset.kunci) : HASIL.cek.delete(c.dataset.kunci); tombolPakai(); }; });
+    d.querySelectorAll('input[data-baru]').forEach(c => { c.onchange = () => { c.checked ? HASIL.cekBaru.add(c.dataset.baru) : HASIL.cekBaru.delete(c.dataset.baru); tombolPakai(); }; });
+    const semua = on => { d.querySelectorAll('input[data-kunci]').forEach(c => { c.checked = on; on ? HASIL.cek.add(c.dataset.kunci) : HASIL.cek.delete(c.dataset.kunci); }); tombolPakai(); };
+    const bs = d.querySelector('#dpd-semua'); if (bs) bs.onclick = () => semua(true);
+    const bk = d.querySelector('#dpd-kosongkan'); if (bk) bk.onclick = () => semua(false);
     d.querySelector('#dpd-batal').onclick = () => d.close();
     d.querySelector('#dpd-pakai').onclick = pakai;
+    tombolPakai();
   }
 
   function pakai() {
-    const g = HASIL.g, d = jendela();
+    const d = jendela(), g = HASIL.g;
     SISWA = g.daftar;
     if (TARGET && SISWA.length > TARGET) { TARGET = SISWA.length; const t = document.getElementById('s-target'); if (t) t.value = TARGET; }
     isiBarisKosong(TARGET);
@@ -227,6 +292,7 @@
     d.close();
     pesan('#s-msg', 'Dari Dapodik: ' + g.baru.length + ' siswa baru, ' + g.diperbarui.length + ' dilengkapi' +
       (g.tidakAda.length ? ', ' + g.tidakAda.length + ' siswa lain tetap di daftar' : '') +
+      (g.nisnBeda.length ? ', ' + g.nisnBeda.length + ' NISN berbeda (periksa)' : '') +
       '. Periksa tabel, isi Seni Pilihan bila perlu, lalu tekan Simpan daftar siswa.', true);
   }
 
