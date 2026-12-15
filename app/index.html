@@ -376,6 +376,14 @@ table.leger td.j{text-align:center;font-weight:800}
 .pilih-siswa label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin:0;cursor:pointer}
 .pilih-siswa input{width:17px;height:17px;accent-color:var(--red)}.pilih-siswa .st{margin-left:auto;font-size:12px}
 /* ---------- area cetak ---------- */
+/* 70.37 tombol pindah cepat guru berperan ganda */
+.tugas-cepat{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.tugas-cepat.hidden{display:none}
+.tugas-cepat .tc-judul{font-size:12.5px;font-weight:700;color:var(--muted)}
+.tugas-cepat .tc-grup{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.tugas-cepat .tc-btn{font:inherit;font-size:13px;font-weight:700;padding:5px 11px;min-width:34px;border-radius:999px;border:1px solid #c9d3e0;background:#f4f7fb;color:#12314f;cursor:pointer}
+.tugas-cepat .tc-btn.tc-wali{background:#fff7e6;border-color:#f0d49a;color:#7a4b00}
+.tugas-cepat .tc-btn.on{background:#12314f;border-color:#12314f;color:#fff}
 #area-cetak{display:none}
 @page{size:A4 portrait;margin:12mm 14mm 12mm 16mm}
 @page leger{size:A4 landscape;margin:10mm}
@@ -846,6 +854,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         <div id="nl-varian-wrap" class="hidden"><label for="nl-varian" id="nl-varian-label">Agama</label><select id="nl-varian"></select></div>
       </div>
     </div>
+    <div class="tugas-cepat hidden" id="nl-cepat"></div>
     <div class="mapel-pil" id="nl-mapel" role="tablist" aria-label="Mata pelajaran"></div>
     <div class="msg" id="nl-info"></div>
     <div id="nl-editor" class="hidden">
@@ -1309,6 +1318,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         <div id="tp-salin-daftar"></div>
       </div>
     </div>
+    <div class="tugas-cepat hidden" id="tp-cepat"></div>
     <div class="mapel-pil" id="tp-mapel" role="tablist" aria-label="Mata pelajaran"></div>
     <p class="hint hidden" id="tp-baru-ringkas" style="margin:-4px 0 12px"></p>
     <div id="tp-editor" class="hidden">
@@ -2096,6 +2106,64 @@ function kelasPeran(){
   if (PERAN.g) (PERAN_INFO.guruMapel.find(x => x.nama === PERAN.g) || { tugas: [] }).tugas.forEach(t => set.add(t.kelas));
   return set;
 }
+/* 70.37: guru berperan ganda (guru kelas sekaligus guru mapel, satu meja). Pilihan rombel/kelas diberi keterangan tugas,
+   kelas sendiri di urutan teratas dan dibuka lebih dulu, plus tombol pindah cepat di atas daftar mapel. Guru dengan satu
+   tugas tidak melihat perbedaan (tugasGanda() = null). */
+function singkatMapel(n){
+  n = String(n || '');
+  const a = n.match(/^Pendidikan Agama (.+?) dan Budi Pekerti$/);
+  if (a) return 'Agama ' + a[1];
+  if (/^Pendidikan Agama/.test(n)) return 'Agama';
+  return ({ 'Pendidikan Pancasila':'Pancasila', 'Pendidikan Jasmani, Olahraga, dan Kesehatan':'PJOK', 'Ilmu Pengetahuan Alam dan Sosial':'IPAS',
+    'Koding dan Kecerdasan Artifisial':'KKA' })[n] || n;
+}
+function tugasGanda(){
+  if (!PERAN || !PERAN_INFO || !(PERAN.k || []).length || !PERAN.g) return null;
+  const g = (PERAN_INFO.guruMapel || []).find(x => x.nama === PERAN.g);
+  if (!g || !(g.tugas || []).length) return null;
+  const gm = {};
+  g.tugas.forEach(x => (gm[x.rombel] = gm[x.rombel] || []).push(x));
+  const kelasWali = PERAN.k.map(id => (PERAN_INFO.rombel.find(x => x.id === id) || {}).kelas).filter(Boolean);
+  return { wali: PERAN.k.slice(), kelasWali, gm, tugas: g.tugas };
+}
+const unik = a => a.filter((x, i) => a.indexOf(x) === i);
+function ketTugasRombel(T, id){
+  if (T.wali.includes(id)) return 'kelas Anda (semua mapel)';
+  return unik((T.gm[id] || []).map(x => singkatMapel(x.namaMapel))).join(', ');
+}
+/* Tombol pindah cepat. jenis 'nilai' (per rombel) atau 'tp' (per kelas). */
+function renderCepat(jenis){
+  const w = $(jenis === 'nilai' ? '#nl-cepat' : '#tp-cepat'), T = tugasGanda();
+  if (!w) return;
+  if (!T) { w.innerHTML = ''; w.classList.add('hidden'); return; }
+  const rb = id => PERAN_INFO.rombel.find(x => x.id === id) || {};
+  const aktifR = jenis === 'nilai' ? (NL && NL.rombel ? NL.rombel.id : $('#nl-rombel').value) : '';
+  const aktifK = jenis === 'tp' ? Number($('#tp-kelas').value) : 0;
+  const aktifM = jenis === 'nilai' ? (NL && NL.mapel ? NL.mapel.kode : '') : TP_MAPEL;
+  let h = '<span class="tc-judul">Pindah cepat:</span>';
+  if (jenis === 'nilai') {
+    T.wali.forEach(id => { const x = rb(id); h += '<button type="button" class="tc-btn tc-wali' + (aktifR === id ? ' on' : '') + '" data-r="' + esc(id) + '" data-m="">🏫 ' + esc(x.label || '') + ' (kelas Anda)</button>'; });
+  } else {
+    unik(T.kelasWali).forEach(k => { h += '<button type="button" class="tc-btn tc-wali' + (aktifK === k && !T.tugas.some(x => x.kelas === k && x.mapel === aktifM && !T.kelasWali.includes(k)) ? ' on' : '') + '" data-k="' + k + '" data-m="">🏫 Kelas ' + k + ' (kelas Anda)</button>'; });
+  }
+  const perMapel = {};
+  T.tugas.forEach(x => { const n = singkatMapel(x.namaMapel); (perMapel[n] = perMapel[n] || []).push(x); });
+  Object.keys(perMapel).forEach(n => {
+    h += '<span class="tc-grup"><b>' + esc(n) + ':</b>';
+    const daftar = perMapel[n].slice().sort((a, b) => a.kelas - b.kelas || String(a.label).localeCompare(String(b.label)));
+    const sudah = [];
+    daftar.forEach(x => {
+      const kunci = jenis === 'nilai' ? x.rombel : String(x.kelas);
+      if (sudah.includes(kunci)) return; sudah.push(kunci);
+      const on = jenis === 'nilai' ? (aktifR === x.rombel && aktifM === x.mapel && !T.wali.includes(x.rombel)) : (aktifK === x.kelas && aktifM === x.mapel && !T.kelasWali.includes(x.kelas));
+      h += '<button type="button" class="tc-btn' + (on ? ' on' : '') + '" title="' + esc(x.namaMapel + ' · ' + x.label) + '" ' +
+        (jenis === 'nilai' ? 'data-r="' + esc(x.rombel) + '"' : 'data-k="' + x.kelas + '"') + ' data-m="' + esc(x.mapel) + '" data-v="' + esc(x.agama || '') + '">' +
+        esc(jenis === 'nilai' ? singkatRombel(x.label) : String(x.kelas)) + '</button>';
+    });
+    h += '</span>';
+  });
+  w.innerHTML = h; w.classList.remove('hidden');
+}
 function terapkanPeran(){
   const meja = !!PERAN, wali = !!(PERAN && PERAN.k && PERAN.k.length);
   document.body.classList.toggle('peran-guru', meja);
@@ -2131,6 +2199,12 @@ function terapkanPeran(){
   $('#tp-unduh').textContent = gm ? 'Salin TP hanya kelas ini' : 'Salin TP ke template e-Rapor';
   isiAlur('tp', gm ? 'tpgm' : 'tp');
   document.querySelectorAll('#tp-kelas option').forEach(o => { o.hidden = o.disabled = !!kelas && !kelas.has(Number(o.value)); });
+  const Tg = tugasGanda();
+  document.querySelectorAll('#tp-kelas option').forEach(o => {
+    if (!o.dataset.asli) o.dataset.asli = o.textContent;
+    const k = Number(o.value);
+    o.textContent = o.dataset.asli + (Tg ? (Tg.kelasWali.includes(k) ? ' · kelas Anda' : (Tg.tugas.some(x => x.kelas === k) ? ' · ' + unik(Tg.tugas.filter(x => x.kelas === k).map(x => singkatMapel(x.namaMapel))).join(', ') : '')) : '');
+  });
   if (kelas && kelas.size && !kelas.has(Number($('#tp-kelas').value))) $('#tp-kelas').value = String(Math.min(...kelas));
 }
 async function bukaPeran(){
@@ -3010,7 +3084,10 @@ async function bukaNilai(){
     return pesan('#nl-info', 'Belum ada rombel. Buat dulu di Beranda → Data Sekolah & Siswa → 3 · Rombel, Guru Kelas & Siswa.', false);
   }
   const pilih = $('#nl-rombel').value;
-  $('#nl-rombel').innerHTML = DATA.rombel.map(r => '<option value="' + esc(r.id) + '">' + esc(labelRombel(r)) + (r.wali ? ' — ' + esc(r.wali) : '') + '</option>').join('');
+  const Tg = tugasGanda();
+  const daftarRb = Tg ? DATA.rombel.slice().sort((a, b) => (Tg.wali.includes(b.id) - Tg.wali.includes(a.id)) || (a.kelas - b.kelas)) : DATA.rombel;
+  $('#nl-rombel').innerHTML = daftarRb.map(r => '<option value="' + esc(r.id) + '">' + esc(labelRombel(r)) +
+    (Tg ? ' · ' + esc(ketTugasRombel(Tg, r.id)) : (r.wali ? ' — ' + esc(r.wali) : '')) + '</option>').join('');
   if (pilih && DATA.rombel.some(r => r.id === pilih)) $('#nl-rombel').value = pilih;
   $('#nl-semester').value = String(NL ? NL.semester : DATA.semester);
   await muatNilai({});
@@ -3024,6 +3101,7 @@ async function muatNilai(opsi){
   if (res.sesiHabis) return;
   if (!res.ok) { $('#nl-editor').classList.add('hidden'); return pesan('#nl-info', res.pesan, false); }
   NL = res; NL_UBAH = false; NL_BASI = {};
+  renderCepat('nilai');
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
   catatAsalNilai(res.nilai);
@@ -3482,6 +3560,20 @@ $('#nl-varian').addEventListener('change', e => {
     const baru = DATA.rombel.find(r => r.id === $('#nl-rombel').value);
     muatNilai(id === 'nl-rombel' && NL && baru && baru.kelas !== NL.rombel.kelas ? { mapel: '' } : {});
   });
+});
+$('#nl-cepat').addEventListener('click', e => {
+  const b = e.target.closest('.tc-btn'); if (!b || b.classList.contains('on')) return;
+  if (!tinggalkanNilai()) return;
+  const lama = NL && NL.rombel ? NL.rombel.kelas : 0, baru = (DATA.rombel.find(r => r.id === b.dataset.r) || {}).kelas;
+  $('#nl-rombel').value = b.dataset.r;
+  muatNilai(b.dataset.m ? { mapel: b.dataset.m, varian: b.dataset.v || undefined } : (baru !== lama ? { mapel: '' } : {}));
+});
+$('#tp-cepat').addEventListener('click', e => {
+  const b = e.target.closest('.tc-btn'); if (!b || b.classList.contains('on')) return;
+  if (!tinggalkanTp()) return;
+  $('#tp-kelas').value = b.dataset.k;
+  if (b.dataset.m) TP_MAPEL = b.dataset.m;
+  muatTp();
 });
 document.querySelector('#v-nilai [data-ke="beranda"]').addEventListener('click', e => {
   if (!tinggalkanNilai()) { tampil('nilai'); return; }
@@ -5410,7 +5502,8 @@ async function bukaTp(){
   tampil('tp');
   if (!TPD) {
     const kp = kelasPeran();
-    const kelasAwal = kp && kp.size ? Math.min(...kp) : DATA && DATA.rombel && DATA.rombel.length ? DATA.rombel[0].kelas : 1;
+    const Tg = tugasGanda();
+    const kelasAwal = Tg && Tg.kelasWali.length ? Math.min(...Tg.kelasWali) : kp && kp.size ? Math.min(...kp) : DATA && DATA.rombel && DATA.rombel.length ? DATA.rombel[0].kelas : 1;
     $('#tp-kelas').value = String(kelasAwal);
     return muatTp(0, true); // pertama kali: semester mengikuti semester sekolah yang berjalan
   }
@@ -5435,6 +5528,7 @@ async function muatTp(semester, semesterSekolah){
   if (!(res.rombel || []).some(r => r.id === TP_ROMBEL)) TP_ROMBEL = '';
   renderMapelTp();
   pilihMapelTp(TP_MAPEL);
+  renderCepat('tp');
 }
 
 /* Pembaruan TP bawaan: server menandai mapel/varian yang TP bawaannya berbeda dari TP sekolah.
@@ -5927,7 +6021,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.36"></script>
+<script src="versi.js?v=70.37"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
