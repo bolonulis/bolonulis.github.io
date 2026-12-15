@@ -408,8 +408,9 @@ table.leger td.j{text-align:center;font-weight:800}
 :is(#area-cetak,#ct-prat-isi) .blok{border:0.75pt solid #000;padding:5pt 6pt;min-height:28pt}
 :is(#area-cetak,#ct-prat-isi) .dua{display:grid;grid-template-columns:42% 1fr;gap:10pt;margin-top:10pt;break-inside:avoid}
 :is(#area-cetak,#ct-prat-isi) .putusan{border:0.75pt solid #000;padding:6pt 8pt;margin:10pt 0 0 auto;width:62%;break-inside:avoid}
-:is(#area-cetak,#ct-prat-isi) .ttd{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8pt;margin-top:14pt;text-align:center;break-inside:avoid}
+:is(#area-cetak,#ct-prat-isi) .ttd{display:grid;grid-template-columns:.8fr 1.1fr 1.1fr;gap:8pt;margin-top:14pt;text-align:center;break-inside:avoid}
 :is(#area-cetak,#ct-prat-isi) .ttd .nm{margin-top:52pt;font-weight:700;text-decoration:underline}
+:is(#area-cetak,#ct-prat-isi) .nm.sebaris{white-space:nowrap}
 :is(#area-cetak,#ct-prat-isi) .sampul{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:262mm;padding-top:18mm}
 :is(#area-cetak,#ct-prat-isi) .sampul .judul{font-size:20pt;font-weight:700;line-height:1.5;letter-spacing:.06em}
 :is(#area-cetak,#ct-prat-isi) .sampul .kotak-nama{border:1pt solid #000;padding:6pt 10pt;min-width:110mm;font-size:13pt;font-weight:700;margin:4pt 0 14pt}
@@ -423,7 +424,7 @@ table.leger td.j{text-align:center;font-weight:800}
 :is(#area-cetak,#ct-prat-isi) .identitas table.isi td.sub{padding-left:18pt}
 :is(#area-cetak,#ct-prat-isi) .identitas .ttd-ks{display:flex;justify-content:flex-end;gap:22mm;margin-top:18pt;align-items:flex-start}
 :is(#area-cetak,#ct-prat-isi) .identitas .foto{width:30mm;height:40mm;border:0.75pt solid #000;display:flex;align-items:center;justify-content:center;font-size:8.5pt;color:#444}
-:is(#area-cetak,#ct-prat-isi) .identitas .ttd-ks .nm{margin-top:52pt;font-weight:700;text-decoration:underline}
+:is(#area-cetak,#ct-prat-isi) .identitas .ttd-ks .nm{margin-top:52pt;font-weight:700;text-decoration:underline;white-space:nowrap}
 :is(#area-cetak,#ct-prat-isi) .surat{page:surat;font-family:Arial,Helvetica,sans-serif;font-size:12pt;line-height:1.15;color:#000;position:relative}
 :is(#area-cetak,#ct-prat-isi) .surat .kop{position:relative;text-align:center;border-bottom:3.5pt double #000;padding-bottom:2pt;margin-bottom:12pt;min-height:19mm}
 :is(#area-cetak,#ct-prat-isi) .surat .kop .l1{font-size:12pt}:is(#area-cetak,#ct-prat-isi) .surat .kop .l2{font-size:16pt;font-weight:700}:is(#area-cetak,#ct-prat-isi) .surat .kop .l3{font-size:10pt}
@@ -5049,7 +5050,7 @@ function renderCetak(){
     s.no + '. ' + esc(s.nama) + '<span class="st ' + (s.masalah.length ? 'cek-x">belum lengkap' : 'cek-ok">✓') + '</span></label>').join('');
   jumlahPilih();
   if (awal) PRAT_I = 0;
-  if (CT_TAB === 'cetak') renderPratinjau();
+  if (CT_TAB === 'cetak') { renderPratinjau(); hurufRapor().then(() => { if (CT_TAB === 'cetak') renderPratinjau(); }); }
 }
 function jumlahPilih(){ $('#ct-jumlah').textContent = document.querySelectorAll('#ct-pilih input:checked').length + ' siswa dipilih'; }
 $('#ct-pilih').addEventListener('change', jumlahPilih);
@@ -5171,13 +5172,32 @@ function halamanRapor(s, i){
     '<table class="kotak utuh" style="margin-top:10pt"><thead><tr><th>Tanggapan Orang Tua/Wali Murid</th></tr></thead><tbody><tr><td style="height:46pt"></td></tr></tbody></table>' +
     (s.kenaikan.tampil ? '<div class="putusan"><b>Keputusan:</b><br>Berdasarkan pencapaian seluruh kompetensi, ananda ' + esc(s.nama) + ' dinyatakan:<br><b>' + esc(s.kenaikan.teks || '..........................') + '</b></div>' : '') +
     '<div class="ttd"><div><br>Orang Tua Murid<div class="nm">' + '.'.repeat(30) + '</div></div>' +
-      '<div><br>Kepala Sekolah<div class="nm">' + esc(sekolah.kepala || '') + '</div>' + (sekolah.nipKepala ? 'NIP. ' + esc(sekolah.nipKepala) : '') + '</div>' +
-      '<div>' + esc(sekolah.tempat || '') + (sekolah.tanggal ? ', ' + esc(sekolah.tanggal) : '') + '<br>Wali Kelas<div class="nm">' + esc(R.rombel.wali || '') + '</div>' + (R.rombel.nip ? 'NIP. ' + esc(R.rombel.nip) : '') + '</div></div>' +
+      '<div><br>Kepala Sekolah' + namaTtdHtml(sekolah.kepala) + '' + (sekolah.nipKepala ? 'NIP. ' + esc(sekolah.nipKepala) : '') + '</div>' +
+      '<div>' + esc(sekolah.tempat || '') + (sekolah.tanggal ? ', ' + esc(sekolah.tanggal) : '') + '<br>Wali Kelas' + namaTtdHtml(R.rombel.wali) + '' + (R.rombel.nip ? 'NIP. ' + esc(R.rombel.nip) : '') + '</div></div>' +
     '</td></tr></tbody></table><div class="kaki-prat"><span>' + esc(teksKakiRapor(s)) + '</span><span>Halaman : 1</span></div></div>';
 }
 /* Catatan kaki rapor seperti e-Rapor: "Kelas 6 | NAMA | NIS" di kiri, "Halaman : n" di kanan, di setiap halaman cetak.
    Dicetak lewat kotak tepi halaman (@page) per siswa. Nomor halaman hanya bila satu siswa dicetak,
    karena peramban menghitung halaman dari awal berkas, bukan per siswa. */
+/* 70.44 (pemilik 15 Des 2026): nama kepala sekolah & wali kelas di tanda tangan rapor tetap satu baris.
+   Lebar nama diukur dengan huruf rapor; bila lebih lebar dari kolomnya, hurufnya dikecilkan (paling kecil 7,5 pt). */
+const TTD_LEBAR_MM = 63;
+function ukuranNamaTtd(nama, lebarMm, dasar){
+  dasar = dasar || 10;
+  const teks = String(nama || '').trim();
+  if (!teks) return dasar;
+  try {
+    const c = ukuranNamaTtd.c || (ukuranNamaTtd.c = document.createElement('canvas').getContext('2d'));
+    c.font = '700 ' + dasar + 'pt "DejaVu Rapor","DejaVu Sans Condensed","Arial Narrow",Arial,sans-serif';
+    const mmLebar = c.measureText(teks).width * 25.4 / 96 * 1.02;
+    if (!(mmLebar > lebarMm)) return dasar;
+    return Math.max(7.5, Math.floor(dasar * lebarMm / mmLebar * 10) / 10);
+  } catch (e) { return dasar; }
+}
+function namaTtdHtml(nama){
+  const u = ukuranNamaTtd(nama, TTD_LEBAR_MM);
+  return '<div class="nm sebaris"' + (u < 10 ? ' style="font-size:' + u + 'pt"' : '') + '>' + esc(nama || '') + '</div>';
+}
 function teksKakiRapor(s){ return [kelasRapor(CT.rombel), s.nama, s.nis || s.nisn || '-'].join(' | '); }
 function gayaKakiRapor(siswa){
   const str = t => '"' + String(t).replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ') + '"';
@@ -5248,8 +5268,8 @@ $('#ct-prat-cetak').addEventListener('click', async () => {
   } else {
     if ((s.masalah.length || CT.masalahUmum.length) && !confirm((s.masalah.length ? 'Rapor ' + s.nama + ' belum lengkap. ' : '') +
       (CT.masalahUmum.length ? 'Profil sekolah/wali kelas belum lengkap. ' : '') + 'Tetap cetak?')) return;
+    await hurufRapor();   // 70.44: huruf dulu, agar lebar nama tanda tangan terukur dengan huruf rapor
     areaCetak().innerHTML = gayaKakiRapor([s]) + halamanRapor(s, 0);
-    await hurufRapor();
     document.title = 'Rapor ' + s.nama + ' Semester ' + CT.semester + ' ' + tahun;
   }
   window.print();
@@ -5363,6 +5383,7 @@ async function wordSampul(siswa){
    Satu siswa = satu bagian (section) dengan catatan kaki sendiri dan nomor halaman mulai 1. */
 async function wordRapor(siswa){
   await muatPustaka('docx');
+  await hurufRapor();
   const jarak = v => new D.Paragraph({ keepNext: true, spacing: { before: 0, after: Math.round(v * 20), line: 240 }, children: [new D.TextRun({ text: '', size: 2 })] });
   const D = docx, R = CT, S = R.sekolah, mm = v => Math.round(v * 56.7), pt = v => Math.round(v * 2), sp = v => Math.round(v * 20);
   const LEBAR = mm(180);
@@ -5435,13 +5456,13 @@ async function wordRapor(siswa){
           par(t(s.kenaikan.teks || '..........................', { bold: true }))], wP, { pad: 6, kiri: 8 })])], { align: kanan }));
     }
     // tanda tangan
-    const wT = [mm(60), mm(60), mm(60)];
-    const ttd = (atas, nama, nip, garisNama) => sel([par(atas.map((x, i) => t(x, { br: i ? 1 : 0, size: 10 })), { align: tengah }),
-      par(t(nama, { bold: true, garis: garisNama, size: 10 }), { align: tengah, before: 40 }), par(t(nip, { size: 10 }), { align: tengah })], wT[0], { tanpaGaris: true, pad: 0 });
+    const wT = [mm(48), mm(66), mm(66)];   // 70.44: kolom nama lebih lebar, nama satu baris (huruf mengecil bila sangat panjang)
+    const ttd = (atas, nama, nip, garisNama, w) => sel([par(atas.map((x, i) => t(x, { br: i ? 1 : 0, size: 10 })), { align: tengah }),
+      par(t(nama, { bold: true, garis: garisNama, size: garisNama ? Math.floor(ukuranNamaTtd(nama, TTD_LEBAR_MM) * 2) / 2 : 10 }), { align: tengah, before: 40 }), par(t(nip, { size: 10 }), { align: tengah })], w, { tanpaGaris: true, pad: 0 });
     anak.push(jarak(8),
-      tabel(wT, [brs([ttd(['', 'Orang Tua Murid'], '.'.repeat(30), '', false),
-        ttd(['', 'Kepala Sekolah'], S.kepala || '', S.nipKepala ? 'NIP. ' + S.nipKepala : '', true),
-        ttd([(S.tempat || '') + (S.tanggal ? ', ' + S.tanggal : ''), 'Wali Kelas'], R.rombel.wali || '', R.rombel.nip ? 'NIP. ' + R.rombel.nip : '', true)])], { tanpaGaris: true }));
+      tabel(wT, [brs([ttd(['', 'Orang Tua Murid'], '.'.repeat(30), '', false, wT[0]),
+        ttd(['', 'Kepala Sekolah'], S.kepala || '', S.nipKepala ? 'NIP. ' + S.nipKepala : '', true, wT[1]),
+        ttd([(S.tempat || '') + (S.tanggal ? ', ' + S.tanggal : ''), 'Wali Kelas'], R.rombel.wali || '', R.rombel.nip ? 'NIP. ' + R.rombel.nip : '', true, wT[2])])], { tanpaGaris: true }));
     // catatan kaki seperti e-Rapor: "Kelas 6 | NAMA | NIS" kiri, "Halaman : n" kanan; nomor halaman mulai 1 tiap siswa
     const kk = o => ({ font: 'Courier New', size: 15, bold: true, italics: true, ...o });
     const kaki = new D.Footer({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: LEBAR }],
@@ -5512,8 +5533,8 @@ $('#ct-cetak-btn').addEventListener('click', async () => {
   const belum = siswa.filter(s => s.masalah.length).length;
   if ((belum || CT.masalahUmum.length) && !confirm((belum ? belum + ' rapor yang dipilih belum lengkap. ' : '') +
     (CT.masalahUmum.length ? 'Profil sekolah/wali kelas belum lengkap. ' : '') + 'Tetap cetak?')) return;
-  areaCetak().innerHTML = gayaKakiRapor(siswa) + siswa.map(halamanRapor).join('');
   await hurufRapor();
+  areaCetak().innerHTML = gayaKakiRapor(siswa) + siswa.map(halamanRapor).join('');
   document.title = 'Rapor ' + CT.rombel.label + ' Semester ' + CT.semester + ' ' + CT.tahunAjaran.replace('/', '-');
   window.print();
   document.title = 'Daftar Nilai Digital';
@@ -6057,7 +6078,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.43"></script>
+<script src="versi.js?v=70.44"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>

@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.43';
+var VERSI_DND = '70.44';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '15 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.44', '15 Des 2026', ['Rapor cetak dan rapor Word: nama kepala sekolah dan wali kelas di bagian tanda tangan selalu satu baris. Nama yang sangat panjang ditulis dengan huruf sedikit lebih kecil.']],
   ['70.43', '15 Des 2026', ['Kokurikuler: tombol 📑 Salin kegiatan kelas ini ke kelas lain di Langkah 1. Kegiatan yang diketik langsung (tema, nama kegiatan, tujuan akhir, subdimensi) bisa dipakai kelas lain tanpa mengetik ulang. Nilai siswa tidak ikut.']],
   ['70.42', '15 Des 2026', ['Berkas Offline yang diunduh sebelum hari ini diberi tanda kedaluwarsa. Unggah dulu isiannya, lalu unduh Berkas Offline terbaru (kode sama, gratis) agar rapor yang dicetak dari berkas ikut susunan rapor baru seperti e-Rapor.']],
   ['70.41', '15 Des 2026', ['Input Nilai: tombol 📋 Tempel dari Excel untuk menempel nilai semua TP, Tes, dan Praktik sekaligus (dicocokkan lewat nama atau urutan, ada pratinjau sebelum masuk), dan tombol 🧹 Kosongkan nilai bila banyak nilai salah. Nilai tersimpan baru berubah setelah menekan Simpan nilai.']],
