@@ -952,6 +952,11 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
             <button class="btn small" type="button" id="kk-ambil-jalan">📥 Ambil kegiatan program ini</button></div>
           <div class="msg" id="kk-ambil-msg"></div>
         </details>
+        <details class="se-ambil" id="kk-salinkls-box" style="margin-top:8px">
+          <summary><b>📑 Salin kegiatan kelas ini ke kelas lain</b> <span class="sub">— tanpa mengetik ulang</span></summary>
+          <div id="kk-salinkls-isi"></div>
+          <div class="msg" id="kk-salinkls-msg"></div>
+        </details>
       </details>
       <details class="card" id="kk-dim-box" style="margin-top:14px">
         <summary><b id="kk-dim-judul">Subdimensi yang dinilai</b> <span class="sub" id="kk-dim-ring"></span></summary>
@@ -3649,6 +3654,7 @@ async function muatKok(){
   // Langkah 1 terbuka bila kegiatan belum diisi; subdimensi ikut otomatis dari profil lulusan kegiatan
   $('#kk-keg-box').open = !(res.kegiatan || []).length;
   $('#kk-dim-box').open = false;
+  const sk = $('#kk-salinkls-box'); if (sk) sk.open = false;   // 70.43: daftar salin dibuat ulang untuk kelas yang baru dimuat
   renderKok();
 }
 
@@ -6051,7 +6057,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.42"></script>
+<script src="versi.js?v=70.43"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
@@ -6061,7 +6067,7 @@ mulai();
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>
 <script src="kok-langkah.js?v=6"></script>
-<script src="salin-program.js?v=1"></script>
+<script src="salin-program.js?v=2"></script>
 <script src="dapodik.js?v=4"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>
 </body>

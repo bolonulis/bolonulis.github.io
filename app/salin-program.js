@@ -17,8 +17,9 @@
    * Menerapkan kegiatan program ke satu kelas (lewat satu rombelnya).
    * @returns {Promise<{status:'ok'|'lewat'|'gagal', pesan:string}>}
    */
-  async function terapkan(dariProgram, rombelId, semester, tanya) {
+  async function terapkan(dariProgram, rombelId, semester, tanya, sebut) {
     tanya = tanya || (t => confirm(t));
+    const S = sebut || { asal: 'program', ini: 'program ini', Ini: 'Program' };
     const res = await api({ aksi: 'kokRombel', rombel: rombelId, semester });
     if (res.sesiHabis) return { status: 'gagal', pesan: 'Sesi habis. Masuk lagi.' };
     if (!res.ok) return { status: 'gagal', pesan: res.pesan };
@@ -29,8 +30,8 @@
       g = g && typeof g === 'object' ? g : {};
       const x = { tema: String(g.tema || '').trim(), nama: String(g.nama || '').trim(), tujuan: String(g.tujuan || '').replace(/\s+/g, ' ').trim(), subdimensi: [] };
       (Array.isArray(g.subdimensi) ? g.subdimensi : []).forEach(sd => { const b = baku(sd, res.referensi); if (!b) asing.push(String(sd)); else if (!x.subdimensi.includes(b)) x.subdimensi.push(b); });
-      if (!x.tema || !x.nama || !x.tujuan) salah.push('Kegiatan program ' + (i + 1) + ': tema, nama, dan tujuan akhir wajib diisi.');
-      ['tema', 'nama', 'tujuan'].forEach(f => { if (x[f].length > panjang[f]) salah.push('Kegiatan program ' + (i + 1) + ': ' + (f === 'nama' ? 'nama kegiatan' : f === 'tujuan' ? 'tujuan akhir' : 'tema') + ' terlalu panjang (maks. ' + panjang[f] + ' karakter).'); });
+      if (!x.tema || !x.nama || !x.tujuan) salah.push('Kegiatan ' + S.asal + ' ' + (i + 1) + ': tema, nama, dan tujuan akhir wajib diisi.');
+      ['tema', 'nama', 'tujuan'].forEach(f => { if (x[f].length > panjang[f]) salah.push('Kegiatan ' + S.asal + ' ' + (i + 1) + ': ' + (f === 'nama' ? 'nama kegiatan' : f === 'tujuan' ? 'tujuan akhir' : 'tema') + ' terlalu panjang (maks. ' + panjang[f] + ' karakter).'); });
       program.push(x);
     });
     if (!program.length) return { status: 'gagal', pesan: 'Program ini belum punya kegiatan (Tahap 1).' };
@@ -41,13 +42,13 @@
     let akhir = lama.map(g => Object.assign({}, g)), diperbarui = [], ditambah = 0, mode = 'tambah';
     program.forEach(x => { const i = akhir.map(kunciKeg).indexOf(kunciKeg(x)); if (i >= 0) { akhir[i] = x; diperbarui.push(x.nama); } else { akhir.push(x); ditambah++; } });
     if (akhir.length > maksKeg) {
-      if (program.length > maksKeg) return { status: 'gagal', pesan: 'Program punya ' + program.length + ' kegiatan, padahal paling banyak ' + maksKeg + '.' };
-      if (!tanya(label + ' sudah punya ' + lama.length + ' kegiatan: ' + lama.map(g => g.nama).join('; ') + '.\nDitambah ' + ditambah + ' kegiatan program menjadi ' + akhir.length +
-        ', padahal paling banyak ' + maksKeg + '.\n\nGanti SEMUA kegiatan ' + label + ' dengan ' + program.length + ' kegiatan dari program ini?\n(Batal = kelas ini dilewati.)')) {
+      if (program.length > maksKeg) return { status: 'gagal', pesan: S.Ini + ' punya ' + program.length + ' kegiatan, padahal paling banyak ' + maksKeg + '.' };
+      if (!tanya(label + ' sudah punya ' + lama.length + ' kegiatan: ' + lama.map(g => g.nama).join('; ') + '.\nDitambah ' + ditambah + ' kegiatan ' + S.asal + ' menjadi ' + akhir.length +
+        ', padahal paling banyak ' + maksKeg + '.\n\nGanti SEMUA kegiatan ' + label + ' dengan ' + program.length + ' kegiatan dari ' + S.ini + '?\n(Batal = kelas ini dilewati.)')) {
         return { status: 'lewat', pesan: label + ': dilewati (kegiatan sudah penuh).' };
       }
       akhir = program.slice(); mode = 'ganti'; diperbarui = [];
-    } else if (diperbarui.length && !tanya('Kegiatan ' + diperbarui.map(n => '"' + n + '"').join(', ') + ' sudah ada di ' + label + '. Isinya akan diperbarui dari program ini. Lanjutkan?')) {
+    } else if (diperbarui.length && !tanya('Kegiatan ' + diperbarui.map(n => '"' + n + '"').join(', ') + ' sudah ada di ' + label + '. Isinya akan diperbarui dari ' + S.ini + '. Lanjutkan?')) {
       return { status: 'lewat', pesan: label + ': dilewati.' };
     }
     const subLama = (res.dimensi || []).map(d => d.subdimensi), subAkhir = subLama.slice();
@@ -83,6 +84,69 @@
     });
     return hasil;
   }
+
+
+  /* ---------- layar Kokurikuler: 📑 Salin kegiatan kelas ini ke kelas lain (70.43, pemilik 15 Des 2026) ----------
+   * Untuk kegiatan yang diketik langsung (tanpa Program Kokurikuler). Kegiatan dan subdimensi berlaku per kelas
+   * (semua rombel kelas itu), jadi tujuannya kelas lain. Nilai siswa tidak ikut. Aturan sama dengan Salin program. */
+  const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+  async function isiSalinKelasKok() {
+    const wadah = $('#kk-salinkls-isi');
+    if (!wadah || !KK) return;
+    pesan('#kk-salinkls-msg', '', true);
+    const asal = KK.rombel.kelas, sem = KK.semester, n = (KK.kegiatan || []).length;
+    if (!n) { wadah.innerHTML = '<p class="hint">Kelas ini belum punya kegiatan tersimpan. Isi dan <b>Simpan kegiatan</b> dulu, lalu salin ke kelas lain.</p>'; return; }
+    wadah.innerHTML = '<p class="hint">Memuat daftar kelas…</p>';
+    const boleh = await kelasBoleh();
+    if (!boleh) { wadah.innerHTML = ''; return pesan('#kk-salinkls-msg', 'Daftar kelas belum termuat. Muat ulang halaman.', false); }
+    const kelas = Object.keys(boleh).map(Number).filter(k => k !== asal);
+    const terlarang = kelas.filter(k => !boleh[k]);
+    const petunjuk = 'Untuk kelas lain, operator dapat menyalinnya dari <b>Beranda Sekolah → Kokurikuler</b> (bagian yang sama), atau guru kelas itu mengetiknya di Meja Guru.';
+    const guru = typeof PERAN !== 'undefined' && PERAN;
+    if (!kelas.length && !guru) { wadah.innerHTML = '<p class="hint">Belum ada kelas lain di sekolah ini.</p>'; return; }
+    if (kelas.length && terlarang.length < kelas.length) {
+      wadah.innerHTML = '<p class="hint">' + n + ' kegiatan kelas ' + asal + ' semester ' + sem + ' (tema, nama kegiatan, tujuan akhir, dan subdimensinya) disalin ke menu Kokurikuler kelas yang dicentang, ' +
+        'untuk semua rombel kelas itu. <b>Nilai siswa tidak ikut.</b> Kegiatan lama tidak ditimpa tanpa ditanya dulu, dan kelas yang rapornya sudah dikunci dilewati. ' +
+        '<b>Periksa tujuan akhirnya</b> di kelas tujuan, karena kegiatan ini disusun untuk kelas ' + asal + '.</p>' +
+        '<div class="pg-salin-kelas">' + kelas.map(k => '<label' + (boleh[k] ? '' : ' style="opacity:.55" title="Hanya operator (Beranda Sekolah) atau guru kelas ' + k + '"') +
+          '><input type="checkbox" data-kk-kelas="' + k + '"' + (boleh[k] ? '' : ' disabled') + '> Kelas ' + ROM[k] + '</label>').join('') + '</div>' +
+        '<div class="toolbar"><label for="kk-salinkls-sem">Semester</label><select id="kk-salinkls-sem"><option value="1"' + (sem === 1 ? ' selected' : '') + '>Semester 1 (Ganjil)</option>' +
+        '<option value="2"' + (sem === 2 ? ' selected' : '') + '>Semester 2 (Genap)</option></select>' +
+        '<button class="btn small" type="button" id="kk-salinkls-jalan">📑 Salin ke kelas yang dicentang</button></div>' +
+        (terlarang.length ? '<p class="sub">Kelas ' + terlarang.map(k => ROM[k]).join(', ') + ' bukan kelas Anda. ' + petunjuk + '</p>' : '');
+    } else {
+      wadah.innerHTML = '<p class="hint">Di Meja Guru, kegiatan hanya bisa disalin ke kelas Anda sendiri. ' + petunjuk + '</p>';
+    }
+  }
+  document.addEventListener('toggle', e => {
+    if (!e.target || e.target.id !== 'kk-salinkls-box') return;
+    if (e.target.open) isiSalinKelasKok(); else { $('#kk-salinkls-isi').innerHTML = ''; pesan('#kk-salinkls-msg', '', true); }
+  }, true);
+  document.addEventListener('click', async e => {
+    if (!e.target || e.target.id !== 'kk-salinkls-jalan' || !KK) return;
+    const tombol = e.target;
+    if (KK_UBAH.kegiatan || KK_UBAH.dimensi) return pesan('#kk-salinkls-msg', 'Ada perubahan kegiatan yang belum disimpan. Klik Simpan kegiatan dulu, lalu coba lagi.', false);
+    const pilih = [...document.querySelectorAll('[data-kk-kelas]:checked')].map(x => Number(x.dataset.kkKelas));
+    if (!pilih.length) return pesan('#kk-salinkls-msg', 'Centang dulu kelas tujuannya.', false);
+    const keg = (KK.kegiatan || []).map(g => ({ tema: g.tema, nama: g.nama, tujuan: g.tujuan, subdimensi: (g.subdimensi || []).slice() }));
+    if (!keg.length) return pesan('#kk-salinkls-msg', 'Kelas ini belum punya kegiatan tersimpan.', false);
+    const sem = Number($('#kk-salinkls-sem').value), boleh = await kelasBoleh(), hasil = [];
+    const asal = 'kelas ' + KK.rombel.kelas, sebut = { asal, ini: asal, Ini: 'Kelas ' + KK.rombel.kelas };
+    tombol.disabled = true;
+    try {
+      for (const k of pilih) {
+        if (!boleh || !boleh[k]) { hasil.push({ status: 'gagal', pesan: 'Kelas ' + k + ': bukan kelas Anda.' }); continue; }
+        pesan('#kk-salinkls-msg', 'Menyalin ke kelas ' + k + '…', true);
+        hasil.push(await terapkan(keg, boleh[k], sem, null, sebut));
+      }
+    } finally { tombol.disabled = false; }
+    const ok = hasil.filter(h => h.status === 'ok').length, gagal = hasil.filter(h => h.status === 'gagal').length;
+    const ikon = { ok: '✅', lewat: '⏭️', gagal: '❌' };
+    const m = $('#kk-salinkls-msg');
+    m.className = 'msg ' + (gagal ? 'err' : 'ok');
+    m.innerHTML = '<b>' + ok + ' dari ' + hasil.length + ' kelas tersalin.</b><br>' + hasil.map(h => ikon[h.status] + ' ' + esc(h.pesan)).join('<br>') +
+      (ok ? '<br>Periksa tujuan akhirnya di menu Kokurikuler kelas tujuan.' : '');
+  });
 
   window.SalinProgram = { terapkan, kelasBoleh, pastikanData };
 
