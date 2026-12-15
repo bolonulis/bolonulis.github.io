@@ -945,7 +945,7 @@ function kotakGuruDok(p){
     '<b>Nama guru di dokumen</b> <span class="sub">— tertulis di identitas program dan lembar pengesahan. Guru kelas paralel bisa mengganti dengan namanya sendiri.</span>' +
     '<div class="toolbar" style="margin:8px 0 0;flex-wrap:wrap"><input id="pg-dok-guru" style="flex:2 1 220px" placeholder="Nama guru dan gelar" value="' + esc(DOK_GURU.nama) + '" aria-label="Nama guru di dokumen">' +
     '<input id="pg-dok-nip" style="flex:1 1 160px" inputmode="numeric" placeholder="NIP (boleh kosong)" value="' + esc(DOK_GURU.nip) + '" aria-label="NIP guru di dokumen"></div>' +
-    (p.guru && DOK_GURU.nama !== p.guru ? '<p class="sub" style="margin:6px 0 0">Penyusun program ini: ' + esc(p.guru) + '.</p>' : '') + '</div>';
+    (p.guru && DOK_GURU.nama !== p.guru ? '<p class="sub" style="margin:6px 0 0">Penyusun program ini: ' + esc(p.guru) + (/\.$/.test(p.guru) ? '' : '.') + '</p>' : '') + '</div>';
 }
 /* NIP bawaan: data rombel belum tentu termuat di Meja Guru, jadi dimuat dulu lalu kotak NIP diisi bila masih kosong. */
 async function lengkapiNipDok(){
