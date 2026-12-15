@@ -1482,6 +1482,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
     </div>
     <div class="toolbar" id="s-kapital-baris"><label style="margin:0;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer"><input type="checkbox" id="s-kapital" style="width:20px;height:20px"> 🔠 Nama siswa otomatis HURUF KAPITAL</label>
       <button class="btn ghost small hidden" type="button" id="s-kapital-jadikan"></button>
+      <button class="btn ghost small hidden" type="button" id="s-besarkecil" title="Contoh: ANI FIKTIF menjadi Ani Fiktif"></button>
       <span class="sub" id="s-kapital-ket"></span></div>
     <div class="msg" id="s-msg"></div>
     <div class="tbl"><table class="siswa"><thead><tr id="s-head"></tr></thead><tbody id="s-body"></tbody></table></div>
@@ -2920,11 +2921,18 @@ const barisKosong = s => KOLOM.every(c => !String(s[c.k] || '').trim());
 const kunciKapital = () => 'nama-kapital-' + (typeof NPSN_AKTIF !== 'undefined' ? NPSN_AKTIF : '');
 const namaKapitalAktif = () => ls.get(kunciKapital()) !== 'tidak';
 const belumKapital = () => SISWA.filter(x => String(x.nama || '').trim() && x.nama !== x.nama.toUpperCase()).length;
+/* 70.46 (pemilik 15 Des 2026): tombol "Huruf Besar Kecil" — setiap kata diawali huruf besar (ANI FIKTIF → Ani Fiktif;
+   AL-FATIH → Al-Fatih; MU'AWANAH → Mu'awanah). Karena kapital otomatis akan mengubahnya lagi saat Simpan, pilihan itu dimatikan. */
+const besarKecil = t => String(t || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/(^|[\s\-.(\/])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const belumBesarKecil = () => SISWA.filter(x => String(x.nama || '').trim() && x.nama !== besarKecil(x.nama)).length;
 function tandaKapital(){
   const on = namaKapitalAktif(), n = belumKapital(), b = $('#s-kapital-jadikan');
   $('#s-kapital').checked = on;
   b.classList.toggle('hidden', !on || !n);
   b.textContent = '🔠 Jadikan kapital semua (' + n + ' nama)';
+  const nb = belumBesarKecil(), bb = $('#s-besarkecil');
+  bb.classList.toggle('hidden', !nb);
+  bb.textContent = '🔡 Jadikan Huruf Besar Kecil (' + nb + ' nama)';
   $('#s-kapital-ket').textContent = on ? (n ? 'Nama otomatis menjadi huruf kapital saat Simpan.' : 'Semua nama sudah huruf kapital.') : 'Nama disimpan persis seperti yang diketik.';
 }
 $('#s-kapital').addEventListener('change', e => { ls.set(kunciKapital(), e.target.checked ? 'ya' : 'tidak'); tandaKapital(); });
@@ -2932,6 +2940,12 @@ $('#s-kapital-jadikan').addEventListener('click', () => {
   SISWA.forEach(x => { if (x.nama) x.nama = String(x.nama).toUpperCase(); });
   UBAH = true; renderTabel();
   pesan('#s-msg', 'Semua nama sudah huruf kapital. Klik Simpan daftar siswa.', true);
+});
+$('#s-besarkecil').addEventListener('click', () => {
+  SISWA.forEach(x => { if (x.nama) x.nama = besarKecil(x.nama); });
+  ls.set(kunciKapital(), 'tidak');
+  UBAH = true; renderTabel();
+  pesan('#s-msg', 'Nama sudah menjadi Huruf Besar Kecil (contoh: Ani Fiktif). Pilihan kapital otomatis dimatikan supaya nama tidak berubah lagi. Klik Simpan daftar siswa.', true);
 });
 function hitungJumlah(){
   const isi = SISWA.filter(s => !barisKosong(s)).length;
@@ -6084,7 +6098,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.45"></script>
+<script src="versi.js?v=70.46"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
