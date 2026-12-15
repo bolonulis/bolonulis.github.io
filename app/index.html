@@ -4970,6 +4970,34 @@ function deskMapelErapor(m){
   if (rendah.length) baris.push('Perlu peningkatan dalam hal ' + rendah.join(', ') + '.');
   return baris;
 }
+/* 70.40: e-Rapor mewajibkan minimal satu T dan satu R (pemilik 15 Des). Bila semua TP seorang siswa bernilai sama,
+   server tidak mengirim TP terendah; tanda R lalu diambil persis seperti "Salin ke e-Rapor" (tandaTR: TP terakhir yang
+   bernilai, hanya bila nilai akhir < 100), dari nilai mapel itu (satu baca nilaiRombel per mapel/varian yang perlu).
+   Bila gagal dibaca, rapor tetap seperti sebelumnya. */
+async function lengkapiRSama(R){
+  if (!R || !R.rombel || !(R.siswa || []).length || typeof tandaTR !== 'function') return;
+  const perlu = {};
+  R.siswa.forEach(s => (s.mapel || []).forEach(m => {
+    if (!(m.tpTinggi || []).length || (m.tpRendah || []).length || !(m.nilai < 100)) return;
+    if (m.jenis === 'seni' && m.tpTinggi.length !== 1) return;
+    const varian = m.jenis === 'agama' ? String(((s.identitas || {}).agama) || '') : m.jenis === 'seni' ? String(m.tpTinggi[0].seni || '') : '';
+    if (m.jenis === 'agama' && !varian) return;
+    const k = m.kode + '|' + varian;
+    (perlu[k] = perlu[k] || { kode: m.kode, varian, isi: [] }).isi.push({ s, m });
+  }));
+  for (const k of Object.keys(perlu)) {
+    const q = perlu[k];
+    let res;
+    try { res = await api({ aksi:'nilaiRombel', rombel: R.rombel.id, semester: R.semester, mapel: q.kode, varian: q.varian || undefined }); } catch (e) { continue; }
+    if (!res || !res.ok || !Array.isArray(res.tp) || !res.nilai) continue;
+    q.isi.forEach(({ s, m }) => {
+      const tr = tandaTR(m.nilai, res.tp, res.nilai[s.id] || {});
+      const kodeR = Object.keys(tr.tanda).find(x => tr.tanda[x] === 'R');
+      const tp = kodeR && res.tp.find(x => x.kode === kodeR);
+      if (tp && !(m.tpTinggi || []).some(x => x.kode === tp.kode)) m.tpRendah = [{ kode: tp.kode, tp: tp.tp, nilai: null, seni: m.jenis === 'seni' ? q.varian : '' }];
+    });
+  }
+}
 function samakanDeskMapel(R){
   ((R && R.siswa) || []).forEach(s => (s.mapel || []).forEach(m => {
     const d = deskMapelErapor(m);
@@ -4984,6 +5012,7 @@ async function muatCetak(){
   if (res.sesiHabis) return;
   if (!res.ok) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', res.pesan, false); }
   await samakanKokCetak(res);
+  await lengkapiRSama(res);
   samakanDeskMapel(res);
   CT = res; $('#ct-kunci-msg').textContent = '';
   $('#ct-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + res.rombel.label + ' · Semester ' + res.semester;
@@ -6022,7 +6051,7 @@ mulai();
 <script src="program.js?v=11"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.39"></script>
+<script src="versi.js?v=70.40"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
