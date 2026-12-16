@@ -5106,7 +5106,9 @@ async function lengkapiRSama(R){
     const k = m.kode + '|' + varian;
     (perlu[k] = perlu[k] || { kode: m.kode, varian, isi: [] }).isi.push({ s, m });
   }));
-  for (const k of Object.keys(perlu)) {
+  // 70.58: dulu satu per satu berurutan (±8–10 permintaan antre = lambat saat ramai); kini serentak, paling banyak 4 sekaligus
+  const antre = Object.keys(perlu);
+  const kerja = async () => { for (let k; (k = antre.shift()) !== undefined;) {
     const q = perlu[k];
     let res;
     try { res = await api({ aksi:'nilaiRombel', rombel: R.rombel.id, semester: R.semester, mapel: q.kode, varian: q.varian || undefined }); } catch (e) { continue; }
@@ -5117,7 +5119,8 @@ async function lengkapiRSama(R){
       const tp = kodeR && res.tp.find(x => x.kode === kodeR);
       if (tp && !(m.tpTinggi || []).some(x => x.kode === tp.kode)) m.tpRendah = [{ kode: tp.kode, tp: tp.tp, nilai: null, seni: m.jenis === 'seni' ? q.varian : '' }];
     });
-  }
+  } };
+  await Promise.all(Array.from({ length: Math.min(4, antre.length) }, kerja));
 }
 function samakanDeskMapel(R){
   ((R && R.siswa) || []).forEach(s => (s.mapel || []).forEach(m => {
@@ -5132,8 +5135,8 @@ async function muatCetak(){
   $('#ct-info').textContent = '';
   if (res.sesiHabis) return;
   if (!res.ok) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', res.pesan, false); }
-  await samakanKokCetak(res);
-  await lengkapiRSama(res);
+  // 70.58: kokurikuler dan nilai per mapel diambil bersamaan (keduanya mengubah bagian rapor yang berbeda)
+  await Promise.all([samakanKokCetak(res), lengkapiRSama(res)]);
   samakanDeskMapel(res);
   CT = res; $('#ct-kunci-msg').textContent = '';
   $('#ct-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + res.rombel.label + ' · Semester ' + res.semester;
@@ -6210,7 +6213,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.57"></script>
+<script src="versi.js?v=70.58"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
