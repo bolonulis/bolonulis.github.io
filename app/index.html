@@ -406,7 +406,8 @@ table.leger td.j{text-align:center;font-weight:800}
 @media print{
   #area-cetak .hal.sampul{padding:30mm 14mm 0 16mm;min-height:274mm}
   #area-cetak .hal.identitas{padding:12mm 14mm 12mm 16mm}
-  #area-cetak .rapor table.bingkai > thead > tr > td{padding-top:12mm}
+  /* 70.55: .hal ditambahkan agar aturan ini menang atas padding:0 di aturan bingkai rapor (di 70.51 kalah → baris Nama Murid terpotong) */
+  #area-cetak .hal.rapor table.bingkai > thead > tr > td{padding-top:12mm}
 }
 @page leger{size:A4 landscape;margin:10mm}
 @page surat{size:A4 portrait;margin:20mm}
@@ -6205,7 +6206,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.54"></script>
+<script src="versi.js?v=70.55"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
