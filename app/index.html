@@ -3405,6 +3405,7 @@ $('#nl-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   if (!res.ok) return;
   DRAF.hapus('nilai', kunciNilai());
   NL.hasil = res.hasil; NL_UBAH = false; NL_BASI = {};
+  if (res.nilai) NL.nilai = res.nilai;   // 70.49: nilai tersimpan terbaru (dipakai ⬇️ Unduh Excel tanpa membuka ulang mapel)
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
   catatAsalNilai(res.nilai);
@@ -6113,7 +6114,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.48"></script>
+<script src="versi.js?v=70.49"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
