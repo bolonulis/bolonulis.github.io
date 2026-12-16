@@ -1230,6 +1230,7 @@ function jalankanAksiSesi_(sesi, req) {
       case 'simpanNilai': return simpanNilai_(sesi.npsn, req);
       case 'kokRombel': return kokRombel_(sesi.npsn, req);
       case 'simpanDimensiKok': return simpanDimensiKok_(sesi.npsn, req);
+      case 'hapusSubdimensiKok': return hapusSubdimensiKok_(sesi.npsn, req);
       case 'simpanKok': return simpanKok_(sesi.npsn, req);
       case 'simpanNarasi': return simpanNarasi_(sesi.npsn, req);
       case 'simpanKegiatanKok': return simpanKegiatanKok_(sesi.npsn, req);
@@ -2612,7 +2613,7 @@ var BACA_PER_AKSI_ = {
     'Capaian Kokurikuler', 'Master Narasi', 'Presensi & Catatan', 'Ekstrakurikuler', 'Kenaikan'])
 };
 BACA_PER_AKSI_.simpanNilai = BACA_PER_AKSI_.nilaiRombel;
-BACA_PER_AKSI_.simpanKok = BACA_PER_AKSI_.simpanDimensiKok = BACA_PER_AKSI_.simpanKegiatanKok = BACA_PER_AKSI_.kokRombel;
+BACA_PER_AKSI_.simpanKok = BACA_PER_AKSI_.simpanDimensiKok = BACA_PER_AKSI_.simpanKegiatanKok = BACA_PER_AKSI_.hapusSubdimensiKok = BACA_PER_AKSI_.kokRombel;
 BACA_PER_AKSI_.simpanEkskul = BACA_PER_AKSI_.simpanPresensi = BACA_PER_AKSI_.simpanKenaikan = BACA_PER_AKSI_.waliRombel;
 BACA_PER_AKSI_.simpanTp = BACA_PER_AKSI_.tpKelas;
 BACA_PER_AKSI_.kunciRapor = BACA_PER_AKSI_.bukaKunciRapor = SHEET_INTI_;
@@ -4156,6 +4157,67 @@ function simpanDimensiKok_(npsn, req) {
     k.dimensi = cek.daftar;
     var layar = bentukKok_(ss, k, capaianTersimpan_(ss, k));
     layar.pesan = cek.daftar.length + ' subdimensi kelas ' + k.rombel.kelas + ' semester ' + k.sem + ' tersimpan.';
+    return layar;
+  });
+}
+
+/**
+ * Menghapus satu subdimensi yang sudah dipilih untuk kelas rombel ini pada semester itu, BESERTA capaian siswanya
+ * (semua rombel kelas itu) dan centangnya di kartu kegiatan kelas itu (16 Des 2026). Halaman meminta konfirmasi dulu.
+ * req = { rombel, semester, subdimensi }. Subdimensi lain dan semester/tahun lain tidak disentuh.
+ */
+function hapusSubdimensiKok_(npsn, req) {
+  var ss = bukaSekolah_(npsn);
+  req = req || {};
+  return denganKunci_(function () {
+    var k = konteksKok_(ss, req);
+    if (k.galat) return { ok: false, pesan: k.galat };
+    cekKelasTerkunci_(ss, k.ta, k.sem, k.rombel.kelas);
+    var sub = subdimensiBaku_(req.subdimensi);
+    if (!sub || !k.dimensi.some(function (d) { return d.subdimensi === sub; })) {
+      return { ok: false, pesan: 'Subdimensi itu tidak ada di kelas ' + k.rombel.kelas + ' semester ' + k.sem + '. Muat ulang halaman.' };
+    }
+    // 1) daftar subdimensi kelas-semester tanpa subdimensi ini (nomor urut dirapikan)
+    var no = 0;
+    var kok = bacaTabel_(ss, 'Kokurikuler').filter(function (r) {
+      var lingkup = teks_(r['Tahun Ajaran']) === k.ta && Number(r.Semester) === k.sem && Number(r.Kelas) === k.rombel.kelas;
+      return !(lingkup && subdimensiBaku_(r.Subdimensi) === sub);
+    }).map(function (r) {
+      if (teks_(r['Tahun Ajaran']) === k.ta && Number(r.Semester) === k.sem && Number(r.Kelas) === k.rombel.kelas) r.No = ++no;
+      return r;
+    });
+    tulisTabel_(ss, 'Kokurikuler', kok);
+    // 2) capaian subdimensi ini untuk siswa kelas itu (semua rombel), semester itu
+    var kelasRombel = {}, siswaKelas = {};
+    daftarRombel_(ss, k.ta).forEach(function (r) { kelasRombel[r.id] = r.kelas; });
+    bacaTabel_(ss, 'Anggota Rombel').forEach(function (a) {
+      if (teks_(a['Tahun Ajaran']) === k.ta && kelasRombel[teks_(a['ID Rombel'])] === k.rombel.kelas) siswaKelas[teks_(a['ID Siswa'])] = true;
+    });
+    var semuaCap = bacaTabel_(ss, 'Capaian Kokurikuler'), dihapus = 0;
+    var sisaCap = semuaCap.filter(function (c) {
+      var kena = teks_(c['Tahun Ajaran']) === k.ta && Number(c.Semester) === k.sem && siswaKelas[teks_(c['ID Siswa'])] &&
+        subdimensiBaku_(c.Subdimensi) === sub;
+      if (kena && levelKok_(c.Level)) dihapus++;
+      return !kena;
+    });
+    if (sisaCap.length !== semuaCap.length) tulisTabel_(ss, 'Capaian Kokurikuler', sisaCap);
+    // 3) centang subdimensi ini di kartu kegiatan kelas itu (agar tidak masuk lagi saat Simpan kegiatan)
+    if (ss.getSheetByName('Kegiatan Kokurikuler')) {
+      var ubahKeg = false;
+      var keg = bacaTabel_(ss, 'Kegiatan Kokurikuler').map(function (r) {
+        if (teks_(r['Tahun Ajaran']) !== k.ta || Number(r.Semester) !== k.sem || Number(r.Kelas) !== k.rombel.kelas) return r;
+        var lama = teks_(r.Subdimensi).split(';').filter(String);
+        var baru = lama.filter(function (x) { return subdimensiBaku_(x) !== sub; });
+        if (baru.length !== lama.length) { r.Subdimensi = baru.join(';'); ubahKeg = true; }
+        return r;
+      });
+      if (ubahKeg) tulisTabel_(ss, 'Kegiatan Kokurikuler', keg);
+    }
+    catatSekolah_(ss, 'hapus subdimensi kokurikuler', 'Kelas ' + k.rombel.kelas + ' smt ' + k.sem + ': ' + sub + ' (' + dihapus + ' capaian)');
+    k.dimensi = k.dimensi.filter(function (d) { return d.subdimensi !== sub; });
+    var layar = bentukKok_(ss, k, capaianTersimpan_(ss, k));
+    layar.pesan = 'Subdimensi "' + sub + '" kelas ' + k.rombel.kelas + ' semester ' + k.sem + ' dihapus' +
+      (dihapus ? ', beserta capaian ' + dihapus + ' siswa.' : '.');
     return layar;
   });
 }
@@ -5823,7 +5885,7 @@ var AKSI_OPERATOR = ['gantiSandi', 'simpanProfil', 'simpanRombel', 'hapusRombel'
   'bukaKunciRapor', 'taBaruPratinjau', 'taBaruJalankan',
   'simpanGuruMapel'];
 /* Aksi wali kelas untuk satu rombel (req.rombel). */
-var AKSI_WALI_ROMBEL = ['siswaRombel', 'simpanSiswa', 'kokRombel', 'simpanKok', 'simpanDimensiKok', 'simpanKegiatanKok',
+var AKSI_WALI_ROMBEL = ['siswaRombel', 'simpanSiswa', 'kokRombel', 'simpanKok', 'simpanDimensiKok', 'hapusSubdimensiKok', 'simpanKegiatanKok',
   'waliRombel', 'simpanEkskul', 'simpanPresensi', 'simpanKenaikan', 'kunciRapor', 'rekapRombel'];
 /* Transkrip & SKL: Beranda, atau Meja Guru wali kelas 6. */
 var AKSI_KELAS6 = ['lulusData', 'simpanAturLulus', 'simpanLulus'];
