@@ -3495,7 +3495,9 @@ function cekJudulBerkasNilai(judulAsli){
 /** Peringatan lunak untuk mapel selain agama (nama mapel di e-Rapor bisa sedikit berbeda ejaannya). */
 const hurufSaja = t => normTeks(t).replace(/[^a-z0-9]+/g, ' ').trim();
 function ingatkanMapelBerkas(judulAsli){
-  if (NL.mapel.jenis === 'agama' || hurufSaja(judulAsli).includes(hurufSaja(NL.mapel.nama))) return '';
+  // 70.53: dicocokkan per kata tanpa "dan" (aplikasi "Seni dan Budaya" = e-Rapor "SENI BUDAYA")
+  const judul = ' ' + hurufSaja(judulAsli) + ' ', kata = hurufSaja(NL.mapel.nama).split(' ').filter(w => w && w !== 'dan');
+  if (NL.mapel.jenis === 'agama' || (kata.length && kata.every(w => judul.includes(' ' + w + ' ')))) return '';
   return 'Judul berkas: "' + judulAsli + '". Pastikan berkas ini untuk ' + NL.mapel.nama + ' kelas ' + NL.rombel.kelas + '.';
 }
 
@@ -6183,7 +6185,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.52"></script>
+<script src="versi.js?v=70.53"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
