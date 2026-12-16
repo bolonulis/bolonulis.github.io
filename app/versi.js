@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.59';
+var VERSI_DND = '70.60';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '16 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.60', '16 Des 2026', ['Cek & Cetak Rapor: data rapor yang sudah disiapkan disimpan di perangkat ini (paling lama 12 jam), sehingga lihat, cetak, Word, sampul, dan Isian wali kelas tampil tanpa menunggu. Tanggal dan jam data selalu ditampilkan; klik 🔄 Siapkan Ulang Rapor bila ada perubahan sesudahnya.']],
   ['70.59', '16 Des 2026', ['Kelengkapan Rapor: "Cek isian wali kelas" kini memeriksa beberapa kelas sekaligus, sehingga lebih cepat selesai.']],
   ['70.58', '16 Des 2026', ['Cek & Cetak Rapor terbuka lebih cepat: data yang dibutuhkan rapor kini diambil bersamaan, tidak satu per satu.']],
   ['70.57', '16 Des 2026', ['Rapor Word: judul kolom "No" dan tulisan "Tahun Ajaran" tidak terpecah dua baris lagi.']],

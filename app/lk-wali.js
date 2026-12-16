@@ -38,20 +38,27 @@ function isiKotak(el, r, sem){
     const isi = h.total - (h.kurang[b.k] || 0);
     const warna = !h.total ? 'kuning' : isi >= h.total ? 'hijau' : isi ? 'kuning' : 'merah';
     return '<span class="lk-chip ' + warna + '" data-lkw="' + b.k + '">' + namaBagian(b, r.kelas) + ' ' + isi + '/' + h.total + '</span>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' +
+    // 70.60: tanggal-jam data yang dipakai (bisa dari ⚡ Siapkan Rapor di perangkat ini)
+    (h.waktu && typeof waktuSiap === 'function' ? '<div class="sub" style="margin-top:4px">Hasil pemeriksaan per <b>' + waktuSiap(h.waktu) + '</b>. Klik ' +
+      '<button type="button" class="link" data-lkw-ulang="' + esc(r.id) + '">🔄 Cek ulang</button> bila ada isian yang baru diubah.</div>' : '');
 }
 
-async function muatSatu(r, sem, putaran){
+async function muatSatu(r, sem, putaran, paksa){
   const k = kunci(sem, r.id);
   HASIL[k] = { memuat: true };
   gambarUlang(sem);
-  const res = await api({ aksi: 'rekapRombel', rombel: r.id, semester: Number(sem) });
+  // 70.60: pakai data rapor yang sudah disiapkan di perangkat ini (⚡ Siapkan Rapor, ≤ 12 jam) bila ada
+  const simpanan = !paksa && typeof SIAP !== 'undefined' ? SIAP.ambil(r.id, Number(sem)) : null;
+  const pakaiSimpanan = simpanan && Date.now() - simpanan.waktu <= SIAP_JAM;
+  const waktu = pakaiSimpanan ? simpanan.waktu : Date.now();
+  const res = pakaiSimpanan ? simpanan.data : await api({ aksi: 'rekapRombel', rombel: r.id, semester: Number(sem) });
   if (putaran !== ANTRE) return;
   if (res.sesiHabis) { delete HASIL[k]; return; }
   if (!res.ok || !Array.isArray(res.siswa)) { HASIL[k] = { gagal: res.pesan || 'server sibuk' }; gambarUlang(sem); return; }
   const kurang = {};
   res.siswa.forEach(s => (s.masalah || []).forEach(m => { const b = BAGIAN.find(x => x.pola.test(m)); if (b) kurang[b.k] = (kurang[b.k] || 0) + 1; }));
-  HASIL[k] = { total: res.siswa.length, kurang };
+  HASIL[k] = { total: res.siswa.length, kurang, waktu };
   gambarUlang(sem);
 }
 
@@ -73,17 +80,31 @@ function gambarUlang(sem){
   }
 }
 
-async function muatSemua(sem){
+async function muatSemua(sem, paksa){
   const putaran = ++ANTRE;
   // 70.58/70.59: dulu satu kelas per satu kelas (antre); kini paling banyak 3 kelas diperiksa bersamaan
   const antre = kelasWali().slice();
-  const kerja = async () => { for (let r; (r = antre.shift());) { if (putaran !== ANTRE) return; await muatSatu(r, sem, putaran); } };
+  const kerja = async () => { for (let r; (r = antre.shift());) { if (putaran !== ANTRE) return; await muatSatu(r, sem, putaran, paksa); } };
   await Promise.all(Array.from({ length: Math.min(3, antre.length) }, kerja));
 }
 
+/* 70.60: "🔄 Cek ulang" satu kelas = ambil data terbaru dari server (tidak memakai data yang disiapkan) */
+let ULANG_TERPASANG = false;
+function pasangUlang(sem){
+  const isi = document.getElementById('lk-isi');
+  if (!isi || ULANG_TERPASANG) return;
+  ULANG_TERPASANG = true;
+  isi.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-lkw-ulang]'); if (!b) return;
+    const r = kelasWali().find((x) => x.id === b.dataset.lkwUlang); if (!r) return;
+    const s = typeof LK !== 'undefined' && LK ? LK.semester : sem;
+    muatSatu(r, s, ANTRE, true);
+  });
+}
 /* Dipanggil di akhir bukaLengkap(res). */
 function pasang(res){
   gaya();
+  pasangUlang(res.semester);
   ANTRE++;   // hentikan putaran lama (semester/layar berganti)
   Object.keys(HASIL).forEach(k => { if (HASIL[k].memuat) delete HASIL[k]; });   // putaran lama yang terhenti
   const sem = res.semester, daftar = kelasWali();
@@ -98,7 +119,7 @@ function pasang(res){
   if (beranda) {
     const bar = document.createElement('div'); bar.id = 'lk-wali-bar'; bar.className = 'lk-wali-bar';
     bar.innerHTML = '<button class="btn small" type="button" style="width:auto">📋 Cek isian wali kelas</button><span class="sub"></span>';
-    bar.querySelector('button').addEventListener('click', () => { daftar.forEach(r => { delete HASIL[kunci(sem, r.id)]; }); muatSemua(sem); });
+    bar.querySelector('button').addEventListener('click', () => { const ulang = daftar.some(r => HASIL[kunci(sem, r.id)]); daftar.forEach(r => { delete HASIL[kunci(sem, r.id)]; }); muatSemua(sem, ulang); });
     document.getElementById('lk-isi').prepend(bar);
     gambarUlang(sem);
   } else {
