@@ -3527,34 +3527,67 @@ $('#nl-erapor-berkas').addEventListener('change', async e => {
   // Kelas & mapel berkas harus sama dengan layar (guru mapel memegang banyak berkas sekaligus)
   const salahBerkas = cekJudulBerkasNilai(f.judul);
   if (salahBerkas) { e.target.value = ''; return pesan('#nl-erapor-msg', salahBerkas, false); }
+  // 70.52: Seni Budaya di e-Rapor bisa satu mapel berisi TP semua seni (mis. TP.611–614 Musik, TP.615–618 Rupa).
+  // Bila berkas memuat TP seni lain yang juga diikuti siswa, nilai seni itu ikut dibaca: nilai rapor = nilai gabungan
+  // (rata-rata nilai tiap seni, sama dengan rapor) dan T/R diberikan di tiap seni. Siswa satu seni: tetap seperti dulu.
+  const tpCocok = (teks, daftar) => { const n = normTeks(teks);
+    return daftar.find(x => normTeks(x.tp) === n) || daftar.find(x => n && (normTeks(x.tp).startsWith(n) || n.startsWith(normTeks(x.tp)))); };
+  const ubahIsi = nilai => { const o = {}; Object.entries(nilai || {}).forEach(([id, v]) => { o[id] = {}; Object.entries(v || {}).forEach(([k, x]) => { o[id][k] = String(x).replace('.', ','); }); }); return o; };
+  const paket = [{ varian: NL.varian, tp: NL.tp, siswa: NL.siswa, isi: NL_ISI, hasil: NL.hasil || {} }];
+  if (NL.mapel.jenis === 'seni' && (NL.varianAda || []).length > 1 && f.tp.some(t => !tpCocok(t.teks, NL.tp))) {
+    for (const v of NL.varianAda.filter(v => v !== NL.varian)) {
+      let r; try { r = await api({ aksi:'nilaiRombel', rombel: NL.rombel.id, semester: NL.semester, mapel: NL.mapel.kode, varian: v }); } catch (err) { continue; }
+      if (r && r.sesiHabis) return;
+      if (!r || !r.ok || r.varian !== v || !(r.tp || []).length || !f.tp.some(t => tpCocok(t.teks, r.tp))) continue;
+      paket.push({ varian: v, tp: r.tp, siswa: r.siswa || [], isi: ubahIsi(r.nilai), hasil: r.hasil || {} });
+    }
+  }
+  const ganda = paket.length > 1;
   // Daftar ber-NISN hanya untuk wali kelas/sekolah; guru mapel dicocokkan lewat nama siswa di layar ini
   const daftar = await api({ aksi:'siswaRombel', rombel: NL.rombel.id });
   if (daftar.sesiHabis) return;
   const lewatNama = !daftar.ok;
+  const diLayar = {}; paket.forEach(p => p.siswa.forEach(s => { diLayar[s.id] = diLayar[s.id] || s; }));
   const perNisn = {}, perNama = {}, namaGanda = {};
-  (lewatNama ? NL.siswa : daftar.siswa).forEach(s => {
+  (lewatNama ? Object.values(diLayar) : daftar.siswa).forEach(s => {
     if (normNisn(s.nisn)) perNisn[normNisn(s.nisn)] = s.id;
     const n = normTeks(s.nama);
     if (perNama[n] && perNama[n] !== s.id) namaGanda[n] = true;
     perNama[n] = s.id;
   });
-  const diLayar = {}; NL.siswa.forEach(s => { diLayar[s.id] = s; });
   // TP berkas ↔ TP aplikasi (lewat teks; bila tidak ada yang cocok dan jumlahnya sama: lewat urutan)
-  const tpApp = NL.tp, peta = {};
+  const tpApp = NL.tp, peta = {}, petaPaket = {};
   f.tp.forEach(t => {
-    const n = normTeks(t.teks);
-    const a = tpApp.find(x => normTeks(x.tp) === n) || tpApp.find(x => n && (normTeks(x.tp).startsWith(n) || n.startsWith(normTeks(x.tp))));
-    if (a) peta[t.kode] = a.kode;
+    for (const p of paket) { const a = tpCocok(t.teks, p.tp); if (a) { peta[t.kode] = a.kode; petaPaket[t.kode] = p; break; } }
   });
   const peringatan = [];
   if (!Object.keys(peta).length && f.tp.length === tpApp.length) {
-    f.tp.forEach((t, i) => { peta[t.kode] = tpApp[i].kode; });
+    f.tp.forEach((t, i) => { peta[t.kode] = tpApp[i].kode; petaPaket[t.kode] = paket[0]; });
     peringatan.push('Teks TP di berkas berbeda dengan TP di aplikasi; TP dicocokkan menurut urutan. Periksa kembali.');
   }
   const tpTakCocok = f.tp.filter(t => !peta[t.kode]);
   if (tpTakCocok.length) peringatan.push(tpTakCocok.length + ' TP di berkas tidak cocok dengan TP aplikasi (' + tpTakCocok.map(t => t.kode).join(', ') + ') dan dikosongkan. Samakan dengan Salin TP ke template e-Rapor.');
   const ingat = ingatkanMapelBerkas(f.judul); if (ingat) peringatan.push(ingat);
   if (lewatNama) peringatan.push('Siswa dicocokkan lewat nama. Periksa nama di tabel di bawah.');
+  /** T/R satu siswa yang mengikuti beberapa seni: T di TP tertinggi tiap seni, R di TP terendah tiap seni (bila lebih rendah). */
+  const tandaGanda = (nilaiRapor, ikut, id) => {
+    const tanda = {}, kunci = (p, k) => p.varian + '|' + k;
+    ikut.forEach(p => {
+      const ada = p.tp.map(t => ({ kode: t.kode, v: angkaIsi((p.isi[id] || {})[t.kode]) })).filter(x => x.v !== null);
+      if (!ada.length) return;
+      let tinggi = ada[0], rendah = ada[0];
+      ada.forEach(x => { if (x.v > tinggi.v) tinggi = x; if (x.v < rendah.v) rendah = x; });
+      tanda[kunci(p, tinggi.kode)] = 'T';
+      if (nilaiRapor < 100 && rendah.v < tinggi.v) tanda[kunci(p, rendah.kode)] = 'R';
+    });
+    let catatan = '';
+    if (nilaiRapor < 100 && !Object.values(tanda).includes('R')) {
+      const akhir = f.tp.map(t => petaPaket[t.kode] && ikut.includes(petaPaket[t.kode]) ? kunci(petaPaket[t.kode], peta[t.kode]) : '')
+        .filter(k => k && !tanda[k]).pop();
+      if (akhir) { tanda[akhir] = 'R'; catatan = 'nilai semua TP sama: R diberikan pada TP terakhir'; }
+    }
+    return { tanda: k => tanda[k] || '', catatan };
+  };
   const dipakai = {};
   const baris = f.siswa.map(fs => {
     const nn = normTeks(fs.nama);
@@ -3564,21 +3597,37 @@ $('#nl-erapor-berkas').addEventListener('change', async e => {
     if (!id && namaGanda[nn]) return { ...kosong, ket: 'ada dua siswa bernama sama di aplikasi, isi manual', buruk: true };
     if (!s) return { ...kosong, ket: id ? 'tidak mengikuti mapel/varian ini di aplikasi' : (lewatNama ? 'nama tidak ditemukan di aplikasi (cek ejaan nama)' : 'tidak ditemukan di rombel ini (cek NISN)'), buruk: true };
     dipakai[id] = true;
-    const h = NL.hasil[s.id] || {};
+    // seni yang diikuti siswa ini dan TP-nya ada di berkas
+    const ikut = paket.filter(p => p.siswa.some(x => x.id === id) && f.tp.some(t => petaPaket[t.kode] === p));
+    if (ikut.length > 1) {
+      const belum = ikut.filter(p => { const h = p.hasil[id] || {}; return !h.lengkap || !(h.nilai >= 1 && h.nilai <= 100); });
+      if (belum.length) return { ...kosong, s, ket: 'nilai ' + belum.map(p => p.varian).join(', ') + ' belum lengkap', buruk: true };
+      const nilai = Math.round(ikut.reduce((a, p) => a + p.hasil[id].nilai, 0) / ikut.length + 1e-7);
+      const tr = tandaGanda(nilai, ikut, id);
+      const sel = [String(nilai)].concat(f.tp.map(t => petaPaket[t.kode] && ikut.includes(petaPaket[t.kode]) ? tr.tanda(petaPaket[t.kode].varian + '|' + peta[t.kode]) : ''));
+      let ket = (tr.catatan ? tr.catatan + '; ' : '') + 'gabungan ' + ikut.map(p => p.varian).join(' + ');
+      if (nilai < 100 && !sel.includes('R')) ket = 'TP terendah tidak ada di berkas, isi R manual';
+      return { fs, s, sel, ket, buruk: /manual/.test(ket) };
+    }
+    const p = ikut[0] || paket.find(q => q.siswa.some(x => x.id === id));
+    const h = p.hasil[s.id] || {};
     if (!h.lengkap || !(h.nilai >= 1 && h.nilai <= 100)) return { ...kosong, s, ket: 'nilai belum lengkap', buruk: true };
-    const tr = tandaTR(h.nilai, tpApp, NL_ISI[s.id] || {});
-    const sel = [String(Math.round(h.nilai))].concat(f.tp.map(t => (peta[t.kode] && tr.tanda[peta[t.kode]]) || ''));
+    const tr = tandaTR(h.nilai, p.tp, p.isi[s.id] || {});
+    const sel = [String(Math.round(h.nilai))].concat(f.tp.map(t => (petaPaket[t.kode] === p && tr.tanda[peta[t.kode]]) || ''));
     const adaR = sel.includes('R'), adaT = sel.includes('T');
     let ket = tr.catatan;
     if (h.nilai < 100 && !adaR) ket = 'TP terendah tidak ada di berkas, isi R manual';
     else if (!adaT && h.nilai === 100) ket = 'TP tertinggi tidak ada di berkas, isi T manual';
+    if (ganda && !/manual/.test(ket)) ket = (ket ? ket + '; ' : '') + 'hanya ' + p.varian;
     return { fs, s, sel, ket, buruk: /manual/.test(ket) };
   });
-  const tertinggal = NL.siswa.filter(s => !dipakai[s.id]);
+  const tertinggal = Object.values(diLayar).filter(s => !dipakai[s.id]);
+  const infoGanda = ganda ? 'Berkas ini memuat TP ' + paket.map(p => p.varian).join(' dan ') + '. Untuk siswa yang mengikuti lebih dari satu seni, nilai rapor = nilai gabungan (sama dengan rapor) dan tanda T/R diberikan di setiap seni.' : '';
   if (tertinggal.length) peringatan.push(tertinggal.length + ' siswa di aplikasi tidak ada di berkas: ' + tertinggal.map(s => s.nama).join(', ') + '.');
   NL_ERAPOR = { tsv: baris.map(b => b.sel.join('\t')).join('\n'), sel: hurufKolomX(f.kolNilai) + f.barisAwal };
   const siap = baris.filter(b => !b.buruk).length;
   $('#nl-erapor-hasil').innerHTML =
+    (infoGanda ? '<div class="msg ok" id="nl-erapor-ganda" style="display:block">ℹ️ ' + esc(infoGanda) + '</div>' : '') +
     (peringatan.length ? '<div class="msg err" style="display:block">' + peringatan.map(esc).join('<br>') + '</div>' : '') +
     '<div class="toolbar" style="margin:10px 0"><button class="btn small btn-3d" type="button" id="nl-erapor-salin" style="width:auto">📋 Salin ' + baris.length + ' baris</button>' +
     '<span class="sub">' + siap + ' dari ' + baris.length + ' siswa siap. Tempel di sel <b>' + NL_ERAPOR.sel + '</b>.</span></div>' +
@@ -6134,7 +6183,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.51"></script>
+<script src="versi.js?v=70.52"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
