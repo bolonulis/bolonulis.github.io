@@ -5080,7 +5080,9 @@ async function bukaCetak(){
 async function samakanKokCetak(R){
   if (typeof deskripsiPolaErapor !== 'function' || !R || !R.rombel || !(R.siswa || []).length) return;
   let k;
-  try { k = await api({ aksi:'kokRombel', rombel: R.rombel.id, semester: R.semester }); } catch (e) { return; }
+  // 70.61: server baru (@72) sudah mengirim bahan kokurikuler bersama rapor → tanpa permintaan kedua; loket lama: seperti dulu
+  if (R.kok && Array.isArray(R.kok.dimensi)) k = Object.assign({ ok: true }, R.kok);
+  else { try { k = await api({ aksi:'kokRombel', rombel: R.rombel.id, semester: R.semester }); } catch (e) { return; } }
   if (!k || !k.ok) return;
   R.siswa.forEach(s => {
     const t = deskripsiPolaErapor(k.kegiatan || [], k.dimensi || [], (k.capaian || {})[s.id] || {});
@@ -5109,6 +5111,8 @@ async function lengkapiRSama(R){
   if (!R || !R.rombel || !(R.siswa || []).length || typeof tandaTR !== 'function') return;
   const perlu = {};
   R.siswa.forEach(s => (s.mapel || []).forEach(m => {
+    // 70.61: server baru (@72) sudah menghitung tanda R pengganti (rSama, aturan sama) → tanpa meminta nilai per mapel
+    if (m.rSama !== undefined) { if (m.rSama && !(m.tpRendah || []).length) m.tpRendah = [m.rSama]; return; }
     if (!(m.tpTinggi || []).length || (m.tpRendah || []).length || !(m.nilai < 100)) return;
     if (m.jenis === 'seni' && m.tpTinggi.length !== 1) return;
     const varian = m.jenis === 'agama' ? String(((s.identitas || {}).agama) || '') : m.jenis === 'seni' ? String(m.tpTinggi[0].seni || '') : '';
@@ -6296,7 +6300,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.60"></script>
+<script src="versi.js?v=70.61"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
