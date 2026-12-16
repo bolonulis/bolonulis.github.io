@@ -75,7 +75,10 @@ function gambarUlang(sem){
 
 async function muatSemua(sem){
   const putaran = ++ANTRE;
-  for (const r of kelasWali()) { if (putaran !== ANTRE) return; await muatSatu(r, sem, putaran); }
+  // 70.58/70.59: dulu satu kelas per satu kelas (antre); kini paling banyak 3 kelas diperiksa bersamaan
+  const antre = kelasWali().slice();
+  const kerja = async () => { for (let r; (r = antre.shift());) { if (putaran !== ANTRE) return; await muatSatu(r, sem, putaran); } };
+  await Promise.all(Array.from({ length: Math.min(3, antre.length) }, kerja));
 }
 
 /* Dipanggil di akhir bukaLengkap(res). */
