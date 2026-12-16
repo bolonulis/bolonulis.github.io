@@ -400,7 +400,14 @@ table.leger td.j{text-align:center;font-weight:800}
 .tugas-cepat .tc-btn.tc-wali{background:#fff7e6;border-color:#f0d49a;color:#7a4b00}
 .tugas-cepat .tc-btn.on{background:#12314f;border-color:#12314f;color:#fff}
 #area-cetak{display:none}
-@page{size:A4 portrait;margin:12mm 14mm 12mm 16mm}
+/* 70.51 (pemilik 16 Des 2026): tepi kertas 0 untuk sampul & biodata, supaya tulisan "Header dan footer" Chrome
+   (alamat situs, tanggal, judul) tidak ikut tercetak. Jarak tepi dipindah ke dalam halaman (padding) di bawah ini. */
+@page{size:A4 portrait;margin:0}
+@media print{
+  #area-cetak .hal.sampul{padding:30mm 14mm 0 16mm;min-height:274mm}
+  #area-cetak .hal.identitas{padding:12mm 14mm 12mm 16mm}
+  #area-cetak .rapor table.bingkai > thead > tr > td{padding-top:12mm}
+}
 @page leger{size:A4 landscape;margin:10mm}
 @page surat{size:A4 portrait;margin:20mm}
 @media print{
@@ -5234,7 +5241,7 @@ function teksKakiRapor(s){ return [kelasRapor(CT.rombel), s.nama, s.nis || s.nis
 function gayaKakiRapor(siswa){
   const str = t => '"' + String(t).replace(/[\\"]/g, '\\$&').replace(/[\r\n]+/g, ' ') + '"';
   const huruf = 'font:italic 700 7.5pt "Courier New",Courier,monospace;border-top:.57pt solid #000;vertical-align:top;padding-top:2pt';
-  return '<style>' + siswa.map((s, i) => '@page rp' + i + '{@bottom-left{content:' + str(teksKakiRapor(s)) + ';' + huruf + ';width:75%}' +
+  return '<style>' + siswa.map((s, i) => '@page rp' + i + '{margin:0 14mm 12mm 16mm;@bottom-left{content:' + str(teksKakiRapor(s)) + ';' + huruf + ';width:75%}' +
     '@bottom-right{content:' + (siswa.length === 1 ? '"Halaman : " counter(page)' : '""') + ';' + huruf + ';width:25%;text-align:right}}').join('') + '</style>';
 }
 function htmlLeger(){
@@ -6127,7 +6134,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.50"></script>
+<script src="versi.js?v=70.51"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>

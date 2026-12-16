@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.50';
+var VERSI_DND = '70.51';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '16 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.51', '16 Des 2026', ['Cetak sampul dan biodata siswa: alamat situs, tanggal, dan judul halaman dari pengaturan cetak peramban tidak ikut tercetak lagi. Di rapor, tulisan tanggal dan judul di bagian atas juga hilang.']],
   ['70.50', '16 Des 2026', ['Salin TP ke template e-Rapor: tanda pisah khusus (misalnya 1–10), tanda petik miring, dan spasi khusus diganti huruf biasa, supaya tulisan TP tidak rusak di rapor e-Rapor.']],
   ['70.49', '16 Des 2026', ['Input Nilai: ⬇️ Unduh Excel sesudah menekan Simpan sekarang langsung memuat nilai TP dan Sumatif yang baru disimpan, tidak hanya Nilai Akhir.']],
   ['70.48', '16 Des 2026', ['Program Kokurikuler: sebelum Unduh Word atau Buat Google Docs, nama guru dan NIP yang tertulis di dokumen bisa diganti. Guru kelas paralel (misalnya 5A memakai program 5B) mendapat dokumen atas namanya sendiri.']],
