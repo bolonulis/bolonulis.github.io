@@ -5947,6 +5947,19 @@ $('#tp-salin').addEventListener('click', e => {
     tampilTpSemua();
   });
 });
+/* 70.50 (pemilik 16 Des 2026): e-Rapor salah membaca huruf khusus (contoh "1–10" menjadi "1â€“10" di rapor e-Rapor).
+   Salinan TP untuk template e-Rapor memakai huruf biasa saja; data TP di aplikasi tidak diubah. */
+function tpUntukErapor(t){
+  return String(t == null ? '' : t)
+    .replace(/[\u2010-\u2015\u2212\u2043\uFE58\uFE63\uFF0D]/g, '-')   // tanda pisah/minus khusus → "-"
+    .replace(/[\u2018\u2019\u201A\u201B\u2032\u00B4\u0060]/g, "'")     // petik tunggal miring → '
+    .replace(/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/g, '"')      // petik ganda miring → "
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2022\u00B7\u25CF]/g, '-')
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '')                      // huruf tak terlihat
+    .replace(/[\t\r\n\u00A0\u2000-\u200A\u202F\u205F\u3000\u2028\u2029]+/g, ' ')   // pindah baris & spasi khusus → spasi
+    .replace(/ {2,}/g, ' ').trim();
+}
 $('#tp-salin-daftar').addEventListener('click', async e => {
   const t = e.target.closest('[data-salin]');
   if (!t) return;
@@ -5954,7 +5967,7 @@ $('#tp-salin-daftar').addEventListener('click', async e => {
   if (TP_SALIN.belumLengkap && TP_SALIN.belumLengkap.length &&
     !confirm('TP kelas ' + TP_SALIN.belumLengkap.join(', ') + ' BELUM terambil, jadi belum ikut dalam salinan ini.\n\nSaran: ketuk "Ambil ulang" dulu sampai lengkap.\n\nTetap salin yang sudah ada?')) return;
   // Teks dipisah tab: Excel/Google Sheets menaruhnya di kolom B (Tingkat), C (Fase), D (Semester), E (TP).
-  const teks = b.baris.map(x => [x.tingkat, x.fase, x.semester, String(x.tp).replace(/[\t\r\n]+/g, ' ')].join('\t')).join('\n');
+  const teks = b.baris.map(x => [x.tingkat, x.fase, x.semester, tpUntukErapor(x.tp)].join('\t')).join('\n');
   try {
     await navigator.clipboard.writeText(teks);
   } catch (err) {
@@ -6114,7 +6127,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.49"></script>
+<script src="versi.js?v=70.50"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
