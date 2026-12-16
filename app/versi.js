@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.52';
+var VERSI_DND = '70.54';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '16 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.54', '16 Des 2026', ['Kokurikuler: subdimensi yang sudah berisi nilai siswa kini bisa dihapus dengan tombol 🗑. Nilai subdimensi itu untuk semua rombel di kelas yang sama ikut terhapus, setelah Bapak/Ibu menyetujui konfirmasinya.']],
   ['70.52', '16 Des 2026', ['Isi berkas nilai e-Rapor Seni Budaya: bila berkas e-Rapor memuat TP Seni Musik dan Seni Rupa sekaligus, siswa yang mengikuti dua seni mendapat nilai gabungan (sama dengan rapor) dan tanda T/R di kedua seni, sehingga deskripsi e-Rapor memuat kedua seni.']],
   ['70.51', '16 Des 2026', ['Cetak sampul dan biodata siswa: alamat situs, tanggal, dan judul halaman dari pengaturan cetak peramban tidak ikut tercetak lagi. Di rapor, tulisan tanggal dan judul di bagian atas juga hilang.']],
   ['70.50', '16 Des 2026', ['Salin TP ke template e-Rapor: tanda pisah khusus (misalnya 1–10), tanda petik miring, dan spasi khusus diganti huruf biasa, supaya tulisan TP tidak rusak di rapor e-Rapor.']],

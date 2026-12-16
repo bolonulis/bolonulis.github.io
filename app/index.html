@@ -1671,7 +1671,7 @@ const VERSI_KODE_MIN = 2; // 2 = peran guru: loket yang belum menjalankan kode s
    (bila belum ada, loket utama). */
 const VERSI_TP_ROMBEL = 5; // 4 = guru kelas melihat nilai guru mapel (nilaiRombel), 7 Des 2026; 5 = guru agama per agama, 10 Des 2026
 const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanNilai|rekapRombel|lulusData|simpanLulus|peranInfo|pilihPeran|simpanGuruMapel|kelengkapan)$/;
-const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline)$/;
+const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline|hapusSubdimensiKok)$/;
 const LOKET = {
   pilihan(){
     const simpan = ls.get('loket-pilih');
@@ -1755,7 +1755,7 @@ const PESAN_MUAT = {
   peranInfo: 'Membuka Meja Guru', pilihPeran: 'Masuk Meja Guru', lepasPeran: 'Kembali ke Beranda Sekolah', kelengkapan: 'Menghitung kelengkapan rapor', unduhOffline: 'Menyiapkan berkas offline', pesanOffline: 'Mencatat pesanan',
   simpanNilai: 'Menyimpan nilai', simpanSiswa: 'Menyimpan daftar siswa', simpanTp: 'Menyimpan TP', simpanProfil: 'Menyimpan profil sekolah',
   simpanRombel: 'Menyimpan rombel', hapusRombel: 'Menghapus rombel', simpanMapel: 'Menyimpan mata pelajaran', hapusMulok: 'Menghapus mulok',
-  simpanGuruMapel: 'Menyimpan guru mapel', simpanKok: 'Menyimpan kokurikuler', simpanDimensiKok: 'Menyimpan kokurikuler',
+  simpanGuruMapel: 'Menyimpan guru mapel', simpanKok: 'Menyimpan kokurikuler', simpanDimensiKok: 'Menyimpan kokurikuler', hapusSubdimensiKok: 'Menghapus subdimensi',
   simpanKegiatanKok: 'Menyimpan kegiatan kokurikuler', simpanNarasi: 'Menyimpan narasi', simpanEkskul: 'Menyimpan ekstrakurikuler',
   simpanEkskulSekolah: 'Menyimpan daftar ekstrakurikuler', simpanPresensi: 'Menyimpan ketidakhadiran & catatan', simpanKenaikan: 'Menyimpan kenaikan kelas',
   simpanLulus: 'Menyimpan data kelulusan', simpanAturLulus: 'Menyimpan pengaturan kelulusan', kunciRapor: 'Mengunci rapor', bukaKunciRapor: 'Membuka kunci rapor',
@@ -3775,18 +3775,38 @@ function renderDimKok(){
   $('#kk-dim-judul').textContent = 'Subdimensi yang dinilai — Kelas ' + KK.rombel.kelas + ', Semester ' + KK.semester;
   $('#kk-dim-ring').textContent = KK.dimensi.length ? '(' + KK.dimensi.length + ' subdimensi)' : '(belum dipilih)';
   $('#kk-dim-ket').textContent = 'Berlaku untuk semua rombel kelas ' + KK.rombel.kelas + '. Pilih 1–' + KK.maks +
-    ' subdimensi sesuai kegiatan kokurikuler semester ini; dimensinya mengikuti otomatis. Profil lulusan yang dicentang di kartu kegiatan juga otomatis masuk ke sini saat Simpan kegiatan. Subdimensi yang sudah berisi capaian siswa tidak bisa dihapus.';
+    ' subdimensi sesuai kegiatan kokurikuler semester ini; dimensinya mengikuti otomatis. Profil lulusan yang dicentang di kartu kegiatan juga otomatis masuk ke sini saat Simpan kegiatan. Subdimensi yang sudah berisi capaian siswa dihapus dengan tombol 🗑 (capaiannya ikut terhapus).';
   if (!KK_DIM.length) KK_DIM = [''];
   $('#kk-dim').innerHTML = KK_DIM.map((s, i) => {
     const n = KK.terisi[s] || 0;
     return '<div class="sd-baris"><span class="urut">' + (i + 1) + '.</span><select data-i="' + i + '" aria-label="Subdimensi ' + (i + 1) + '">' + opsiSubdimensi(s, KK_DIM) + '</select>' +
-      (n ? '<span class="terisi">' + n + ' siswa terisi</span>' : '<button class="hapus btn danger small" type="button" data-hapus="' + i + '" title="Hapus">✕</button>') + '</div>';
+      (n ? '<span class="terisi">' + n + ' siswa terisi</span><button class="hapus btn danger small" type="button" data-hapus-isi="' + i + '" title="Hapus subdimensi ini beserta capaian siswanya">🗑</button>'
+        : '<button class="hapus btn danger small" type="button" data-hapus="' + i + '" title="Hapus">✕</button>') + '</div>';
   }).join('');
   $('#kk-dim-tambah').classList.toggle('hidden', KK_DIM.length >= KK.maks);
 }
 $('#kk-dim').addEventListener('change', e => {
   if (!e.target.dataset.i) return;
   KK_DIM[Number(e.target.dataset.i)] = e.target.value; KK_UBAH.dimensi = true; renderDimKok();
+});
+/* 16 Des 2026: subdimensi yang sudah berisi capaian bisa dihapus (langsung ke server, setelah konfirmasi). */
+$('#kk-dim').addEventListener('click', e => {
+  const b = e.target.closest('[data-hapus-isi]');
+  if (!b) return;
+  const sub = KK_DIM[Number(b.dataset.hapusIsi)], n = KK.terisi[sub] || 0;
+  if (!sub || !KK.dimensi.some(d => d.subdimensi === sub)) return pesan('#kk-dim-msg', 'Simpan dulu pilihan subdimensi, lalu coba hapus lagi.', false);
+  if ((KK_UBAH.capaian || KK_UBAH.dimensi) && !confirm('Ada perubahan kokurikuler yang belum disimpan dan akan hilang. Lanjutkan?')) return;
+  if (!confirm('Hapus subdimensi "' + sub + '" dari kelas ' + KK.rombel.kelas + ' semester ' + KK.semester + '?\n\n' +
+    'Capaian "' + sub + '" yang sudah diisi untuk ' + n + ' siswa (semua rombel kelas ' + KK.rombel.kelas + ') ikut TERHAPUS dan tidak bisa dikembalikan. ' +
+    'Centang "' + sub + '" di kartu kegiatan juga dihapus.\n\nLanjutkan?')) return;
+  sibuk(b, async () => {
+    const res = await api({ aksi:'hapusSubdimensiKok', rombel: KK.rombel.id, semester: KK.semester, subdimensi: sub });
+    if (res.sesiHabis) return;
+    if (!res.ok) return pesan('#kk-dim-msg', res.pesan, false, res.salah);
+    pakaiKok(res);
+    renderKok();
+    pesan('#kk-dim-msg', res.pesan, true);
+  });
 });
 $('#kk-dim').addEventListener('click', e => {
   const b = e.target.closest('[data-hapus]');
@@ -6183,7 +6203,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.52"></script>
+<script src="versi.js?v=70.54"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
