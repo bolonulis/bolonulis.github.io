@@ -5526,14 +5526,14 @@ async function wordRapor(siswa){
     const kelas = kelasRapor(R.rombel);
     // 70.38: identitas + garis di kepala halaman Word (berulang tiap halaman, seperti e-Rapor), judul hanya di halaman 1
     const kepalaHal = [];
-    const wId = [mmL(30), mmL(3), mmL(72), mmL(25), mmL(3), mmL(47)];
+    const wId = [mm(30), mm(3), mm(64), mm(30), mm(3), mm(40)];   // 70.57: label (Nama Murid, Tahun Ajaran) tetap satu baris
     const id = (a, b, c, d, tebal) => brs([[a], [':'], [b, tebal], [c], [':'], [d]].map(([x, tb], i) => sel(par(t(x, { bold: !!tb, size: 10 })), wId[i], { tanpaGaris: true, pad: 0.5, kiri: 3 })));
     kepalaHal.push(tabel(wId, [id('Nama Murid', s.nama, 'Kelas', kelas, true), id('NIS/NISN', (s.nis || '-') + ' / ' + (s.nisn || '-'), 'Fase', R.rombel.fase),
       id('Sekolah', S.nama, 'Semester', sem), id('Alamat', S.alamat, 'Tahun Ajaran', R.tahunAjaran)], { tanpaGaris: true }));
     kepalaHal.push(new D.Paragraph({ border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: '000000', space: 1 } }, spacing: { before: sp(2), after: sp(4), line: 200 }, children: [t('', { size: 4 })] }));   // 70.45: kop lebih rapat
     anak.push(par(t('LAPORAN HASIL BELAJAR', { size: 12, bold: true }), { align: tengah, after: 6 }));
     // nilai mapel
-    const wM = [mmL(9), mmL(49), mmL(16), mmL(106)];
+    const wM = [mm(11), mm(47), mm(16), mm(96)];   // 70.57: kolom No tidak terpecah ("N/o") walau huruf Word berbeda
     const baris = [brs([judul('No', wM[0]), judul('Mata Pelajaran', wM[1]), judul('Nilai Akhir', wM[2]), judul('Capaian Kompetensi', wM[3])], { kepala: true })];
     const cap = m => m.deskripsi.length ? m.deskripsi.map(d => par(t(d), { align: D.AlignmentType.JUSTIFIED })) : [par(t(''))];
     // e-Rapor: setiap mapel (termasuk muatan lokal) satu baris bernomor; No, nama, nilai di tengah kotak
@@ -5547,7 +5547,7 @@ async function wordRapor(siswa){
       tabel([LEBAR], [brs([judul('Kokurikuler', LEBAR)], { kepala: true }),
         brs([sel(String(s.kokurikuler || '-').split(/\n/).map(b => par(t(b))), LEBAR, { pad: 5, kiri: 6 })], { tinggi: sp(40) })]));
     // ekstrakurikuler
-    const wE = [mmL(9), mmL(58), mmL(113)];
+    const wE = [mm(11), mm(56), mm(103)];
     anak.push(jarak(10),
       tabel(wE, [brs([judul('No', wE[0]), judul('Ekstrakurikuler', wE[1]), judul('Keterangan', wE[2])], { kepala: true })].concat(
         (s.ekskul.length ? s.ekskul : [{ kegiatan: '-', keterangan: '-' }]).map((e, i) =>
@@ -6210,7 +6210,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.56"></script>
+<script src="versi.js?v=70.57"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
