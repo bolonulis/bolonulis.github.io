@@ -44,6 +44,7 @@ input:focus{outline:2px solid var(--yellow);border-color:var(--yellow)}
 .msg{font-size:14px;line-height:1.5;margin-top:12px}.msg:empty{display:none}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok);background:#e9f6ec;border-radius:12px;padding:12px}
 .msg ul{margin:6px 0 0;padding-left:18px}
 .notice{background:#fff3c0;border:1px solid #f0d77a;color:#5c4400;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5;margin-top:16px}
+.siap-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#eef6ff;border-color:#b9d6f5;color:#12314f}.siap-bar.peringatan{background:#fff3c0;border-color:#f0d77a;color:#5c4400}.siap-bar .btn{width:auto;flex:none}
 .hidden{display:none!important}
 .umum{margin-top:14px;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}.umum b{flex:none}
 .umum.info{background:#eef3f8;border:1px solid #c9d8e6;color:#1d3550}.umum.rawat{background:#fff3c0;border:1px solid #f0d77a;color:#5c4400}
@@ -1274,6 +1275,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
     </div>
     <div class="msg" id="ct-info"></div>
     <div id="ct-isi" class="hidden">
+      <div class="notice siap-bar" id="ct-siap-bar"></div>
       <div class="notice hidden" id="ct-umum"></div>
       <div class="card kunci-bar" id="ct-kunci-bar"><span class="st" id="ct-kunci-status"></span><button class="btn small" type="button" id="ct-kunci-btn"></button></div>
       <div class="msg" id="ct-kunci-msg"></div>
@@ -1813,9 +1815,15 @@ const TUNGGU = {
   sembunyi(){ TUNGGU.waktu.forEach(clearTimeout); TUNGGU.waktu = []; const el = $('#tunggu'); if (el) el.classList.remove('on'); }
 };
 
+/* 70.60: waktu terakhir perangkat ini menyimpan perubahan (untuk peringatan "⚡ Siapkan Rapor" di Cek & Cetak) */
+const AKSI_UBAH_RAPOR = /^(simpan|hapus|tpPembaruan|pakaiProgramKok|taBaruJalankan)/;
 async function api(body){
   const tampilTunggu = TUNGGU.mulai(body && body.aksi);
-  try { return await apiInti(body); }
+  try {
+    const res = await apiInti(body);
+    try { if (res && res.ok && AKSI_UBAH_RAPOR.test((body && body.aksi) || '')) ls.set('rapor-ubah-terakhir', String(Date.now())); } catch (e) {}
+    return res;
+  }
   finally { if (tampilTunggu) TUNGGU.selesai(); }
 }
 
@@ -2276,6 +2284,7 @@ $('#pr-mulai').addEventListener('click', e => sibuk(e.target, async () => {
   const res = await api({ aksi:'pilihPeran', peran: { k: o.k, g: o.g } });
   if (res.sesiHabis) return;
   if (!res.ok) return pesan('#pr-msg', res.pesan, false);
+  SIAP.hapusSemua();   // 70.60: ganti peran = data rapor siap peran lama dihapus
   location.reload(); // muat ulang: semua data yang tampil langsung sesuai tugas guru
 }));
 $('#pr-kembali').addEventListener('click', () => tampil('beranda'));
@@ -2611,6 +2620,7 @@ $('#f-masuk').addEventListener('submit', e => { e.preventDefault(); kirim(e.targ
   bantuMasuk(res.ok ? {} : res);
   if (!res.ok) { if ($('#l-email') && !$('#l-email').value) $('#l-email').value = $('#m-email').value; return pesan('#m-msg', res.pesan, false); }
   ls.set(KUNCI_SESI, res.sesi);
+  SIAP.hapusSemua();   // 70.60: data rapor siap dari akun/sesi sebelumnya tidak dipakai
   $('#m-sandi').value = ''; $('#m-msg').textContent = '';
   masukBeranda(res.sekolah);
 }); });
@@ -4766,7 +4776,7 @@ async function ubahKunci(){
   }
   if (res.sesiHabis) return;
   pesan('#ct-kunci-msg', res.pesan, res.ok);
-  if (res.ok) CT.terkunci = res.terkunci;
+  if (res.ok) { CT.terkunci = res.terkunci; if (CT_WAKTU) SIAP.simpan(CT.rombel.id, CT.semester, CT, CT_WAKTU); }
 }
 
 /* ---------- transkrip & SKL kelas 6 ---------- */
@@ -5128,17 +5138,83 @@ function samakanDeskMapel(R){
     if (d) m.deskripsi = d;
   }));
 }
-async function muatCetak(){
+/* 70.60 ⚡ Siapkan Rapor (pemilik 16 Des 2026): data rapor satu kelas yang sudah disusun disimpan di perangkat guru
+   (paling lama 12 jam, paling banyak 3 kelas, dihapus saat Keluar/ganti peran). Membuka Cek & Cetak, cetak, Word, sampul,
+   dan Isian wali kelas di Kelengkapan memakai data ini tanpa menunggu server. Tanggal-jam data selalu tampil; sebelum
+   mencetak guru diingatkan; bila perangkat ini menyimpan perubahan sesudahnya, muncul anjuran Siapkan Ulang. */
+const SIAP_AWAL = 'rapor-siap:', SIAP_JAM = 12 * 3600000, SIAP_MAKS = 3;
+let CT_WAKTU = 0, SIAP_SETUJU = 0;
+const SIAP = {
+  kunci: (r, sem) => SIAP_AWAL + r + '|' + sem,
+  daftar(){ try { return Object.keys(localStorage).filter(k => k.startsWith(SIAP_AWAL)); } catch (e) { return []; } },
+  ambil(r, sem){ try { const x = JSON.parse(ls.get(SIAP.kunci(r, sem)) || 'null'); return x && x.waktu && x.data ? x : null; } catch (e) { return null; } },
+  simpan(r, sem, data, waktu){
+    waktu = waktu || Date.now();
+    const isi = JSON.stringify({ waktu, data }), k = SIAP.kunci(r, sem);
+    try {
+      const lain = SIAP.daftar().filter(x => x !== k).map(x => { let w = 0; try { w = JSON.parse(localStorage.getItem(x)).waktu || 0; } catch (e) {} return { x, w }; }).sort((a, b) => a.w - b.w);
+      while (lain.length >= SIAP_MAKS) localStorage.removeItem(lain.shift().x);
+      try { localStorage.setItem(k, isi); } catch (e) { lain.forEach(o => localStorage.removeItem(o.x)); localStorage.setItem(k, isi); }
+    } catch (e) {}
+    return waktu;
+  },
+  hapusSemua(){ try { SIAP.daftar().forEach(k => localStorage.removeItem(k)); } catch (e) {} ls.del('rapor-ubah-terakhir'); }
+};
+const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const jamSiap = w => { const d = new Date(w); return String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); };
+const waktuSiap = w => { const d = new Date(w); return HARI_ID[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN_ID[d.getMonth()] + ' ' + d.getFullYear() + ' pukul ' + jamSiap(w); };
+const ubahSesudahSiap = () => { const u = Number(ls.get('rapor-ubah-terakhir')) || 0; return u > CT_WAKTU ? u : 0; };
+function renderSiap(){
+  const el = $('#ct-siap-bar'); if (!el || !CT || !CT_WAKTU) return;
+  const ubah = ubahSesudahSiap(), lama = Date.now() - CT_WAKTU > SIAP_JAM;
+  let isi = '📌 Rapor ini disusun dari data per <b>' + waktuSiap(CT_WAKTU) + '</b>.<br>Bila ada nilai atau isian yang diubah sesudah waktu tersebut, klik <b>🔄 Siapkan Ulang Rapor</b> sebelum mencetak.';
+  if (ubah) isi = '⚠️ Ada data yang baru disimpan pukul ' + jamSiap(ubah) + ', sesudah rapor disiapkan (' + jamSiap(CT_WAKTU) + ').<br>Klik <b>🔄 Siapkan Ulang Rapor</b> agar perubahan ini ikut tercetak.';
+  else if (lama) isi = '⏰ Data rapor ini disiapkan lebih dari 12 jam yang lalu (' + waktuSiap(CT_WAKTU) + ').<br>Klik <b>🔄 Siapkan Ulang Rapor</b> untuk memakai data terbaru.';
+  el.className = 'notice siap-bar' + (ubah || lama ? ' peringatan' : '');
+  el.innerHTML = '<div>' + isi + '</div><button class="btn small" type="button" id="ct-siap-ulang">🔄 Siapkan Ulang Rapor</button>';
+}
+$('#ct-siap-bar').addEventListener('click', e => { const b = e.target.closest('#ct-siap-ulang'); if (b) sibuk(b, () => muatCetak(true)); });
+/** Sebelum cetak/unduh: ingatkan tanggal-jam data (sekali untuk setiap data yang disiapkan, dan lagi bila ada perubahan sesudahnya). */
+function tanyaSiap(){
+  return new Promise(jawab => {
+    let d = document.getElementById('siap-tanya');
+    if (!d) { d = document.createElement('dialog'); d.id = 'siap-tanya'; d.className = 'profil'; document.body.appendChild(d); }
+    const ubah = ubahSesudahSiap();
+    d.innerHTML = '<p style="margin:0 0 6px;font-size:16px"><b>Rapor akan dicetak dari data per ' + esc(waktuSiap(CT_WAKTU)) + '.</b></p>' +
+      '<p style="margin:0 0 14px">Perubahan nilai atau isian sesudah waktu tersebut belum termasuk.' + (ubah ? '<br>⚠️ Ada data yang baru disimpan pukul ' + jamSiap(ubah) + '.' : '') + '</p>' +
+      '<div class="toolbar"><button class="btn" type="button" data-j="1" style="width:auto">Lanjut cetak</button><button class="btn ghost" type="button" data-j="0" style="width:auto">🔄 Siapkan ulang dulu</button></div>';
+    d.onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; d.close(); jawab(b.dataset.j === '1'); };
+    d.oncancel = () => jawab(null);
+    d.showModal();
+  });
+}
+async function izinCetakSiap(){
+  if (!CT || !CT_WAKTU) return true;
+  if (SIAP_SETUJU === CT_WAKTU && !ubahSesudahSiap()) return true;
+  const j = await tanyaSiap();
+  if (j === true) { SIAP_SETUJU = CT_WAKTU; return true; }
+  if (j === false) await muatCetak(true);
+  return false;
+}
+async function muatCetak(paksa){
   $('#ct-info').textContent = ''; $('#ct-msg').textContent = '';
-  $('#ct-info').className = 'msg'; $('#ct-info').textContent = 'Memeriksa data rombel…';
-  const res = await api({ aksi:'rekapRombel', rombel: $('#ct-rombel').value, semester: Number($('#ct-semester').value) });
-  $('#ct-info').textContent = '';
-  if (res.sesiHabis) return;
-  if (!res.ok) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', res.pesan, false); }
-  // 70.58: kokurikuler dan nilai per mapel diambil bersamaan (keduanya mengubah bagian rapor yang berbeda)
-  await Promise.all([samakanKokCetak(res), lengkapiRSama(res)]);
-  samakanDeskMapel(res);
-  CT = res; $('#ct-kunci-msg').textContent = '';
+  const rId = $('#ct-rombel').value, sem = Number($('#ct-semester').value);
+  const simpanan = paksa === true ? null : SIAP.ambil(rId, sem);
+  let res, waktu;
+  if (simpanan) { res = simpanan.data; waktu = simpanan.waktu; }
+  else {
+    $('#ct-info').className = 'msg'; $('#ct-info').textContent = '⚡ Menyiapkan rapor…';
+    res = await api({ aksi:'rekapRombel', rombel: rId, semester: sem });
+    $('#ct-info').textContent = '';
+    if (res.sesiHabis) return;
+    if (!res.ok) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', res.pesan, false); }
+    // 70.58: kokurikuler dan nilai per mapel diambil bersamaan (keduanya mengubah bagian rapor yang berbeda)
+    await Promise.all([samakanKokCetak(res), lengkapiRSama(res)]);
+    samakanDeskMapel(res);
+    waktu = (res.siswa || []).length ? SIAP.simpan(rId, sem, res) : Date.now();
+  }
+  CT = res; CT_WAKTU = waktu; $('#ct-kunci-msg').textContent = '';
   $('#ct-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + res.rombel.label + ' · Semester ' + res.semester;
   if (!res.siswa.length) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', 'Rombel ini belum punya siswa.', false); }
   $('#ct-isi').classList.remove('hidden');
@@ -5148,6 +5224,7 @@ async function muatCetak(){
 }
 function renderCetak(){
   renderKunciCetak();
+  renderSiap();
   document.querySelectorAll('[data-ct]').forEach(b => b.classList.toggle('on', b.dataset.ct === CT_TAB));
   ['cek', 'leger', 'cetak', 'excel'].forEach(t => $('#ct-' + t).classList.toggle('hidden', t !== CT_TAB));
   const n = CT.siswa.length;
@@ -5374,6 +5451,7 @@ $('#ct-prat-berikut').addEventListener('click', () => { PRAT_I++; renderPratinja
 $('#ct-lihat-leger').addEventListener('click', () => { $('#ct-prat-jenis').value = 'leger'; CT_TAB = 'cetak'; renderCetak(); $('#ct-prat').scrollIntoView({ block:'start' }); });
 $('#ct-prat-cetak').addEventListener('click', async () => {
   if (!CT) return;
+  if (!(await izinCetakSiap())) return;
   const jenis = $('#ct-prat-jenis').value, s = CT.siswa[PRAT_I], tahun = CT.tahunAjaran.replace('/', '-');
   if (jenis === 'leger') {
     areaCetak().innerHTML = htmlLeger();
@@ -5598,6 +5676,7 @@ async function wordRapor(siswa){
   return D.Packer.toBlob(dok);
 }
 $('#ct-rapor-word').addEventListener('click', e => sibuk(e.target, async () => {
+  if (!(await izinCetakSiap())) return;
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
   if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
@@ -5616,6 +5695,7 @@ $('#ct-rapor-word').addEventListener('click', e => sibuk(e.target, async () => {
   }
 }));
 $('#ct-sampul-word').addEventListener('click', e => sibuk(e.target, async () => {
+  if (!(await izinCetakSiap())) return;
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
   if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
@@ -5632,6 +5712,7 @@ $('#ct-sampul-word').addEventListener('click', e => sibuk(e.target, async () => 
   }
 }));
 $('#ct-sampul-btn').addEventListener('click', async () => {
+  if (!(await izinCetakSiap())) return;
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
   if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
@@ -5649,6 +5730,7 @@ function areaCetak(){
   return a;
 }
 $('#ct-cetak-btn').addEventListener('click', async () => {
+  if (!(await izinCetakSiap())) return;
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
   if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
@@ -6082,6 +6164,7 @@ $('#b-unduh').addEventListener('click', e => sibuk(e.target, async () => {
 $('#b-keluar').addEventListener('click', async () => {
   await api({ aksi:'keluar' });
   ls.del(KUNCI_SESI);
+  SIAP.hapusSemua();   // 70.60: data rapor yang disiapkan tidak tertinggal di perangkat
   $('#u-lgn').classList.add('hidden');
   tampil('masuk');
 });
@@ -6213,12 +6296,12 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.59"></script>
+<script src="versi.js?v=70.60"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>
 <script src="tempel-nilai.js?v=1"></script>
-<script src="lk-wali.js?v=2"></script>
+<script src="lk-wali.js?v=3"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>
