@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.55';
+var VERSI_DND = '70.56';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '16 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.56', '16 Des 2026', ['Rapor cetak, rapor Word, dan biodata siswa: jarak tepi kertas disamakan dengan rapor e-Rapor (kiri, kanan, dan atas ±2 cm). Nama di tanda tangan tetap satu baris, dan tanda tangan tetap satu halaman dengan Tanggapan Orang Tua.']],
   ['70.55', '16 Des 2026', ['Cetak rapor: jarak tepi atas kertas kembali seperti semula, sehingga baris Nama Murid tidak terpotong lagi.']],
   ['70.54', '16 Des 2026', ['Kokurikuler: subdimensi yang sudah berisi nilai siswa kini bisa dihapus dengan tombol 🗑. Nilai subdimensi itu untuk semua rombel di kelas yang sama ikut terhapus, setelah Bapak/Ibu menyetujui konfirmasinya.']],
   ['70.53', '16 Des 2026', ['Isi berkas nilai e-Rapor: berkas Seni Budaya tidak lagi memunculkan peringatan "Pastikan berkas ini untuk Seni dan Budaya".']],
