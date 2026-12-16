@@ -5140,10 +5140,35 @@ function nilaiMapelSiswa_(m, s, nilaiSiswa, tpPer, aturan) {
     if (r.hasil.terendah) rendah.push(isiTp(r.hasil.terendah, r.nama));
   });
   return {
+    rSama: rSamaMapel_(m, s, nilaiSiswa, h, tinggi, rendah, tpOf, isiTp),
     kode: m.kode, nama: nama, jenis: m.jenis, nilai: h.nilai, predikat: h.predikat, lengkap: h.lengkap && !h.salah.length,
     deskripsi: [h.deskripsiTinggi, h.deskripsiRendah].filter(String), peringatan: h.peringatan.concat(h.salah),
     deskripsiTinggi: h.deskripsiTinggi, deskripsiRendah: h.deskripsiRendah, tpTinggi: tinggi, tpRendah: rendah
   };
+}
+
+/**
+ * 16 Des 2026 (DND 70.61): tanda R pengganti bila server tidak punya TP terendah (semua TP bernilai sama / satu TP).
+ * Persis aturan halaman (lengkapiRSama + tandaTR, 70.40): hanya bila ada TP tertinggi, belum ada TP terendah,
+ * nilai < 100, dan seni hanya bila satu seni; R = TP terendah pertama bila lebih rendah, bila sama semua = TP terakhir
+ * yang bernilai; tidak dipakai bila sama dengan TP tertinggi. Dikirim sebagai rSama (null = tidak ada) agar halaman
+ * tidak perlu meminta nilai per mapel lagi. tpRendah sendiri TIDAK diubah (fitur lain tetap sama).
+ */
+function rSamaMapel_(m, s, nilaiSiswa, h, tinggi, rendah, tpOf, isiTp) {
+  if (!tinggi.length || rendah.length || !(h.nilai < 100)) return null;
+  if (m.jenis === 'seni' && tinggi.length !== 1) return null;
+  var varian = m.jenis === 'agama' ? String(s.agama || '') : m.jenis === 'seni' ? String(tinggi[0].seni || '') : '';
+  if (m.jenis === 'agama' && !varian) return null;
+  var n = nilaiSiswa || {};
+  var angka = function (v) { var t = String(v === null || v === undefined ? '' : v).trim().replace(',', '.'); return t === '' || isNaN(Number(t)) ? null : Number(t); };
+  var ada = tpOf(varian).map(function (t) { return { kode: t.kode, v: angka(n['TP|' + t.kode]) }; }).filter(function (x) { return x.v !== null; });
+  if (!ada.length) return null;
+  var ting = ada[0], ren = ada[0];
+  ada.forEach(function (x) { if (x.v > ting.v) ting = x; if (x.v < ren.v) ren = x; });
+  var kodeR = ren.v < ting.v ? ren.kode : ada.length > 1 ? ada[ada.length - 1].kode : ting.kode;
+  if (tinggi.some(function (t) { return t.kode === kodeR; })) return null;
+  var hasil = isiTp({ kode: kodeR, nilai: null }, m.jenis === 'seni' ? varian : '');
+  return hasil;
 }
 
 function rekapRombel_(npsn, req) {
@@ -5185,7 +5210,8 @@ function rekapRombel_(npsn, req) {
 
   // kokurikuler dan isian wali kelas
   var kk = { ta: k.ta, sem: k.sem, rombel: k.rombel, siswa: k.siswa, dimensi: dimensiKelas_(ss, k.ta, k.sem, kelas) };
-  var hasilKok = hasilKok_(ss, kk, capaianTersimpan_(ss, kk), bacaNarasi_(ss));
+  var capaianKk = capaianTersimpan_(ss, kk);
+  var hasilKok = hasilKok_(ss, kk, capaianKk, bacaNarasi_(ss));
   var wali = bentukWali_(ss, k);
 
   var siswa = k.siswa.map(function (s) {
@@ -5229,7 +5255,9 @@ function rekapRombel_(npsn, req) {
     mapel: mapel.map(function (m) { return { kode: m.kode, nama: m.nama, jenis: m.jenis }; }),
     siswa: siswa, masalahUmum: masalahUmum,
     siap: siswa.filter(function (s) { return !s.masalah.length; }).length,
-    terkunci: infoKunci_(ss, k.ta, k.sem, k.rombel.id)
+    terkunci: infoKunci_(ss, k.ta, k.sem, k.rombel.id),
+    // 70.61: bahan deskripsi kokurikuler pola e-Rapor di halaman (sama dengan kokRombel), agar tidak perlu permintaan kedua
+    kok: { dimensi: kk.dimensi, kegiatan: kegiatanKelas_(ss, k.ta, k.sem, kelas), capaian: capaianKk }
   };
 }
 
