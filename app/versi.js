@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.07';
+var VERSI_DND = '74.08';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.08', '17 Des 2026', ['Cek & Cetak Rapor: guru yang masuk lewat Meja Guru kini punya tombol "🏠 Masuk sebagai operator untuk unggah logo" yang langsung membuka halaman ini dari Beranda Sekolah.']],
   ['74.07', '17 Des 2026', ['Cek & Cetak Rapor ditata ulang menjadi 3 langkah: ① logo sampul, ② 🔄 Perbarui Data Terbaru (berlaku 30 menit), ③ Cek & Cetak bersusun: Kelengkapan, Leger, Sampul & Identitas, Rapor, dan Unduh Excel. Leger, sampul, dan rapor masing-masing punya Unduh Word dan Cetak PDF.',
     'Pemberitahuan identitas siswa yang belum lengkap kini ringkas, dengan tombol langsung ke Data Siswa.']],
   ['74.06', '17 Des 2026', ['Rombel: tombol "➡️ Pindahkan siswa" memindahkan semua siswa beserta nilai, ekstrakurikuler, kehadiran, dan kokurikulernya ke rombel lain, lalu (bila dipilih) menghapus rombel asal.']],

@@ -1368,7 +1368,8 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
               <label class="btn ghost small lg-unggah">Pilih berkas PNG<input type="file" accept="image/png" id="ct-lg-sekolah" data-lg="sekolah" hidden></label>
               <button class="link lg-unggah" type="button" data-hapus-lg="sekolah">hapus</button></div>
           </div>
-          <p class="sub hidden" id="ct-lg-operator">Logo hanya bisa diunggah atau dihapus oleh <b>operator sekolah</b>. Minta operator mengunggahnya di sini atau di Profil Sekolah.</p>
+          <div class="hidden" id="ct-lg-operator"><p class="sub" style="margin:8px 0">Anda masuk lewat <b>Meja Guru</b>. Logo hanya bisa diunggah atau dihapus dari <b>Beranda Sekolah</b> (operator).</p>
+            <button class="btn small" type="button" id="ct-lg-ke-op" style="width:auto">🏠 Masuk sebagai operator untuk unggah logo</button></div>
           <div class="msg" id="ct-lg-msg"></div>
     </details>
     <div class="card ct-langkah" id="ct-perbarui-kartu">
@@ -2277,6 +2278,9 @@ async function masukBeranda(sekolah){
   }
   terapkanPeran();
   tampil('beranda');
+  // 74.08: dari tombol kilat "Masuk sebagai operator untuk unggah logo" → langsung buka Cek & Cetak Rapor
+  // (ditunda sesaat: Beranda selesai disiapkan dulu, lalu pindah bila guru masih di Beranda)
+  if (!PERAN && ls.get('buka-sesudah') === 'cetak') { ls.del('buka-sesudah'); setTimeout(() => { if (TAMPIL === 'beranda') bukaCetak(); }, 1200); }
   if (window.OFFLINE) OFFLINE.siapOnline(sekolah); // kartu Berkas Offline di Meja Guru; terima unggahan dari berkas
   // Pemeriksaan otomatis pembaruan TP bawaan dimatikan (keputusan pemilik 1 Des 2026): membebani server di jam ramai.
   // Guru tetap bisa memuat TP bawaan sendiri dari menu Tujuan Pembelajaran. Untuk menyalakan lagi: panggil cekPembaruanTp() di sini.
@@ -5892,6 +5896,12 @@ function lihatLogoSampul(){
 }
 /* Pesan logo tampil di kotak tempat guru menekan tombol (Profil Sekolah atau Cek & Cetak Rapor). */
 const msgLogo = el => el && el.closest('#ct-logo-box') ? '#ct-lg-msg' : '#lg-msg';
+/* 74.08 (pemilik 17 Des 2026): tombol kilat bagi guru di Meja Guru → kembali ke Beranda Sekolah lalu langsung ke Cek & Cetak Rapor. */
+$('#ct-lg-ke-op').addEventListener('click', () => {
+  if (!confirm('Keluar dari Meja Guru dan kembali ke Beranda Sekolah (operator) untuk mengunggah logo?\n\nIsian yang belum disimpan di layar lain akan hilang.')) return;
+  ls.set('buka-sesudah', 'cetak');
+  $('#b-ke-beranda').click();
+});
 function siapLogoCetak(){
   const op = !(typeof PERAN !== 'undefined' && PERAN && !PERAN.o);
   $('#ct-lg-operator').classList.toggle('hidden', op);
@@ -6885,7 +6895,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.07"></script>
+<script src="versi.js?v=74.08"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
