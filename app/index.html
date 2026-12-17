@@ -2976,7 +2976,7 @@ function renderRombel(){
         (r.wali ? 'Wali kelas: ' + esc(r.wali) : '<i>Wali kelas belum diisi</i>') + '<br>' + teksJumlah(r.jumlah, r.target) + '</div>' +
         '<div class="aksi"><button class="btn small" type="button" data-siswa="' + esc(r.id) + '">Data siswa</button>' +
         '<button class="btn ghost small op-saja" type="button" data-ubah="' + esc(r.id) + '">Ubah</button>' +
-        (r.jumlah ? '' : '<button class="btn danger small op-saja" type="button" data-hapus="' + esc(r.id) + '">Hapus</button>') + '</div></div>').join('') +
+        '<button class="btn danger small op-saja" type="button" data-hapus="' + esc(r.id) + '">Hapus</button></div></div>').join('') +   // 74.05: selalu tampil
       '<div><button class="btn add small op-saja" type="button" data-tambah="' + k + '">+ Tambah rombel kelas ' + k + '</button></div>' +
       '</div></div>';
   }
@@ -3007,8 +3007,23 @@ $('#daftar-rombel').addEventListener('click', async e => {
   if (b.dataset.ubah) return formRombel(r);
   if (b.dataset.siswa) return bukaSiswa(r.id);
   if (b.dataset.hapus) {
-    if (!confirm('Hapus rombel ' + labelRombel(r) + '?')) return;
+    /* 74.05 (pemilik 17 Des 2026: "tombol hapus selalu tampil … walaupun sudah ada siswanya"): rombel berisi siswa dihapus dalam 2 langkah
+       server yang sudah ada: (1) simpanSiswa daftar kosong = siswa dikeluarkan dari rombel (data siswa & nilainya tetap di sekolah;
+       bila siswa dimasukkan lagi ke rombel lain dengan NISN sama, datanya tersambung lagi), (2) hapusRombel. Wajib ketik HAPUS. */
+    if (r.jumlah) {
+      const ketik = prompt('Rombel ' + labelRombel(r) + ' masih berisi ' + r.jumlah + ' siswa.\n\n' +
+        'Bila dihapus, semua siswanya dikeluarkan dari rombel ini, lalu rombel dihapus. Data siswa dan nilainya tidak ikut terhapus dari sekolah, ' +
+        'tetapi tidak tampil lagi sampai siswa itu dimasukkan ke rombel lain.\n\nKetik HAPUS (huruf besar) untuk melanjutkan.');
+      if (ketik === null) return;
+      if (ketik.trim() !== 'HAPUS') return pesan('#rb-msg', 'Rombel ' + labelRombel(r) + ' tidak dihapus (tulisan HAPUS tidak cocok).', false);
+    } else if (!confirm('Hapus rombel ' + labelRombel(r) + '?')) return;
     await sibuk(b, async () => {
+      if (r.jumlah) {
+        const kos = await api({ aksi:'simpanSiswa', rombel: r.id, siswa: [] });
+        if (kos.sesiHabis) return;
+        if (!kos.ok) return pesan('#rb-msg', 'Rombel belum dihapus: ' + kos.pesan, false);
+        r.jumlah = 0;
+      }
       const res = await api({ aksi:'hapusRombel', id: r.id });
       if (res.sesiHabis) return;
       // Diulang setelah sambungan putus lalu dijawab "tidak ditemukan": percobaan pertama sudah menghapusnya.
@@ -6726,7 +6741,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.04"></script>
+<script src="versi.js?v=74.05"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
