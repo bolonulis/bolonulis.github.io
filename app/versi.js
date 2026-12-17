@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.10';
+var VERSI_DND = '74.11';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.11', '17 Des 2026', ['Cek & Cetak Rapor: tombol 🔄 Perbarui Data Terbaru kini juga mengambil logo terbaru, jadi logo yang baru diunggah langsung tampil di sampul.', 'Bila aplikasi di perangkat ini masih versi lama, tombol 🔄 Perbarui mengajak memuat ulang halaman dulu agar rapor, sampul, dan identitas dicetak dengan aplikasi terbaru.']],
   ['74.10', '17 Des 2026', ['Data Siswa: Tanggal Lahir dan Tanggal Diterima bisa dipilih lewat kalender (tombol 📅 di setiap kotak); Isi sama untuk semua siswa → Tanggal Diterima juga memakai kalender. Mengetik dd/mm/yyyy dan tempel dari Excel tetap bisa.', 'Kalender Tanggal Pembagian Rapor dan tanggal kelulusan selalu menampilkan tanggal yang sudah tersimpan.']],
   ['74.09', '17 Des 2026', ['Data Siswa: Tanggal Diterima yang tampil sebagai "Mon Jul 13 2026 …" kini tampil kembali sebagai 13/07/2026 dan bisa disimpan. Sampul & identitas kembali menampilkan tanggal diterima dan tanggal tanda tangan.']],
   ['74.08', '17 Des 2026', ['Cek & Cetak Rapor: guru yang masuk lewat Meja Guru kini punya tombol "🏠 Masuk sebagai operator untuk unggah logo" yang langsung membuka halaman ini dari Beranda Sekolah.']],
@@ -154,6 +155,16 @@ var CATATAN_VERSI = [
     d.showModal();
   }
 
+  /* 74.11: nomor versi terbaru di internet bila lebih baru dari halaman ini, selain itu ''. Dipakai tombol 🔄 Perbarui di Cek & Cetak. */
+  window.VERSI_TERBARU = async () => {
+    if (BERKAS) return '';
+    try {
+      const r = await fetch('versi.js?cek=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return '';
+      const m = (await r.text()).match(/VERSI_DND\s*=\s*'(\d+\.\d+)'/);
+      return m && lebihBaru(m[1], VERSI_DND) > 0 ? m[1] : '';
+    } catch (e) { return ''; }
+  };
   let pitaDitutup = '';
   async function periksa() {
     if (BERKAS || document.hidden) return;
