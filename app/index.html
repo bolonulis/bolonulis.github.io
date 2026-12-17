@@ -367,6 +367,13 @@ body.di-dalam header .ke-beranda{order:2;float:none;margin:0 0 0 auto}
 .eks select,.eks input{padding:6px 8px!important;font-size:13px!important;border:1px solid #e3d8c0!important;border-radius:8px!important;background:#fff!important}
 .eks input.ket-buruk{border:2px solid #c2362b!important;background:#fdecea!important}
 .eks .e .ket-peringatan{grid-column:1/-1;color:#c2362b;font-size:13px;font-weight:600}
+#s-body input.wajib-kosong{border:2px solid #c0392b;background:#fff4f2}
+.logo-sampul{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px}
+.logo-sampul>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:180px}
+.logo-lihat{width:120px;height:120px;border:1px dashed #c9bfa8;border-radius:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted);background:#fff}
+.logo-lihat img{width:100%;height:100%;object-fit:contain;border-radius:0}
+.eks .tanpa-eks{align-self:flex-start;background:#f4f1ea;border:1px solid #d8cdb4;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:700;color:#6b5a33}
+.eks .tanpa-btn{align-self:flex-start;border:1px dashed #c9b7b7;background:#fff;color:#8a3b3b;border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .eks .tambah{align-self:flex-start;border:1px dashed #bcae8c;background:#fff;color:var(--blue);border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 table.wk{width:100%}table.wk td.hari input{width:58px;text-align:center;font-weight:600}table.wk td.hari input.salah{border-color:var(--bad);background:#fde4e1;color:var(--bad)}
 table.wk th.hari{text-align:center;min-width:66px}
@@ -447,6 +454,54 @@ table.leger td.j{text-align:center;font-weight:800}
 :is(#area-cetak,#ct-prat-isi) .sampul .label{font-size:11pt;margin-top:10pt}
 :is(#area-cetak,#ct-prat-isi) .sampul .bawah{margin-top:auto;font-size:12pt;font-weight:700;line-height:1.5}
 :is(#area-cetak,#ct-prat-isi) .identitas{min-height:262mm}
+/* 70.63 (pemilik 17 Des 2026, contoh PDF "Pelengkap" e-Rapor): sampul, identitas sekolah, identitas peserta didik, dan
+   Keterangan Pindah Sekolah (keluar, masuk). Huruf, ukuran, dan letak (mm dari tepi kertas) mengikuti e-Rapor. */
+:is(#area-cetak,#ct-prat-isi) .hal.pel{position:relative;width:210mm;height:296mm;box-sizing:border-box;padding:0;margin:0 auto;overflow:hidden;
+  font-family:"DejaVu Rapor","DejaVu Sans Condensed","Arial Narrow",Arial,sans-serif;font-size:11pt;line-height:1.15;color:#000;background:#fff}
+#ct-prat-isi .hal.pel{margin-bottom:12px}
+.pel .ab{position:absolute;left:0;right:0;text-align:center;font-weight:700;white-space:nowrap}
+.pel-depan .logo{position:absolute;left:80mm;top:20mm;width:50mm;height:50mm;object-fit:contain;border-radius:0}
+/* tempat logo persegi 50 × 50 mm (logo 1:1 masuk utuh, tidak dipotong) */
+.pel-depan .logo-skl{position:absolute;left:80mm;top:110mm;width:50mm;height:50mm;object-fit:contain;border-radius:0}
+.pel-depan .judul{top:79mm;font-size:20pt;line-height:10mm}
+.pel-depan .lbl{font-size:16pt}
+.pel-depan .kotak{position:absolute;left:45mm;width:120mm;box-sizing:border-box;border:0.75pt solid #000;font-size:16pt;font-weight:700;text-align:center;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.pel-depan .kem{top:239.6mm;font-size:18pt;line-height:11.5mm}
+.pel .jdl{text-align:center;font-weight:700;font-size:13pt;margin:0}
+.pel-sek{padding:20.5mm 0 0 31mm!important}
+.pel-sek .jdl{font-size:16pt;line-height:8mm;margin-left:-31mm}
+.pel-sek table{width:auto!important;border-collapse:collapse;margin-top:9.6mm;font-size:13pt}
+.pel-sek td{padding:0;height:9.95mm;vertical-align:top;white-space:nowrap}
+.pel-sek td.k{width:40mm}.pel-sek td.t{width:5mm}
+.pel-id{padding:21.3mm 20mm 0 21mm!important}
+.pel-id .jdl{margin-left:-21mm;margin-right:-20mm}
+.pel-id table{width:169mm!important;border-collapse:collapse;margin-top:10.4mm;table-layout:fixed}
+.pel-id td{padding:0 0 2.2mm;vertical-align:top;line-height:4.8mm}
+.pel-id tr.pel-dua td{padding-bottom:8.7mm}
+.pel-id col.n{width:10mm}.pel-id col.k{width:55mm}.pel-id col.t{width:5mm}
+.pel-id .pel-ttd{display:flex;margin:9.5mm 0 0 45.4mm;break-inside:avoid;text-align:left}
+.pel-id .foto{width:30.2mm;height:40.6mm;flex:none}
+.pel-id .pel-tk{margin:2.8mm 0 0 18.4mm;line-height:4mm}
+.pel-id .pel-nm{margin-top:19.2mm;font-size:10pt;font-weight:700;text-decoration:underline;white-space:nowrap}
+.pel-id .pel-nip{font-size:10pt;font-weight:700;white-space:nowrap}
+.pel-pindah{padding:21.3mm 0 0 19.8mm!important}
+.pel-pindah .jdl{margin-left:-19.8mm}
+.pel-pindah .nm-pd{margin:7.9mm 0 0 1.2mm;white-space:nowrap}.pel-pindah .nm-pd span{display:inline-block;width:40mm}
+.pel-pindah table{width:169.9mm!important;border-collapse:collapse;table-layout:fixed}
+.pel-pindah th,.pel-pindah td{border:0.75pt solid #000;padding:0;vertical-align:top}
+/* pemilik 17 Des 2026: tulisan tidak menempel garis tabel */
+.pel-pindah th{background:#F8F8FF;font-weight:700;text-align:center;vertical-align:middle;line-height:5mm;padding:1mm 2.5mm!important}
+.pel-pindah .ln{white-space:nowrap;overflow:hidden;height:6mm;line-height:4.5mm}
+.pel-keluar table{margin-top:6.2mm}
+.pel-keluar tbody td{height:63mm}
+.pel-keluar .blk{padding:3.3mm 0 0 5.2mm}
+.pel-masuk table{margin-top:8.3mm}
+.pel-masuk th{font-size:12pt}
+.pel-masuk tbody td{height:65mm}
+.pel-masuk .kiri{padding:5.8mm 0 0 0}.pel-masuk .kiri div{height:7.5mm;line-height:4.5mm;white-space:nowrap}.pel-masuk .kiri b{display:inline-block;width:12.3mm;padding-left:3.5mm;box-sizing:border-box;font-weight:400}
+.pel-masuk .tgh{padding:5.8mm 0 0 2.4mm}.pel-masuk .tgh div{height:7.5mm;line-height:4.5mm;white-space:nowrap;overflow:hidden}
+.pel-masuk .kn{padding:5.8mm 0 0 2.2mm}.pel-masuk .kn div{white-space:nowrap;overflow:hidden;line-height:4.5mm}
 :is(#area-cetak,#ct-prat-isi) .identitas h1{margin-bottom:16pt}
 :is(#area-cetak,#ct-prat-isi) .identitas table.isi td{padding:3.5pt 4pt;vertical-align:top;font-size:10.5pt}
 :is(#area-cetak,#ct-prat-isi) .identitas table.isi td.n{width:6%}:is(#area-cetak,#ct-prat-isi) .identitas table.isi td.k{width:36%}:is(#area-cetak,#ct-prat-isi) .identitas table.isi td.t{width:2%}
@@ -503,6 +558,7 @@ table.leger td.j{text-align:center;font-weight:800}
 .prat-latar{background:#e9e6e1;border-radius:10px;padding:12px;overflow:auto;max-height:78vh}
 #ct-prat-isi .hal{background:#fff;color:#000;width:210mm;min-height:297mm;box-sizing:border-box;padding:20mm 20mm 13mm 20mm;margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.25);display:flex;flex-direction:column}
 #ct-prat-isi .hal.sampul{padding-top:30mm}
+#ct-prat-isi .hal.pel{padding:0;display:block;height:297mm}
 #ct-prat-isi .hal.rapor .kaki-prat{margin-top:auto}
 #ct-prat-isi .hal.rapor .ttd{margin-bottom:14pt}
 #ct-prat-isi .leger-kertas{background:#fff;width:297mm;min-height:210mm;box-sizing:border-box;padding:10mm;margin:0 auto;box-shadow:0 1px 6px rgba(0,0,0,.25)}
@@ -1133,6 +1189,10 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
           <div class="toolbar"><button class="btn small" type="button" id="wk-daftar-simpan">Simpan daftar</button></div>
           <div class="msg" id="wk-daftar-msg"></div>
         </details>
+        <div class="toolbar" style="margin-top:10px">
+          <button class="btn ghost small" type="button" id="wk-tanpa-semua" title="Untuk kelas yang memang tidak mengikuti ekstrakurikuler semester ini">🚫 Kelas ini tidak mengikuti ekstrakurikuler</button>
+          <span class="sub">Siswa yang memang tidak ikut ekskul: klik <b>Tidak ikut ekskul</b> di barisnya. Rapor dicetak tanpa ekstrakurikuler dan tidak dihitung kurang.</span>
+        </div>
         <div id="eks-jalur"></div>
         <div id="wk-eks-editor">
           <div class="panduan" style="margin-top:14px">Siswa boleh mengikuti lebih dari satu ekstrakurikuler (klik <b>+ ekstrakurikuler</b>). Pilih kegiatan dan predikatnya. Keterangan boleh dikosongkan; rapor akan memakai kalimat otomatis seperti yang tampil samar di kotak keterangan.</div>
@@ -1318,6 +1378,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
           <div class="prat-bar">
             <button class="btn" type="button" id="ct-prat-cetak" style="width:auto">🖨️ Cetak siswa ini</button>
             <label class="prat-lanjut" id="ct-prat-lanjut-wrap"><input type="checkbox" id="ct-prat-lanjut" style="width:17px;height:17px"> Setelah cetak, pindah ke siswa berikutnya</label>
+            <label class="prat-lanjut hidden" id="ct-prat-pindah-wrap"><input type="checkbox" class="sampul-pindah" checked style="width:17px;height:17px"> Sertakan Keterangan Pindah Sekolah (2 halaman)</label>
           </div>
           <div class="msg" id="ct-prat-msg"></div>
           <div class="prat-latar"><div id="ct-prat-isi"></div></div>
@@ -1329,6 +1390,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
           <button class="btn ghost small" type="button" id="ct-rapor-word" title="Unduh rapor siswa terpilih sebagai berkas Word (isi sama dengan cetakan) untuk penyesuaian tata letak">📝 Unduh rapor (Word)</button>
           <button class="btn ghost small" type="button" id="ct-sampul-btn">Cetak sampul &amp; identitas</button>
           <button class="btn ghost small" type="button" id="ct-sampul-word" title="Unduh sampul &amp; identitas siswa terpilih sebagai berkas Word yang bisa diedit sekolah">Unduh sampul (Word)</button>
+          <label class="prat-lanjut"><input type="checkbox" class="sampul-pindah" checked style="width:17px;height:17px"> Sampul: sertakan Keterangan Pindah Sekolah</label>
           <button class="btn ghost small" type="button" id="ct-semua">Pilih semua</button>
           <button class="btn ghost small" type="button" id="ct-lengkap">Hanya yang lengkap</button>
           <span class="sub" id="ct-jumlah"></span>
@@ -1410,6 +1472,21 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         <div class="toolbar"><button class="btn" type="submit" style="width:auto">Simpan profil</button></div>
         <div class="msg" id="p-msg"></div>
       </form>
+     </div>
+     <div class="card" id="logo-box" style="margin-top:14px">
+      <h3 style="margin:0 0 4px">🖼️ Logo untuk sampul rapor</h3>
+      <div class="panduan">Tampil di sampul rapor seperti e-Rapor: <b>logo kabupaten/kota di atas</b>, <b>logo sekolah di tengah</b>.
+        Berkas harus <b>gambar PNG</b> dengan ukuran <b>persegi 1:1</b> (lebar sama dengan tinggi, misalnya 500 × 500 piksel). Latar transparan paling bagus.
+        Bila belum diunggah, sampul memakai logo Tut Wuri Handayani di atas.</div>
+      <div class="logo-sampul">
+        <div><b>Logo kabupaten/kota</b><div class="logo-lihat" id="lg-kabupaten-lihat">Belum ada</div>
+          <label class="btn ghost small">Pilih berkas PNG<input type="file" accept="image/png" id="lg-kabupaten" hidden></label>
+          <button class="link" type="button" data-hapus-lg="kabupaten">hapus</button></div>
+        <div><b>Logo sekolah</b><div class="logo-lihat" id="lg-sekolah-lihat">Belum ada</div>
+          <label class="btn ghost small">Pilih berkas PNG<input type="file" accept="image/png" id="lg-sekolah" hidden></label>
+          <button class="link" type="button" data-hapus-lg="sekolah">hapus</button></div>
+      </div>
+      <div class="msg" id="lg-msg"></div>
      </div>
      <details class="card" id="ta-box" style="margin-top:14px">
       <summary><b>Tahun ajaran baru</b> <span class="sub">— kenaikan kelas, kelulusan, dan mulai tahun ajaran berikutnya (sekali setahun)</span></summary>
@@ -1515,6 +1592,8 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
     <div class="msg" id="s-msg"></div>
     <div class="tbl"><table class="siswa"><thead><tr id="s-head"></tr></thead><tbody id="s-body"></tbody></table></div>
     <datalist id="dl-jk"><option value="L"><option value="P"></datalist>
+    <datalist id="dl-status-kel"><option value="Anak Kandung"><option value="Anak Tiri"><option value="Anak Angkat"></datalist>
+    <datalist id="dl-kelas-terima"><option value="I"><option value="II"><option value="III"><option value="IV"><option value="V"><option value="VI"></datalist>
     <datalist id="dl-agama"><option value="Islam"><option value="Kristen"><option value="Katolik"><option value="Hindu"><option value="Buddha"><option value="Khonghucu"><option value="Kepercayaan terhadap Tuhan YME"></datalist>
     <datalist id="dl-seni"></datalist>
   </section>
@@ -1557,13 +1636,18 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
     <div class="tombol"><a class="btn" href="../dukung/qris-bolonulis-kode.png?v=3" download="QRIS-Bolo-Nulis-Digital.png">⬇️ Simpan gambar QRIS</a><a class="btn wa" id="kopi-wa-btn" href="https://wa.me/6281196939694?text=Halo%20Admin%2C%20saya%20ingin%20bertanya%20tentang%20traktir%20kopi%20untuk%20pengembang%20Daftar%20Nilai%20Digital." target="_blank" rel="noopener">Tanya Admin</a><button type="button" class="btn ghost" id="kopi-tutup">Tutup</button></div>
   </dialog>
 
+  <dialog id="pel-cek" class="profil" style="max-width:600px;padding:18px 20px" aria-labelledby="pel-cek-judul">
+    <h3 id="pel-cek-judul" style="margin:0 0 8px">⚠️ Identitas peserta didik belum lengkap</h3>
+    <div id="pel-cek-isi"></div>
+    <div class="tombol"><button type="button" class="btn" id="pel-cek-buka">✏️ Lengkapi di Data Siswa</button> <button type="button" class="btn ghost" id="pel-cek-tutup">Tutup</button></div>
+  </dialog>
   <div class="ajak-kopi hidden" id="ajak-kopi" role="status"><b>Rapor sudah dicetak 🎉</b>Semoga membantu. Jika berkenan, traktir kopi pengembang seikhlasnya. Aplikasi tetap gratis.
     <div class="aksi"><button type="button" class="btn small buka-kopi">☕ Traktir kopi</button> <button type="button" class="btn ghost small" id="ajak-tutup">Nanti saja</button></div></div>
 </div>
 
 <script src="wilayah.js"></script>
 <script src="offline.js?v=11"></script>
-<script src="coba.js?v=2"></script>
+<script src="coba.js?v=3"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -1614,7 +1698,12 @@ const KOLOM = [
   { k:'pekerjaanIbu', judul:'Pekerjaan Ibu', w:150 },
   { k:'alamatOrtu', judul:'Alamat Orang Tua', w:260 },
   { k:'pekerjaanWali', judul:'Pekerjaan Wali', w:150 },
-  { k:'alamatWali', judul:'Alamat Wali', w:260 }
+  { k:'alamatWali', judul:'Alamat Wali', w:260 },
+  // 17 Des 2026: identitas peserta didik seperti Pelengkap e-Rapor (wajib sebelum cetak sampul/identitas)
+  { k:'statusKeluarga', judul:'Status dalam Keluarga *', w:170, ph:'mis. Anak Kandung', list:'dl-status-kel' },
+  { k:'anakKe', judul:'Anak ke *', w:80, ph:'1' },
+  { k:'diterimaKelas', judul:'Diterima di Kelas *', w:120, ph:'mis. I', list:'dl-kelas-terima' },
+  { k:'diterimaTanggal', judul:'Tanggal Diterima *', w:130, ph:'dd/mm/yyyy' }
 ];
 /* "2016-03-15" → "15/03/2016" agar sama dengan kebiasaan guru; server menerima keduanya. */
 /* Kelas dengan satu rombel menyimpan nama rombel berupa nomor kelas ("5"); tampil sebagai "Kelas 5". */
@@ -1677,6 +1766,10 @@ const VERSI_KODE_MIN = 2; // 2 = peran guru: loket yang belum menjalankan kode s
    (bila belum ada, loket utama). */
 const VERSI_TP_ROMBEL = 5; // 4 = guru kelas melihat nilai guru mapel (nilaiRombel), 7 Des 2026; 5 = guru agama per agama, 10 Des 2026
 const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanNilai|rekapRombel|lulusData|simpanLulus|peranInfo|pilihPeran|simpanGuruMapel|kelengkapan)$/;
+/* 6 = Pelengkap Rapor (17 Des 2026): kolom identitas siswa baru, logo sampul, "tidak mengikuti ekstrakurikuler". Loket berkode lama
+   tidak mengenal isian baru: membaca/menyimpan siswa atau ekskul di sana bisa menghilangkan isian itu. Aksi ini hanya ke loket versi 6. */
+const VERSI_PELENGKAP = 6;
+const AKSI_PELENGKAP = /^(siswaRombel|simpanSiswa|waliRombel|simpanEkskul|rekapRombel|logoSekolah|simpanLogo)$/;
 const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline|hapusSubdimensiKok)$/;
 const LOKET = {
   pilihan(){
@@ -1691,7 +1784,7 @@ const LOKET = {
      diperiksa bersamaan (bukan satu per satu, batas 8 dtk), dan loket yang penuh/putus hanya dihindari 3 menit. */
   status(i){ try { return JSON.parse(sessionStorage.getItem('loket-' + i) || 'null'); } catch (e) { return null; } },
   tandai(i, sehat){ try { sessionStorage.setItem('loket-' + i, JSON.stringify({ sehat, waktu: Date.now() })); } catch (e) { /* abaikan */ } },
-  versi(i){ try { return JSON.parse(ls.get('loket-versi2-' + i) || 'null'); } catch (e) { return null; } },  // { v: versiKode, waktu }
+  versi(i){ try { return JSON.parse(ls.get('loket-versi3-' + i) || 'null'); } catch (e) { return null; } },  // { v: versiKode, waktu }
   sedang: {},   // pemeriksaan yang sedang berjalan: permintaan lain menunggu hasil yang sama (tidak memeriksa dua kali)
   siap(i){
     if (!LOKET.sedang[i]) LOKET.sedang[i] = LOKET.periksa(i).finally(() => { delete LOKET.sedang[i]; });
@@ -1710,7 +1803,7 @@ const LOKET = {
         const r = await fetch(LOKET.url(i), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, signal: henti.signal, body: JSON.stringify({ aksi:'loket' }) });
         const j = JSON.parse(await r.text());
         const v = j.ok ? Number(j.versiKode) || 0 : 0;
-        ls.set('loket-versi2-' + i, JSON.stringify({ v, waktu: Date.now() }));
+        ls.set('loket-versi3-' + i, JSON.stringify({ v, waktu: Date.now() }));
         return v;
       } finally { clearTimeout(batas); }
     } catch (e) { LOKET.tandai(i, false); return 0; }                          // penuh/putus: dicoba lagi 3 menit kemudian
@@ -1721,7 +1814,7 @@ const LOKET = {
     if (!LOKET_CADANGAN.length || AKSI_LOKET_UTAMA.test(aksi || '')) return [0];
     const n = LOKET_CADANGAN.length, mulai = LOKET.pilihan() - 1, hasil = [];
     const calon = []; for (let k = 0; k < n; k++) calon.push(1 + (mulai + k) % n);
-    const min = AKSI_TP_ROMBEL.test(aksi || '') ? VERSI_TP_ROMBEL : VERSI_KODE_MIN;
+    const min = AKSI_PELENGKAP.test(aksi || '') ? VERSI_PELENGKAP : AKSI_TP_ROMBEL.test(aksi || '') ? VERSI_TP_ROMBEL : VERSI_KODE_MIN;
     const siap = await Promise.all(calon.map(i => LOKET.siap(i)));
     calon.forEach((i, k) => { if (siap[k] >= min) hasil.push(i); });
     hasil.push(0);
@@ -2808,6 +2901,7 @@ async function bukaData(tab){
 }
 
 function renderProfil(){
+  tampilLogoSampul();
   $('#profil-isi').innerHTML = DATA.profil.map((p, i) => {
     const tgl = p.kunci === 'Tanggal Pembagian Rapor';
     return '<div class="field"><label for="pf-' + i + '">' + esc(p.kunci) + '</label>' +
@@ -2917,7 +3011,9 @@ $('#rf-kelas').addEventListener('change', contohRombel);
 $('#rf-batal').addEventListener('click', () => $('#rf-wrap').classList.add('hidden'));
 
 /* ---------- siswa satu rombel ---------- */
-async function bukaSiswa(id){
+let SOROT_WAJIB = false;   // 17 Des 2026: datang dari pemeriksaan sampul → isian wajib yang kosong ditandai merah
+async function bukaSiswa(id, sorot){
+  SOROT_WAJIB = !!sorot;
   tampil('siswa');
   $('#s-judul').textContent = 'Memuat…';
   $('#s-sub').textContent = ''; $('#s-msg').textContent = ''; $('#s-body').innerHTML = '';
@@ -2934,16 +3030,23 @@ async function bukaSiswa(id){
   $('#s-seni-pilih').innerHTML = res.seni.map(x => '<label><input type="checkbox" value="' + esc(x) + '"> ' + esc(x) + '</label>').join('');
   TARGET = res.rombel.target || 0;
   $('#s-target').value = TARGET || '';
-  SISWA = res.siswa.map(s => ({ ...s, tanggalLahir: tglTampil(s.tanggalLahir) }));
+  SISWA = res.siswa.map(s => ({ ...s, tanggalLahir: tglTampil(s.tanggalLahir), diterimaTanggal: tglTampil(s.diterimaTanggal) }));
   isiBarisKosong(TARGET || (SISWA.length ? 0 : 5));
   UBAH = false;
   renderTabel();
+  if (SOROT_WAJIB) {
+    pesan('#s-msg', 'Lengkapi kotak bergaris merah (Status dalam Keluarga, Anak ke, Diterima di Kelas, Tanggal Diterima) di kolom paling kanan, lalu klik Simpan. ' +
+      'Kelas diterima boleh ditulis 1–6 atau I–VI; tanggal ditulis dd/mm/yyyy.', false);
+    const k = document.querySelector('#s-body input.wajib-kosong');
+    if (k) setTimeout(() => { k.scrollIntoView({ block:'center', inline:'center' }); k.focus(); }, 100);
+  }
 }
 
 function renderTabel(){
   $('#s-head').innerHTML = '<th title="Nomor absen/presensi, mengikuti urutan baris">No. Absen</th>' + KOLOM.map(c => '<th style="min-width:' + c.w + 'px">' + esc(c.judul) + '</th>').join('') + '<th></th>';
   $('#s-body').innerHTML = SISWA.map((s, i) => '<tr><td class="no">' + (i + 1) + '</td>' +
     KOLOM.map(c => '<td><input data-i="' + i + '" data-k="' + c.k + '" value="' + esc(s[c.k]) + '"' +
+      (SOROT_WAJIB && WAJIB_PEL.some(([k]) => k === c.k) && !String(s[c.k] || '').trim() && String(s.nama || '').trim() ? ' class="wajib-kosong"' : '') +
       (c.list ? ' list="' + c.list + '"' : '') + (c.ph ? ' placeholder="' + c.ph + '"' : '') + ' aria-label="' + esc(c.judul) + ' baris ' + (i + 1) + '"></td>').join('') +
     '<td><button class="hapus" type="button" data-hapus-baris="' + i + '" title="Hapus baris" aria-label="Hapus baris ' + (i + 1) + '">×</button></td></tr>').join('');
   hitungJumlah();
@@ -3076,7 +3179,7 @@ $('#s-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   if (res.sesiHabis) return;
   pesan('#s-msg', res.pesan, res.ok, res.salah);
   if (!res.ok) { isiBarisKosong(TARGET); return renderTabel(); }
-  SISWA = res.siswa.map(s => ({ ...s, tanggalLahir: tglTampil(s.tanggalLahir) }));
+  SISWA = res.siswa.map(s => ({ ...s, tanggalLahir: tglTampil(s.tanggalLahir), diterimaTanggal: tglTampil(s.diterimaTanggal) }));
   isiBarisKosong(TARGET); // baris yang belum terisi tetap terlihat sampai jumlah siswa terpenuhi
   UBAH = false; renderTabel();
   const r = DATA && DATA.rombel.find(x => x.id === ROMBEL.id);
@@ -4256,7 +4359,7 @@ function renderDaftarEkskul(){
   $('#wk-jml').value = WK_DAFTAR.length || '';
   $('#wk-daftar').innerHTML = WK_DAFTAR.map((n, i) => '<label><b>' + (i + 1) + '.</b><input type="text" data-i="' + i + '" maxlength="60" value="' + esc(n) + '" aria-label="Ekstrakurikuler ' + (i + 1) + '"></label>').join('');
 }
-let WK = null, WK_TAB = 'eks', WK_EKS = {}, WK_HADIR = {}, WK_NAIK = {};
+let WK = null, WK_TAB = 'eks', WK_EKS = {}, WK_HADIR = {}, WK_NAIK = {}, WK_TANPA = {};   // WK_TANPA: siswa yang tidak mengikuti ekskul (17 Des 2026)
 const WK_UBAH = { eks:false, hadir:false, naik:false };
 const WK_HARI = [{ k:'sakit' }, { k:'izin' }, { k:'alpa' }];
 const hariSah = v => { const t = String(v ?? '').trim(); return t === '' || t === '-' || (/^\d+$/.test(t) && Number(t) <= 200); };
@@ -4312,7 +4415,7 @@ async function bukaWali(){
 function pakaiWali(res, bagian){
   const lama = WK; WK = res;
   const ambil = t => !lama || bagian.includes(t);
-  if (ambil('eks')) { WK_EKS = {}; res.siswa.forEach(s => { WK_EKS[s.id] = (res.ekskul[s.id] || []).map(e => ({ ...e })); }); WK_UBAH.eks = false; }
+  if (ambil('eks')) { WK_EKS = {}; WK_TANPA = { ...(res.tanpaEkskul || {}) }; res.siswa.forEach(s => { WK_EKS[s.id] = (res.ekskul[s.id] || []).map(e => ({ ...e })); }); WK_UBAH.eks = false; }
   if (ambil('hadir')) {
     WK_HADIR = {};
     res.siswa.forEach(s => { const p = res.presensi[s.id] || {}; WK_HADIR[s.id] = { sakit: String(p.sakit ?? ''), izin: String(p.izin ?? ''), alpa: String(p.alpa ?? ''), catatan: p.catatan || '' }; });
@@ -4373,11 +4476,14 @@ function opsiKegiatan(daftar, isi, pilih){
 function renderEkskul(){
   const daftar = WK.ekskulSekolah;
   $('#wk-daftar-ring').textContent = daftar.length ? '(' + daftar.join(', ') + ')' : '(belum ada — isi dulu)';
-  $('#wk-eks-editor').classList.toggle('hidden', !daftar.length);
+  // 17 Des 2026: daftar sekolah kosong pun, siswa tetap bisa ditandai "tidak ikut ekskul"
+  $('#wk-massal-baris').classList.toggle('hidden', !daftar.length);
   $('#wk-massal-keg').innerHTML = opsi(daftar);
   $('#wk-massal-pred').innerHTML = opsi(WK.predikat, 'Baik');
   $('#wk-eks-body').innerHTML = WK.siswa.map((s, i) => {
     const isi = WK_EKS[s.id] || [];
+    if (WK_TANPA[s.id]) return '<tr><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td><td><div class="eks"><span class="tanpa-eks">🚫 Tidak mengikuti ekstrakurikuler</span>' +
+      '<button class="tambah" type="button" data-s="' + i + '" data-batal-tanpa="1">Batalkan, isi ekstrakurikuler</button></div></td></tr>';
     return '<tr><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td><td><div class="eks">' +
       isi.map((e, j) => '<div class="e"><select data-s="' + i + '" data-j="' + j + '" data-f="kegiatan" aria-label="Kegiatan">' + opsiKegiatan(daftar, isi, e.kegiatan) + '</select>' +
         '<select data-s="' + i + '" data-j="' + j + '" data-f="predikat" aria-label="Predikat">' + opsi(WK.predikat, e.predikat, '— predikat —') + '</select>' +
@@ -4386,13 +4492,15 @@ function renderEkskul(){
         '<button class="hapus" type="button" data-s="' + i + '" data-hapus="' + j + '" title="Hapus">✕</button>' +
         '<div class="ket-peringatan"' + (ketTerlarang(e.keterangan) ? '' : ' hidden') + '>' + esc(ketTerlarang(e.keterangan) ? pesanKetTerlarang(e.keterangan) : '') + '</div></div>').join('') +
       (isi.length < daftar.length ? '<button class="tambah" type="button" data-s="' + i + '" data-tambah="1">+ ekstrakurikuler</button>' : '') +
+      (!isi.some(e => e.kegiatan) ? '<button class="tanpa-btn" type="button" data-s="' + i + '" data-tanpa="1">Tidak ikut ekskul</button>' : '') +
       '</div></td></tr>';
   }).join('');
   statusEkskul();
 }
 function statusEkskul(){
-  const ada = WK.siswa.filter(s => (WK_EKS[s.id] || []).some(e => e.kegiatan)).length;
-  $('#wk-eks-status').innerHTML = 'Terisi ' + teksJumlah(ada, WK.siswa.length) + (WK_UBAH.eks ? ' · <b>belum disimpan</b>' : '');
+  const ada = WK.siswa.filter(s => WK_TANPA[s.id] || (WK_EKS[s.id] || []).some(e => e.kegiatan)).length;
+  const nTanpa = WK.siswa.filter(s => WK_TANPA[s.id]).length;
+  $('#wk-eks-status').innerHTML = 'Terisi ' + teksJumlah(ada, WK.siswa.length) + (nTanpa ? ' (' + nTanpa + ' tidak mengikuti ekskul)' : '') + (WK_UBAH.eks ? ' · <b>belum disimpan</b>' : '');
   tombolEkskulErapor();
 }
 /* Salin nilai ekstrakurikuler untuk format impor e-Rapor (f_nilai_ekskulguru): satu berkas per ekskul per kelas,
@@ -4519,6 +4627,10 @@ $('#wk-eks-body').addEventListener('click', e => {
   if (!s) return;
   if (t.dataset.tambah) WK_EKS[s.id].push({ kegiatan:'', predikat:'', keterangan:'' });
   else if (t.dataset.hapus !== undefined) WK_EKS[s.id].splice(Number(t.dataset.hapus), 1);
+  else if (t.dataset.tanpa) {
+    if (!confirm('Apakah memang ' + s.nama + ' tidak mengikuti ekstrakurikuler semester ini?\n\nRapor akan dicetak tanpa ekstrakurikuler.')) return;
+    WK_TANPA[s.id] = true; WK_EKS[s.id] = [];
+  } else if (t.dataset.batalTanpa) { delete WK_TANPA[s.id]; WK_EKS[s.id] = [{ kegiatan:'', predikat:'', keterangan:'' }]; }
   else return;
   WK_UBAH.eks = true; renderEkskul();
 });
@@ -4541,17 +4653,28 @@ $('#wk-massal').addEventListener('click', () => {
   let n = 0;
   WK.siswa.forEach(s => {
     const isi = WK_EKS[s.id];
-    if (isi.some(e => e.kegiatan === keg)) return;
+    if (WK_TANPA[s.id] || isi.some(e => e.kegiatan === keg)) return;   // siswa bertanda "tidak ikut" dilewati
     isi.push({ kegiatan: keg, predikat: pred, keterangan:'' }); n++;
   });
   WK_UBAH.eks = WK_UBAH.eks || n > 0; renderEkskul();
   pesan('#wk-eks-msg', keg + ' ditambahkan ke ' + n + ' siswa' + (n < WK.siswa.length ? ' (siswa lain sudah mengikutinya)' : '') + '. Klik Simpan ekstrakurikuler.', true);
 });
+$('#wk-tanpa-semua').addEventListener('click', () => {
+  const belum = WK.siswa.filter(s => !WK_TANPA[s.id] && !(WK_EKS[s.id] || []).some(e => e.kegiatan));
+  if (!belum.length) return pesan('#wk-eks-msg', 'Semua siswa sudah punya ekstrakurikuler atau sudah ditandai tidak mengikuti.', true);
+  const n = belum.length, semua = n === WK.siswa.length;
+  if (!confirm('Apakah memang ' + (semua ? 'seluruh siswa kelas ini (' + n + ' siswa)' : n + ' siswa yang belum punya ekstrakurikuler') +
+    ' tidak mengikuti ekstrakurikuler semester ini?\n\nRapor mereka akan dicetak tanpa ekstrakurikuler. Siswa yang sudah punya ekstrakurikuler tidak berubah.')) return;
+  belum.forEach(s => { WK_TANPA[s.id] = true; WK_EKS[s.id] = []; });
+  WK_UBAH.eks = true; renderEkskul();
+  pesan('#wk-eks-msg', n + ' siswa ditandai tidak mengikuti ekstrakurikuler. Klik Simpan ekstrakurikuler.', true);
+});
 $('#wk-eks-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   const ketBuruk = [];
   WK.siswa.forEach(s => (WK_EKS[s.id] || []).forEach(x => { if (ketTerlarang(x.keterangan)) ketBuruk.push(s.nama + ' (' + (x.kegiatan || 'ekstrakurikuler') + ')'); }));
   if (ketBuruk.length && !confirm('Keterangan ' + ketBuruk.join(', ') + ' berisi email atau nomor HP dan bisa tercetak di rapor (kotak merah). Tetap simpan?')) return;
-  const res = await api({ aksi:'simpanEkskul', rombel: WK.rombel.id, semester: WK.semester, ekskul: WK_EKS });
+  const res = await api({ aksi:'simpanEkskul', rombel: WK.rombel.id, semester: WK.semester, ekskul: WK_EKS,
+    tanpaEkskul: WK.siswa.filter(s => WK_TANPA[s.id] && !(WK_EKS[s.id] || []).some(e => e.kegiatan)).map(s => s.id) });
   if (res.sesiHabis) return;
   pesan('#wk-eks-msg', res.pesan, res.ok, res.salah);
   if (!res.ok) return;
@@ -5427,12 +5550,14 @@ function renderPratinjau(){
   }
   sel.value = String(PRAT_I);
   ['#ct-prat-sebelum', '#ct-prat-siswa', '#ct-prat-urut', '#ct-prat-berikut', '#ct-prat-lanjut-wrap'].forEach(q => $(q).classList.toggle('hidden', leger));
+  $('#ct-prat-pindah-wrap').classList.toggle('hidden', jenis !== 'sampul');
   $('#ct-prat-sebelum').disabled = PRAT_I === 0;
   $('#ct-prat-berikut').disabled = PRAT_I === n - 1;
   $('#ct-prat-urut').textContent = (PRAT_I + 1) + ' / ' + n;
   $('#ct-prat-cetak').textContent = leger ? '🖨️ Cetak leger' : '🖨️ Cetak siswa ini';
   const s = CT.siswa[PRAT_I], isi = $('#ct-prat-isi');
   isi.innerHTML = leger ? '<div class="leger-kertas">' + htmlLeger() + '</div>' : jenis === 'sampul' ? halamanSampul(s) : halamanRapor(s, 0);
+  if (jenis === 'sampul' && !LOGO_SAMPUL) muatLogoSampul().then(() => { if (LOGO_SAMPUL && $('#ct-prat-jenis').value === 'sampul') renderPratinjau(); });
   const m = [];
   if (!leger && jenis === 'rapor' && s.masalah.length) m.push('Rapor ' + s.nama + ' belum lengkap (' + s.masalah.length + ' kekurangan, lihat tab Kelengkapan): ' + s.masalah.slice(0, 2).join(' ') + (s.masalah.length > 2 ? ' …' : ''));
   $('#ct-prat-msg').className = 'msg' + (m.length ? ' err' : '');
@@ -5461,7 +5586,10 @@ $('#ct-prat-cetak').addEventListener('click', async () => {
     areaCetak().innerHTML = htmlLeger();
     document.title = 'Leger ' + CT.rombel.label + ' Semester ' + CT.semester + ' ' + tahun;
   } else if (jenis === 'sampul') {
-    areaCetak().innerHTML = halamanSampul(s);
+    const segar = await izinPelengkap([s]);
+    if (!segar) return;
+    await Promise.all([hurufRapor(), muatLogoSampul()]);
+    areaCetak().innerHTML = halamanSampul(segar[0]);
     await Promise.all([...areaCetak().querySelectorAll('img')].map(i => i.decode().catch(() => {})));
     document.title = 'Sampul Rapor ' + s.nama + ' ' + tahun;
   } else {
@@ -5479,100 +5607,271 @@ $('#ct-prat-cetak').addEventListener('click', async () => {
     $('#ct-prat-msg').textContent = '✓ Pindah ke siswa berikutnya: ' + CT.siswa[PRAT_I].nama + '.';
   }
 });
-/* Sampul rapor (3 halaman): sampul depan, identitas sekolah, identitas peserta didik. */
-function halamanSampul(s){
-  const S = CT.sekolah, I = s.identitas || {}, isi = v => esc(v || '') || '&nbsp;';
-  const judul = '<div class="judul">R A P O R<br>PESERTA DIDIK<br>SEKOLAH DASAR<br>(SD)</div>';
-  const baris = (n, k, v, sub) => '<tr><td class="n">' + (n || '') + '</td><td class="k' + (sub ? ' sub' : '') + '">' + k + '</td><td class="t">:</td><td>' + isi(v) + '</td></tr>';
-  const depan = '<div class="hal sampul">' + judul + '<img class="logo" src="logo-tutwuri.png" alt="Tut Wuri Handayani">' +
-    '<div class="label">Nama Peserta Didik</div><div class="kotak-nama">' + isi(s.nama) + '</div>' +
-    '<div class="label">NISN / NIS</div><div class="kotak-nama">' + esc(s.nisn || '-') + ' / ' + esc(s.nis || '-') + '</div>' +
-    '<div class="bawah">KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH<br>REPUBLIK INDONESIA</div></div>';
-  const sekolah = '<div class="hal sampul"><div class="judul" style="font-size:16pt">RAPOR<br>PESERTA DIDIK<br>SEKOLAH DASAR (SD)</div><div style="height:22mm"></div>' +
-    '<table class="isi" style="width:auto;min-width:150mm;text-align:left;font-size:11pt"><tbody>' +
-    [['Nama Sekolah', S.nama], ['NPSN', S.npsn], ['Alamat Sekolah', S.jalan], ['Kode Pos', S.kodePos], ['Desa / Kelurahan', S.desa], ['Kecamatan', S.kecamatan],
-     ['Kabupaten / Kota', S.kabupaten], ['Provinsi', S.provinsi], ['Website', S.website], ['E-mail', S.email]]
-      .map(([k, v]) => '<tr><td style="padding:5pt 6pt;width:42%">' + k + '</td><td style="padding:5pt 2pt">:</td><td style="padding:5pt 6pt">' + isi(v) + '</td></tr>').join('') +
-    '</tbody></table></div>';
-  const ttl = [I.tempatLahir, I.tanggalLahirPanjang].filter(Boolean).join(', ');
-  const ident = '<div class="hal identitas"><h1>IDENTITAS PESERTA DIDIK</h1><table class="isi"><tbody>' +
-    baris(1, 'Nama Peserta Didik', s.nama) + baris(2, 'NISN / NIS', (s.nisn || '-') + ' / ' + (s.nis || '-')) + baris(3, 'Tempat, Tanggal Lahir', ttl) +
-    baris(4, 'Jenis Kelamin', I.jkPanjang) + baris(5, 'Agama', agamaDapodik(I.agama)) + baris(6, 'Pendidikan Sebelumnya', I.pendidikanSebelumnya) +
-    baris(7, 'Alamat Peserta Didik', I.alamat) +
-    baris(8, 'Nama Orang Tua', ' ') + baris('', 'a. Ayah', I.ayah, 1) + baris('', 'b. Ibu', I.ibu, 1) +
-    baris(9, 'Pekerjaan Orang Tua', ' ') + baris('', 'a. Ayah', I.pekerjaanAyah, 1) + baris('', 'b. Ibu', I.pekerjaanIbu, 1) +
-    baris(10, 'Alamat Orang Tua', I.alamatOrtu) +
-    baris(11, 'Wali Peserta Didik', ' ') + baris('', 'a. Nama', I.wali, 1) + baris('', 'b. Pekerjaan', I.pekerjaanWali, 1) + baris('', 'c. Alamat', I.alamatWali, 1) +
-    '</tbody></table><div class="ttd-ks"><div class="foto">Pas foto<br>3 × 4</div><div>' + esc(S.tempat || '') + (S.tanggal ? ', ' + esc(S.tanggal) : '') +
-    '<br>Kepala Sekolah<div class="nm">' + esc(S.kepala || '') + '</div>' + (S.nipKepala ? 'NIP. ' + esc(S.nipKepala) : '') + '</div></div></div>';
-  return depan + sekolah + ident;
+$('#pel-cek-tutup').addEventListener('click', () => $('#pel-cek').close());
+$('#pel-cek-buka').addEventListener('click', () => { $('#pel-cek').close(); if (CT && CT.rombel) bukaSiswa(CT.rombel.id, true); });
+/* 17 Des 2026: logo kabupaten/kota & sekolah untuk sampul (Logo.gs). Dimuat sekali per halaman. */
+let LOGO_SAMPUL = null;
+async function muatLogoSampul(paksa){
+  if (LOGO_SAMPUL && !LOGO_SAMPUL.gagal && !paksa) return LOGO_SAMPUL;
+  const r = await api({ aksi:'logoSekolah' });
+  // gagal (server sibuk/lama): sampul memakai logo Tut Wuri; dicoba lagi saat cetak berikutnya
+  LOGO_SAMPUL = r && r.ok ? { kabupaten: r.kabupaten || '', sekolah: r.sekolah || '' } : { kabupaten:'', sekolah:'', gagal: true };
+  return LOGO_SAMPUL;
 }
-/* Sampul rapor versi Word (.docx): isi sama dengan halamanSampul, dibuat di perangkat dengan pustaka docx,
-   supaya sekolah bisa menyunting sendiri (kop, logo, tata letak). Satu siswa = 3 halaman A4. */
-async function wordSampul(siswa){
+/* PNG persegi (1:1) → data URL PNG ≤ 400 × 400 piksel. */
+function logoPersegi(file){
+  return new Promise((ok, gagal) => {
+    if (!/^image\/png$/i.test(file.type || '') && !/\.png$/i.test(file.name || '')) return gagal(new Error('Logo harus berkas gambar PNG (.png). Berkas "' + file.name + '" bukan PNG.'));
+    const r = new FileReader();
+    r.onerror = () => gagal(new Error('Berkas tidak bisa dibaca.'));
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = () => gagal(new Error('Berkas bukan gambar PNG yang sah.'));
+      img.onload = () => {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        if (Math.abs(w - h) > Math.max(w, h) * 0.02)
+          return gagal(new Error('Logo harus berukuran persegi 1:1 (lebar sama dengan tinggi). Ukuran berkas ini ' + w + ' × ' + h + ' piksel. Potong dulu menjadi persegi, lalu unggah lagi.'));
+        for (const sisi of [400, 320, 256, 200]) {
+          const c = document.createElement('canvas'); c.width = c.height = sisi;
+          const k = sisi / Math.max(w, h);
+          c.getContext('2d').drawImage(img, (sisi - w * k) / 2, (sisi - h * k) / 2, w * k, h * k);
+          const d = c.toDataURL('image/png');
+          if (d.length <= 440000) return ok(d);
+        }
+        gagal(new Error('Gambar logo terlalu rumit. Gunakan PNG yang lebih sederhana.'));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function lihatLogoSampul(){
+  ['kabupaten', 'sekolah'].forEach(j => {
+    const el = $('#lg-' + j + '-lihat'), d = (LOGO_SAMPUL || {})[j];
+    if (el) el.innerHTML = d ? '<img src="' + d + '" alt="Logo ' + j + '">' : 'Belum ada';
+  });
+}
+async function tampilLogoSampul(){ await muatLogoSampul(true); lihatLogoSampul(); }
+['kabupaten', 'sekolah'].forEach(j => $('#lg-' + j).addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  let data;
+  try { data = await logoPersegi(f); } catch (err) { return pesan('#lg-msg', err.message, false); }
+  pesan('#lg-msg', 'Menyimpan logo…', true);
+  const res = await api({ aksi:'simpanLogo', jenis: j, data });
+  if (res.sesiHabis) return;
+  pesan('#lg-msg', res.pesan, res.ok);
+  if (res.ok) { LOGO_SAMPUL = { ...(LOGO_SAMPUL || {}), [j]: data }; lihatLogoSampul(); }
+}));
+document.querySelectorAll('[data-hapus-lg]').forEach(b => b.addEventListener('click', async () => {
+  const j = b.dataset.hapusLg;
+  if (!(LOGO_SAMPUL || {})[j] || !confirm('Hapus logo ' + (j === 'kabupaten' ? 'kabupaten/kota' : 'sekolah') + ' dari sampul rapor?')) return;
+  const res = await api({ aksi:'simpanLogo', jenis: j, data: '' });
+  if (res.sesiHabis) return;
+  pesan('#lg-msg', res.pesan, res.ok);
+  if (res.ok) { LOGO_SAMPUL = { ...(LOGO_SAMPUL || {}), [j]: '' }; lihatLogoSampul(); }
+}));
+/* Sampul rapor = "Pelengkap" e-Rapor (70.63, pemilik 17 Des 2026): sampul depan, identitas sekolah, identitas peserta didik
+   (17 butir seperti e-Rapor; butir yang belum ada datanya di aplikasi dibiarkan kosong untuk ditulis tangan), lalu bila dicentang
+   2 halaman Keterangan Pindah Sekolah (keluar, masuk). */
+function sampulPindah(){ const c = document.querySelector('.sampul-pindah'); return !c || c.checked; }
+document.querySelectorAll('.sampul-pindah').forEach(c => {
+  try { if (localStorage.getItem('sampul-pindah') === '0') c.checked = false; } catch (e) {}
+  c.addEventListener('change', () => {
+    document.querySelectorAll('.sampul-pindah').forEach(x => { x.checked = c.checked; });
+    try { localStorage.setItem('sampul-pindah', c.checked ? '1' : '0'); } catch (e) {}
+    if (CT && $('#ct-prat-jenis').value === 'sampul') renderPratinjau();
+  });
+});
+function nssSekolah(){
+  if (CT && CT.sekolah && CT.sekolah.nss) return CT.sekolah.nss;
+  const p = DATA && Array.isArray(DATA.profil) ? DATA.profil.find(x => x.kunci === 'NSS') : null;
+  return p ? p.nilai : '';
+}
+const FOTO_PEL = '<svg class="foto" viewBox="0 0 302 406" xmlns="http://www.w3.org/2000/svg" aria-label="Pas foto"><rect width="302" height="406" fill="#f4f4f4"/>' +
+  '<circle cx="151" cy="125" r="70" fill="#a6a6a6"/><path d="M0 406 V330 Q0 250 80 235 Q151 290 222 235 Q302 250 302 330 V406 Z" fill="#a6a6a6"/></svg>';
+/* Tanggal tanda tangan kepala sekolah di identitas peserta didik = tanggal diterima (keputusan pemilik 17 Des 2026). */
+const tglTtdPel = s => ((s.identitas || {}).diterimaTanggalPanjang) || '';
+/* Isian identitas yang wajib sebelum cetak/unduh sampul (keputusan pemilik 17 Des 2026). */
+const WAJIB_PEL = [['statusKeluarga', 'Status dalam Keluarga'], ['anakKe', 'Anak ke'], ['diterimaKelas', 'Diterima di Kelas'], ['diterimaTanggal', 'Tanggal Diterima']];
+function kurangPelengkap(siswa){
+  return siswa.map(s => ({ s, kurang: WAJIB_PEL.filter(([k]) => !String(((s.identitas || {})[k]) || '').trim()).map(([, n]) => n) })).filter(x => x.kurang.length);
+}
+/* Berhenti sebelum cetak/unduh sampul bila isian wajib belum lengkap. Hasil: daftar siswa (data terbaru) bila boleh lanjut, null bila berhenti.
+   Bila ada isian yang disimpan sesudah data rapor disiapkan (mis. baru melengkapi Data Siswa), data diambil ulang dulu. */
+async function izinPelengkap(siswa){
+  let kurang = kurangPelengkap(siswa);
+  if (kurang.length && ubahSesudahSiap()) {
+    const ids = siswa.map(x => x.id);
+    await muatCetak(true);
+    if (!CT) return null;
+    siswa = CT.siswa.filter(x => ids.includes(x.id));
+    kurang = kurangPelengkap(siswa);
+  }
+  if (!kurang.length) return siswa;
+  const d = $('#pel-cek');
+  $('#pel-cek-isi').innerHTML = '<p>Identitas peserta didik <b>' + kurang.length + ' siswa</b> belum lengkap, jadi sampul &amp; identitas belum bisa dicetak atau diunduh. ' +
+    'Isian wajib: <b>Status dalam Keluarga, Anak ke, Diterima di Kelas, Tanggal Diterima</b>. Tanggal diterima juga dipakai sebagai tanggal tanda tangan kepala sekolah.</p>' +
+    '<ul>' + kurang.slice(0, 40).map(x => '<li><b>' + esc(x.s.no + '. ' + x.s.nama) + '</b>: ' + esc(x.kurang.join(', ')) + '</li>').join('') + '</ul>' +
+    (kurang.length > 40 ? '<p class="sub">… dan ' + (kurang.length - 40) + ' siswa lain.</p>' : '') +
+    '<p class="sub">Sesudah melengkapi dan menyimpan Data Siswa, kembali ke Cek &amp; Cetak Rapor lalu klik 🔄 Siapkan Ulang Rapor bila diminta.</p>';
+  $('#pel-cek-buka').textContent = '✏️ Lengkapi di Data Siswa ' + (CT && CT.rombel ? CT.rombel.label : '');
+  if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  return null;
+}
+function halamanSampul(s, pindah){
+  if (pindah === undefined) pindah = sampulPindah();
+  const S = CT.sekolah, I = s.identitas || {}, e = v => esc(v === undefined || v === null ? '' : String(v));
+  const L = LOGO_SAMPUL || {};
+  const depan = '<div class="hal pel pel-depan"><img class="logo" src="' + (L.kabupaten || 'logo-tutwuri.png') + '" alt="Logo">' +
+    (L.sekolah ? '<img class="logo-skl" src="' + L.sekolah + '" alt="Logo sekolah">' : '') +
+    '<div class="ab judul">SEKOLAH DASAR<br>( SD )</div>' +
+    '<div class="ab lbl" style="top:173.6mm">Nama Peserta Didik</div><div class="kotak" style="top:181.9mm;height:10.4mm">' + e(s.nama) + '</div>' +
+    '<div class="ab lbl" style="top:203.6mm">NISN / NIS</div><div class="kotak" style="top:211.9mm;height:12.5mm">' + e(s.nisn || '-') + ' / ' + e(s.nis || '-') + '</div>' +
+    '<div class="ab kem">KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH<br>REPUBLIK INDONESIA</div></div>';
+  const sekolah = '<div class="hal pel pel-sek"><div class="jdl">SEKOLAH DASAR<br>( SD )</div><table><tbody>' +
+    [['Nama Sekolah', S.nama], ['NPSN', S.npsn], ['NIS/NSS/NDS', nssSekolah()], ['Alamat Sekolah', S.jalan], ['Kelurahan / Desa', S.desa], ['Kecamatan', S.kecamatan],
+     ['Kota/Kabupaten', S.kabupaten], ['Provinsi', S.provinsi], ['Website', S.website], ['E-mail', S.email]]
+      .map(([k, v]) => '<tr><td class="k">' + k + '</td><td class="t">:</td><td>' + e(v) + '</td></tr>').join('') + '</tbody></table></div>';
+  const ttl = [I.tempatLahir, I.tanggalLahirPanjang].filter(Boolean).join(', ');
+  // n = nomor, k = label, v = isi; v === null → tanpa titik dua (judul kelompok)
+  const b = (n, k, v) => '<tr><td>' + (n ? n + '.' : '') + '</td>' + (v === null ? '<td colspan="3">' + k + '</td>' : '<td>' + k + '</td><td>:</td><td>' + e(v) + '</td>') + '</tr>';
+  const ident = '<div class="hal pel pel-id"><div class="jdl">IDENTITAS PESERTA DIDIK</div><table><colgroup><col class="n"><col class="k"><col class="t"><col></colgroup><tbody>' +
+    b(1, 'Nama Lengkap Peserta Didik', s.nama) + b(2, 'Nomor Induk/NISN', (s.nis || '-') + ' / ' + (s.nisn || '-')) + b(3, 'Tempat, Tanggal Lahir', ttl) +
+    b(4, 'Jenis Kelamin', I.jkPanjang) + b(5, 'Agama', agamaDapodik(I.agama)) + b(6, 'Status dalam Keluarga', I.statusKeluarga) + b(7, 'Anak ke', I.anakKe) +
+    b(8, 'Alamat Peserta Didik', I.alamat) + b(9, 'Nomor Telepon Rumah', I.telepon) + b(10, 'Sekolah Asal', I.pendidikanSebelumnya) +
+    b(11, 'Diterima di sekolah ini', '') + b('', 'Di kelas', I.diterimaKelas) + b('', 'Pada tanggal', I.diterimaTanggalPanjang) +
+    b(12, 'Nama Orang Tua', null) + b('', 'a. Ayah', I.ayah) + b('', 'b. Ibu', I.ibu) +
+    b(13, 'Alamat Orang Tua', I.alamatOrtu) + b('', 'Nomor Telepon Rumah', I.teleponOrtu) +
+    b(14, 'Pekerjaan Orang Tua :', null) + b('', 'a. Ayah', I.pekerjaanAyah) + b('', 'b. Ibu', I.pekerjaanIbu) +
+    b(15, 'Nama Wali Siswa', I.wali) + b(16, 'Alamat Wali Peserta Didik', I.alamatWali).replace('<tr>', '<tr class="pel-dua">') + b('', 'Nomor Telepon Rumah', I.teleponWali) +
+    b(17, 'Pekerjaan Wali Peserta Didik', I.pekerjaanWali) +
+    '</tbody></table><div class="pel-ttd">' + FOTO_PEL + '<div class="pel-tk">' + e(S.tempat) + (tglTtdPel(s) ? ', ' + e(tglTtdPel(s)) : '') + '<br>Kepala Sekolah' +
+    '<div class="pel-nm">' + (e(S.kepala) || '..............................') + '</div><div class="pel-nip">NIP. ' + e(S.nipKepala) + '</div></div></div></div>';
+  if (!pindah) return depan + sekolah + ident;
+  const titik = '.......................................................................................';
+  const blokKeluar = '<div class="blk"><div class="ln">.............................,...........</div><div class="ln">Kepala Sekolah,</div><div style="height:12mm"></div>' +
+    '<div class="ln">' + titik + '</div><div class="ln">NIP.</div><div class="ln" style="margin-top:2mm">Orang Tua/Wali,</div><div style="height:9mm"></div><div class="ln">' + titik + '</div></div>';
+  const keluar = '<div class="hal pel pel-pindah pel-keluar"><div class="jdl">KETERANGAN PINDAH SEKOLAH</div>' +
+    '<div class="nm-pd"><span>Nama Peserta Didik</span>: ' + titik.slice(0, 51) + '</div>' +
+    '<table><colgroup><col style="width:24.8mm"><col style="width:30mm"><col style="width:50.2mm"><col></colgroup><thead>' +
+    '<tr><th colspan="4" style="height:8.1mm">KELUAR</th></tr>' +
+    '<tr><th style="height:20.8mm">Tanggal</th><th>Kelas yang ditinggalkan</th><th>Sebab-sebab Keluar atau Atas Permintaan (Tertulis)</th><th>Tanda Tangan Kepala Sekolah, Stempel Sekolah, dan Tanda Tangan Orang Tua/Wali</th></tr></thead><tbody>' +
+    [1, 2, 3].map(() => '<tr><td></td><td></td><td></td><td>' + blokKeluar + '</td></tr>').join('') + '</tbody></table></div>';
+  const garis = '______________________';
+  const blokMasuk = '<tr><td colspan="2"><div class="kiri">' +
+    [['1.', 'Nama Siswa'], ['2.', 'Nomor Induk'], ['3.', 'Nama Sekolah'], ['4.', 'Masuk di Sekolah ini:'], ['', 'a. Tanggal'], ['', 'b. Di Kelas'], ['5.', 'Tahun Pelajaran']]
+      .map(([n, k]) => '<div><b>' + n + '</b>' + k + '</div>').join('') + '</div></td>' +
+    '<td><div class="tgh">' + [garis, garis, garis, '', garis, garis, garis].map(x => '<div>' + x + '</div>').join('') + '</div></td>' +
+    '<td><div class="kn"><div>............................,...........</div><div style="margin-top:4mm">Kepala Sekolah,</div><div style="height:24.5mm"></div>' +
+    '<div style="text-decoration:underline">............................,...........</div><div style="margin-top:2mm">NIP.</div></div></td></tr>';
+  const masuk = '<div class="hal pel pel-pindah pel-masuk"><div class="jdl">KETERANGAN PINDAH SEKOLAH</div>' +
+    '<div class="nm-pd" style="margin-top:10.4mm"><span>Nama Peserta Didik</span>: ' + titik.slice(0, 51) + '</div>' +
+    '<table><colgroup><col style="width:10.1mm"><col style="width:52.8mm"><col style="width:53.2mm"><col></colgroup><thead>' +
+    '<tr><th style="height:8.1mm">NO</th><th colspan="3">MASUK</th></tr></thead><tbody>' + blokMasuk + blokMasuk + blokMasuk + '</tbody></table></div>';
+  return depan + sekolah + ident + keluar + masuk;
+}
+/* Sampul rapor versi Word (.docx) = Pelengkap seperti e-Rapor (70.63): isi sama dengan halamanSampul (cetak), dibuat di
+   perangkat dengan pustaka docx supaya sekolah bisa menyunting sendiri. Satu siswa = 3 halaman (+2 Keterangan Pindah Sekolah bila dicentang). */
+function pngDariDataUrl(d){ const b = atob(String(d).split(',')[1] || ''); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+async function pngFotoPel(){
+  const c = document.createElement('canvas'); c.width = 302; c.height = 406;
+  const x = c.getContext('2d'); x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, 302, 406); x.fillStyle = '#a6a6a6';
+  x.beginPath(); x.arc(151, 125, 70, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.moveTo(0, 406); x.lineTo(0, 330); x.quadraticCurveTo(0, 250, 80, 235); x.quadraticCurveTo(151, 290, 222, 235);
+  x.quadraticCurveTo(302, 250, 302, 330); x.lineTo(302, 406); x.closePath(); x.fill();
+  return pngDariDataUrl(c.toDataURL('image/png'));
+}
+async function wordSampul(siswa, pindah){
+  if (pindah === undefined) pindah = sampulPindah();
   await muatPustaka('docx');
-  const D = docx, S = CT.sekolah, mm = v => Math.round(v * 56.7), pt = v => v * 2;
-  const logo = new Uint8Array(await (await fetch('logo-tutwuri.png')).arrayBuffer());
-  const t = (teks, o = {}) => new D.TextRun({ text: String(teks ?? ''), font: 'Arial', size: pt(o.size || 11), bold: !!o.bold, characterSpacing: o.spasi || 0, break: o.br || 0 });
-  const par = (isi, o = {}) => new D.Paragraph({ alignment: o.align || D.AlignmentType.LEFT, spacing: { before: o.before || 0, after: o.after || 0, line: o.line || 240, lineRule: D.LineRuleType.AUTO },
-    children: Array.isArray(isi) ? isi : [isi], pageBreakBefore: !!o.halamanBaru, keepNext: !!o.keepNext });
+  const D = docx, S = CT.sekolah, L = LOGO_SAMPUL || {}, mm = v => Math.round(v * 56.7), pt = v => Math.round(v * 2), sp = v => Math.round(v * 20);
+  const HURUF = 'DejaVu Sans Condensed';
+  const logoAtas = L.kabupaten ? pngDariDataUrl(L.kabupaten) : new Uint8Array(await (await fetch('logo-tutwuri.png')).arrayBuffer());
+  const logoAtasT = L.kabupaten ? 1 : 341 / 350;
+  const logoSkl = L.sekolah ? pngDariDataUrl(L.sekolah) : null;
+  const foto = await pngFotoPel();
+  const t = (teks, o = {}) => new D.TextRun({ text: String(teks ?? ''), font: HURUF, size: pt(o.size || 11), bold: !!o.bold, underline: o.garis ? {} : undefined, break: o.br || 0 });
+  const par = (isi, o = {}) => new D.Paragraph({ alignment: o.align || D.AlignmentType.LEFT, keepNext: !!o.keepNext, pageBreakBefore: !!o.halamanBaru,
+    indent: o.kiri ? { left: mm(o.kiri) } : undefined,
+    spacing: { before: sp(o.before || 0), after: sp(o.after || 0), line: o.line || 240, lineRule: D.LineRuleType.AUTO }, children: Array.isArray(isi) ? isi : [isi] });
   const tengah = D.AlignmentType.CENTER;
-  const tanpaGaris = { top: { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, bottom: { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-    left: { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, right: { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' },
-    insideHorizontal: { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, insideVertical: { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' } };
-  const garis = { style: D.BorderStyle.SINGLE, size: 8, color: '000000' };
-  const kotak = isi => new D.Table({ alignment: tengah, width: { size: mm(110), type: D.WidthType.DXA }, columnWidths: [mm(110)],
-    rows: [new D.TableRow({ children: [new D.TableCell({ width: { size: mm(110), type: D.WidthType.DXA }, borders: { top: garis, bottom: garis, left: garis, right: garis },
-      margins: { top: mm(1.5), bottom: mm(1.5), left: mm(3), right: mm(3) }, children: [par(t(isi, { size: 13, bold: true }), { align: tengah })] })] })] });
-  const sel = (isi, w, o = {}) => new D.TableCell({ width: { size: w, type: D.WidthType.DXA }, borders: o.borders, verticalAlign: o.vAlign,
-    margins: { top: mm(o.pad ?? 1), bottom: mm(o.pad ?? 1), left: mm(1.2), right: mm(1.2) }, children: Array.isArray(isi) ? isi : [isi] });
-  const tabel = (baris, lebar, o = {}) => new D.Table({ alignment: o.align, width: { size: lebar.reduce((a, b) => a + b, 0), type: D.WidthType.DXA }, columnWidths: lebar,
-    borders: tanpaGaris, rows: baris.map(b => new D.TableRow({ height: o.tinggi ? { value: o.tinggi, rule: D.HeightRule.EXACT } : undefined,
-      children: b.map((isi, i) => sel(isi, lebar[i], { pad: o.pad })) })) });
+  const n = { style: D.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, g = { style: D.BorderStyle.SINGLE, size: 6, color: '000000' };
+  const kosong = { top: n, bottom: n, left: n, right: n }, garis = { top: g, bottom: g, left: g, right: g };
+  const tanpa = { top: n, bottom: n, left: n, right: n, insideHorizontal: n, insideVertical: n };
+  const sel = (isi, w, o = {}) => new D.TableCell({ width: { size: mm(w), type: D.WidthType.DXA }, borders: o.garis ? garis : kosong, columnSpan: o.span,
+    shading: o.kepala ? { type: D.ShadingType.CLEAR, color: 'auto', fill: 'F8F8FF' } : undefined,
+    verticalAlign: o.tengah ? D.VerticalAlign.CENTER : D.VerticalAlign.TOP,
+    margins: { top: mm(o.atas ?? (o.garis ? 1 : 0.5)), bottom: mm(o.bawah ?? (o.garis ? 1 : 0.5)), left: mm(o.kiri ?? (o.garis ? 2.5 : 1)), right: mm(o.garis ? 2.5 : 1) }, children: Array.isArray(isi) ? isi : [isi] });
+  const tabel = (baris, lebar, o = {}) => new D.Table({ alignment: o.align, indent: o.indent ? { size: mm(o.indent), type: D.WidthType.DXA } : undefined,
+    width: { size: mm(lebar.reduce((a, b) => a + b, 0)), type: D.WidthType.DXA }, columnWidths: lebar.map(mm), borders: o.garis ? undefined : tanpa, rows: baris });
   const isi = v => (v === undefined || v === null || v === '') ? '' : String(v);
+  const kotak = (teks, tinggi) => tabel([new D.TableRow({ height: { value: mm(tinggi), rule: D.HeightRule.EXACT },
+    children: [sel(par(t(teks, { size: 16, bold: true }), { align: tengah }), 120, { garis: true, tengah: true })] })], [120], { align: tengah, garis: true });
   const anak = [];
   siswa.forEach((s, ke) => {
-    const I = s.identitas || {}, nisn = (s.nisn || '-') + ' / ' + (s.nis || '-');
-    // halaman 1: sampul depan
-    anak.push(
-      par([t('R A P O R', { size: 20, bold: true, spasi: 20 }), t('PESERTA DIDIK', { size: 20, bold: true, spasi: 20, br: 1 }),
-        t('SEKOLAH DASAR', { size: 20, bold: true, spasi: 20, br: 1 }), t('(SD)', { size: 20, bold: true, spasi: 20, br: 1 })],
-        { align: tengah, before: mm(18), line: 360, halamanBaru: ke > 0 }),
-      par(new D.ImageRun({ type: 'png', data: logo, transformation: { width: 208, height: Math.round(208 * 341 / 350) } }), { align: tengah, before: mm(16), after: mm(14) }),
-      par(t('Nama Peserta Didik'), { align: tengah, after: 80 }), kotak(s.nama),
-      par(t('NISN / NIS'), { align: tengah, before: 280, after: 80 }), kotak(nisn),
-      par([t('KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH', { size: 12, bold: true }), t('REPUBLIK INDONESIA', { size: 12, bold: true, br: 1 })],
-        { align: tengah, before: mm(62), line: 360 }));
-    // halaman 2: identitas sekolah
-    anak.push(par([t('RAPOR', { size: 16, bold: true, spasi: 20 }), t('PESERTA DIDIK', { size: 16, bold: true, spasi: 20, br: 1 }),
-        t('SEKOLAH DASAR (SD)', { size: 16, bold: true, spasi: 20, br: 1 })], { align: tengah, before: mm(18), after: mm(22), line: 360, halamanBaru: true }),
-      tabel([['Nama Sekolah', S.nama], ['NPSN', S.npsn], ['Alamat Sekolah', S.jalan], ['Kode Pos', S.kodePos], ['Desa / Kelurahan', S.desa], ['Kecamatan', S.kecamatan],
-        ['Kabupaten / Kota', S.kabupaten], ['Provinsi', S.provinsi], ['Website', S.website], ['E-mail', S.email]]
-        .map(([k, v]) => [par(t(k)), par(t(':')), par(t(isi(v)))]), [mm(60), mm(5), mm(85)], { align: tengah, pad: 2 }));
-    // halaman 3: identitas peserta didik
+    const I = s.identitas || {};
+    // 1. sampul depan
+    anak.push(par(new D.ImageRun({ type: 'png', data: logoAtas, transformation: { width: 189, height: Math.round(189 * logoAtasT) } }), { align: tengah, halamanBaru: ke > 0 }),
+      par([t('SEKOLAH DASAR', { size: 20, bold: true }), t('( SD )', { size: 20, bold: true, br: 1 })], { align: tengah, before: 26, line: 300 }),
+      logoSkl ? par(new D.ImageRun({ type: 'png', data: logoSkl, transformation: { width: 189, height: 189 } }), { align: tengah, before: 28 }) : par(t(''), { before: 150 }),
+      par(t('Nama Peserta Didik', { size: 16, bold: true }), { align: tengah, before: 40, after: 4 }), kotak(s.nama, 10.4),
+      par(t('NISN / NIS', { size: 16, bold: true }), { align: tengah, before: 16, after: 4 }), kotak((s.nisn || '-') + ' / ' + (s.nis || '-'), 12.5),
+      par([t('KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH', { size: 18, bold: true }), t('REPUBLIK INDONESIA', { size: 18, bold: true, br: 1 })], { align: tengah, before: 40, line: 380 }));
+    // 2. identitas sekolah
+    anak.push(par([t('SEKOLAH DASAR', { size: 16, bold: true }), t('( SD )', { size: 16, bold: true, br: 1 })], { align: tengah, halamanBaru: true, after: 18, line: 260 }),
+      tabel([['Nama Sekolah', S.nama], ['NPSN', S.npsn], ['NIS/NSS/NDS', nssSekolah()], ['Alamat Sekolah', S.jalan], ['Kelurahan / Desa', S.desa], ['Kecamatan', S.kecamatan],
+        ['Kota/Kabupaten', S.kabupaten], ['Provinsi', S.provinsi], ['Website', S.website], ['E-mail', S.email]]
+        .map(([k, v]) => new D.TableRow({ height: { value: mm(9.95), rule: D.HeightRule.EXACT },
+          children: [sel(par(t(k, { size: 13 })), 40), sel(par(t(':', { size: 13 })), 5), sel(par(t(isi(v), { size: 13 })), 110)] })), [40, 5, 110], { indent: 11 }));
+    // 3. identitas peserta didik
     const ttl = [I.tempatLahir, I.tanggalLahirPanjang].filter(Boolean).join(', ');
-    const b = (n, k, v) => [par(t(n || '')), par(t(k)), par(t(':')), par(t(isi(v)))];
-    const baris = [
-      b(1, 'Nama Peserta Didik', s.nama), b(2, 'NISN / NIS', nisn), b(3, 'Tempat, Tanggal Lahir', ttl), b(4, 'Jenis Kelamin', I.jkPanjang), b(5, 'Agama', agamaDapodik(I.agama)),
-      b(6, 'Pendidikan Sebelumnya', I.pendidikanSebelumnya), b(7, 'Alamat Peserta Didik', I.alamat),
-      b(8, 'Nama Orang Tua', ''), b('', '    a. Ayah', I.ayah), b('', '    b. Ibu', I.ibu),
-      b(9, 'Pekerjaan Orang Tua', ''), b('', '    a. Ayah', I.pekerjaanAyah), b('', '    b. Ibu', I.pekerjaanIbu),
-      b(10, 'Alamat Orang Tua', I.alamatOrtu),
-      b(11, 'Wali Peserta Didik', ''), b('', '    a. Nama', I.wali), b('', '    b. Pekerjaan', I.pekerjaanWali), b('', '    c. Alamat', I.alamatWali)];
-    const foto = new D.TableCell({ width: { size: mm(30), type: D.WidthType.DXA }, borders: { top: garis, bottom: garis, left: garis, right: garis }, verticalAlign: D.VerticalAlign.CENTER,
-      children: [par([t('Pas foto', { size: 8.5 }), t('3 × 4', { size: 8.5, br: 1 })], { align: tengah })] });
-    const ttd = new D.TableCell({ width: { size: mm(80), type: D.WidthType.DXA }, borders: tanpaGaris, margins: { left: mm(12) }, children: [
-      par(t(isi(S.tempat) + (S.tanggal ? ', ' + S.tanggal : ''))), par(t('Kepala Sekolah')),
-      new D.Paragraph({ spacing: { before: mm(20) }, children: [new D.TextRun({ text: isi(S.kepala) || '..............................', font: 'Arial', size: pt(11), bold: true, underline: {} })] }),
-      par(t(S.nipKepala ? 'NIP. ' + S.nipKepala : 'NIP. ')) ] });
-    anak.push(par(t('IDENTITAS PESERTA DIDIK', { size: 13, bold: true }), { align: tengah, after: mm(6), halamanBaru: true }),
-      tabel(baris, [mm(10), mm(60), mm(4), mm(96)], { pad: 1.2 }),
-      par(t(''), { before: mm(8) }),
-      new D.Table({ alignment: D.AlignmentType.RIGHT, width: { size: mm(110), type: D.WidthType.DXA }, columnWidths: [mm(30), mm(80)], borders: tanpaGaris,
-        rows: [new D.TableRow({ height: { value: mm(40), rule: D.HeightRule.ATLEAST }, children: [foto, ttd] })] }));
+    const b = (no, k, v) => new D.TableRow({ children: v === null
+      ? [sel(par(t(no ? no + '.' : '')), 10), sel(par(t(k)), 160, { span: 3 })]
+      : [sel(par(t(no ? no + '.' : '')), 10), sel(par(t(k)), 55), sel(par(t(':')), 5), sel(par(t(isi(v))), 100)] });
+    const baris = [b(1, 'Nama Lengkap Peserta Didik', s.nama), b(2, 'Nomor Induk/NISN', (s.nis || '-') + ' / ' + (s.nisn || '-')), b(3, 'Tempat, Tanggal Lahir', ttl),
+      b(4, 'Jenis Kelamin', I.jkPanjang), b(5, 'Agama', agamaDapodik(I.agama)), b(6, 'Status dalam Keluarga', I.statusKeluarga), b(7, 'Anak ke', I.anakKe),
+      b(8, 'Alamat Peserta Didik', I.alamat), b(9, 'Nomor Telepon Rumah', I.telepon), b(10, 'Sekolah Asal', I.pendidikanSebelumnya),
+      b(11, 'Diterima di sekolah ini', ''), b('', 'Di kelas', I.diterimaKelas), b('', 'Pada tanggal', I.diterimaTanggalPanjang),
+      b(12, 'Nama Orang Tua', null), b('', 'a. Ayah', I.ayah), b('', 'b. Ibu', I.ibu), b(13, 'Alamat Orang Tua', I.alamatOrtu), b('', 'Nomor Telepon Rumah', I.teleponOrtu),
+      b(14, 'Pekerjaan Orang Tua :', null), b('', 'a. Ayah', I.pekerjaanAyah), b('', 'b. Ibu', I.pekerjaanIbu),
+      b(15, 'Nama Wali Siswa', I.wali), b(16, 'Alamat Wali Peserta Didik', I.alamatWali), b('', '', null), b('', 'Nomor Telepon Rumah', I.teleponWali),
+      b(17, 'Pekerjaan Wali Peserta Didik', I.pekerjaanWali)];
+    const ttd = [par(t(isi(S.tempat) + (tglTtdPel(s) ? ', ' + tglTtdPel(s) : ''))), par(t('Kepala Sekolah')),
+      par(t(isi(S.kepala) || '..............................', { size: 10, bold: true, garis: true }), { before: 60 }), par(t('NIP. ' + isi(S.nipKepala), { size: 10, bold: true }))];
+    anak.push(par(t('IDENTITAS PESERTA DIDIK', { size: 13, bold: true }), { align: tengah, halamanBaru: true, after: 24 }),
+      tabel(baris, [10, 55, 5, 100]), par(t(''), { before: 10 }),
+      tabel([new D.TableRow({ children: [sel(par(t('')), 45), sel(par(new D.ImageRun({ type: 'png', data: foto, transformation: { width: 114, height: 153 } })), 32),
+        sel(ttd, 75, { kiri: 16, atas: 2.5 })] })], [45, 32, 75]));
+    if (!pindah) return;
+    // 4. keterangan pindah sekolah — keluar
+    const titik = '...................................................';
+    const garisTtd = '..............................................';
+    const blokK = [par(t('.............................,...........'), { before: 6 }), par(t('Kepala Sekolah,'), { before: 4 }), par(t(garisTtd), { before: 30 }),
+      par(t('NIP.'), { before: 4 }), par(t('Orang Tua/Wali,'), { before: 8 }), par(t(garisTtd), { before: 22 })];
+    const kep = (teks, w, o = {}) => sel(par(t(teks, { bold: true }), { align: tengah }), w, { garis: true, kepala: true, tengah: true, ...o });
+    anak.push(par(t('KETERANGAN PINDAH SEKOLAH', { size: 13, bold: true }), { align: tengah, halamanBaru: true, after: 20 }),
+      par(t('Nama Peserta Didik        : ' + titik), { after: 18 }),
+      tabel([new D.TableRow({ height: { value: mm(8.1), rule: D.HeightRule.EXACT }, children: [kep('KELUAR', 170, { span: 4 })] }),
+        new D.TableRow({ height: { value: mm(20.8), rule: D.HeightRule.EXACT }, children: [kep('Tanggal', 24.8), kep('Kelas yang ditinggalkan', 30),
+          kep('Sebab-sebab Keluar atau Atas Permintaan (Tertulis)', 50.2), kep('Tanda Tangan Kepala Sekolah, Stempel Sekolah, dan Tanda Tangan Orang Tua/Wali', 65)] })]
+        .concat([1, 2, 3].map(() => new D.TableRow({ height: { value: mm(63), rule: D.HeightRule.EXACT }, children: [sel(par(t('')), 24.8, { garis: true }), sel(par(t('')), 30, { garis: true }),
+          sel(par(t('')), 50.2, { garis: true }), sel(blokK, 65, { garis: true, kiri: 5 })] }))), [24.8, 30, 50.2, 65], { garis: true }));
+    // 5. keterangan pindah sekolah — masuk
+    const kiri = [['1.', 'Nama Siswa'], ['2.', 'Nomor Induk'], ['3.', 'Nama Sekolah'], ['4.', 'Masuk di Sekolah ini:'], ['', 'a. Tanggal'], ['', 'b. Di Kelas'], ['5.', 'Tahun Pelajaran']];
+    const garisB = ['______________________', '______________________', '______________________', '', '______________________', '______________________', '______________________'];
+    const blokM = new D.TableRow({ height: { value: mm(65), rule: D.HeightRule.EXACT }, children: [
+      sel(kiri.map(([no, k], i) => par([t(no), new D.TextRun({ text: '\t', font: HURUF }), t(k)], { before: i ? 8.5 : 16 })), 62.9, { garis: true, span: 2, kiri: 3.5 }),
+      sel(garisB.map((x, i) => par(t(x), { before: i ? 8.5 : 16 })), 53.2, { garis: true, kiri: 2.4 }),
+      sel([par(t('............................,...........'), { before: 16 }), par(t('Kepala Sekolah,'), { before: 11 }), par(t('............................,...........', { garis: true }), { before: 69 }),
+        par(t('NIP.'), { before: 6 })], 53.8, { garis: true, kiri: 2.2 })] });
+    anak.push(par(t('KETERANGAN PINDAH SEKOLAH', { size: 13, bold: true }), { align: tengah, halamanBaru: true, after: 24 }),
+      par(t('Nama Peserta Didik        : ' + titik), { after: 24 }),
+      tabel([new D.TableRow({ height: { value: mm(8.1), rule: D.HeightRule.EXACT }, children: [sel(par(t('NO', { size: 12, bold: true }), { align: tengah }), 10.1, { garis: true, kepala: true, tengah: true }),
+        sel(par(t('MASUK', { size: 12, bold: true }), { align: tengah }), 159.8, { garis: true, kepala: true, tengah: true, span: 3 })] }), blokM, blokM, blokM], [10.1, 52.8, 53.2, 53.8], { garis: true }));
   });
-  const dok = new D.Document({ creator: 'Daftar Nilai Digital', title: 'Sampul Rapor', styles: { default: { document: { run: { font: 'Arial', size: 22 } } } },
-    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: mm(20), bottom: mm(15), left: mm(20), right: mm(20) } } }, children: anak }] });
+  const dok = new D.Document({ creator: 'Daftar Nilai Digital', title: 'Sampul Rapor', styles: { default: { document: { run: { font: HURUF, size: 22 } } } },
+    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: mm(20), bottom: mm(12), left: mm(20), right: mm(20), header: mm(8), footer: mm(8) } } }, children: anak }] });
   return D.Packer.toBlob(dok);
 }
 /* Rapor versi Word (.docx): isi sama dengan halamanRapor (cetak), dibuat di perangkat dengan pustaka docx,
@@ -5703,14 +6002,17 @@ $('#ct-sampul-word').addEventListener('click', e => sibuk(e.target, async () => 
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
   if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
+  const segar = await izinPelengkap(siswa);
+  if (!segar) return;
   try {
     pesan('#ct-msg', 'Menyiapkan berkas Word…', true);
-    const blob = await wordSampul(siswa);
+    await muatLogoSampul();
+    const blob = await wordSampul(segar);
     const nama = 'Sampul Rapor ' + CT.rombel.label + ' ' + CT.tahunAjaran.replace('/', '-') + '.docx';
     const url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = nama; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    pesan('#ct-msg', nama + ' terunduh (' + siswa.length + ' siswa, ' + siswa.length * 3 + ' halaman). Buka di Word atau Google Docs untuk menyunting.', true);
+    pesan('#ct-msg', nama + ' terunduh (' + siswa.length + ' siswa, ' + siswa.length * (sampulPindah() ? 5 : 3) + ' halaman). Buka di Word atau Google Docs untuk menyunting.', true);
   } catch (err) {
     pesan('#ct-msg', 'Berkas Word gagal dibuat: ' + err.message, false);
   }
@@ -5720,7 +6022,11 @@ $('#ct-sampul-btn').addEventListener('click', async () => {
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
   if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
-  areaCetak().innerHTML = siswa.map(halamanSampul).join('');
+  const segar = await izinPelengkap(siswa);
+  if (!segar) return;
+  await Promise.all([hurufRapor(), muatLogoSampul()]);
+  const pindah = sampulPindah();
+  areaCetak().innerHTML = segar.map(x => halamanSampul(x, pindah)).join('');
   // logo harus sudah termuat sebelum jendela cetak dibuka, kalau tidak halaman depan tercetak tanpa logo
   await Promise.all([...areaCetak().querySelectorAll('img')].map(i => i.decode().catch(() => {})));
   document.title = 'Sampul Rapor ' + CT.rombel.label + ' ' + CT.tahunAjaran.replace('/', '-');
@@ -6300,7 +6606,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.62"></script>
+<script src="versi.js?v=70.63"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>

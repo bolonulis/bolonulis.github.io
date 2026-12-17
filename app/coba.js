@@ -143,8 +143,8 @@
     document.title = 'Mode Coba · Daftar Nilai Digital';
     document.body.classList.add('mode-coba');
     try {
-      await muatSkrip('coba/data.js?v=1');
-      await muatSkrip('coba/mesin.js?v=1');
+      await muatSkrip('coba/data.js?v=2');
+      await muatSkrip('coba/mesin.js?v=2');
       C.data = window.COBA_DATA;
       C.mesin = window.COBA_MESIN();
       const t = tab.get();

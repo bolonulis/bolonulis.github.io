@@ -8,10 +8,15 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.62';
+var VERSI_DND = '70.63';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.63', '17 Des 2026', ['Sampul & identitas (Pelengkap Rapor) kini seperti e-Rapor: sampul, identitas sekolah, identitas peserta didik 17 butir, dan Keterangan Pindah Sekolah (bisa dicentang).',
+    'Data Siswa: isian baru Status dalam Keluarga, Anak ke, Diterima di Kelas, dan Tanggal Diterima. Wajib diisi sebelum mencetak sampul; ada tombol langsung ke Data Siswa kelasnya.',
+    'Tanggal tanda tangan kepala sekolah di identitas peserta didik memakai tanggal diterima.',
+    'Data Sekolah: unggah logo kabupaten/kota dan logo sekolah untuk sampul (berkas PNG, ukuran persegi 1:1).',
+    'Ekstrakurikuler: pilihan "Tidak ikut ekskul" per siswa dan "Kelas ini tidak mengikuti ekstrakurikuler". Siswa yang ditandai tidak lagi dihitung kurang.']],
   ['70.62', '17 Des 2026', ['Kelengkapan: bila ada isian yang baru disimpan sesudah data rapor disiapkan, pemeriksaan isian wali kelas otomatis memakai data terbaru.']],
   ['70.61', '16 Des 2026', ['Cek & Cetak Rapor lebih cepat lagi: semua data rapor satu kelas kini diambil dalam satu kali permintaan.']],
   ['70.60', '16 Des 2026', ['Cek & Cetak Rapor: data rapor yang sudah disiapkan disimpan di perangkat ini (paling lama 12 jam), sehingga lihat, cetak, Word, sampul, dan Isian wali kelas tampil tanpa menunggu. Tanggal dan jam data selalu ditampilkan; klik 🔄 Siapkan Ulang Rapor bila ada perubahan sesudahnya.']],

@@ -1212,6 +1212,8 @@ function jalankanAksiSesi_(sesi, req) {
       }
       case 'dataSekolah': return dataSekolah_(sesi.npsn);
       case 'simpanProfil': return simpanProfil_(sesi.npsn, req.profil || {}, req.semester, req.seni);
+      case 'logoSekolah': return logoSekolah_(sesi.npsn);
+      case 'simpanLogo': return simpanLogo_(sesi.npsn, req);
       case 'simpanRombel': return simpanRombel_(sesi.npsn, req.rombel || {});
       case 'hapusRombel': return hapusRombel_(sesi.npsn, req.id);
       case 'siswaRombel': return siswaRombel_(sesi.npsn, req.rombel);
@@ -1280,7 +1282,7 @@ function loket_() {
  * dibutuhkan halaman; loket yang tertinggal otomatis dilewati (semua permintaan lewat loket utama).
  * Naikkan angka ini, dan VERSI_KODE_MIN di app/index.html, bila halaman membutuhkan aksi/perilaku server yang baru.
  */
-var VERSI_KODE = 5; // 2 = peran guru (Peran.gs, 2 Des 2026); 3 = TP khusus rombel (7 Des 2026): aksi TP/nilai/rapor (AKSI_TP_ROMBEL di halaman); 4 = guru kelas melihat nilai guru mapel (7 Des 2026); 5 = guru agama per agama (10 Des 2026)
+var VERSI_KODE = 6; // 2 = peran guru (Peran.gs, 2 Des 2026); 3 = TP khusus rombel (7 Des 2026): aksi TP/nilai/rapor (AKSI_TP_ROMBEL di halaman); 4 = guru kelas melihat nilai guru mapel (7 Des 2026); 5 = guru agama per agama (10 Des 2026); 6 = Pelengkap Rapor: isian identitas baru, logo sampul, tidak ikut ekskul (17 Des 2026)
 
 /** Kesalahan yang pesannya aman dan berguna untuk ditampilkan apa adanya kepada pengguna. */
 function galatPengguna_(pesan) {
@@ -2226,8 +2228,10 @@ var STRUKTUR_SEKOLAH = [
     teks: ['ID Rombel', 'Tahun Ajaran', 'NIP Wali Kelas'] },
   { nama: 'Siswa', kolom: ['ID Siswa', 'NIS', 'NISN', 'Nama Lengkap', 'Nama Panggilan', 'Jenis Kelamin', 'Agama',
     'Tempat Lahir', 'Tanggal Lahir', 'Nama Ayah', 'Nama Ibu', 'Nama Wali', 'Alamat', 'Status', 'Keterangan Status',
-    'Pendidikan Sebelumnya', 'Pekerjaan Ayah', 'Pekerjaan Ibu', 'Alamat Orang Tua', 'Pekerjaan Wali', 'Alamat Wali'],
-    teks: ['ID Siswa', 'NIS', 'NISN', 'Tanggal Lahir'] },
+    'Pendidikan Sebelumnya', 'Pekerjaan Ayah', 'Pekerjaan Ibu', 'Alamat Orang Tua', 'Pekerjaan Wali', 'Alamat Wali',
+    // 17 Des 2026 (pemilik): isian identitas peserta didik seperti Pelengkap e-Rapor
+    'Status dalam Keluarga', 'Anak ke', 'Diterima di Kelas', 'Tanggal Diterima'],
+    teks: ['ID Siswa', 'NIS', 'NISN', 'Tanggal Lahir', 'Anak ke', 'Diterima di Kelas', 'Tanggal Diterima'] },
   { nama: 'Anggota Rombel', kolom: ['Tahun Ajaran', 'ID Rombel', 'ID Siswa', 'No Urut', 'Seni Pilihan'], teks: ['Tahun Ajaran', 'ID Rombel', 'ID Siswa'] },
   { nama: 'Mapel Aktif', kolom: ['Tahun Ajaran', 'Kelas', 'Kode Mapel', 'Nama di Rapor', 'Jenis', 'Urutan', 'Aktif'], teks: ['Tahun Ajaran'] },
   { nama: 'Tujuan Pembelajaran', kolom: ['Tahun Ajaran', 'Semester', 'Kelas', 'Kode Mapel', 'Varian', 'Kode TP',
@@ -2248,7 +2252,9 @@ var STRUKTUR_SEKOLAH = [
     'Catatan Wali Kelas', 'Tanggapan Orang Tua'], teks: ['Tahun Ajaran', 'ID Siswa'] },
   { nama: 'Kenaikan', kolom: ['Tahun Ajaran', 'ID Siswa', 'Keputusan'], teks: ['Tahun Ajaran', 'ID Siswa'] },
   { nama: 'Kelulusan', kolom: ['Tahun Ajaran', 'ID Siswa', 'Kunci', 'Nilai'], teks: ['Tahun Ajaran', 'ID Siswa', 'Kunci', 'Nilai'] },
-  { nama: 'Log', kolom: ['Waktu', 'Aksi', 'Rincian'] }
+  { nama: 'Log', kolom: ['Waktu', 'Aksi', 'Rincian'] },
+  // 17 Des 2026: logo kabupaten/kota & sekolah untuk sampul rapor (Logo.gs). Dibuat saat logo pertama diunggah.
+  { nama: 'Logo', kolom: ['Jenis', 'Bagian', 'Data', 'Diubah Pada'], teks: ['Jenis', 'Data', 'Diubah Pada'] }
 ];
 
 /* teks: kolom yang wajib berformat teks biasa (lihat isiSpreadsheetSekolah_). */
@@ -2387,8 +2393,19 @@ var KOLOM_SISWA = {
   jk: 'Jenis Kelamin', agama: 'Agama', tempatLahir: 'Tempat Lahir', tanggalLahir: 'Tanggal Lahir',
   ayah: 'Nama Ayah', ibu: 'Nama Ibu', wali: 'Nama Wali', alamat: 'Alamat',
   pendidikanSebelumnya: 'Pendidikan Sebelumnya', pekerjaanAyah: 'Pekerjaan Ayah', pekerjaanIbu: 'Pekerjaan Ibu',
-  alamatOrtu: 'Alamat Orang Tua', pekerjaanWali: 'Pekerjaan Wali', alamatWali: 'Alamat Wali'
+  alamatOrtu: 'Alamat Orang Tua', pekerjaanWali: 'Pekerjaan Wali', alamatWali: 'Alamat Wali',
+  statusKeluarga: 'Status dalam Keluarga', anakKe: 'Anak ke', diterimaKelas: 'Diterima di Kelas', diterimaTanggal: 'Tanggal Diterima'
 };
+/* Kolom yang ditambahkan 17 Des 2026: bila halaman/berkas lama tidak mengirimnya, isi lama di spreadsheet dipertahankan. */
+var KOLOM_SISWA_BARU = ['statusKeluarga', 'anakKe', 'diterimaKelas', 'diterimaTanggal'];
+var ROMAWI_KELAS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+/** "1", "kelas 1", "I" → "I". Kosong → ''. Tidak dikenali → null. */
+function normalisasiKelasDiterima_(v) {
+  v = teks_(v).toUpperCase().replace(/^KELAS\s*/, '');
+  if (!v) return '';
+  if (/^[1-6]$/.test(v)) return ROMAWI_KELAS[Number(v) - 1];
+  return ROMAWI_KELAS.indexOf(v) >= 0 ? v : null;
+}
 
 /* Baris profil yang ditambahkan setelah versi pertama: dilengkapi otomatis di spreadsheet lama. */
 var PROFIL_TAMBAHAN = [{ Kunci: 'Website', Nilai: '', Keterangan: 'Opsional, tercetak di sampul rapor.' }];
@@ -2487,6 +2504,25 @@ function normalisasiSiswa_(d, seniDitawarkan, tahunSekarang) {
     alamatOrtu: teks_(d.alamatOrtu), pekerjaanWali: teks_(d.pekerjaanWali), alamatWali: teks_(d.alamatWali),
     seni: normalisasiSeni_(d.seni, seniDitawarkan || PILIHAN_SENI)
   };
+  // kolom baru: undefined = tidak dikirim (halaman/berkas lama) → isi lama dipertahankan saat menyimpan
+  if (d.statusKeluarga !== undefined) {
+    s.statusKeluarga = teks_(d.statusKeluarga);
+    if (s.statusKeluarga.length > 50) salah.push('status dalam keluarga terlalu panjang (maks. 50 karakter).');
+  }
+  if (d.anakKe !== undefined) {
+    s.anakKe = teks_(d.anakKe);
+    if (s.anakKe && !/^([1-9]|1\d|20)$/.test(s.anakKe)) salah.push('anak ke "' + s.anakKe + '" harus angka 1 sampai 20.');
+  }
+  if (d.diterimaKelas !== undefined) {
+    var kls = normalisasiKelasDiterima_(d.diterimaKelas);
+    if (kls === null) salah.push('diterima di kelas "' + teks_(d.diterimaKelas) + '" harus 1 sampai 6 (atau I sampai VI).');
+    else s.diterimaKelas = kls;
+  }
+  if (d.diterimaTanggal !== undefined) {
+    var tglT = normalisasiTanggal_(d.diterimaTanggal, tahunSekarang - 15, tahunSekarang + 1);
+    if (tglT === null) salah.push('tanggal diterima "' + teks_(d.diterimaTanggal) + '" tidak valid (contoh: 13/07/2026).');
+    else s.diterimaTanggal = tglT;
+  }
   var tgl = normalisasiTanggal_(d.tanggalLahir, tahunSekarang - 25, tahunSekarang - 3);
   if (tgl === null) salah.push('tanggal lahir "' + teks_(d.tanggalLahir) + '" tidak valid (contoh: 15/03/2016).');
   else s.tanggalLahir = tgl;
@@ -2792,6 +2828,8 @@ function tulisTabel_(ss, nama, data) {
   var sh = sheetSekolah_(ss, nama);
   // Spreadsheet yang dibuat versi lama belum punya kolom baru (mis. Jumlah Siswa): judulnya dilengkapi di sini.
   var kunci = kunciIsi_(ss, nama);
+  // kolom bertambah melebihi lebar sheet (mis. sheet dibuat ramping): tambah kolom dulu
+  if (sh.getMaxColumns && sh.getMaxColumns() < st.kolom.length) sh.insertColumnsAfter(sh.getMaxColumns(), st.kolom.length - sh.getMaxColumns());
   var judul = JUDUL_SHEET_[kunci] || sh.getRange(1, 1, 1, st.kolom.length).getValues()[0];
   if (judul.join('|') !== st.kolom.join('|')) {
     sh.getRange(1, 1, 1, st.kolom.length).setValues([st.kolom])
@@ -3102,7 +3140,10 @@ function simpanSiswa_(npsn, rombelId, daftar, jumlah) {
         r = { Status: 'Aktif', 'Keterangan Status': '' };
         semuaSiswa.push(r);
       }
-      Object.keys(KOLOM_SISWA).forEach(function (k) { r[KOLOM_SISWA[k]] = s[k]; });
+      Object.keys(KOLOM_SISWA).forEach(function (k) {
+        if (s[k] === undefined && KOLOM_SISWA_BARU.indexOf(k) >= 0) { s[k] = teks_(r[KOLOM_SISWA[k]]); return; }   // tidak dikirim: isi lama tetap
+        r[KOLOM_SISWA[k]] = s[k];
+      });
     });
     tulisTabel_(ss, 'Siswa', semuaSiswa);
 
@@ -4899,11 +4940,16 @@ function milikLayar_(k, r, perSemester) {
   return k.kenal[teks_(r['ID Siswa'])] && teks_(r['Tahun Ajaran']) === k.ta && (!perSemester || Number(r.Semester) === k.sem);
 }
 
+/* 17 Des 2026 (pemilik): siswa yang memang tidak mengikuti ekstrakurikuler ditandai dengan baris penanda ini di sheet
+   Ekstrakurikuler. Penanda tidak tercetak di rapor dan tidak dihitung sebagai kekurangan. */
+var TANPA_EKSKUL = 'Tidak mengikuti ekstrakurikuler';
+
 function bentukWali_(ss, k) {
-  var ekskul = {}, presensi = {}, kenaikan = {};
+  var ekskul = {}, presensi = {}, kenaikan = {}, tanpa = {};
   k.siswa.forEach(function (s) { ekskul[s.id] = []; presensi[s.id] = { sakit: '', izin: '', alpa: '', catatan: '' }; kenaikan[s.id] = ''; });
   bacaTabel_(ss, 'Ekstrakurikuler').forEach(function (r) {
     if (!milikLayar_(k, r, true) || !teks_(r.Kegiatan)) return;
+    if (teks_(r.Kegiatan) === TANPA_EKSKUL) { tanpa[teks_(r['ID Siswa'])] = true; return; }
     var p = predikatEkskul_(r.Predikat) || '';
     ekskul[teks_(r['ID Siswa'])].push({ kegiatan: teks_(r.Kegiatan), predikat: p, keterangan: teks_(r.Keterangan),
       otomatis: keteranganEkskul_(teks_(r.Kegiatan), p) });
@@ -4918,7 +4964,7 @@ function bentukWali_(ss, k) {
   var ket = {};
   k.siswa.forEach(function (s) {
     var p = [];
-    if (!ekskul[s.id].length) p.push('Ekstrakurikuler belum diisi.');
+    if (!ekskul[s.id].length && !tanpa[s.id]) p.push('Ekstrakurikuler belum diisi.');
     var pr = presensi[s.id];
     if (pr.sakit === '' || pr.izin === '' || pr.alpa === '') p.push('Ketidakhadiran belum lengkap.');
     if (!pr.catatan) p.push('Catatan wali kelas belum diisi.');
@@ -4930,7 +4976,7 @@ function bentukWali_(ss, k) {
     ok: true, tahunAjaran: k.ta, semester: k.sem, rombel: k.rombel, maksEkskulSekolah: MAKS_EKSKUL_SEKOLAH, predikat: PREDIKAT_EKSKUL,
     ekskulSekolah: ekskulSekolah_(ss),
     siswa: k.siswa.map(function (s) { return { id: s.id, no: s.no, nama: s.nama }; }),
-    ekskul: ekskul, presensi: presensi, kenaikan: kenaikan, cek: ket
+    ekskul: ekskul, tanpaEkskul: tanpa, presensi: presensi, kenaikan: kenaikan, cek: ket
   };
 }
 
@@ -4953,7 +4999,7 @@ function simpanEkskulSekolah_(npsn, daftar) {
     var ta = aturSekolah_(ss).tahunAjaran, baru = {}, pakai = {};
     cek.daftar.forEach(function (n) { baru[n.toLowerCase()] = true; });
     bacaTabel_(ss, 'Ekstrakurikuler').forEach(function (r) {
-      if (teks_(r['Tahun Ajaran']) === ta && teks_(r.Kegiatan)) pakai[teks_(r.Kegiatan)] = (pakai[teks_(r.Kegiatan)] || 0) + 1;
+      if (teks_(r['Tahun Ajaran']) === ta && teks_(r.Kegiatan) && teks_(r.Kegiatan) !== TANPA_EKSKUL) pakai[teks_(r.Kegiatan)] = (pakai[teks_(r.Kegiatan)] || 0) + 1;
     });
     Object.keys(pakai).forEach(function (n) {
       if (!baru[n.toLowerCase()]) cek.salah.push(n + ' sudah diisi untuk ' + pakai[n] + ' data siswa tahun ini, jadi tidak bisa dihapus.');
@@ -4977,11 +5023,19 @@ function simpanEkskul_(npsn, req) {
     cekTerkunci_(ss, k.ta, k.sem, k.rombel);
     var isian = req.ekskul && typeof req.ekskul === 'object' ? req.ekskul : {};
     var tawar = {}, salah = [], baru = [];
+    // req.tanpaEkskul = [idSiswa] yang memang tidak mengikuti ekskul. Halaman lama tidak mengirimnya: penanda lama dipertahankan.
+    var tanpa = {}, kirimTanpa = Array.isArray(req.tanpaEkskul);
+    if (kirimTanpa) req.tanpaEkskul.forEach(function (id) { tanpa[teks_(id)] = true; });
+    else bacaTabel_(ss, 'Ekstrakurikuler').forEach(function (r) { if (milikLayar_(k, r, true) && teks_(r.Kegiatan) === TANPA_EKSKUL) tanpa[teks_(r['ID Siswa'])] = true; });
     ekskulSekolah_(ss).forEach(function (n) { tawar[n.toLowerCase()] = n; });
     Object.keys(isian).forEach(function (id) { if (!k.kenal[id]) salah.push('Ada siswa yang tidak terdaftar di rombel ini. Muat ulang halaman.'); });
     k.siswa.forEach(function (s) {
       var daftar = (Array.isArray(isian[s.id]) ? isian[s.id] : []).filter(function (e) { return e && teks_(e.kegiatan); });
       var ada = {}, awal = s.no + '. ' + s.nama + ' — ';
+      if (tanpa[s.id]) {
+        if (daftar.length && kirimTanpa) salah.push(awal + 'ditandai tidak mengikuti ekstrakurikuler, tetapi ada kegiatan yang diisi. Pilih salah satu.');
+        else if (!daftar.length) baru.push({ 'Tahun Ajaran': k.ta, Semester: k.sem, 'ID Siswa': s.id, Kegiatan: TANPA_EKSKUL, Predikat: '', Keterangan: '' });
+      }
       daftar.forEach(function (e) {
         var keg = tawar[teks_(e.kegiatan).toLowerCase()], pred = predikatEkskul_(e.predikat), ket = teks_(e.keterangan);
         if (!keg) { salah.push(awal + '"' + teks_(e.kegiatan) + '" tidak ada di daftar ekstrakurikuler sekolah.'); return; }
@@ -4996,10 +5050,12 @@ function simpanEkskul_(npsn, req) {
     if (salah.length) return { ok: false, salah: salah, pesan: salah[0] };
     tulisTabel_(ss, 'Ekstrakurikuler', gantiDiTempat_(bacaTabel_(ss, 'Ekstrakurikuler'), function (r) { return milikLayar_(k, r, true); },
       function (r) { return teks_(r['ID Siswa']) + '|' + teks_(r.Kegiatan).toLowerCase(); }, baru));
-    catatSekolah_(ss, 'simpan ekstrakurikuler', k.rombel.nama + ' smt ' + k.sem + ': ' + baru.length + ' kegiatan');
+    catatSekolah_(ss, 'simpan ekstrakurikuler', k.rombel.nama + ' smt ' + k.sem + ': ' + baru.filter(function (b) { return b.Kegiatan !== TANPA_EKSKUL; }).length + ' kegiatan');
     var layar = bentukWali_(ss, k);
-    var belum = k.siswa.filter(function (s) { return !layar.ekskul[s.id].length; }).length;
-    layar.pesan = 'Ekstrakurikuler ' + labelRombel_(k.rombel) + ' tersimpan.' + (belum ? ' ' + belum + ' siswa belum punya ekstrakurikuler.' : '');
+    var belum = k.siswa.filter(function (s) { return !layar.ekskul[s.id].length && !layar.tanpaEkskul[s.id]; }).length;
+    var nTanpa = Object.keys(layar.tanpaEkskul).length;
+    layar.pesan = 'Ekstrakurikuler ' + labelRombel_(k.rombel) + ' tersimpan.' + (nTanpa ? ' ' + nTanpa + ' siswa ditandai tidak mengikuti ekstrakurikuler.' : '') +
+      (belum ? ' ' + belum + ' siswa belum punya ekstrakurikuler.' : '');
     return layar;
   });
 }
@@ -5193,6 +5249,7 @@ function rekapRombel_(npsn, req) {
     var s = siswaDariBaris_(r);
     s.tanggalLahirPanjang = tanggalPanjang_(s.tanggalLahir);
     s.jkPanjang = s.jk === 'L' ? 'Laki-laki' : s.jk === 'P' ? 'Perempuan' : s.jk;
+    s.diterimaTanggalPanjang = tanggalPanjang_(s.diterimaTanggal);   // tanggal diterima = tanggal tanda tangan identitas peserta didik
     identitas[teks_(r['ID Siswa'])] = s;
   });
 
@@ -5907,11 +5964,11 @@ var MAKS_GURU_MAPEL = 40;
 var MAKS_SALAH_GANTI_PERAN = 5;
 
 /* Aksi yang selalu boleh, juga di Meja Guru. */
-var AKSI_TANPA_PERAN = ['sesi', 'keluar', 'peranInfo', 'pilihPeran', 'lepasPeran', 'gantiPeran', 'kirimTestimoni', 'kelengkapan', 'unduhOffline', 'pesanOffline']; // unduhOffline/pesanOffline: memeriksa peran sendiri (Offline.gs)
+var AKSI_TANPA_PERAN = ['sesi', 'keluar', 'peranInfo', 'pilihPeran', 'lepasPeran', 'gantiPeran', 'kirimTestimoni', 'kelengkapan', 'unduhOffline', 'pesanOffline', 'logoSekolah']; // unduhOffline/pesanOffline: memeriksa peran sendiri (Offline.gs); logoSekolah: hanya membaca logo sampul
 /* Aksi Beranda Sekolah (tidak tersedia di Meja Guru). */
 var AKSI_OPERATOR = ['gantiSandi', 'simpanProfil', 'simpanRombel', 'hapusRombel', 'simpanMapel', 'hapusMulok', 'unduhExcel',
   'bukaKunciRapor', 'taBaruPratinjau', 'taBaruJalankan',
-  'simpanGuruMapel'];
+  'simpanGuruMapel', 'simpanLogo'];
 /* Aksi wali kelas untuk satu rombel (req.rombel). */
 var AKSI_WALI_ROMBEL = ['siswaRombel', 'simpanSiswa', 'kokRombel', 'simpanKok', 'simpanDimensiKok', 'hapusSubdimensiKok', 'simpanKegiatanKok',
   'waliRombel', 'simpanEkskul', 'simpanPresensi', 'simpanKenaikan', 'kunciRapor', 'rekapRombel'];
