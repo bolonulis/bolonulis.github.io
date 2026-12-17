@@ -44,13 +44,17 @@ function isiKotak(el, r, sem){
       '<button type="button" class="link" data-lkw-ulang="' + esc(r.id) + '">🔄 Cek ulang</button> bila ada isian yang baru diubah.</div>' : '');
 }
 
+function ubahTerakhirLkw(){ try { return Number(localStorage.getItem('rapor-ubah-terakhir')) || 0; } catch (e) { return 0; } }
+
 async function muatSatu(r, sem, putaran, paksa){
   const k = kunci(sem, r.id);
   HASIL[k] = { memuat: true };
   gambarUlang(sem);
   // 70.60: pakai data rapor yang sudah disiapkan di perangkat ini (⚡ Siapkan Rapor, ≤ 12 jam) bila ada
   const simpanan = !paksa && typeof SIAP !== 'undefined' ? SIAP.ambil(r.id, Number(sem)) : null;
-  const pakaiSimpanan = simpanan && Date.now() - simpanan.waktu <= SIAP_JAM;
+  const pakaiSimpanan = simpanan && Date.now() - simpanan.waktu <= SIAP_JAM &&
+    // 70.62: ada isian yang disimpan/dihapus sesudah data disiapkan → ambil data terbaru dari server
+    !(ubahTerakhirLkw() > simpanan.waktu);
   const waktu = pakaiSimpanan ? simpanan.waktu : Date.now();
   const res = pakaiSimpanan ? simpanan.data : await api({ aksi: 'rekapRombel', rombel: r.id, semester: Number(sem) });
   if (putaran !== ANTRE) return;
