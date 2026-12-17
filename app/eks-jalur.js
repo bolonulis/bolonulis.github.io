@@ -162,7 +162,7 @@ function panelErapor(){
   }
   // Tahap 3: simpan
   const tersimpan = b && !WK_UBAH.eks;
-  const t3 = !b ? '<p class="sub ej-isi">Muncul sesudah Tahap 2.</p>' :
+  const t3 = !b && !adaIsian ? '<p class="sub ej-isi">Muncul sesudah Tahap 2.</p>' :
     '<div class="toolbar" style="flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="btn btn-3d" style="width:auto" id="ej-simpan">💾 Simpan</button>' +
     '<span class="sub" id="ej-status">' + (WK_UBAH.eks ? (belum ? '<b style="color:#b45309">' + belum + ' siswa belum berpredikat.</b> ' : '') + 'Belum disimpan.' : '✅ Tersimpan.') + '</span></div>';
   // Tahap 4: salin ke e-Rapor (terakhir)
@@ -174,7 +174,7 @@ function panelErapor(){
   return '<div class="ej-kotak" id="ej-erapor"><b>📂 Ekstrakurikuler dari berkas e-Rapor: 4 tahap</b>' +
     tahap(1, 'Pilih berkas e-Rapor', t1, true, !!b) +
     tahap(2, 'Isi predikat', t2, !!b || adaIsian, !!b && !belum && peserta > 0) +
-    tahap(3, 'Simpan', t3, !!b, tersimpan && !!salin) +
+    tahap(3, 'Simpan', t3, !!b || adaIsian, tersimpan && !!salin) +
     tahap(4, 'Salin ke e-Rapor', t4, !!salin, false) + '</div>';
 }
 
