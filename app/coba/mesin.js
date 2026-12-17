@@ -581,6 +581,14 @@ function cekKktp_(kktp) {
   return salah;
 }
 
+/** KKTP satu TP: angka 0–100 (koma boleh) atau null bila kosong/tidak sah. */
+function angkaKktp_(v) {
+  var t = String(v === null || v === undefined ? '' : v).trim().replace(',', '.');
+  if (t === '' || isNaN(Number(t))) return null;
+  var n = Number(t);
+  return n >= 0 && n <= 100 ? n : null;
+}
+
 /** Baris KKTP untuk sebuah nilai. Nilai kosong → null. */
 function barisKktp_(nilai, kktp) {
   if (nilai === null || nilai === undefined) return null;
@@ -622,7 +630,7 @@ function hitungNilaiMapel_(isian, aturan) {
     if (b.nilai === null) return;
     var materi = String((t && t.materi) || '').trim();
     if (!materi) hasil.peringatan.push(kode + ' belum punya lingkup materi, sehingga tidak bisa masuk deskripsi.');
-    tp.push({ kode: kode, materi: materi, nilai: b.nilai });
+    tp.push({ kode: kode, materi: materi, nilai: b.nilai, kktp: angkaKktp_(t && t.kktp) });
   });
 
   var akhir = [];
@@ -655,15 +663,25 @@ function hitungNilaiMapel_(isian, aturan) {
 
   var bermateri = tp.filter(function (t) { return t.materi; });
   if (bermateri.length) {
-    var tinggi = bermateri[0], rendah = bermateri[0];
-    bermateri.forEach(function (t) {
-      if (t.nilai > tinggi.nilai) tinggi = t;
-      if (t.nilai < rendah.nilai) rendah = t;
-    });
+    /* KKTP per TP (17 Des 2026, keputusan pemilik). TP tanpa KKTP dianggap tercapai, jadi tanpa KKTP hasilnya sama
+       persis seperti sebelumnya (tertinggi/terendah pertama).
+       - Tertinggi (T, "Mencapai kompetensi …"): nilai tertinggi di antara TP yang mencapai KKTP; bila tidak ada yang
+         mencapai, tetap nilai tertinggi (e-Rapor wajib ada satu T).
+       - Terendah (R, "Perlu peningkatan …"): nilai terendah di antara TP yang belum mencapai KKTP; bila semua sudah
+         mencapai KKTP, tetap TP bernilai terendah (pemilik: "perlu peningkatan" tetap muncul untuk nilai terendah). */
+    var capai = function (t) { return t.kktp === null || t.nilai >= t.kktp; };
+    var pilihT = bermateri.filter(capai);
+    if (!pilihT.length) pilihT = bermateri;
+    var tinggi = pilihT[0];
+    pilihT.forEach(function (t) { if (t.nilai > tinggi.nilai) tinggi = t; });
+    var belum = bermateri.filter(function (t) { return !capai(t) && t !== tinggi; });
+    var calonR = belum.length ? belum : bermateri;
+    var rendah = calonR[0];
+    calonR.forEach(function (t) { if (t.nilai < rendah.nilai) rendah = t; });
     hasil.tertinggi = tinggi;
     hasil.deskripsiTinggi = kalimatCapaian_(gaya, kktp, aturan.panggilan, [tinggi], 'tinggi');
-    // Satu TP saja, atau semua TP bernilai sama: tidak ada "terendah" yang bermakna.
-    if (rendah.nilai < tinggi.nilai) {
+    // Satu TP saja, atau semua TP bernilai sama (dan tidak ada yang di bawah KKTP): tidak ada "terendah" yang bermakna.
+    if (rendah !== tinggi && (belum.length || rendah.nilai < tinggi.nilai)) {
       hasil.terendah = rendah;
       hasil.deskripsiRendah = kalimatCapaian_(gaya, kktp, aturan.panggilan, [rendah], 'rendah');
     }
@@ -1282,7 +1300,7 @@ function loket_() {
  * dibutuhkan halaman; loket yang tertinggal otomatis dilewati (semua permintaan lewat loket utama).
  * Naikkan angka ini, dan VERSI_KODE_MIN di app/index.html, bila halaman membutuhkan aksi/perilaku server yang baru.
  */
-var VERSI_KODE = 6; // 2 = peran guru (Peran.gs, 2 Des 2026); 3 = TP khusus rombel (7 Des 2026): aksi TP/nilai/rapor (AKSI_TP_ROMBEL di halaman); 4 = guru kelas melihat nilai guru mapel (7 Des 2026); 5 = guru agama per agama (10 Des 2026); 6 = Pelengkap Rapor: isian identitas baru, logo sampul, tidak ikut ekskul (17 Des 2026)
+var VERSI_KODE = 7; // 2 = peran guru (Peran.gs, 2 Des 2026); 3 = TP khusus rombel (7 Des 2026): aksi TP/nilai/rapor (AKSI_TP_ROMBEL di halaman); 4 = guru kelas melihat nilai guru mapel (7 Des 2026); 5 = guru agama per agama (10 Des 2026); 6 = Pelengkap Rapor: isian identitas baru, logo sampul, tidak ikut ekskul (17 Des 2026); 7 = KKTP per TP (17 Des 2026)
 
 /** Kesalahan yang pesannya aman dan berguna untuk ditampilkan apa adanya kepada pengguna. */
 function galatPengguna_(pesan) {
@@ -2235,7 +2253,7 @@ var STRUKTUR_SEKOLAH = [
   { nama: 'Anggota Rombel', kolom: ['Tahun Ajaran', 'ID Rombel', 'ID Siswa', 'No Urut', 'Seni Pilihan'], teks: ['Tahun Ajaran', 'ID Rombel', 'ID Siswa'] },
   { nama: 'Mapel Aktif', kolom: ['Tahun Ajaran', 'Kelas', 'Kode Mapel', 'Nama di Rapor', 'Jenis', 'Urutan', 'Aktif'], teks: ['Tahun Ajaran'] },
   { nama: 'Tujuan Pembelajaran', kolom: ['Tahun Ajaran', 'Semester', 'Kelas', 'Kode Mapel', 'Varian', 'Kode TP',
-    'Lingkup Materi', 'Tujuan Pembelajaran'], teks: ['Tahun Ajaran', 'Kode TP'] },
+    'Lingkup Materi', 'Tujuan Pembelajaran', 'KKTP'], teks: ['Tahun Ajaran', 'Kode TP'] },   // KKTP per TP: 17 Des 2026
   { nama: 'Nilai', kolom: ['Tahun Ajaran', 'Semester', 'ID Siswa', 'Kode Mapel', 'Jenis', 'Kode', 'Nilai', 'Diubah Pada'],
     teks: ['Tahun Ajaran', 'ID Siswa', 'Kode'], tanggal: ['Diubah Pada'] },
   { nama: 'Arsip Nilai', kolom: ['Tahun Ajaran', 'Semester', 'ID Siswa', 'Kode Mapel', 'Jenis', 'Kode', 'Nilai', 'Diubah Pada'],
@@ -3369,7 +3387,9 @@ function cekDaftarTp_(daftar, kodeLain) {
   var salah = [], dipakai = {}, teksDipakai = {};
   (kodeLain || []).forEach(function (k) { dipakai[k] = true; });
   var bersih = (Array.isArray(daftar) ? daftar : []).map(function (d) {
-    return { kode: teks_(d && d.kode).toUpperCase(), tp: teks_(d && d.tp), materi: teks_(d && d.materi) };
+    // kktp: undefined = tidak dikirim (halaman/berkas lama) → KKTP lama dipertahankan saat menyimpan
+    return { kode: teks_(d && d.kode).toUpperCase(), tp: teks_(d && d.tp), materi: teks_(d && d.materi),
+      kktp: d && d.kktp !== undefined ? teks_(d.kktp).replace(',', '.') : undefined };
   }).filter(function (d) { return d.tp || d.materi; });
   if (bersih.length > MAKS_TP_SET) salah.push('Maksimal ' + MAKS_TP_SET + ' TP per mapel per semester.');
   bersih.forEach(function (d, i) {
@@ -3379,6 +3399,8 @@ function cekDaftarTp_(daftar, kodeLain) {
       salah.push(baris + 'terlalu panjang (' + d.tp.length + ' karakter). e-Rapor membatasi ' + MAKS_KARAKTER_TP + ' karakter.');
     }
     if (d.materi.length > MAKS_KARAKTER_MATERI) salah.push(baris + 'lingkup materi maksimal ' + MAKS_KARAKTER_MATERI + ' karakter.');
+    if (d.kktp && angkaKktp_(d.kktp) === null) salah.push(baris + 'KKTP "' + d.kktp + '" harus angka 0 sampai 100.');
+    else if (d.kktp) d.kktp = String(angkaKktp_(d.kktp));
     var kunci = d.tp.toLowerCase();
     if (kunci && teksDipakai[kunci]) salah.push(baris + 'sama persis dengan TP nomor ' + teksDipakai[kunci] + '.');
     else if (kunci) teksDipakai[kunci] = i + 1;
@@ -3448,7 +3470,8 @@ function mapelAktifKelas_(ss, ta, kelas) {
 function barisTp_(r) {
   return {
     semester: Number(r.Semester), kelas: Number(r.Kelas), mapel: teks_(r['Kode Mapel']), varian: teks_(r.Varian),
-    kode: teks_(r['Kode TP']), tp: teks_(r['Tujuan Pembelajaran']), materi: teks_(r['Lingkup Materi'])
+    kode: teks_(r['Kode TP']), tp: teks_(r['Tujuan Pembelajaran']), materi: teks_(r['Lingkup Materi']),
+    kktp: angkaKktp_(r.KKTP)   // 17 Des 2026: KKTP per TP (kosong = null)
   };
 }
 
@@ -3483,7 +3506,7 @@ function tpKelas_(npsn, kelas, semester) {
     if (teks_(r['Tahun Ajaran']) !== atur.tahunAjaran || Number(r.Semester) !== sem || Number(r.Kelas) !== k) return;
     var t = barisTp_(r);
     var kunci = t.mapel + '|' + t.varian;
-    (tp[kunci] = tp[kunci] || []).push({ kode: t.kode, tp: t.tp, materi: t.materi });
+    (tp[kunci] = tp[kunci] || []).push({ kode: t.kode, tp: t.tp, materi: t.materi, kktp: t.kktp });
   });
   // Agama siswa di kelas ini, agar halaman langsung memilih agama yang paling banyak.
   var agama = {}, rombelKelas = {}, siswaKelas = {};
@@ -3552,10 +3575,13 @@ function simpanTp_(npsn, req) {
     if (cek.salah.length) return { ok: false, salah: cek.salah, pesan: cek.salah[0] };
 
     var sisa = semua.filter(function (r) { return !(samaMapel(r) && teks_(r.Varian) === varian); });
+    var kktpLama = {};
+    lama.forEach(function (t) { kktpLama[t.kode] = t.kktp === null ? '' : String(t.kktp); });
     cek.tp.forEach(function (t) {
+      if (t.kktp === undefined) t.kktp = kktpLama[t.kode] || '';   // halaman lama: KKTP tetap
       sisa.push({
         'Tahun Ajaran': ta, Semester: sem, Kelas: k, 'Kode Mapel': kodeMapel, Varian: varian,
-        'Kode TP': t.kode, 'Lingkup Materi': t.materi, 'Tujuan Pembelajaran': t.tp
+        'Kode TP': t.kode, 'Lingkup Materi': t.materi, 'Tujuan Pembelajaran': t.tp, KKTP: t.kktp
       });
     });
     tulisTabel_(ss, 'Tujuan Pembelajaran', sisa);
@@ -3846,7 +3872,7 @@ function hasilNilai_(k, nilai, aturan) {
   k.siswa.forEach(function (s) {
     var n = nilai[s.id] || {};
     var h = hitungNilaiMapel_({
-      tp: k.tp.map(function (t) { return { kode: t.kode, materi: t.materi || t.tp, nilai: n[t.kode] }; }),
+      tp: k.tp.map(function (t) { return { kode: t.kode, materi: t.materi || t.tp, nilai: n[t.kode], kktp: t.kktp }; }),
       akhir: KODE_SAS.map(function (x) { return n[x]; })
     }, {
       bobot: aturan.bobot, kktp: aturan.kktp, deskripsi: aturan.deskripsi, panggilan: s.panggilan
@@ -3865,7 +3891,7 @@ function bentukLayar_(k, nilai, hasil) {
     mapelKelas: k.mapelKelas.map(function (m) { return { kode: m.kode, nama: m.nama, jenis: m.jenis }; }),
     mapel: { kode: k.mapel.kode, nama: k.mapel.nama, jenis: k.mapel.jenis }, varian: k.varian, varianAda: k.varianAda,
     siswa: k.siswa.map(function (s) { return { id: s.id, no: s.no, nama: s.nama }; }), jumlahRombel: k.jumlahRombel,
-    tp: k.tp.map(function (t) { return { kode: t.kode, tp: t.tp, materi: t.materi }; }),
+    tp: k.tp.map(function (t) { return { kode: t.kode, tp: t.tp, materi: t.materi, kktp: t.kktp }; }),
     nilai: nilai, hasil: hasil
   };
 }
@@ -5160,7 +5186,7 @@ function namaMapelAgama_(agama) {
 function isianSiswa_(nilaiSiswa, tp, awalSas) {
   var n = nilaiSiswa || {};
   return {
-    tp: tp.map(function (t) { return { kode: t.kode, materi: t.materi || t.tp, nilai: n['TP|' + t.kode] }; }),
+    tp: tp.map(function (t) { return { kode: t.kode, materi: t.materi || t.tp, nilai: n['TP|' + t.kode], kktp: t.kktp }; }),
     akhir: KODE_SAS.map(function (x) { return n['SAS|' + awalSas + x]; })
   };
 }

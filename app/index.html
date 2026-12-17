@@ -211,6 +211,12 @@ table.siswa.tp{width:100%}table.tp td.kar{font-size:12px;text-align:center;min-w
 table.tp .dinilai{display:block;font-size:11px;color:var(--ok);font-weight:700;padding:0 8px 4px}
 table.nilai{width:100%}
 table.nilai td.angka input{width:62px;text-align:center;font-weight:600}
+/* 70.64 KKTP per TP: nilai di bawah KKTP diberi tanda (bukan galat) */
+table.nilai td.angka input.bawah-kktp{background:#fff1e6;border-color:#e08a3c;color:#8a3b00}
+table.nilai th.tp small.kktp{display:block;font-weight:600;font-size:11px;color:#8a5a00}
+.tp-kktp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff8e6;border:1px solid #f0d98a;border-radius:12px;padding:8px 12px;margin:8px 0}
+.tp-kktp input{width:80px;text-align:center;font-weight:700}
+table.tp td input.kktp{width:70px;text-align:center}
 table.nilai td.angka input.salah{border-color:var(--bad);background:#fde4e1;color:var(--bad)}
 table.nilai th.tp{text-align:center;min-width:66px;cursor:help}table.nilai th.sas{text-align:center;background:#1f4f7a;min-width:66px}
 table.nilai td.na{text-align:center;font-weight:800;font-size:15px;min-width:56px}table.nilai td.pr{min-width:96px;font-size:12.5px}
@@ -1442,7 +1448,12 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         <span class="sub" id="tp-jumlah"></span>
       </div>
       <div class="msg" id="tp-msg"></div>
-      <div class="tbl"><table class="siswa tp"><thead><tr><th>No.</th><th style="min-width:420px">Tujuan Pembelajaran *</th><th>Karakter</th><th style="min-width:260px">Lingkup materi (deskripsi rapor)</th><th></th></tr></thead><tbody id="tp-body"></tbody></table></div>
+      <div class="tp-kktp" id="tp-kktp-box"><label for="tp-kktp-umum" style="margin:0"><b>KKTP umum mapel ini</b></label>
+        <input id="tp-kktp-umum" inputmode="decimal" placeholder="mis. 75" aria-label="KKTP umum">
+        <button class="btn small" type="button" id="tp-kktp-terapkan">Terapkan ke semua TP</button>
+        <span class="sub">KKTP tiap TP bisa diubah di kolom KKTP. TP yang KKTP-nya kosong diisi KKTP umum saat Simpan TP.
+          Nilai TP di bawah KKTP ditandai di Input Nilai dan menentukan kalimat "Perlu peningkatan" di rapor.</span></div>
+      <div class="tbl"><table class="siswa tp"><thead><tr><th>No.</th><th style="min-width:420px">Tujuan Pembelajaran *</th><th>Karakter</th><th style="min-width:260px">Lingkup materi (deskripsi rapor)</th><th title="Kriteria Ketercapaian Tujuan Pembelajaran">KKTP</th><th></th></tr></thead><tbody id="tp-body"></tbody></table></div>
     </div>
   </section>
 
@@ -1647,7 +1658,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
 <script src="wilayah.js"></script>
 <script src="offline.js?v=11"></script>
-<script src="coba.js?v=3"></script>
+<script src="coba.js?v=4"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -1764,7 +1775,7 @@ const VERSI_KODE_MIN = 2; // 2 = peran guru: loket yang belum menjalankan kode s
 /* 3 = TP khusus rombel (7 Des 2026). Loket berkode lama tidak mengenal TP khusus: menyimpan TP khusus di sana menimpa
    TP kelas, dan nilai/rapor rombel ber-TP khusus memakai TP yang salah. Aksi ini hanya ke loket versi 3 ke atas
    (bila belum ada, loket utama). */
-const VERSI_TP_ROMBEL = 5; // 4 = guru kelas melihat nilai guru mapel (nilaiRombel), 7 Des 2026; 5 = guru agama per agama, 10 Des 2026
+const VERSI_TP_ROMBEL = 7; // 7 = KKTP per TP (17 Des 2026): loket lama menyimpan TP tanpa kolom KKTP → KKTP bisa bergeser // 4 = guru kelas melihat nilai guru mapel (nilaiRombel), 7 Des 2026; 5 = guru agama per agama, 10 Des 2026
 const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanNilai|rekapRombel|lulusData|simpanLulus|peranInfo|pilihPeran|simpanGuruMapel|kelengkapan)$/;
 /* 6 = Pelengkap Rapor (17 Des 2026): kolom identitas siswa baru, logo sampul, "tidak mengikuti ekstrakurikuler". Loket berkode lama
    tidak mengenal isian baru: membaca/menyimpan siswa atau ekskul di sana bisa menghilangkan isian itu. Aksi ini hanya ke loket versi 6. */
@@ -1784,7 +1795,7 @@ const LOKET = {
      diperiksa bersamaan (bukan satu per satu, batas 8 dtk), dan loket yang penuh/putus hanya dihindari 3 menit. */
   status(i){ try { return JSON.parse(sessionStorage.getItem('loket-' + i) || 'null'); } catch (e) { return null; } },
   tandai(i, sehat){ try { sessionStorage.setItem('loket-' + i, JSON.stringify({ sehat, waktu: Date.now() })); } catch (e) { /* abaikan */ } },
-  versi(i){ try { return JSON.parse(ls.get('loket-versi3-' + i) || 'null'); } catch (e) { return null; } },  // { v: versiKode, waktu }
+  versi(i){ try { return JSON.parse(ls.get('loket-versi4-' + i) || 'null'); } catch (e) { return null; } },  // { v: versiKode, waktu }
   sedang: {},   // pemeriksaan yang sedang berjalan: permintaan lain menunggu hasil yang sama (tidak memeriksa dua kali)
   siap(i){
     if (!LOKET.sedang[i]) LOKET.sedang[i] = LOKET.periksa(i).finally(() => { delete LOKET.sedang[i]; });
@@ -1803,7 +1814,7 @@ const LOKET = {
         const r = await fetch(LOKET.url(i), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, signal: henti.signal, body: JSON.stringify({ aksi:'loket' }) });
         const j = JSON.parse(await r.text());
         const v = j.ok ? Number(j.versiKode) || 0 : 0;
-        ls.set('loket-versi3-' + i, JSON.stringify({ v, waktu: Date.now() }));
+        ls.set('loket-versi4-' + i, JSON.stringify({ v, waktu: Date.now() }));
         return v;
       } finally { clearTimeout(batas); }
     } catch (e) { LOKET.tandai(i, false); return 0; }                          // penuh/putus: dicoba lagi 3 menit kemudian
@@ -1814,7 +1825,7 @@ const LOKET = {
     if (!LOKET_CADANGAN.length || AKSI_LOKET_UTAMA.test(aksi || '')) return [0];
     const n = LOKET_CADANGAN.length, mulai = LOKET.pilihan() - 1, hasil = [];
     const calon = []; for (let k = 0; k < n; k++) calon.push(1 + (mulai + k) % n);
-    const min = AKSI_PELENGKAP.test(aksi || '') ? VERSI_PELENGKAP : AKSI_TP_ROMBEL.test(aksi || '') ? VERSI_TP_ROMBEL : VERSI_KODE_MIN;
+    const min = Math.max(VERSI_KODE_MIN, AKSI_PELENGKAP.test(aksi || '') ? VERSI_PELENGKAP : 0, AKSI_TP_ROMBEL.test(aksi || '') ? VERSI_TP_ROMBEL : 0);
     const siap = await Promise.all(calon.map(i => LOKET.siap(i)));
     calon.forEach((i, k) => { if (siap[k] >= min) hasil.push(i); });
     hasil.push(0);
@@ -3301,9 +3312,15 @@ async function muatNilai(opsi){
 const tpUrutan = jenis => jenis === 'seni' || jenis === 'agama';
 function labelTp(ctx, t, i){ return ctx && ctx.mapel && tpUrutan(ctx.mapel.jenis) ? 'TP' + (i + 1) : t.kode; }
 
+/* 70.64: nilai TP di bawah KKTP TP itu (penanda saja; nilai tetap sah). */
+function bawahKktp(kode, v){
+  const t = (NL && NL.tp || []).find(x => x.kode === kode), k = t ? angkaKktp(t.kktp) : null, n = angkaIsi(v);
+  return k !== null && n !== null && n < k;
+}
 function renderNilai(){
   $('#nl-head').innerHTML = '<th title="Nomor absen">No. Absen</th><th style="min-width:200px">Nama</th>' +
-    NL.tp.map((t, i) => '<th class="tp" title="' + esc(labelTp(NL, t, i) + ': ' + t.tp) + '">' + esc(labelTp(NL, t, i)) + '</th>').join('') +
+    NL.tp.map((t, i) => '<th class="tp" title="' + esc(labelTp(NL, t, i) + ': ' + t.tp) + (angkaKktp(t.kktp) !== null ? ' · KKTP ' + angkaKktp(t.kktp) : '') + '">' + esc(labelTp(NL, t, i)) +
+      (angkaKktp(t.kktp) !== null ? '<small class="kktp">KKTP ' + angkaKktp(t.kktp) + '</small>' : '') + '</th>').join('') +
     KOLOM_SAS.map(c => '<th class="sas" title="Sumatif akhir semester">SAS ' + c.judul + '</th>').join('') +
     '<th>Nilai</th><th>Predikat</th><th class="ds">Deskripsi rapor / catatan</th>';
   const kolom = NL.tp.map(t => t.kode).concat(KOLOM_SAS.map(c => c.k));
@@ -3313,7 +3330,7 @@ function renderNilai(){
       (h.peringatan && h.peringatan.length ? '<div class="w">⚠ ' + h.peringatan.map(esc).join('<br>⚠ ') + '</div>' : '');
     return '<tr class="' + (NL_BASI[s.id] ? 'basi' : '') + '"><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td>' +
       kolom.map((k, j) => '<td class="angka"><input inputmode="decimal" data-s="' + i + '" data-c="' + j + '" data-k="' + k + '" value="' + esc(isi[k] || '') + '"' +
-        (angkaSah(isi[k]) ? '' : ' class="salah"') + ' aria-label="' + esc(k + ' ' + s.nama) + '"></td>').join('') +
+        (angkaSah(isi[k]) ? (bawahKktp(k, isi[k]) ? ' class="bawah-kktp" title="Di bawah KKTP"' : '') : ' class="salah"') + ' aria-label="' + esc(k + ' ' + s.nama) + '"></td>').join('') +
       '<td class="na">' + (h.nilai ?? '–') + '</td><td class="pr">' + esc(h.predikat || '') + '</td><td class="ket ds">' + ket + '</td></tr>';
   }).join('');
   $('table.nilai').classList.toggle('tanpa-deskripsi', !$('#nl-deskripsi').checked);
@@ -3322,7 +3339,10 @@ function renderNilai(){
 }
 function statusNilai(){
   const lengkap = NL.siswa.filter(s => (NL.hasil[s.id] || {}).lengkap).length;
-  $('#nl-status').innerHTML = 'Lengkap ' + teksJumlah(lengkap, NL.siswa.length) + (NL_UBAH ? ' · <b>belum disimpan</b>' : '');
+  let bawah = 0;
+  NL.siswa.forEach(s => NL.tp.forEach(t => { if (bawahKktp(t.kode, (NL_ISI[s.id] || {})[t.kode])) bawah++; }));
+  $('#nl-status').innerHTML = 'Lengkap ' + teksJumlah(lengkap, NL.siswa.length) + (NL_UBAH ? ' · <b>belum disimpan</b>' : '') +
+    (bawah ? ' · <span style="color:#8a3b00">🟧 ' + bawah + ' nilai TP di bawah KKTP</span>' : '');
   const siap = siapErapor();
   $('#nl-erapor-buka').classList.toggle('hidden', !siap.ok);
   $('#nl-erapor-tunggu').textContent = siap.ok ? '' : siap.alasan;
@@ -3422,6 +3442,7 @@ $('#nl-body').addEventListener('input', e => {
   const s = NL.siswa[Number(t.dataset.s)];
   NL_ISI[s.id][t.dataset.k] = t.value;
   t.classList.toggle('salah', !angkaSah(t.value));
+  t.classList.toggle('bawah-kktp', angkaSah(t.value) && bawahKktp(t.dataset.k, t.value));
   NL_UBAH = true; simpanDrafNilai();
   if (!NL_BASI[s.id]) { NL_BASI[s.id] = true; t.closest('tr').classList.add('basi'); }
   statusNilai();
@@ -3547,16 +3568,26 @@ const normNisn = t => String(t ?? '').replace(/\D/g, '').replace(/^0+/, '');
 const hurufKolomX = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 const angkaIsi = v => { const t = String(v ?? '').trim().replace(',', '.'); return t === '' || isNaN(Number(t)) ? null : Number(t); };
 
-/** T dan R untuk satu siswa, dihitung dengan cara yang sama seperti deskripsi rapor (TP tertinggi/terendah pertama). */
+/** KKTP satu TP: angka 0–100 atau null (sama dengan angkaKktp_ di server). */
+const angkaKktp = v => { const n = angkaIsi(v); return n !== null && n >= 0 && n <= 100 ? n : null; };
+/** T dan R untuk satu siswa, dihitung dengan cara yang sama seperti deskripsi rapor (server Hitung.gs).
+   70.64 KKTP per TP (keputusan pemilik 17 Des 2026): T = nilai tertinggi di antara TP yang mencapai KKTP (bila tidak ada,
+   tetap tertinggi); R = nilai terendah di antara TP yang belum mencapai KKTP (bila semua tercapai, tetap TP terendah).
+   TP tanpa KKTP dianggap tercapai, jadi tanpa KKTP hasilnya sama seperti sebelumnya. */
 function tandaTR(nilaiRapor, tpApp, isian){
-  const ada = tpApp.map(t => ({ kode: t.kode, v: angkaIsi(isian[t.kode]) })).filter(x => x.v !== null);
+  const ada = tpApp.map(t => ({ kode: t.kode, v: angkaIsi(isian[t.kode]), k: angkaKktp(t.kktp) })).filter(x => x.v !== null);
   if (!ada.length) return { tanda: {}, catatan: 'belum ada nilai TP' };
-  let tinggi = ada[0], rendah = ada[0];
-  ada.forEach(x => { if (x.v > tinggi.v) tinggi = x; if (x.v < rendah.v) rendah = x; });
+  const capai = x => x.k === null || x.v >= x.k;
+  let pilihT = ada.filter(capai); if (!pilihT.length) pilihT = ada;
+  let tinggi = pilihT[0];
+  pilihT.forEach(x => { if (x.v > tinggi.v) tinggi = x; });
+  const belum = ada.filter(x => !capai(x) && x !== tinggi), calonR = belum.length ? belum : ada;
+  let rendah = calonR[0];
+  calonR.forEach(x => { if (x.v < rendah.v) rendah = x; });
   const tanda = { [tinggi.kode]: 'T' };
   let catatan = '';
   if (nilaiRapor < 100) {
-    if (rendah.v < tinggi.v) tanda[rendah.kode] = 'R';
+    if (rendah !== tinggi && (belum.length || rendah.v < tinggi.v)) tanda[rendah.kode] = 'R';
     else if (ada.length > 1) { tanda[ada[ada.length - 1].kode] = 'R'; catatan = 'nilai semua TP sama: R diberikan pada TP terakhir'; }
     else { tanda[tinggi.kode] = 'R'; catatan = 'hanya satu TP bernilai: ditandai R (aturan e-Rapor)'; }
   }
@@ -6158,6 +6189,7 @@ function pilihMapelTp(kode, varian){
   TP_DARI_BAWAAN = '';
   tandaiBaru();
   renderTp();
+  tampilKktpUmum();
 }
 
 function tampilKhusus(belum){
@@ -6180,7 +6212,7 @@ $('#tp-khusus').addEventListener('click', e => {
     const ada = umum.some(t => TPD.bernilai[TP_MAPEL + '|' + t.kode]);
     if (ada && !confirm('Nilai ' + rombelTpLabel(TP_ROMBEL) + ' yang sudah diisi pada TP kelas tidak ikut pindah ke TP khusus. Nilai itu tetap tersimpan dan tampil lagi bila TP khusus dihapus. Lanjutkan?')) return;
     // Mulai dari salinan TP kelas (tanpa kode: server memberi kode baru agar tidak tercampur dengan TP kelas).
-    TP_LIST = umum.length ? umum.map(t => ({ tp: t.tp, materi: t.materi })) : [{}, {}, {}];
+    TP_LIST = umum.length ? umum.map(t => ({ tp: t.tp, materi: t.materi, kktp: t.kktp })) : [{}, {}, {}];
     TP_UBAH = true;
     tampilKhusus(false);
     $('#tp-khusus').querySelector('span').innerHTML = '📘 Salinan TP kelas sudah tampil. Ubah sesuai kebutuhan <b>' + esc(rombelTpLabel(TP_ROMBEL)) + '</b>, lalu klik <b>Simpan TP</b>.';
@@ -6207,6 +6239,7 @@ function renderTp(){
         (dinilai ? '<span class="dinilai">✓ sudah dinilai</span>' : '') + '</td>' +
       '<td class="kar' + (n > maks ? ' lebih' : '') + '" data-kar="' + i + '">' + n + '/' + maks + '</td>' +
       '<td><input data-i="' + i + '" data-k="materi" maxlength="150" value="' + esc(t.materi) + '" placeholder="opsional" aria-label="Lingkup materi ' + (i + 1) + '"></td>' +
+      '<td><input class="kktp" data-i="' + i + '" data-k="kktp" inputmode="decimal" maxlength="5" value="' + esc(t.kktp ?? '') + '" placeholder="–" aria-label="KKTP TP ' + (i + 1) + '"></td>' +
       '<td>' + (dinilai ? '' : '<button class="hapus" type="button" data-hapus-tp="' + i + '" title="Hapus TP" aria-label="Hapus TP ' + (i + 1) + '">×</button>') + '</td></tr>';
   }).join('');
   const isi = TP_LIST.filter(t => !tpKosong(t)).length;
@@ -6240,7 +6273,7 @@ $('#tp-body').addEventListener('paste', e => {
   e.preventDefault();
   const baris = teks.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(r => r.split('\t'));
   if (baris.length > 1 && /^(no\.?|tujuan pembelajaran.*|tp|lingkup materi)$/i.test(baris[0][0].trim())) baris.shift();
-  const i0 = Number(t.dataset.i), k0 = t.dataset.k === 'tp' ? 0 : 1, kolom = ['tp', 'materi'];
+  const kolom = ['tp', 'materi', 'kktp'], i0 = Number(t.dataset.i), k0 = Math.max(0, kolom.indexOf(t.dataset.k));
   baris.forEach((r, bi) => {
     if (!TP_LIST[i0 + bi]) TP_LIST[i0 + bi] = {};
     r.forEach((v, ki) => { const k = kolom[k0 + ki]; if (k) TP_LIST[i0 + bi][k] = v.trim(); });
@@ -6252,8 +6285,28 @@ $('#tp-tambah').addEventListener('click', () => {
   TP_LIST.push({}); renderTp();
   document.querySelector('#tp-body tr:last-child input').focus();
 });
+/* 70.64 KKTP umum: angka yang paling banyak dipakai TP mapel ini (bila belum ada, kosong). */
+function kktpUmumTp(){
+  const hit = {}; TP_LIST.forEach(t => { const k = angkaKktp(t.kktp); if (k !== null) hit[k] = (hit[k] || 0) + 1; });
+  const urut = Object.keys(hit).sort((a, b) => hit[b] - hit[a]);
+  return urut.length ? urut[0] : '';
+}
+function tampilKktpUmum(){ $('#tp-kktp-umum').value = kktpUmumTp(); }
+$('#tp-kktp-terapkan').addEventListener('click', () => {
+  const v = $('#tp-kktp-umum').value.trim();
+  if (angkaKktp(v) === null) return pesan('#tp-msg', 'Isi KKTP umum dengan angka 0 sampai 100, misalnya 75.', false);
+  const ada = TP_LIST.filter(t => !tpKosong(t) && String(t.kktp ?? '') !== '' && String(angkaKktp(t.kktp)) !== String(angkaKktp(v))).length;
+  if (ada && !confirm(ada + ' TP sudah punya KKTP berbeda. Ganti semuanya menjadi ' + v + '?')) return;
+  TP_LIST.forEach(t => { if (!tpKosong(t)) t.kktp = String(angkaKktp(v)); });
+  TP_UBAH = true; renderTp();
+  pesan('#tp-msg', 'KKTP ' + angkaKktp(v) + ' diterapkan ke semua TP. Ubah per TP bila perlu, lalu klik Simpan TP.', true);
+});
 $('#tp-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   TP_LIST = TP_LIST.filter(t => !tpKosong(t));
+  // TP yang KKTP-nya kosong diisi KKTP umum (keputusan pemilik: semua TP terisi KKTP umum, bisa diubah per TP)
+  const umum = angkaKktp($('#tp-kktp-umum').value);
+  if (umum !== null) TP_LIST.forEach(t => { if (String(t.kktp ?? '').trim() === '') t.kktp = String(umum); });
+  TP_LIST.forEach(t => { if (t.kktp === null) t.kktp = ''; });
   renderTp();
   const res = await api({ aksi:'simpanTp', kelas: TPD.kelas, semester: TPD.semester, mapel: TP_MAPEL, varian: TP_VARIAN, rombel: TP_ROMBEL || undefined, tp: TP_LIST });
   if (res.sesiHabis) return;
@@ -6263,7 +6316,7 @@ $('#tp-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   TPD.tp[kunciTp()] = res.tp;
   TP_LIST = res.tp.map(t => ({ ...t }));
   if (TP_DARI_BAWAAN === kunciTp() && TPD.perbarui) { delete TPD.perbarui[kunciTp()]; selesaiPembaruanTp(TPD.kelas, TPD.semester, kunciTp()); } // sudah memakai versi terbaru
-  TP_UBAH = false; renderTp(); renderMapelTp(); tandaiBaru();
+  TP_UBAH = false; renderTp(); tampilKktpUmum(); renderMapelTp(); tandaiBaru();
   if (TP_ROMBEL) pilihMapelTp(TP_MAPEL, TP_VARIAN), pesan('#tp-msg', res.pesan, true);
 }));
 $('#tp-bawaan').addEventListener('click', e => sibuk(e.target, async () => {
@@ -6274,8 +6327,8 @@ $('#tp-bawaan').addEventListener('click', e => sibuk(e.target, async () => {
   pesan('#tp-msg', res.pesan, res.ok);
   if (!res.ok) return;
   // TP bawaan yang teksnya sama dengan TP lama memakai kode lama, agar nilai yang sudah ada tetap melekat.
-  const lama = {}; TP_LIST.forEach(t => { if (t.kode) lama[String(t.tp).trim().toLowerCase()] = t.kode; });
-  TP_LIST = res.tp.map(t => ({ ...t, kode: lama[t.tp.trim().toLowerCase()] }));
+  const lama = {}, kktpLama = {}; TP_LIST.forEach(t => { if (t.kode) { lama[String(t.tp).trim().toLowerCase()] = t.kode; kktpLama[t.kode] = t.kktp; } });
+  TP_LIST = res.tp.map(t => { const kode = lama[t.tp.trim().toLowerCase()]; return { ...t, kode, kktp: kode ? kktpLama[kode] : '' }; });
   TP_DARI_BAWAAN = kunciTp();
   $('#tp-baru').classList.add('hidden');
   pesan('#tp-msg', 'TP terbaru dari pengembang sudah tampil. Periksa, lalu klik Simpan TP untuk memakainya (atau pilih mapel lain untuk membatalkan).', true);
@@ -6606,7 +6659,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=70.63"></script>
+<script src="versi.js?v=70.64"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=2"></script>
 <script src="unduh-nilai.js?v=1"></script>

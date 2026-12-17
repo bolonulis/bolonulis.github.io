@@ -8,10 +8,13 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '70.63';
+var VERSI_DND = '70.64';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['70.64', '17 Des 2026', ['Tujuan Pembelajaran: KKTP umum per mapel (klik "Terapkan ke semua TP") dan KKTP per TP yang bisa diubah.',
+    'Input Nilai: nilai TP di bawah KKTP diberi warna jingga, dan jumlahnya tampil di bawah tabel.',
+    'Deskripsi rapor dan salin nilai ke e-Rapor memakai KKTP: "Mencapai kompetensi" dari TP yang mencapai KKTP, "Perlu peningkatan" dari TP terendah yang belum mencapai KKTP. Bila semua TP sudah mencapai KKTP, "Perlu peningkatan" tetap untuk TP terendah.']],
   ['70.63', '17 Des 2026', ['Sampul & identitas (Pelengkap Rapor) kini seperti e-Rapor: sampul, identitas sekolah, identitas peserta didik 17 butir, dan Keterangan Pindah Sekolah (bisa dicentang).',
     'Data Siswa: isian baru Status dalam Keluarga, Anak ke, Diterima di Kelas, dan Tanggal Diterima. Wajib diisi sebelum mencetak sampul; ada tombol langsung ke Data Siswa kelasnya.',
     'Tanggal tanda tangan kepala sekolah di identitas peserta didik memakai tanggal diterima.',
