@@ -1770,7 +1770,20 @@ const KOLOM = [
 /* "2016-03-15" → "15/03/2016" agar sama dengan kebiasaan guru; server menerima keduanya. */
 /* Kelas dengan satu rombel menyimpan nama rombel berupa nomor kelas ("5"); tampil sebagai "Kelas 5". */
 const labelRombel = r => r.nama === String(r.kelas) ? 'Kelas ' + r.kelas : r.nama;
-const tglTampil = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v.split('-').reverse().join('/') : (v || '');
+/* 74.09 (17 Des 2026): di sekolah lama kolom "Tanggal Diterima" berupa kolom tanggal Google Sheets, sehingga server mengirim
+   "Mon Jul 13 2026 00:00:00 GMT+0700 (…)". Bentuk itu diubah kembali menjadi "YYYY-MM-DD" (lalu tampil dd/mm/yyyy). */
+const BLN_INGGRIS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const tglIso = v => { const t = String(v || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const m = t.match(/^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4}) \d\d:\d\d/); const b = m ? BLN_INGGRIS.indexOf(m[1]) : -1;
+  return b >= 0 ? m[3] + '-' + String(b + 1).padStart(2, '0') + '-' + m[2].padStart(2, '0') : ''; };
+const tglTampil = v => tglIso(v) ? tglIso(v).split('-').reverse().join('/') : (v || '');
+const tglPanjangIso = v => { const t = tglIso(v); if (!t) return ''; const [y, mo, d] = t.split('-'); return Number(d) + ' ' + ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Number(mo) - 1] + ' ' + y; };
+/** Lengkapi tanggal panjang identitas yang kosong karena bentuk tanggal panjang dari server (74.09). */
+function perbaikiTglIdentitas(R){
+  ((R && R.siswa) || []).forEach(s => { const I = s.identitas; if (!I) return;
+    if (!I.diterimaTanggalPanjang && I.diterimaTanggal) I.diterimaTanggalPanjang = tglPanjangIso(I.diterimaTanggal);
+    if (!I.tanggalLahirPanjang && I.tanggalLahir) I.tanggalLahirPanjang = tglPanjangIso(I.tanggalLahir); });
+}
 
 /* Aksi yang menyimpan/mengubah data: bila gagal, pesannya selalu diawali "BELUM TERSIMPAN" agar guru tidak mengira sudah tersimpan. */
 const AKSI_UBAH = /^(simpan|hapus|kunci|bukaKunci|taBaru|program(Mulai|Ulang|Simpan|Hapus))/;
@@ -5558,6 +5571,7 @@ async function muatCetak(paksa){
     samakanDeskMapel(res);
     waktu = (res.siswa || []).length ? SIAP.simpan(rId, sem, res) : Date.now();
   }
+  perbaikiTglIdentitas(res);
   CT = res; CT_WAKTU = waktu; $('#ct-kunci-msg').textContent = '';
   $('#ct-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + res.rombel.label + ' · Semester ' + res.semester;
   if (!res.siswa.length) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', 'Rombel ini belum punya siswa.', false); }
@@ -6895,7 +6909,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.08"></script>
+<script src="versi.js?v=74.09"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
