@@ -8,10 +8,12 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.00';
+var VERSI_DND = '74.01';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.01', '17 Des 2026', ['Ekstrakurikuler dari berkas e-Rapor kini 4 tahap berurutan: pilih berkas, isi predikat, simpan, lalu salin ke e-Rapor di tahap terakhir.',
+    'Bila di berkas semua siswa tercatat ikut semua ekstrakurikuler, aplikasi bertanya dulu apakah memang begitu, tidak langsung berhenti.']],
   ['74.00', '17 Des 2026', ['Tujuan Pembelajaran: KKTP umum per mapel (klik "Terapkan ke semua TP") dan KKTP per TP yang bisa diubah.',
     'Input Nilai: nilai TP di bawah KKTP diberi warna jingga, dan jumlahnya tampil di bawah tabel.',
     'Deskripsi rapor dan salin nilai ke e-Rapor memakai KKTP: "Mencapai kompetensi" dari TP yang mencapai KKTP, "Perlu peningkatan" dari TP terendah yang belum mencapai KKTP. Bila semua TP sudah mencapai KKTP, "Perlu peningkatan" tetap untuk TP terendah.']],

@@ -11,7 +11,7 @@ const PRED = ['Sangat Baik', 'Baik', 'Cukup', 'Kurang'];
 const kunci = () => 'eks-jalur-' + (typeof NPSN_AKTIF !== 'undefined' ? NPSN_AKTIF : '');
 const ambilJalur = () => { try { return localStorage.getItem(kunci()) || ''; } catch (e) { return ''; } };
 const aturJalur = j => { try { j ? localStorage.setItem(kunci(), j) : localStorage.removeItem(kunci()); } catch (e) {} };
-const st = { keg: '', berkas: null, baca: null };   // keg = ekskul terpilih di jalur langsung; baca = hasil baca berkas
+const st = { keg: '', berkas: null, baca: null, tanya: null, salin: null, ket: false };   // tanya = berkas semua siswa × semua ekskul menunggu jawaban; salin = hasil Tahap 4   // keg = ekskul terpilih di jalur langsung; baca = hasil baca berkas
 
 function gaya(){
   if (document.getElementById('eks-jalur-gaya')) return;
@@ -38,6 +38,21 @@ function gaya(){
     '#eks-jalur input[type=checkbox]{width:22px;height:22px}',
     '#wk-eks[data-jalur="tanya"] #wk-eks-editor{display:none}',
     '#wk-eks[data-jalur="erapor"] #wk-massal-baris{display:none}',
+    /* 74.01 (pemilik 17 Des 2026: "diberi tahapan agar jelas dan runtut … salin ke erapor ada di tahap terakhir"):
+       cara 📂 berkas e-Rapor = satu kotak 4 tahap. Bagian lama (Simpan merah, tombol per ekskul, kotak "Salin sesuai berkas",
+       petunjuk 7 langkah) disembunyikan; tabel keterangan hanya tampil bila guru membuka "✏️ Tulis keterangan sendiri". */
+    '#wk-eks[data-jalur="erapor"] #wk-eks-editor>*:not(.tbl){display:none!important}',
+    '#wk-eks[data-jalur="erapor"]:not([data-ket="1"]) #wk-eks-editor{display:none}',
+    '#eks-jalur .ej-tahap{border:2px solid #c7d7f5;border-radius:14px;padding:12px;margin-top:10px;background:#fff}',
+    '#eks-jalur .ej-tahap.ej-mati{opacity:.5;background:#f7f8fa;border-color:#e3e6ec}',
+    '#eks-jalur .ej-tj{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:6px}',
+    '#eks-jalur .ej-no{flex:none;width:30px;height:30px;border-radius:50%;background:#2457c5;color:#fff;font-weight:800;display:grid;place-items:center}',
+    '#eks-jalur .ej-no.ej-ok{background:#1d7a3a}',
+    '#eks-jalur .ej-mati .ej-no{background:#9aa3b2}',
+    '#eks-jalur .ej-isi{margin:4px 0}',
+    '#eks-jalur tr.ej-grup th{background:#eef3fc;font-size:14px;padding:7px 6px}',
+    '#eks-jalur .ej-tanya-semua{border:2px solid #f0b429;background:#fffbea;border-radius:12px;padding:10px 12px;margin-top:8px}',
+    '#eks-jalur .ej-tanya-semua .btn{width:auto;margin:6px 6px 0 0}',
     /* 70.35 (pemilik 14 Des 2026): tombol "📋 Salin untuk e-Rapor" per ekskul (#wk-eks-erapor) dan hasil salinannya (#wk-erapor)
        tetap tampil di cara ✍️ Isi langsung; guru tetap perlu menyalin ke e-Rapor. Yang disembunyikan hanya bagian berkas impor. */
     '#wk-eks[data-jalur="langsung"] #wk-eks-berkas-box,#wk-eks[data-jalur="langsung"] .alur-er[data-alur="ekskul"]{display:none!important}',
@@ -50,7 +65,7 @@ function gaya(){
 const tombolPred = (aktif, data, mati) => '<div class="ej-pred" role="group" aria-label="Predikat">' + PRED.map(p =>
   '<button type="button" ' + data + ' data-pred="' + p + '" aria-pressed="' + (p === aktif) + '"' + (mati ? ' disabled' : '') + '>' + p + '</button>').join('') + '</div>';
 const cariIsian = (id, keg) => (WK_EKS[id] || []).find(e => e.kegiatan === keg);
-function ubah(){ WK_UBAH.eks = true; if (typeof statusEkskul === 'function') statusEkskul(); }
+function ubah(){ WK_UBAH.eks = true; st.salin = null; if (typeof statusEkskul === 'function') statusEkskul(); }
 /* Tabel lama digambar ulang tanpa memicu gambar ulang panel (supaya posisi gulir tidak lompat). */
 let diam = false;
 function segarkanTabel(){ diam = true; try { renderEkskul(); } finally { diam = false; } }
@@ -62,6 +77,7 @@ function render(){
   gaya();
   const j = ambilJalur();
   eks.dataset.jalur = j || 'tanya';
+  eks.dataset.ket = st.ket ? '1' : '';
   if (!j) {
     wadah.innerHTML = '<div class="ej-tanya"><h3>Bagaimana sekolah Bapak/Ibu mengisi nilai ekstrakurikuler?</h3><div class="ej-pilih">' +
       '<button type="button" data-ej-pilih="erapor"><b>📂 Pakai berkas impor e-Rapor</b><small>Operator sudah mengatur peserta ekskul di e-Rapor. Aplikasi membaca siapa ikut ekskul apa dari berkasnya.</small></button>' +
@@ -96,36 +112,68 @@ function panelLangsung(){
     '</tbody></table></div></div>';
 }
 
+const tahap = (no, judul, isi, aktif, selesai) => '<div class="ej-tahap' + (aktif ? '' : ' ej-mati') + '" data-tahap="' + no + '">' +
+  '<div class="ej-tj"><span class="ej-no' + (selesai ? ' ej-ok' : '') + '">' + (selesai ? '✓' : no) + '</span><b>Tahap ' + no + '. ' + judul + '</b></div>' + isi + '</div>';
 function panelErapor(){
-  let h = '<div class="ej-kotak" id="ej-erapor"><b>📂 Mulai dari berkas impor e-Rapor</b>' +
-    '<ol class="ej-langkah sub"><li>Di e-Rapor, unduh <b>format impor nilai ekstrakurikuler</b> kelas ini (per ekskul atau per kelas). Pastikan operator sudah mengatur peserta ekskulnya.</li>' +
-    '<li>Pilih berkas itu di bawah. Berkas dibaca di perangkat ini saja, <b>tidak dikirim ke server</b>.</li>' +
-    '<li>Klik predikat setiap siswa, lalu <b>💾 Simpan &amp; siapkan salinan</b>.</li><li>Klik <b>📋 Salin</b>, lalu tempel ke berkas yang sama di Excel dan unggah ke e-Rapor.</li></ol>' +
-    '<input type="file" id="ej-berkas" accept=".xlsx" aria-label="Berkas impor ekstrakurikuler e-Rapor">' +
-    '<div class="msg" id="ej-msg"></div>';
-  const b = st.baca;
-  if (b && b.rombel === WK.rombel.id) {
-    if (b.takDikenal.length) h += '<div class="msg err" style="display:block">Nama ekskul di berkas belum ada di daftar sekolah: <b>' + b.takDikenal.map(esc).join(', ') + '</b>. ' +
-      '<button type="button" class="btn small" style="width:auto;margin-top:6px" data-ej-tambah-daftar="1">➕ Tambahkan ke daftar ekstrakurikuler sekolah</button>' +
-      '<br><span class="sub">Bila sebenarnya sama dengan nama di aplikasi (misalnya beda ejaan), samakan namanya di Daftar ekstrakurikuler sekolah, lalu pilih berkasnya lagi.</span></div>';
-    const baik = b.baris.filter(x => x.s && x.k), belum = baik.filter(x => { const e = cariIsian(x.s.id, x.k); return !e || !e.predikat; }).length;
-    h += '<p class="sub" id="ej-ringkas" style="margin:8px 0 0">' + esc(b.nama) + ' · <b>' + baik.length + ' baris peserta</b>' +
-      (b.ditambah ? ' · ' + b.ditambah + ' peserta baru dimasukkan' : '') + (belum ? ' · <b style="color:#b45309">' + belum + ' belum berpredikat</b>' : ' · ✅ semua berpredikat') + '</p>' +
-      '<div class="toolbar" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn ghost small" style="width:auto" data-ej-baik="1">Yang belum berpredikat = Baik</button>' +
-      '<button type="button" class="btn small btn-3d" style="width:auto" id="ej-simpan">💾 Simpan &amp; siapkan salinan</button></div>' +
-      '<div class="tbl"><table class="ej-tabel"><thead><tr><th>No</th><th>Nama (berkas e-Rapor)</th><th>Ekskul</th><th>Predikat</th></tr></thead><tbody>' +
-      b.baris.map((x, i) => { const e = x.s && x.k ? cariIsian(x.s.id, x.k) : null;
-        return '<tr class="' + (!e ? 'ej-buruk' : (!e.predikat ? 'ej-belum' : '')) + '"><td>' + (i + 1) + '</td><td>' + esc(x.fb.nama) + '</td><td>' + esc(x.k || x.fb.eks) + '</td><td>' +
-          (e ? tombolPred(e.predikat, 'data-ej-b="' + i + '"', false) : '<span class="sub" style="color:#b42318">' + esc(x.ket) + '</span>') + '</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="sub">Keterangan boleh diisi di tabel bawah atau dengan <b>✨ Bantu tulis</b>. Bila dikosongkan, rapor memakai kalimat otomatis.</p>';
+  const rb = WK.rombel.id, b = st.baca && st.baca.rombel === rb ? st.baca : null, t = st.tanya && st.tanya.rombel === rb ? st.tanya : null;
+  const salin = st.salin && st.salin.rombel === rb && !WK_UBAH.eks ? st.salin : null;
+  const pilih = '<input type="file" id="ej-berkas" accept=".xlsx" aria-label="Berkas impor ekstrakurikuler e-Rapor">';
+  // Tahap 1: pilih berkas
+  let t1 = '<p class="sub ej-isi">Di e-Rapor, unduh <b>format impor nilai ekstrakurikuler</b> kelas ini, lalu pilih berkasnya di sini. Berkas hanya dibaca di perangkat ini, <b>tidak dikirim ke server</b>.</p>';
+  if (b) {
+    const eks = [], siswa = new Set();
+    b.baris.forEach(x => { const k = x.k || x.fb.eks; if (k && !eks.includes(k)) eks.push(k); if (x.s) siswa.add(x.s.id); });
+    t1 += '<p class="ej-isi">✅ <b>' + esc(b.nama) + '</b> terbaca: ' + siswa.size + ' siswa, ' + eks.length + ' ekstrakurikuler (' + eks.map(esc).join(', ') + ').</p>' +
+      '<p class="sub ej-isi">Ganti berkas: ' + pilih + '</p>';
+  } else t1 += pilih;
+  t1 += '<div class="msg" id="ej-msg"></div>';
+  if (t) t1 += '<div class="ej-tanya-semua"><p style="margin:0"><b>Di berkas ini, semua ' + t.n + ' siswa tercatat ikut semua ekstrakurikuler (' + t.eks.map(esc).join(', ') + ').</b> Apakah memang begitu?</p>' +
+    '<button type="button" class="btn small" data-ej-semua-ya="1">Ya, semua siswa memang ikut, lanjutkan</button>' +
+    '<button type="button" class="btn ghost small" data-ej-semua-bukan="1">Bukan, peserta belum diatur</button></div>';
+  if (b && b.takDikenal.length) t1 += '<div class="msg err" style="display:block">Nama ekskul di berkas belum ada di daftar sekolah: <b>' + b.takDikenal.map(esc).join(', ') + '</b>. ' +
+    '<button type="button" class="btn small" style="width:auto;margin-top:6px" data-ej-tambah-daftar="1">➕ Tambahkan ke daftar ekstrakurikuler sekolah</button>' +
+    '<br><span class="sub">Bila sebenarnya sama dengan nama di aplikasi (misalnya beda ejaan), samakan namanya di Daftar ekstrakurikuler sekolah, lalu pilih berkasnya lagi.</span></div>';
+  // Tahap 2: isi predikat
+  let t2 = '<p class="sub ej-isi">Muncul sesudah Tahap 1.</p>', belum = 0, peserta = 0;
+  if (b) {
+    const baik = b.baris.filter(x => x.s && x.k); peserta = baik.length;
+    belum = baik.filter(x => { const e = cariIsian(x.s.id, x.k); return !e || !e.predikat; }).length;
+    const grup = [];
+    b.baris.forEach((x, i) => { const k = x.k || x.fb.eks || '(tanpa nama ekskul)'; let g = grup.find(y => y.k === k); if (!g) grup.push(g = { k, i: [] }); g.i.push(i); });
+    t2 = '<p class="sub ej-isi">Klik predikat setiap siswa. Ini satu-satunya tempat mengisi.</p>' +
+      '<p class="sub" id="ej-ringkas" style="margin:6px 0"><b>' + peserta + ' baris peserta</b>' + (b.ditambah ? ' · ' + b.ditambah + ' peserta baru dimasukkan' : '') +
+      (belum ? ' · <b style="color:#b45309">' + belum + ' belum berpredikat</b>' : ' · ✅ semua berpredikat') + '</p>' +
+      '<div class="toolbar" style="flex-wrap:wrap;gap:6px"><button type="button" class="btn ghost small" style="width:auto" data-ej-baik="1">Yang belum berpredikat = Baik</button></div>' +
+      '<div class="tbl"><table class="ej-tabel"><thead><tr><th>No</th><th>Nama (berkas e-Rapor)</th><th>Predikat</th></tr></thead><tbody>' +
+      grup.map(g => '<tr class="ej-grup"><th colspan="3">' + esc(g.k) + ' · ' + g.i.length + ' siswa</th></tr>' + g.i.map((i, n) => { const x = b.baris[i], e = x.s && x.k ? cariIsian(x.s.id, x.k) : null;
+        return '<tr class="' + (!e ? 'ej-buruk' : (!e.predikat ? 'ej-belum' : '')) + '"><td>' + (n + 1) + '</td><td>' + esc(x.fb.nama) + '</td><td>' +
+          (e ? tombolPred(e.predikat, 'data-ej-b="' + i + '"', false) : '<span class="sub" style="color:#b42318">' + esc(x.ket) + '</span>') + '</td></tr>'; }).join('')).join('') +
+      '</tbody></table></div>' +
+      '<p class="sub ej-isi">Keterangan tidak wajib: bila kosong, rapor memakai kalimat otomatis. ' +
+      '<button type="button" class="ej-ganti" data-ej-ket="1">' + (st.ket ? '✖ Tutup tabel keterangan' : '✏️ Tulis keterangan sendiri (tidak wajib)') + '</button></p>';
   }
-  return h + '</div>';
+  // Tahap 3: simpan
+  const tersimpan = b && !WK_UBAH.eks;
+  const t3 = !b ? '<p class="sub ej-isi">Muncul sesudah Tahap 2.</p>' :
+    '<div class="toolbar" style="flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="btn btn-3d" style="width:auto" id="ej-simpan">💾 Simpan</button>' +
+    '<span class="sub" id="ej-status">' + (WK_UBAH.eks ? (belum ? '<b style="color:#b45309">' + belum + ' siswa belum berpredikat.</b> ' : '') + 'Belum disimpan.' : '✅ Tersimpan.') + '</span></div>';
+  // Tahap 4: salin ke e-Rapor (terakhir)
+  const sel = typeof SALIN_EKSKUL !== 'undefined' && SALIN_EKSKUL ? SALIN_EKSKUL.sel : '';
+  const t4 = !salin ? '<p class="sub ej-isi">Muncul sesudah Tahap 3 (klik 💾 Simpan).</p><div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil"></div>' :
+    '<ol class="ej-langkah sub"><li>Klik <b>📋 Salin</b> di bawah.</li><li>Buka <b>berkas yang sama</b> (Tahap 1) di Excel, klik sel <b>' + esc(sel) + '</b>, tekan <b>Ctrl+V</b>.</li>' +
+    '<li><b>Simpan</b> berkas (tetap .xlsx, nama jangan diubah), lalu <b>unggah</b> di e-Rapor.</li></ol>' +
+    '<div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil">' + salin.html + '</div>';
+  return '<div class="ej-kotak" id="ej-erapor"><b>📂 Ekstrakurikuler dari berkas e-Rapor: 4 tahap</b>' +
+    tahap(1, 'Pilih berkas e-Rapor', t1, true, !!b) +
+    tahap(2, 'Isi predikat', t2, !!b, !!b && !belum && peserta > 0) +
+    tahap(3, 'Simpan', t3, !!b, tersimpan && !!salin) +
+    tahap(4, 'Salin ke e-Rapor', t4, !!salin, false) + '</div>';
 }
 
 /* ---------- baca berkas ---------- */
-async function bacaBerkas(berkas){
+async function bacaBerkas(berkas, yakin){
   const msg = '#ej-msg';
-  st.berkas = berkas; st.baca = null;
+  st.berkas = berkas; st.baca = null; st.tanya = null; st.salin = null;
   let f;
   try { f = await bacaFormatEkskul(berkas); } catch (err) { render(); return pesan(msg, err.message, false); }
   const daftar = await api({ aksi: 'siswaRombel', rombel: WK.rombel.id });
@@ -149,16 +197,17 @@ async function bacaBerkas(berkas){
   // Peserta belum diatur: berkas per kelas berisi SEMUA siswa untuk SETIAP ekskul (≥2 ekskul).
   const perEks = {}; baris.forEach(x => { if (x.s && x.k) (perEks[x.k] = perEks[x.k] || new Set()).add(x.s.id); });
   const ks = Object.keys(perEks);
-  if (ks.length >= 2 && ks.every(k => perEks[k].size >= WK.siswa.length)) {
-    render();
-    return pesan(msg, 'Berkas ini memuat semua siswa di setiap ekstrakurikuler, artinya peserta ekskul belum diatur di e-Rapor. Minta operator mengatur peserta setiap ekskul dulu lalu unduh ulang berkasnya, atau klik 🔄 Ganti cara mengisi → ✍️ Isi langsung di sini.', false);
+  // 74.01: bisa benar (mis. Pramuka wajib + Komputer untuk semua), jadi guru ditanya, tidak langsung dihentikan.
+  if (!yakin && ks.length >= 2 && ks.every(k => perEks[k].size >= WK.siswa.length)) {
+    st.tanya = { rombel: WK.rombel.id, berkas, n: WK.siswa.length, eks: ks };
+    render(); return;
   }
   let ditambah = 0;
   baris.forEach(x => { if (x.s && x.k && !cariIsian(x.s.id, x.k)) { WK_EKS[x.s.id].push({ kegiatan: x.k, predikat: '', keterangan: '' }); ditambah++; } });
   st.baca = { rombel: WK.rombel.id, nama: berkas.name, baris, takDikenal, ditambah };
   if (ditambah) { WK_UBAH.eks = true; segarkanTabel(); }
   render();
-  pesan(msg, '✅ Berkas terbaca: ' + baris.length + ' baris.' + (ditambah ? ' ' + ditambah + ' peserta baru dimasukkan ke isian.' : '') + ' Klik predikat setiap siswa.', true);
+  pesan(msg, '✅ Berkas terbaca. Lanjut ke Tahap 2: klik predikat setiap siswa.', true);
 }
 
 async function tambahDaftar(btn){
@@ -176,17 +225,19 @@ async function tambahDaftar(btn){
 
 async function simpanLaluSalin(btn){
   await sibuk(btn, async () => {
-    const res = await api({ aksi: 'simpanEkskul', rombel: WK.rombel.id, semester: WK.semester, ekskul: WK_EKS });
+    const res = await api({ aksi: 'simpanEkskul', rombel: WK.rombel.id, semester: WK.semester, ekskul: WK_EKS,
+      tanpaEkskul: WK.siswa.filter(s => typeof WK_TANPA !== 'undefined' && WK_TANPA[s.id] && !(WK_EKS[s.id] || []).some(e => e.kegiatan)).map(s => s.id) });
     if (res.sesiHabis) return;
     if (!res.ok) return pesan('#ej-msg', res.pesan, false, res.salah);
     pakaiWali(res, ['eks']); renderWali();
-    pesan('#ej-msg', '✅ ' + res.pesan + ' Salinan untuk berkas e-Rapor disiapkan di bawah.', true);
-    const kotak = document.getElementById('wk-eks-berkas-box');
-    if (st.berkas && typeof prosesBerkasEkskul === 'function') {
-      kotak.open = true;
-      await prosesBerkasEkskul(st.berkas);
-      kotak.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (!st.berkas || typeof prosesBerkasEkskul !== 'function') { render(); return; }
+    // Tahap 4 disiapkan dari berkas yang sama (Tahap 1).
+    st.salin = { rombel: WK.rombel.id, html: '' }; render();
+    await prosesBerkasEkskul(st.berkas, null, { hasil: '#ej-salin-hasil', msg: '#ej-salin-msg' });
+    const el = document.getElementById('ej-salin-hasil');
+    if (!el || !el.innerHTML) { st.salin = null; return; }   // pesan galat tetap tampil di Tahap 4
+    st.salin.html = el.innerHTML; render();
+    const k4 = document.querySelector('#eks-jalur [data-tahap="4"]'); if (k4) k4.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
 
@@ -199,6 +250,11 @@ document.addEventListener('click', e => {
   if (d.ejGanti) { aturJalur(''); render(); return; }
   if (d.ejTambahDaftar) { tambahDaftar(t); return; }
   if (t.id === 'ej-simpan') { simpanLaluSalin(t); return; }
+  if (t.id === 'ej-salin-btn') { if (typeof salinEkskulBerkas === 'function') salinEkskulBerkas('#ej-salin-msg'); return; }
+  if (d.ejSemuaYa) { const tb = st.tanya; if (tb) bacaBerkas(tb.berkas, true); return; }
+  if (d.ejSemuaBukan) { st.tanya = null; st.baca = null; render();
+    pesan('#ej-msg', 'Berarti peserta ekskul belum diatur di e-Rapor. Minta operator mengatur peserta setiap ekskul (hanya siswa yang ikut), lalu unduh ulang berkasnya. Atau klik 🔄 Ganti cara mengisi → ✍️ Isi langsung di sini.', false); return; }
+  if (d.ejKet) { st.ket = !st.ket; render(); if (st.ket) { const tb = document.querySelector('#wk-eks-editor .tbl'); if (tb) tb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
   if (d.ejSemua || d.ejKosong) {
     if (d.ejSemua) WK.siswa.forEach(s => { if (!cariIsian(s.id, st.keg)) WK_EKS[s.id].push({ kegiatan: st.keg, predikat: '', keterangan: '' }); });
     else {
