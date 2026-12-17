@@ -4603,15 +4603,18 @@ function samakanEkskul(namaBerkas, daftar){
   return daftar.find(k => normTeks(k).replace(/[^a-z0-9]/g, '') === n) || null;
 }
 $('#wk-eks-berkas').addEventListener('change', e => prosesBerkasEkskul(e.target.files[0], e.target));
-/* Dipakai juga oleh jalur 📂 berkas e-Rapor (eks-jalur.js) setelah isian disimpan. */
-async function prosesBerkasEkskul(berkas, input){
-  $('#wk-eks-berkas-hasil').innerHTML = ''; $('#wk-eks-berkas-msg').className = 'msg';
+/* Dipakai juga oleh jalur 📂 berkas e-Rapor (eks-jalur.js, Tahap 4) setelah isian disimpan: ke = { hasil, msg } tempat hasilnya.
+   Data salinan terakhir disimpan di SALIN_EKSKUL supaya tombol Salin tetap jalan walau panel digambar ulang. */
+let SALIN_EKSKUL = null;
+async function prosesBerkasEkskul(berkas, input, ke){
+  const K = ke || { hasil: '#wk-eks-berkas-hasil', msg: '#wk-eks-berkas-msg' };
+  $(K.hasil).innerHTML = ''; $(K.msg).className = 'msg'; SALIN_EKSKUL = null;
   if (!berkas) return;
-  if (WK_UBAH.eks) { if (input) input.value = ''; return pesan('#wk-eks-berkas-msg', 'Ada isian ekstrakurikuler yang belum disimpan. Klik Simpan ekstrakurikuler dulu, lalu pilih berkasnya lagi.', false); }
+  if (WK_UBAH.eks) { if (input) input.value = ''; return pesan(K.msg, 'Ada isian ekstrakurikuler yang belum disimpan. Klik Simpan ekstrakurikuler dulu, lalu pilih berkasnya lagi.', false); }
   let f;
-  try { f = await bacaFormatEkskul(berkas); } catch (err) { return pesan('#wk-eks-berkas-msg', err.message, false); }
+  try { f = await bacaFormatEkskul(berkas); } catch (err) { return pesan(K.msg, err.message, false); }
   const daftar = await api({ aksi:'siswaRombel', rombel: WK.rombel.id });
-  if (!daftar.ok) return pesan('#wk-eks-berkas-msg', daftar.pesan, false);
+  if (!daftar.ok) return pesan(K.msg, daftar.pesan, false);
   const perNisn = {}, perNama = {}, diLayar = {};
   daftar.siswa.forEach(s => { if (normNisn(s.nisn)) perNisn[normNisn(s.nisn)] = s.id; perNama[normTeks(s.nama)] = s.id; });
   WK.siswa.forEach(s => { diLayar[s.id] = s; });
@@ -4640,18 +4643,22 @@ async function prosesBerkasEkskul(berkas, input){
   if (tertinggal.length) peringatan.push(tertinggal.length + ' peserta di aplikasi tidak ada di berkas e-Rapor (daftarkan sebagai peserta di e-Rapor): ' + tertinggal.join(', ') + '.');
   if (!new RegExp('kelas\\s+' + WK.rombel.kelas + '\\b').test(normTeks(f.judul))) peringatan.push('Judul berkas: "' + f.judul + '". Pastikan berkas ini untuk kelas ' + WK.rombel.kelas + '.');
   const tsv = hasil.map(h => h.kode + '\t' + h.desk).join('\n');
-  $('#wk-eks-berkas-hasil').innerHTML =
-    (peringatan.length ? '<div class="msg err" style="display:block">' + peringatan.map(esc).join('<br>') + '</div>' : '<div class="msg ok" style="display:block">✅ Semua ' + hasil.length + ' baris di berkas terisi.</div>') +
-    '<div class="toolbar" style="margin:10px 0"><button class="btn small btn-3d" type="button" id="wk-eks-berkas-salin" style="width:auto">📋 Salin ' + hasil.length + ' baris</button>' +
-    '<span class="sub">' + (hasil.length - buruk) + ' dari ' + hasil.length + ' baris siap. Tempel di sel <b>' + f.sel + '</b>.</span></div>' +
-    '<div class="tbl"><table class="siswa"><thead><tr><th>No</th><th>Nama (berkas e-Rapor)</th><th>NISN</th><th>Ekskul</th><th>Nilai</th><th>Deskripsi / keterangan</th></tr></thead><tbody>' +
+  const tabel = '<div class="tbl"><table class="siswa"><thead><tr><th>No</th><th>Nama (berkas e-Rapor)</th><th>NISN</th><th>Ekskul</th><th>Nilai</th><th>Deskripsi / keterangan</th></tr></thead><tbody>' +
     hasil.map((h, i) => '<tr' + (h.buruk ? ' style="background:#fff4f2"' : '') + '><td>' + (i + 1) + '</td><td>' + esc(h.fb.nama) + '</td><td>' + esc(h.fb.nisn) + '</td><td>' + esc(h.fb.eks) + '</td><td style="text-align:center"><b>' + esc(h.kode) + '</b></td><td class="sub">' + esc(h.buruk ? '✖ ' + h.ket : h.desk) + '</td></tr>').join('') +
     '</tbody></table></div>';
-  $('#wk-eks-berkas-salin').addEventListener('click', async () => {
-    if (buruk && !confirm(buruk + ' baris masih kosong dan akan ditolak e-Rapor. Tetap salin?')) return;
-    const ok = await salinKePapan(tsv);
-    pesan('#wk-eks-berkas-msg', ok ? '✅ Tersalin ' + hasil.length + ' baris. Buka berkas di Excel, klik sel ' + f.sel + ', tekan Ctrl+V.' : 'Gagal menyalin otomatis. Coba lagi dengan browser Chrome.', ok);
-  });
+  SALIN_EKSKUL = { tsv, buruk, n: hasil.length, sel: f.sel };
+  $(K.hasil).innerHTML =
+    (peringatan.length ? '<div class="msg err" style="display:block">' + peringatan.map(esc).join('<br>') + '</div>' : '<div class="msg ok" style="display:block">✅ Semua ' + hasil.length + ' baris di berkas terisi.</div>') +
+    '<div class="toolbar" style="margin:10px 0"><button class="btn small btn-3d" type="button" id="' + (ke ? 'ej-salin-btn' : 'wk-eks-berkas-salin') + '" style="width:auto">📋 Salin ' + hasil.length + ' baris</button>' +
+    '<span class="sub">' + (hasil.length - buruk) + ' dari ' + hasil.length + ' baris siap. Tempel di sel <b>' + f.sel + '</b>.</span></div>' +
+    (ke ? '<details><summary class="sub">Lihat isi salinan (' + hasil.length + ' baris)</summary>' + tabel + '</details>' : tabel);
+  if (!ke) $('#wk-eks-berkas-salin').addEventListener('click', () => salinEkskulBerkas(K.msg));
+}
+async function salinEkskulBerkas(msgSel){
+  const s = SALIN_EKSKUL; if (!s) return;
+  if (s.buruk && !confirm(s.buruk + ' baris masih kosong dan akan ditolak e-Rapor. Tetap salin?')) return;
+  const ok = await salinKePapan(s.tsv);
+  pesan(msgSel, ok ? '✅ Tersalin ' + s.n + ' baris. Buka berkas di Excel, klik sel ' + s.sel + ', tekan Ctrl+V.' : 'Gagal menyalin otomatis. Coba lagi dengan browser Chrome.', ok);
 }
 $('#wk-eks-body').addEventListener('click', e => {
   const t = e.target, s = t.dataset.s !== undefined ? WK.siswa[Number(t.dataset.s)] : null;
@@ -6659,9 +6666,9 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.00"></script>
+<script src="versi.js?v=74.01"></script>
 <script src="bantu-tulis.js?v=6"></script>
-<script src="eks-jalur.js?v=2"></script>
+<script src="eks-jalur.js?v=3"></script>
 <script src="unduh-nilai.js?v=1"></script>
 <script src="tempel-nilai.js?v=1"></script>
 <script src="lk-wali.js?v=4"></script>
