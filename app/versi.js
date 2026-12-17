@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.09';
+var VERSI_DND = '74.10';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.10', '17 Des 2026', ['Data Siswa: Tanggal Lahir dan Tanggal Diterima bisa dipilih lewat kalender (tombol 📅 di setiap kotak); Isi sama untuk semua siswa → Tanggal Diterima juga memakai kalender. Mengetik dd/mm/yyyy dan tempel dari Excel tetap bisa.', 'Kalender Tanggal Pembagian Rapor dan tanggal kelulusan selalu menampilkan tanggal yang sudah tersimpan.']],
   ['74.09', '17 Des 2026', ['Data Siswa: Tanggal Diterima yang tampil sebagai "Mon Jul 13 2026 …" kini tampil kembali sebagai 13/07/2026 dan bisa disimpan. Sampul & identitas kembali menampilkan tanggal diterima dan tanggal tanda tangan.']],
   ['74.08', '17 Des 2026', ['Cek & Cetak Rapor: guru yang masuk lewat Meja Guru kini punya tombol "🏠 Masuk sebagai operator untuk unggah logo" yang langsung membuka halaman ini dari Beranda Sekolah.']],
   ['74.07', '17 Des 2026', ['Cek & Cetak Rapor ditata ulang menjadi 3 langkah: ① logo sampul, ② 🔄 Perbarui Data Terbaru (berlaku 30 menit), ③ Cek & Cetak bersusun: Kelengkapan, Leger, Sampul & Identitas, Rapor, dan Unduh Excel. Leger, sampul, dan rapor masing-masing punya Unduh Word dan Cetak PDF.',
