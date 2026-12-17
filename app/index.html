@@ -1705,7 +1705,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
   <dialog id="pel-cek" class="profil" style="max-width:600px;padding:18px 20px" aria-labelledby="pel-cek-judul">
     <h3 id="pel-cek-judul" style="margin:0 0 8px">⚠️ Identitas peserta didik belum lengkap</h3>
-    <div class="tombol" style="margin:0 0 10px"><button type="button" class="btn" id="pel-cek-buka">✏️ Lengkapi di Data Siswa</button> <button type="button" class="btn ghost" id="pel-cek-tutup">Tutup</button></div>
+    <div class="tombol" style="margin:0 0 10px"><button type="button" class="btn" id="pel-cek-lanjut">▶️ Lanjutkan cetak</button> <button type="button" class="btn ghost" id="pel-cek-buka">✏️ Lengkapi di Data Siswa</button> <button type="button" class="btn ghost" id="pel-cek-tutup">Tinggalkan</button></div>
     <div id="pel-cek-isi"></div>
   </dialog>
   <div class="ajak-kopi hidden" id="ajak-kopi" role="status"><b>Rapor sudah dicetak 🎉</b>Semoga membantu. Jika berkenan, traktir kopi pengembang seikhlasnya. Aplikasi tetap gratis.
@@ -5912,6 +5912,11 @@ $('#ct-prat-cetak').addEventListener('click', async () => {
     $('#ct-prat-msg').textContent = '✓ Pindah ke siswa berikutnya: ' + CT.siswa[PRAT_I].nama + '.';
   }
 });
+/* 74.13 (pemilik 17 Des 2026): isian wajib yang kosong hanya diberitahukan; guru memilih ▶️ Lanjutkan cetak atau Tinggalkan. */
+let PEL_JAWAB = null;
+const pelJawab = v => { const j = PEL_JAWAB; PEL_JAWAB = null; if (j) j(v); };
+$('#pel-cek').addEventListener('close', () => pelJawab(null));
+$('#pel-cek-lanjut').addEventListener('click', () => { const j = PEL_JAWAB; PEL_JAWAB = null; $('#pel-cek').close(); if (j) j(true); });
 $('#pel-cek-tutup').addEventListener('click', () => $('#pel-cek').close());
 $('#pel-cek-buka').addEventListener('click', async () => { $('#pel-cek').close(); if (CT && CT.rombel) { await bukaSiswa(CT.rombel.id, true); const b = $('#s-sama-semua'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
 /* 17 Des 2026: logo kabupaten/kota & sekolah untuk sampul (Logo.gs). Dimuat sekali per halaman. */
@@ -6023,7 +6028,8 @@ const WAJIB_PEL = [['statusKeluarga', 'Status dalam Keluarga'], ['anakKe', 'Anak
 function kurangPelengkap(siswa){
   return siswa.map(s => ({ s, kurang: WAJIB_PEL.filter(([k]) => !String(((s.identitas || {})[k]) || '').trim()).map(([, n]) => n) })).filter(x => x.kurang.length);
 }
-/* Berhenti sebelum cetak/unduh sampul bila isian wajib belum lengkap. Hasil: daftar siswa (data terbaru) bila boleh lanjut, null bila berhenti.
+/* Sebelum cetak/unduh sampul: bila isian wajib belum lengkap, beri tahu dan tanya (74.13: ▶️ Lanjutkan cetak / Tinggalkan).
+   Hasil: daftar siswa (data terbaru) bila lanjut, null bila guru meninggalkan.
    Bila ada isian yang disimpan sesudah data rapor disiapkan (mis. baru melengkapi Data Siswa), data diambil ulang dulu. */
 async function izinPelengkap(siswa){
   let kurang = kurangPelengkap(siswa);
@@ -6038,15 +6044,17 @@ async function izinPelengkap(siswa){
   const d = $('#pel-cek');
   // 74.07: ringkas — jumlah per isian, tombol langsung ke Data Siswa di atas, daftar nama dilipat.
   const per = WAJIB_PEL.map(([, n]) => [n, kurang.filter(x => x.kurang.includes(n)).length]).filter(x => x[1]);
-  $('#pel-cek-isi').innerHTML = '<p style="margin:0 0 6px"><b>' + kurang.length + ' siswa</b> belum lengkap, jadi sampul &amp; identitas belum bisa dicetak.</p>' +
+  $('#pel-cek-isi').innerHTML = '<p style="margin:0 0 6px"><b>' + kurang.length + ' siswa</b> belum lengkap. Bila dilanjutkan, isian yang kosong tercetak kosong (bisa ditulis tangan atau dicetak ulang nanti).</p>' +
     '<div class="pel-ring">' + per.map(([n, j]) => '<span>' + esc(n) + ': ' + j + ' siswa</span>').join('') + '</div>' +
-    '<p class="sub" style="margin:0 0 8px">Klik <b>✏️ Lengkapi di Data Siswa</b>. Bila isinya sama untuk semua siswa (misalnya Diterima di Kelas I), pakai <b>Isi sama untuk semua siswa</b>, lalu <b>Simpan daftar siswa</b>. ' +
+    '<p class="sub" style="margin:0 0 8px">Untuk melengkapi: klik <b>✏️ Lengkapi di Data Siswa</b>. Bila isinya sama untuk semua siswa (misalnya Diterima di Kelas I), pakai <b>Isi sama untuk semua siswa</b>, lalu <b>Simpan daftar siswa</b>. ' +
     'Sesudah itu kembali ke sini dan klik <b>🔄 Perbarui Data Terbaru</b>. Tanggal diterima juga menjadi tanggal tanda tangan kepala sekolah.</p>' +
     '<details><summary class="sub" style="cursor:pointer">Lihat nama siswa (' + kurang.length + ')</summary><ul style="margin:6px 0 0">' +
     kurang.map(x => '<li><b>' + esc(x.s.no + '. ' + x.s.nama) + '</b>: ' + esc(x.kurang.join(', ')) + '</li>').join('') + '</ul></details>';
   $('#pel-cek-buka').textContent = '✏️ Lengkapi di Data Siswa ' + (CT && CT.rombel ? CT.rombel.label : '');
+  pelJawab(null);
+  const jawab = new Promise(ok => { PEL_JAWAB = ok; });
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-  return null;
+  return (await jawab) ? siswa : null;
 }
 function halamanSampul(s, pindah){
   if (pindah === undefined) pindah = sampulPindah();
@@ -6957,7 +6965,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.12"></script>
+<script src="versi.js?v=74.13"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
