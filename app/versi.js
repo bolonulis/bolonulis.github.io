@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.05';
+var VERSI_DND = '74.06';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.06', '17 Des 2026', ['Rombel: tombol "➡️ Pindahkan siswa" memindahkan semua siswa beserta nilai, ekstrakurikuler, kehadiran, dan kokurikulernya ke rombel lain, lalu (bila dipilih) menghapus rombel asal.']],
   ['74.05', '17 Des 2026', ['Rombel: tombol Hapus kini selalu tampil untuk operator. Rombel yang masih berisi siswa bisa dihapus setelah mengetik HAPUS; data siswa dan nilainya tidak ikut terhapus dari sekolah.']],
   ['74.04', '17 Des 2026', ['Cek & Cetak Rapor: logo kabupaten/kota dan logo sekolah untuk sampul kini bisa diunggah langsung di halaman cetak (kotak "🖼️ Logo sampul rapor").']],
   ['74.03', '17 Des 2026', ['Data Siswa: tombol "Isi sama untuk semua siswa" untuk Diterima di Kelas, Tanggal Diterima, dan Status dalam Keluarga. Bawaannya hanya mengisi kotak yang masih kosong.']],

@@ -2976,6 +2976,7 @@ function renderRombel(){
         (r.wali ? 'Wali kelas: ' + esc(r.wali) : '<i>Wali kelas belum diisi</i>') + '<br>' + teksJumlah(r.jumlah, r.target) + '</div>' +
         '<div class="aksi"><button class="btn small" type="button" data-siswa="' + esc(r.id) + '">Data siswa</button>' +
         '<button class="btn ghost small op-saja" type="button" data-ubah="' + esc(r.id) + '">Ubah</button>' +
+        (r.jumlah ? '<button class="btn ghost small op-saja" type="button" data-pindah="' + esc(r.id) + '">➡️ Pindahkan siswa</button>' : '') +   // 74.06
         '<button class="btn danger small op-saja" type="button" data-hapus="' + esc(r.id) + '">Hapus</button></div></div>').join('') +   // 74.05: selalu tampil
       '<div><button class="btn add small op-saja" type="button" data-tambah="' + k + '">+ Tambah rombel kelas ' + k + '</button></div>' +
       '</div></div>';
@@ -3002,9 +3003,10 @@ $('#daftar-rombel').addEventListener('click', async e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.tambah) return formRombel(null, Number(b.dataset.tambah));
-  const r = DATA.rombel.find(x => x.id === (b.dataset.ubah || b.dataset.hapus || b.dataset.siswa));
+  const r = DATA.rombel.find(x => x.id === (b.dataset.ubah || b.dataset.hapus || b.dataset.siswa || b.dataset.pindah));
   if (!r) return;
   if (b.dataset.ubah) return formRombel(r);
+  if (b.dataset.pindah) return bukaPindah(r);
   if (b.dataset.siswa) return bukaSiswa(r.id);
   if (b.dataset.hapus) {
     /* 74.05 (pemilik 17 Des 2026: "tombol hapus selalu tampil … walaupun sudah ada siswanya"): rombel berisi siswa dihapus dalam 2 langkah
@@ -3012,6 +3014,7 @@ $('#daftar-rombel').addEventListener('click', async e => {
        bila siswa dimasukkan lagi ke rombel lain dengan NISN sama, datanya tersambung lagi), (2) hapusRombel. Wajib ketik HAPUS. */
     if (r.jumlah) {
       const ketik = prompt('Rombel ' + labelRombel(r) + ' masih berisi ' + r.jumlah + ' siswa.\n\n' +
+        'Ingin menggabungkan kelas? Batalkan, lalu pakai tombol ➡️ Pindahkan siswa agar nilai siswa ikut pindah.\n\n' +
         'Bila dihapus, semua siswanya dikeluarkan dari rombel ini, lalu rombel dihapus. Data siswa dan nilainya tidak ikut terhapus dari sekolah, ' +
         'tetapi tidak tampil lagi sampai siswa itu dimasukkan ke rombel lain.\n\nKetik HAPUS (huruf besar) untuk melanjutkan.');
       if (ketik === null) return;
@@ -3033,6 +3036,57 @@ $('#daftar-rombel').addEventListener('click', async e => {
     });
   }
 });
+
+/* 74.06 (pemilik 17 Des 2026: "ada tombol hapus dan pindahkan data dan nilai siswa"): semua siswa satu rombel pindah ke rombel lain
+   bersama datanya (nilai, ekskul, kehadiran, kokurikuler tersimpan per siswa, jadi ikut). Server tidak berubah:
+   (1) simpanSiswa rombel asal = daftar kosong, (2) simpanSiswa rombel tujuan = siswa tujuan + siswa pindahan dengan ID lama.
+   Bila (2) gagal, (1) dibatalkan (siswa dikembalikan ke rombel asal). Pilihan: hapus rombel asal sesudahnya. */
+async function bukaPindah(r){
+  const tujuan = DATA.rombel.filter(x => x.id !== r.id);
+  if (!tujuan.length) return pesan('#rb-msg', 'Belum ada rombel lain. Tambahkan dulu rombel tujuan.', false);
+  let d = document.getElementById('pindah-jendela');
+  if (!d) { d = document.createElement('dialog'); d.id = 'pindah-jendela'; d.className = 'profil'; document.body.appendChild(d); }
+  const urut = tujuan.slice().sort((a, b) => (a.kelas === r.kelas ? 0 : 1) - (b.kelas === r.kelas ? 0 : 1) || a.kelas - b.kelas);
+  d.innerHTML = '<h3 style="margin:0 0 8px">➡️ Pindahkan siswa ' + esc(labelRombel(r)) + '</h3>' +
+    '<p style="margin:0 0 10px">Semua <b>' + r.jumlah + ' siswa</b> beserta <b>nilai, ekstrakurikuler, kehadiran, dan kokurikuler</b>-nya dipindahkan ke rombel tujuan. Tidak perlu mengetik ulang.</p>' +
+    '<label for="pindah-ke">Rombel tujuan</label><select id="pindah-ke">' + urut.map(x => '<option value="' + esc(x.id) + '">' + esc(labelRombel(x)) + ' (kelas ' + x.kelas + ', ' + (x.jumlah || 0) + ' siswa)</option>').join('') + '</select>' +
+    '<p class="sub hidden" id="pindah-beda" style="color:#b42318;margin:6px 0 0">⚠️ Kelas tujuan berbeda. Nilai TP kelas lama mungkin tidak cocok dengan TP kelas tujuan.</p>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin:12px 0 0;cursor:pointer"><input type="checkbox" id="pindah-hapus" checked style="width:18px;height:18px"> Hapus rombel ' + esc(labelRombel(r)) + ' sesudah siswanya dipindahkan</label>' +
+    '<div class="msg" id="pindah-msg"></div>' +
+    '<div class="toolbar" style="margin-top:12px"><button class="btn" type="button" id="pindah-ya" style="width:auto">Pindahkan</button><button class="btn ghost" type="button" id="pindah-batal" style="width:auto">Batal</button></div>';
+  const cekBeda = () => { const t = DATA.rombel.find(x => x.id === $('#pindah-ke').value); $('#pindah-beda').classList.toggle('hidden', !t || t.kelas === r.kelas); };
+  $('#pindah-ke').addEventListener('change', cekBeda); cekBeda();
+  $('#pindah-batal').addEventListener('click', () => d.close());
+  $('#pindah-ya').addEventListener('click', e => sibuk(e.target, () => jalankanPindah(r, $('#pindah-ke').value, $('#pindah-hapus').checked, d)));
+  d.showModal();
+}
+async function jalankanPindah(r, tujuanId, hapusAsal, d){
+  const t = DATA.rombel.find(x => x.id === tujuanId);
+  if (!t) return;
+  if (t.kelas !== r.kelas && !confirm('Rombel tujuan kelas ' + t.kelas + ', sedangkan ' + labelRombel(r) + ' kelas ' + r.kelas + '. Tetap pindahkan?')) return;
+  const [asal, tuju] = await Promise.all([api({ aksi:'siswaRombel', rombel: r.id }), api({ aksi:'siswaRombel', rombel: t.id })]);
+  if (asal.sesiHabis || tuju.sesiHabis) return;
+  if (!asal.ok || !tuju.ok) return pesan('#pindah-msg', (asal.ok ? tuju : asal).pesan, false);
+  // Urut abjad nama seperti Dapodik (sama dengan tombol Urutkan nama A–Z); nilai tersimpan per siswa, jadi ikut.
+  const pindahan = asal.siswa, gabung = tuju.siswa.concat(pindahan).sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' }));
+  if (!pindahan.length) return pesan('#pindah-msg', 'Rombel ' + labelRombel(r) + ' tidak berisi siswa.', false);
+  const kos = await api({ aksi:'simpanSiswa', rombel: r.id, siswa: [] });
+  if (kos.sesiHabis) return;
+  if (!kos.ok) return pesan('#pindah-msg', 'Belum dipindahkan: ' + kos.pesan, false);
+  const res = await api({ aksi:'simpanSiswa', rombel: t.id, siswa: gabung, jumlah: gabung.length });
+  if (res.sesiHabis || !res.ok) {
+    const balik = await api({ aksi:'simpanSiswa', rombel: r.id, siswa: pindahan });   // kembalikan ke rombel asal
+    return pesan('#pindah-msg', 'Belum dipindahkan: ' + ((res && res.pesan) || 'sambungan terputus') + (balik && balik.ok ? ' Siswa tetap di ' + labelRombel(r) + '.' : ' PERIKSA rombel ' + labelRombel(r) + ', lalu hubungi Admin.'), false);
+  }
+  r.jumlah = 0; t.jumlah = gabung.length;
+  let teks = pindahan.length + ' siswa dipindahkan ke ' + labelRombel(t) + ' beserta nilainya. ' + labelRombel(t) + ' sekarang ' + gabung.length + ' siswa.';
+  if (hapusAsal) {
+    const h = await api({ aksi:'hapusRombel', id: r.id });
+    if (h.ok || (h.diulang && /tidak ditemukan/.test(h.pesan || ''))) { DATA.rombel = DATA.rombel.filter(x => x.id !== r.id); teks += ' Rombel ' + labelRombel(r) + ' dihapus.'; }
+    else teks += ' Rombel ' + labelRombel(r) + ' belum dihapus: ' + h.pesan;
+  }
+  d.close(); renderRombel(); pesan('#rb-msg', '✅ ' + teks + ' Wali kelas: klik 🔄 Siapkan Ulang Rapor di Cek & Cetak.', true);
+}
 
 $('#f-rombel').addEventListener('submit', e => { e.preventDefault(); kirim(e.target, async () => {
   const rombel = { id: $('#rf-wrap').dataset.id || undefined, kelas: Number($('#rf-kelas').value),
@@ -6741,7 +6795,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.05"></script>
+<script src="versi.js?v=74.06"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
