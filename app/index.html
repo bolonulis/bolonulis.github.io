@@ -1402,6 +1402,20 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
           <span class="sub" id="ct-jumlah"></span>
         </div>
         <div class="msg" id="ct-msg"></div>
+        <!-- 74.04 (pemilik 17 Des 2026): unggah logo juga di halaman cetak rapor, dekat tombol sampul. Sama dengan kotak logo di Profil Sekolah. -->
+        <details class="card" id="ct-logo-box" style="margin:8px 0 12px"><summary><b>🖼️ Logo sampul rapor</b> <span class="sub">(logo kabupaten/kota &amp; logo sekolah)</span></summary>
+          <div class="panduan" style="margin-top:8px">Tampil di sampul: <b>logo kabupaten/kota di atas</b>, <b>logo sekolah di tengah</b>. Berkas harus <b>gambar PNG persegi 1:1</b> (misalnya 500 × 500 piksel). Bila belum diunggah, sampul memakai logo Tut Wuri Handayani.</div>
+          <div class="logo-sampul">
+            <div><b>Logo kabupaten/kota</b><div class="logo-lihat" id="ct-lg-kabupaten-lihat">Belum ada</div>
+              <label class="btn ghost small lg-unggah">Pilih berkas PNG<input type="file" accept="image/png" id="ct-lg-kabupaten" data-lg="kabupaten" hidden></label>
+              <button class="link lg-unggah" type="button" data-hapus-lg="kabupaten">hapus</button></div>
+            <div><b>Logo sekolah</b><div class="logo-lihat" id="ct-lg-sekolah-lihat">Belum ada</div>
+              <label class="btn ghost small lg-unggah">Pilih berkas PNG<input type="file" accept="image/png" id="ct-lg-sekolah" data-lg="sekolah" hidden></label>
+              <button class="link lg-unggah" type="button" data-hapus-lg="sekolah">hapus</button></div>
+          </div>
+          <p class="sub hidden" id="ct-lg-operator">Logo hanya bisa diunggah atau dihapus oleh <b>operator sekolah</b>. Minta operator mengunggahnya di sini atau di Profil Sekolah.</p>
+          <div class="msg" id="ct-lg-msg"></div>
+        </details>
         <div class="pilih-siswa" id="ct-pilih"></div>
       </div>
     </div>
@@ -5721,29 +5735,38 @@ function logoPersegi(file){
   });
 }
 function lihatLogoSampul(){
-  ['kabupaten', 'sekolah'].forEach(j => {
-    const el = $('#lg-' + j + '-lihat'), d = (LOGO_SAMPUL || {})[j];
+  ['kabupaten', 'sekolah'].forEach(j => ['#lg-', '#ct-lg-'].forEach(a => {
+    const el = $(a + j + '-lihat'), d = (LOGO_SAMPUL || {})[j];
     if (el) el.innerHTML = d ? '<img src="' + d + '" alt="Logo ' + j + '">' : 'Belum ada';
-  });
+  }));
 }
+/* Pesan logo tampil di kotak tempat guru menekan tombol (Profil Sekolah atau Cek & Cetak Rapor). */
+const msgLogo = el => el && el.closest('#ct-logo-box') ? '#ct-lg-msg' : '#lg-msg';
+$('#ct-logo-box').addEventListener('toggle', e => {
+  if (!e.target.open) return;
+  const op = !(typeof PERAN !== 'undefined' && PERAN && !PERAN.o);   // simpanLogo khusus operator (server)
+  $('#ct-lg-operator').classList.toggle('hidden', op);
+  e.target.querySelectorAll('.lg-unggah').forEach(x => { x.classList.toggle('hidden', !op); });
+  tampilLogoSampul();
+});
 async function tampilLogoSampul(){ await muatLogoSampul(true); lihatLogoSampul(); }
-['kabupaten', 'sekolah'].forEach(j => $('#lg-' + j).addEventListener('change', async e => {
-  const f = e.target.files[0]; e.target.value = '';
+['kabupaten', 'sekolah'].forEach(j => ['#lg-', '#ct-lg-'].forEach(a => $(a + j).addEventListener('change', async e => {
+  const f = e.target.files[0], m = msgLogo(e.target); e.target.value = '';
   if (!f) return;
   let data;
-  try { data = await logoPersegi(f); } catch (err) { return pesan('#lg-msg', err.message, false); }
-  pesan('#lg-msg', 'Menyimpan logo…', true);
+  try { data = await logoPersegi(f); } catch (err) { return pesan(m, err.message, false); }
+  pesan(m, 'Menyimpan logo…', true);
   const res = await api({ aksi:'simpanLogo', jenis: j, data });
   if (res.sesiHabis) return;
-  pesan('#lg-msg', res.pesan, res.ok);
+  pesan(m, res.pesan, res.ok);
   if (res.ok) { LOGO_SAMPUL = { ...(LOGO_SAMPUL || {}), [j]: data }; lihatLogoSampul(); }
-}));
+})));
 document.querySelectorAll('[data-hapus-lg]').forEach(b => b.addEventListener('click', async () => {
   const j = b.dataset.hapusLg;
   if (!(LOGO_SAMPUL || {})[j] || !confirm('Hapus logo ' + (j === 'kabupaten' ? 'kabupaten/kota' : 'sekolah') + ' dari sampul rapor?')) return;
   const res = await api({ aksi:'simpanLogo', jenis: j, data: '' });
   if (res.sesiHabis) return;
-  pesan('#lg-msg', res.pesan, res.ok);
+  pesan(msgLogo(b), res.pesan, res.ok);
   if (res.ok) { LOGO_SAMPUL = { ...(LOGO_SAMPUL || {}), [j]: '' }; lihatLogoSampul(); }
 }));
 /* Sampul rapor = "Pelengkap" e-Rapor (70.63, pemilik 17 Des 2026): sampul depan, identitas sekolah, identitas peserta didik
@@ -6703,7 +6726,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.03"></script>
+<script src="versi.js?v=74.04"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>

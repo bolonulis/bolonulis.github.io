@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.03';
+var VERSI_DND = '74.04';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.04', '17 Des 2026', ['Cek & Cetak Rapor: logo kabupaten/kota dan logo sekolah untuk sampul kini bisa diunggah langsung di halaman cetak (kotak "🖼️ Logo sampul rapor").']],
   ['74.03', '17 Des 2026', ['Data Siswa: tombol "Isi sama untuk semua siswa" untuk Diterima di Kelas, Tanggal Diterima, dan Status dalam Keluarga. Bawaannya hanya mengisi kotak yang masih kosong.']],
   ['74.02', '17 Des 2026', ['Ekstrakurikuler dari berkas e-Rapor: isian yang sudah tersimpan tetap terlihat sebelum berkas dipilih, lengkap dengan tombol untuk melihat dan mengubahnya.']],
   ['74.01', '17 Des 2026', ['Ekstrakurikuler dari berkas e-Rapor kini 4 tahap berurutan: pilih berkas, isi predikat, simpan, lalu salin ke e-Rapor di tahap terakhir.',
