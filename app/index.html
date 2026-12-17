@@ -5548,7 +5548,21 @@ function renderSiap(){
   k.innerHTML = '✅ Data rapor per <b>' + waktuSiap(CT_WAKTU) + '</b>. Berlaku <b>' + sisa + ' menit</b> lagi. Perubahan nilai atau isian sesudah waktu itu belum termasuk; klik tombol ini lagi bila perlu.';
   $('#ct-isi').classList.remove('hidden');
 }
-$('#ct-perbarui').addEventListener('click', e => sibuk(e.target, () => muatCetak(true)));
+/* 74.11 (pemilik 17 Des 2026, kasus "Pada tanggal" kosong karena halaman lama): 🔄 Perbarui memeriksa versi aplikasi dulu;
+   bila tertinggal, ajak muat ulang halaman. Logo sampul ikut diambil ulang (sebelumnya hanya sekali per halaman). */
+$('#ct-perbarui').addEventListener('click', e => sibuk(e.target, async () => {
+  const baru = window.VERSI_TERBARU ? await window.VERSI_TERBARU() : '';
+  if (baru) {
+    const el = $('#ct-info'); el.className = 'msg err';
+    el.innerHTML = '🔄 Ada versi aplikasi yang lebih baru (Versi ' + esc(baru) + '). Muat ulang halaman dulu agar rapor, sampul, dan identitas dicetak dengan aplikasi terbaru. Isian yang sudah disimpan tetap aman. ' +
+      'Sesudah halaman termuat, buka lagi <b>Cek &amp; Cetak Rapor</b>.<br><button type="button" class="btn btn-3d" id="ct-muat-ulang" style="width:auto;margin-top:8px">🔄 Muat ulang sekarang</button>';
+    $('#ct-muat-ulang').addEventListener('click', () => location.reload());
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  await Promise.all([muatCetak(true), muatLogoSampul(true).then(lihatLogoSampul).catch(() => {})]);
+  if (CT && pratTampak()) renderPratinjau();
+}));
 setInterval(() => { if (CT && CT_WAKTU && !$('#v-cetak').classList.contains('hidden')) renderSiap(); }, 30000);
 /** Sebelum cetak/unduh: ingatkan tanggal-jam data (sekali untuk setiap data yang disiapkan, dan lagi bila ada perubahan sesudahnya). */
 function tanyaSiap(){
@@ -6939,7 +6953,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.10"></script>
+<script src="versi.js?v=74.11"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
