@@ -134,7 +134,15 @@ function panelErapor(){
     '<button type="button" class="btn small" style="width:auto;margin-top:6px" data-ej-tambah-daftar="1">➕ Tambahkan ke daftar ekstrakurikuler sekolah</button>' +
     '<br><span class="sub">Bila sebenarnya sama dengan nama di aplikasi (misalnya beda ejaan), samakan namanya di Daftar ekstrakurikuler sekolah, lalu pilih berkasnya lagi.</span></div>';
   // Tahap 2: isi predikat
-  let t2 = '<p class="sub ej-isi">Muncul sesudah Tahap 1.</p>', belum = 0, peserta = 0;
+  // 74.02: sebelum berkas dipilih, isian yang sudah tersimpan tetap terlihat (ringkasan + tombol lihat/ubah), supaya guru yang sudah selesai tidak mengira isiannya hilang.
+  const tersimpanPer = {};
+  WK.siswa.forEach(s => (WK_EKS[s.id] || []).forEach(e => { if (!e.kegiatan) return; const r = tersimpanPer[e.kegiatan] = tersimpanPer[e.kegiatan] || { n: 0, belum: 0 }; r.n++; if (!e.predikat) r.belum++; }));
+  const adaIsian = Object.keys(tersimpanPer).length > 0;
+  const tombolKet = (buka, tutup) => '<button type="button" class="ej-ganti" data-ej-ket="1">' + (st.ket ? tutup : buka) + '</button>';
+  let t2 = !adaIsian ? '<p class="sub ej-isi">Muncul sesudah Tahap 1.</p>' :
+    '<p class="ej-isi">✅ <b>Isian yang sudah ada tetap aman:</b> ' + Object.keys(tersimpanPer).map(k => esc(k) + ' ' + tersimpanPer[k].n + ' siswa' +
+      (tersimpanPer[k].belum ? ' (' + tersimpanPer[k].belum + ' belum berpredikat)' : '')).join(' · ') + '.</p>' +
+    '<p class="sub ej-isi">Untuk menyalin ke e-Rapor, pilih berkasnya di Tahap 1. ' + tombolKet('👁️ Lihat &amp; ubah isian yang sudah ada', '✖ Tutup tabel isian') + '</p>', belum = 0, peserta = 0;
   if (b) {
     const baik = b.baris.filter(x => x.s && x.k); peserta = baik.length;
     belum = baik.filter(x => { const e = cariIsian(x.s.id, x.k); return !e || !e.predikat; }).length;
@@ -154,7 +162,7 @@ function panelErapor(){
   }
   // Tahap 3: simpan
   const tersimpan = b && !WK_UBAH.eks;
-  const t3 = !b ? '<p class="sub ej-isi">Muncul sesudah Tahap 2.</p>' :
+  const t3 = !b && !adaIsian ? '<p class="sub ej-isi">Muncul sesudah Tahap 2.</p>' :
     '<div class="toolbar" style="flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="btn btn-3d" style="width:auto" id="ej-simpan">💾 Simpan</button>' +
     '<span class="sub" id="ej-status">' + (WK_UBAH.eks ? (belum ? '<b style="color:#b45309">' + belum + ' siswa belum berpredikat.</b> ' : '') + 'Belum disimpan.' : '✅ Tersimpan.') + '</span></div>';
   // Tahap 4: salin ke e-Rapor (terakhir)
@@ -165,8 +173,8 @@ function panelErapor(){
     '<div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil">' + salin.html + '</div>';
   return '<div class="ej-kotak" id="ej-erapor"><b>📂 Ekstrakurikuler dari berkas e-Rapor: 4 tahap</b>' +
     tahap(1, 'Pilih berkas e-Rapor', t1, true, !!b) +
-    tahap(2, 'Isi predikat', t2, !!b, !!b && !belum && peserta > 0) +
-    tahap(3, 'Simpan', t3, !!b, tersimpan && !!salin) +
+    tahap(2, 'Isi predikat', t2, !!b || adaIsian, !!b && !belum && peserta > 0) +
+    tahap(3, 'Simpan', t3, !!b || adaIsian, tersimpan && !!salin) +
     tahap(4, 'Salin ke e-Rapor', t4, !!salin, false) + '</div>';
 }
 
