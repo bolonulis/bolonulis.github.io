@@ -447,6 +447,51 @@ table.leger td.j{text-align:center;font-weight:800}
 :is(#area-cetak,#ct-prat-isi) .sampul .label{font-size:11pt;margin-top:10pt}
 :is(#area-cetak,#ct-prat-isi) .sampul .bawah{margin-top:auto;font-size:12pt;font-weight:700;line-height:1.5}
 :is(#area-cetak,#ct-prat-isi) .identitas{min-height:262mm}
+/* 70.63 (pemilik 17 Des 2026, contoh PDF "Pelengkap" e-Rapor): sampul, identitas sekolah, identitas peserta didik, dan
+   Keterangan Pindah Sekolah (keluar, masuk). Huruf, ukuran, dan letak (mm dari tepi kertas) mengikuti e-Rapor. */
+:is(#area-cetak,#ct-prat-isi) .hal.pel{position:relative;width:210mm;height:296mm;box-sizing:border-box;padding:0;margin:0 auto;overflow:hidden;
+  font-family:"DejaVu Rapor","DejaVu Sans Condensed","Arial Narrow",Arial,sans-serif;font-size:11pt;line-height:1.15;color:#000;background:#fff}
+#ct-prat-isi .hal.pel{margin-bottom:12px}
+.pel .ab{position:absolute;left:0;right:0;text-align:center;font-weight:700;white-space:nowrap}
+.pel-depan .logo{position:absolute;left:80mm;top:20mm;width:50mm;height:auto}
+.pel-depan .judul{top:79mm;font-size:20pt;line-height:10mm}
+.pel-depan .lbl{font-size:16pt}
+.pel-depan .kotak{position:absolute;left:45mm;width:120mm;box-sizing:border-box;border:0.75pt solid #000;font-size:16pt;font-weight:700;text-align:center;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.pel-depan .kem{top:239.6mm;font-size:18pt;line-height:11.5mm}
+.pel .jdl{text-align:center;font-weight:700;font-size:13pt;margin:0}
+.pel-sek{padding:20.5mm 0 0 31mm!important}
+.pel-sek .jdl{font-size:16pt;line-height:8mm;margin-left:-31mm}
+.pel-sek table{width:auto;border-collapse:collapse;margin-top:9.6mm;font-size:13pt}
+.pel-sek td{padding:0;height:9.95mm;vertical-align:top;white-space:nowrap}
+.pel-sek td.k{width:40mm}.pel-sek td.t{width:5mm}
+.pel-id{padding:21.3mm 20mm 0 21mm!important}
+.pel-id .jdl{margin-left:-21mm;margin-right:-20mm}
+.pel-id table{width:169mm;border-collapse:collapse;margin-top:10.4mm;table-layout:fixed}
+.pel-id td{padding:0 0 2.2mm;vertical-align:top;line-height:4.8mm}
+.pel-id tr.dua td{padding-bottom:8.7mm}
+.pel-id col.n{width:10mm}.pel-id col.k{width:55mm}.pel-id col.t{width:5mm}
+.pel-id .ttd{display:flex;margin:9.5mm 0 0 45.4mm;break-inside:avoid}
+.pel-id .foto{width:30.2mm;height:40.6mm;flex:none}
+.pel-id .ttd .tk{margin:2.8mm 0 0 18.4mm;line-height:4mm}
+.pel-id .ttd .nm{margin-top:19.2mm;font-size:10pt;font-weight:700;text-decoration:underline;white-space:nowrap}
+.pel-id .ttd .nip{font-size:10pt;font-weight:700;white-space:nowrap}
+.pel-pindah{padding:21.3mm 0 0 19.8mm!important}
+.pel-pindah .jdl{margin-left:-19.8mm}
+.pel-pindah .nm-pd{margin:7.9mm 0 0 1.2mm;white-space:nowrap}.pel-pindah .nm-pd span{display:inline-block;width:40mm}
+.pel-pindah table{width:169.9mm;border-collapse:collapse;table-layout:fixed}
+.pel-pindah th,.pel-pindah td{border:0.75pt solid #000;padding:0;vertical-align:top}
+.pel-pindah th{background:#F8F8FF;font-weight:700;text-align:center;vertical-align:middle;line-height:6mm}
+.pel-pindah .ln{white-space:nowrap;overflow:hidden;height:6mm;line-height:4.5mm}
+.pel-keluar table{margin-top:6.2mm}
+.pel-keluar tbody td{height:63mm}
+.pel-keluar .blk{padding:3.3mm 0 0 5.2mm}
+.pel-masuk table{margin-top:8.3mm}
+.pel-masuk th{font-size:12pt}
+.pel-masuk tbody td{height:65mm}
+.pel-masuk .kiri{padding:5.8mm 0 0 0}.pel-masuk .kiri div{height:7.5mm;line-height:4.5mm;white-space:nowrap}.pel-masuk .kiri b{display:inline-block;width:12.3mm;padding-left:3.5mm;box-sizing:border-box;font-weight:400}
+.pel-masuk .tgh{padding:5.8mm 0 0 2.4mm}.pel-masuk .tgh div{height:7.5mm;line-height:4.5mm;white-space:nowrap;overflow:hidden}
+.pel-masuk .kn{padding:5.8mm 0 0 2.2mm}.pel-masuk .kn div{white-space:nowrap;overflow:hidden;line-height:4.5mm}
 :is(#area-cetak,#ct-prat-isi) .identitas h1{margin-bottom:16pt}
 :is(#area-cetak,#ct-prat-isi) .identitas table.isi td{padding:3.5pt 4pt;vertical-align:top;font-size:10.5pt}
 :is(#area-cetak,#ct-prat-isi) .identitas table.isi td.n{width:6%}:is(#area-cetak,#ct-prat-isi) .identitas table.isi td.k{width:36%}:is(#area-cetak,#ct-prat-isi) .identitas table.isi td.t{width:2%}
@@ -503,6 +548,7 @@ table.leger td.j{text-align:center;font-weight:800}
 .prat-latar{background:#e9e6e1;border-radius:10px;padding:12px;overflow:auto;max-height:78vh}
 #ct-prat-isi .hal{background:#fff;color:#000;width:210mm;min-height:297mm;box-sizing:border-box;padding:20mm 20mm 13mm 20mm;margin:0 auto 12px;box-shadow:0 1px 6px rgba(0,0,0,.25);display:flex;flex-direction:column}
 #ct-prat-isi .hal.sampul{padding-top:30mm}
+#ct-prat-isi .hal.pel{padding:0;display:block;height:297mm}
 #ct-prat-isi .hal.rapor .kaki-prat{margin-top:auto}
 #ct-prat-isi .hal.rapor .ttd{margin-bottom:14pt}
 #ct-prat-isi .leger-kertas{background:#fff;width:297mm;min-height:210mm;box-sizing:border-box;padding:10mm;margin:0 auto;box-shadow:0 1px 6px rgba(0,0,0,.25)}
@@ -1318,6 +1364,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
           <div class="prat-bar">
             <button class="btn" type="button" id="ct-prat-cetak" style="width:auto">🖨️ Cetak siswa ini</button>
             <label class="prat-lanjut" id="ct-prat-lanjut-wrap"><input type="checkbox" id="ct-prat-lanjut" style="width:17px;height:17px"> Setelah cetak, pindah ke siswa berikutnya</label>
+            <label class="prat-lanjut hidden" id="ct-prat-pindah-wrap"><input type="checkbox" class="sampul-pindah" checked style="width:17px;height:17px"> Sertakan Keterangan Pindah Sekolah (2 halaman)</label>
           </div>
           <div class="msg" id="ct-prat-msg"></div>
           <div class="prat-latar"><div id="ct-prat-isi"></div></div>
@@ -1329,6 +1376,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
           <button class="btn ghost small" type="button" id="ct-rapor-word" title="Unduh rapor siswa terpilih sebagai berkas Word (isi sama dengan cetakan) untuk penyesuaian tata letak">📝 Unduh rapor (Word)</button>
           <button class="btn ghost small" type="button" id="ct-sampul-btn">Cetak sampul &amp; identitas</button>
           <button class="btn ghost small" type="button" id="ct-sampul-word" title="Unduh sampul &amp; identitas siswa terpilih sebagai berkas Word yang bisa diedit sekolah">Unduh sampul (Word)</button>
+          <label class="prat-lanjut"><input type="checkbox" class="sampul-pindah" checked style="width:17px;height:17px"> Sampul: sertakan Keterangan Pindah Sekolah</label>
           <button class="btn ghost small" type="button" id="ct-semua">Pilih semua</button>
           <button class="btn ghost small" type="button" id="ct-lengkap">Hanya yang lengkap</button>
           <span class="sub" id="ct-jumlah"></span>
@@ -5427,6 +5475,7 @@ function renderPratinjau(){
   }
   sel.value = String(PRAT_I);
   ['#ct-prat-sebelum', '#ct-prat-siswa', '#ct-prat-urut', '#ct-prat-berikut', '#ct-prat-lanjut-wrap'].forEach(q => $(q).classList.toggle('hidden', leger));
+  $('#ct-prat-pindah-wrap').classList.toggle('hidden', jenis !== 'sampul');
   $('#ct-prat-sebelum').disabled = PRAT_I === 0;
   $('#ct-prat-berikut').disabled = PRAT_I === n - 1;
   $('#ct-prat-urut').textContent = (PRAT_I + 1) + ' / ' + n;
@@ -5461,6 +5510,7 @@ $('#ct-prat-cetak').addEventListener('click', async () => {
     areaCetak().innerHTML = htmlLeger();
     document.title = 'Leger ' + CT.rombel.label + ' Semester ' + CT.semester + ' ' + tahun;
   } else if (jenis === 'sampul') {
+    await hurufRapor();
     areaCetak().innerHTML = halamanSampul(s);
     await Promise.all([...areaCetak().querySelectorAll('img')].map(i => i.decode().catch(() => {})));
     document.title = 'Sampul Rapor ' + s.nama + ' ' + tahun;
@@ -5479,33 +5529,74 @@ $('#ct-prat-cetak').addEventListener('click', async () => {
     $('#ct-prat-msg').textContent = '✓ Pindah ke siswa berikutnya: ' + CT.siswa[PRAT_I].nama + '.';
   }
 });
-/* Sampul rapor (3 halaman): sampul depan, identitas sekolah, identitas peserta didik. */
-function halamanSampul(s){
-  const S = CT.sekolah, I = s.identitas || {}, isi = v => esc(v || '') || '&nbsp;';
-  const judul = '<div class="judul">R A P O R<br>PESERTA DIDIK<br>SEKOLAH DASAR<br>(SD)</div>';
-  const baris = (n, k, v, sub) => '<tr><td class="n">' + (n || '') + '</td><td class="k' + (sub ? ' sub' : '') + '">' + k + '</td><td class="t">:</td><td>' + isi(v) + '</td></tr>';
-  const depan = '<div class="hal sampul">' + judul + '<img class="logo" src="logo-tutwuri.png" alt="Tut Wuri Handayani">' +
-    '<div class="label">Nama Peserta Didik</div><div class="kotak-nama">' + isi(s.nama) + '</div>' +
-    '<div class="label">NISN / NIS</div><div class="kotak-nama">' + esc(s.nisn || '-') + ' / ' + esc(s.nis || '-') + '</div>' +
-    '<div class="bawah">KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH<br>REPUBLIK INDONESIA</div></div>';
-  const sekolah = '<div class="hal sampul"><div class="judul" style="font-size:16pt">RAPOR<br>PESERTA DIDIK<br>SEKOLAH DASAR (SD)</div><div style="height:22mm"></div>' +
-    '<table class="isi" style="width:auto;min-width:150mm;text-align:left;font-size:11pt"><tbody>' +
-    [['Nama Sekolah', S.nama], ['NPSN', S.npsn], ['Alamat Sekolah', S.jalan], ['Kode Pos', S.kodePos], ['Desa / Kelurahan', S.desa], ['Kecamatan', S.kecamatan],
-     ['Kabupaten / Kota', S.kabupaten], ['Provinsi', S.provinsi], ['Website', S.website], ['E-mail', S.email]]
-      .map(([k, v]) => '<tr><td style="padding:5pt 6pt;width:42%">' + k + '</td><td style="padding:5pt 2pt">:</td><td style="padding:5pt 6pt">' + isi(v) + '</td></tr>').join('') +
-    '</tbody></table></div>';
+/* Sampul rapor = "Pelengkap" e-Rapor (70.63, pemilik 17 Des 2026): sampul depan, identitas sekolah, identitas peserta didik
+   (17 butir seperti e-Rapor; butir yang belum ada datanya di aplikasi dibiarkan kosong untuk ditulis tangan), lalu bila dicentang
+   2 halaman Keterangan Pindah Sekolah (keluar, masuk). */
+function sampulPindah(){ const c = document.querySelector('.sampul-pindah'); return !c || c.checked; }
+document.querySelectorAll('.sampul-pindah').forEach(c => {
+  try { if (localStorage.getItem('sampul-pindah') === '0') c.checked = false; } catch (e) {}
+  c.addEventListener('change', () => {
+    document.querySelectorAll('.sampul-pindah').forEach(x => { x.checked = c.checked; });
+    try { localStorage.setItem('sampul-pindah', c.checked ? '1' : '0'); } catch (e) {}
+    if (CT && $('#ct-prat-jenis').value === 'sampul') renderPratinjau();
+  });
+});
+function nssSekolah(){
+  if (CT && CT.sekolah && CT.sekolah.nss) return CT.sekolah.nss;
+  const p = DATA && Array.isArray(DATA.profil) ? DATA.profil.find(x => x.kunci === 'NSS') : null;
+  return p ? p.nilai : '';
+}
+const FOTO_PEL = '<svg class="foto" viewBox="0 0 302 406" xmlns="http://www.w3.org/2000/svg" aria-label="Pas foto"><rect width="302" height="406" fill="#f4f4f4"/>' +
+  '<circle cx="151" cy="125" r="70" fill="#a6a6a6"/><path d="M0 406 V330 Q0 250 80 235 Q151 290 222 235 Q302 250 302 330 V406 Z" fill="#a6a6a6"/></svg>';
+function halamanSampul(s, pindah){
+  if (pindah === undefined) pindah = sampulPindah();
+  const S = CT.sekolah, I = s.identitas || {}, e = v => esc(v === undefined || v === null ? '' : String(v));
+  const depan = '<div class="hal pel pel-depan"><img class="logo" src="logo-tutwuri.png" alt="Tut Wuri Handayani">' +
+    '<div class="ab judul">SEKOLAH DASAR<br>( SD )</div>' +
+    '<div class="ab lbl" style="top:173.6mm">Nama Peserta Didik</div><div class="kotak" style="top:181.9mm;height:10.4mm">' + e(s.nama) + '</div>' +
+    '<div class="ab lbl" style="top:203.6mm">NISN / NIS</div><div class="kotak" style="top:211.9mm;height:12.5mm">' + e(s.nisn || '-') + ' / ' + e(s.nis || '-') + '</div>' +
+    '<div class="ab kem">KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH<br>REPUBLIK INDONESIA</div></div>';
+  const sekolah = '<div class="hal pel pel-sek"><div class="jdl">SEKOLAH DASAR<br>( SD )</div><table><tbody>' +
+    [['Nama Sekolah', S.nama], ['NPSN', S.npsn], ['NIS/NSS/NDS', nssSekolah()], ['Alamat Sekolah', S.jalan], ['Kelurahan / Desa', S.desa], ['Kecamatan', S.kecamatan],
+     ['Kota/Kabupaten', S.kabupaten], ['Provinsi', S.provinsi], ['Website', S.website], ['E-mail', S.email]]
+      .map(([k, v]) => '<tr><td class="k">' + k + '</td><td class="t">:</td><td>' + e(v) + '</td></tr>').join('') + '</tbody></table></div>';
   const ttl = [I.tempatLahir, I.tanggalLahirPanjang].filter(Boolean).join(', ');
-  const ident = '<div class="hal identitas"><h1>IDENTITAS PESERTA DIDIK</h1><table class="isi"><tbody>' +
-    baris(1, 'Nama Peserta Didik', s.nama) + baris(2, 'NISN / NIS', (s.nisn || '-') + ' / ' + (s.nis || '-')) + baris(3, 'Tempat, Tanggal Lahir', ttl) +
-    baris(4, 'Jenis Kelamin', I.jkPanjang) + baris(5, 'Agama', agamaDapodik(I.agama)) + baris(6, 'Pendidikan Sebelumnya', I.pendidikanSebelumnya) +
-    baris(7, 'Alamat Peserta Didik', I.alamat) +
-    baris(8, 'Nama Orang Tua', ' ') + baris('', 'a. Ayah', I.ayah, 1) + baris('', 'b. Ibu', I.ibu, 1) +
-    baris(9, 'Pekerjaan Orang Tua', ' ') + baris('', 'a. Ayah', I.pekerjaanAyah, 1) + baris('', 'b. Ibu', I.pekerjaanIbu, 1) +
-    baris(10, 'Alamat Orang Tua', I.alamatOrtu) +
-    baris(11, 'Wali Peserta Didik', ' ') + baris('', 'a. Nama', I.wali, 1) + baris('', 'b. Pekerjaan', I.pekerjaanWali, 1) + baris('', 'c. Alamat', I.alamatWali, 1) +
-    '</tbody></table><div class="ttd-ks"><div class="foto">Pas foto<br>3 × 4</div><div>' + esc(S.tempat || '') + (S.tanggal ? ', ' + esc(S.tanggal) : '') +
-    '<br>Kepala Sekolah<div class="nm">' + esc(S.kepala || '') + '</div>' + (S.nipKepala ? 'NIP. ' + esc(S.nipKepala) : '') + '</div></div></div>';
-  return depan + sekolah + ident;
+  // n = nomor, k = label, v = isi; v === null → tanpa titik dua (judul kelompok)
+  const b = (n, k, v) => '<tr><td>' + (n ? n + '.' : '') + '</td>' + (v === null ? '<td colspan="3">' + k + '</td>' : '<td>' + k + '</td><td>:</td><td>' + e(v) + '</td>') + '</tr>';
+  const ident = '<div class="hal pel pel-id"><div class="jdl">IDENTITAS PESERTA DIDIK</div><table><colgroup><col class="n"><col class="k"><col class="t"><col></colgroup><tbody>' +
+    b(1, 'Nama Lengkap Peserta Didik', s.nama) + b(2, 'Nomor Induk/NISN', (s.nis || '-') + ' / ' + (s.nisn || '-')) + b(3, 'Tempat, Tanggal Lahir', ttl) +
+    b(4, 'Jenis Kelamin', I.jkPanjang) + b(5, 'Agama', agamaDapodik(I.agama)) + b(6, 'Status dalam Keluarga', I.statusKeluarga) + b(7, 'Anak ke', I.anakKe) +
+    b(8, 'Alamat Peserta Didik', I.alamat) + b(9, 'Nomor Telepon Rumah', I.telepon) + b(10, 'Sekolah Asal', I.pendidikanSebelumnya) +
+    b(11, 'Diterima di sekolah ini', '') + b('', 'Di kelas', I.diterimaKelas) + b('', 'Pada tanggal', I.diterimaTanggal) +
+    b(12, 'Nama Orang Tua', null) + b('', 'a. Ayah', I.ayah) + b('', 'b. Ibu', I.ibu) +
+    b(13, 'Alamat Orang Tua', I.alamatOrtu) + b('', 'Nomor Telepon Rumah', I.teleponOrtu) +
+    b(14, 'Pekerjaan Orang Tua :', null) + b('', 'a. Ayah', I.pekerjaanAyah) + b('', 'b. Ibu', I.pekerjaanIbu) +
+    b(15, 'Nama Wali Siswa', I.wali) + b(16, 'Alamat Wali Peserta Didik', I.alamatWali).replace('<tr>', '<tr class="dua">') + b('', 'Nomor Telepon Rumah', I.teleponWali) +
+    b(17, 'Pekerjaan Wali Peserta Didik', I.pekerjaanWali) +
+    '</tbody></table><div class="ttd">' + FOTO_PEL + '<div class="tk">' + e(S.tempat) + (S.tanggal ? ', ' + e(S.tanggal) : '') + '<br>Kepala Sekolah' +
+    '<div class="nm">' + (e(S.kepala) || '..............................') + '</div><div class="nip">NIP. ' + e(S.nipKepala) + '</div></div></div></div>';
+  if (!pindah) return depan + sekolah + ident;
+  const titik = '.......................................................................................';
+  const blokKeluar = '<div class="blk"><div class="ln">.............................,...........</div><div class="ln">Kepala Sekolah,</div><div style="height:12mm"></div>' +
+    '<div class="ln">' + titik + '</div><div class="ln">NIP.</div><div class="ln" style="margin-top:2mm">Orang Tua/Wali,</div><div style="height:9mm"></div><div class="ln">' + titik + '</div></div>';
+  const keluar = '<div class="hal pel pel-pindah pel-keluar"><div class="jdl">KETERANGAN PINDAH SEKOLAH</div>' +
+    '<div class="nm-pd"><span>Nama Peserta Didik</span>: ' + titik.slice(0, 51) + '</div>' +
+    '<table><colgroup><col style="width:24.8mm"><col style="width:30mm"><col style="width:50.2mm"><col></colgroup><thead>' +
+    '<tr><th colspan="4" style="height:8.1mm">KELUAR</th></tr>' +
+    '<tr><th style="height:20.8mm">Tanggal</th><th>Kelas yang ditinggalkan</th><th>Sebab-sebab Keluar atau Atas Permintaan (Tertulis)</th><th>Tanda Tangan Kepala Sekolah, Stempel Sekolah, dan Tanda Tangan Orang Tua/Wali</th></tr></thead><tbody>' +
+    [1, 2, 3].map(() => '<tr><td></td><td></td><td></td><td>' + blokKeluar + '</td></tr>').join('') + '</tbody></table></div>';
+  const garis = '______________________';
+  const blokMasuk = '<tr><td colspan="2"><div class="kiri">' +
+    [['1.', 'Nama Siswa'], ['2.', 'Nomor Induk'], ['3.', 'Nama Sekolah'], ['4.', 'Masuk di Sekolah ini:'], ['', 'a. Tanggal'], ['', 'b. Di Kelas'], ['5.', 'Tahun Pelajaran']]
+      .map(([n, k]) => '<div><b>' + n + '</b>' + k + '</div>').join('') + '</div></td>' +
+    '<td><div class="tgh">' + [garis, garis, garis, '', garis, garis, garis].map(x => '<div>' + x + '</div>').join('') + '</div></td>' +
+    '<td><div class="kn"><div>............................,...........</div><div style="margin-top:4mm">Kepala Sekolah,</div><div style="height:24.5mm"></div>' +
+    '<div style="text-decoration:underline">............................,...........</div><div style="margin-top:2mm">NIP.</div></div></td></tr>';
+  const masuk = '<div class="hal pel pel-pindah pel-masuk"><div class="jdl">KETERANGAN PINDAH SEKOLAH</div>' +
+    '<div class="nm-pd" style="margin-top:10.4mm"><span>Nama Peserta Didik</span>: ' + titik.slice(0, 51) + '</div>' +
+    '<table><colgroup><col style="width:10.1mm"><col style="width:52.8mm"><col style="width:53.2mm"><col></colgroup><thead>' +
+    '<tr><th style="height:8.1mm">NO</th><th colspan="3">MASUK</th></tr></thead><tbody>' + blokMasuk + blokMasuk + blokMasuk + '</tbody></table></div>';
+  return depan + sekolah + ident + keluar + masuk;
 }
 /* Sampul rapor versi Word (.docx): isi sama dengan halamanSampul, dibuat di perangkat dengan pustaka docx,
    supaya sekolah bisa menyunting sendiri (kop, logo, tata letak). Satu siswa = 3 halaman A4. */
@@ -5720,7 +5811,9 @@ $('#ct-sampul-btn').addEventListener('click', async () => {
   const ids = new Set([...document.querySelectorAll('#ct-pilih input:checked')].map(x => x.value));
   const siswa = CT.siswa.filter(s => ids.has(s.id));
   if (!siswa.length) return pesan('#ct-msg', 'Pilih minimal satu siswa.', false);
-  areaCetak().innerHTML = siswa.map(halamanSampul).join('');
+  await hurufRapor();
+  const pindah = sampulPindah();
+  areaCetak().innerHTML = siswa.map(x => halamanSampul(x, pindah)).join('');
   // logo harus sudah termuat sebelum jendela cetak dibuka, kalau tidak halaman depan tercetak tanpa logo
   await Promise.all([...areaCetak().querySelectorAll('img')].map(i => i.decode().catch(() => {})));
   document.title = 'Sampul Rapor ' + CT.rombel.label + ' ' + CT.tahunAjaran.replace('/', '-');
