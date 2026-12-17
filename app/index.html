@@ -1584,6 +1584,14 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
       <span class="pilih-seni" id="s-seni-pilih"></span>
       <button class="btn ghost small" type="button" id="s-seni-terapkan">Terapkan ke semua baris</button>
     </div>
+    <!-- 74.03 (pemilik 17 Des 2026: "Diterima di kelas, samakan ada fitur samakan"): isi satu kolom identitas sama untuk semua siswa; bawaan hanya kotak kosong. -->
+    <div class="toolbar" id="s-sama-semua" style="flex-wrap:wrap;gap:6px">
+      <span class="sub" style="color:var(--ink);font-weight:700">Isi sama untuk semua siswa:</span>
+      <select id="s-sama-kolom" style="width:auto" aria-label="Kolom yang diisi sama"><option value="diterimaKelas">Diterima di Kelas</option><option value="diterimaTanggal">Tanggal Diterima</option><option value="statusKeluarga">Status dalam Keluarga</option></select>
+      <input id="s-sama-isi" list="dl-kelas-terima" placeholder="mis. I" aria-label="Isi untuk semua siswa" style="width:160px;font:inherit;font-size:15px;padding:9px 10px;border:1px solid #d9cfb8;border-radius:12px">
+      <label class="sub" style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="s-sama-timpa" style="width:18px;height:18px"> timpa yang sudah terisi</label>
+      <button class="btn ghost small" type="button" id="s-sama-terapkan">Isi semua</button>
+    </div>
     <div class="toolbar">
       <label for="s-target" style="margin:0">Jumlah siswa rombel ini</label>
       <input id="s-target" type="number" min="1" max="100" inputmode="numeric" style="width:90px;font:inherit;font-size:15px;padding:9px 10px;border:1px solid #d9cfb8;border-radius:12px">
@@ -3151,6 +3159,35 @@ $('#s-seni-terapkan').addEventListener('click', () => {
   isi.forEach(s => { s.seni = pilih.join(', '); });
   UBAH = true; renderTabel();
   pesan('#s-msg', 'Seni ' + pilih.join(' dan ') + ' diterapkan ke ' + isi.length + ' siswa. Klik Simpan daftar siswa.', true);
+});
+
+/* 74.03: Isi sama untuk semua siswa (Diterima di Kelas / Tanggal Diterima / Status dalam Keluarga). Bawaan hanya kotak kosong;
+   siswa pindahan biasanya berbeda, jadi menimpa yang sudah terisi selalu ditanya dulu. Belum tersimpan sampai Simpan daftar siswa. */
+const SAMA_KOLOM = {
+  diterimaKelas: { ph: 'mis. I', list: 'dl-kelas-terima', cek: v => /^(i{1,3}|iv|vi?|[1-6])$/i.test(v), salah: 'Tulis kelas 1–6 atau I–VI, misalnya I.' },
+  diterimaTanggal: { ph: 'dd/mm/yyyy', list: '', cek: v => { const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return !!m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12; }, salah: 'Tulis tanggal dd/mm/yyyy, misalnya 15/07/2021.' },
+  statusKeluarga: { ph: 'mis. Anak Kandung', list: 'dl-status-kel', cek: v => !!v, salah: '' }
+};
+$('#s-sama-kolom').addEventListener('change', e => {
+  const k = SAMA_KOLOM[e.target.value], i = $('#s-sama-isi');
+  i.placeholder = k.ph; if (k.list) i.setAttribute('list', k.list); else i.removeAttribute('list'); i.value = '';
+});
+$('#s-sama-terapkan').addEventListener('click', () => {
+  const kol = $('#s-sama-kolom').value, info = SAMA_KOLOM[kol], judul = $('#s-sama-kolom').selectedOptions[0].textContent;
+  const v = $('#s-sama-isi').value.trim(), timpa = $('#s-sama-timpa').checked;
+  if (!v) return pesan('#s-msg', 'Ketik dulu isinya untuk ' + judul + '.', false);
+  if (!info.cek(v)) return pesan('#s-msg', info.salah, false);
+  const isi = SISWA.filter(s => !barisKosong(s));
+  if (!isi.length) return pesan('#s-msg', 'Isi dulu daftar siswanya.', false);
+  const kosong = isi.filter(s => !String(s[kol] || '').trim()), beda = isi.filter(s => String(s[kol] || '').trim() && String(s[kol]).trim() !== v);
+  const sasaran = timpa ? kosong.concat(beda) : kosong;
+  if (timpa && beda.length && !confirm(beda.length + ' siswa sudah punya ' + judul + ' yang berbeda (misalnya siswa pindahan): ' +
+    beda.slice(0, 5).map(s => s.nama + ' = ' + s[kol]).join(', ') + (beda.length > 5 ? ', …' : '') + '.\n\nTimpa semuanya menjadi "' + v + '"?')) return;
+  if (!sasaran.length) return pesan('#s-msg', 'Semua siswa sudah punya ' + judul + '. Tidak ada yang diubah' + (beda.length ? ' (centang "timpa yang sudah terisi" bila memang ingin mengganti ' + beda.length + ' siswa yang berbeda).' : '.'), true);
+  sasaran.forEach(s => { s[kol] = v; });
+  UBAH = true; renderTabel();
+  pesan('#s-msg', judul + ' "' + v + '" diisikan ke ' + sasaran.length + ' siswa' +
+    (!timpa && beda.length ? ' (' + beda.length + ' siswa yang sudah berisi lain tidak diubah)' : '') + '. Periksa siswa pindahan, lalu klik Simpan daftar siswa.', true);
 });
 
 $('#s-siapkan').addEventListener('click', () => {
@@ -6666,7 +6703,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.02"></script>
+<script src="versi.js?v=74.03"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
