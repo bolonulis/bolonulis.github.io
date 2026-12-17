@@ -174,6 +174,23 @@ table.mapel .na{color:#c9bfa8}
 .mapel-pil button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:700;color:var(--blue);cursor:pointer}
 .mapel-pil button.on{background:var(--blue);border-color:var(--blue);color:#fff}.mapel-pil button .n{font-weight:800;margin-left:6px;opacity:.75}
 .t-bantu-tombol{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.t-bantu-tombol .btn{text-decoration:none;width:auto}
+.ct-langkah{margin-top:12px}
+.ct-langkah>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ct-langkah>summary::-webkit-details-marker{display:none}
+.ct-judul{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px}
+.ct-no{flex:none;width:30px;height:30px;border-radius:50%;background:#12314f;color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+#ct-perbarui-kartu.basi{border:2px solid #e0a100;background:#fffbea}
+#ct-perbarui-kartu.segar{border:2px solid #9bd1ad;background:#f1fbf4}
+.ct-susun{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ct-kepala{text-align:left;font:inherit;font-weight:800;font-size:16px;padding:13px 16px;border-radius:14px;border:2px solid #c7d7f5;background:#fff;cursor:pointer;color:#12314f}
+.ct-kepala::after{content:"▸";float:right;opacity:.6}
+.ct-kepala.on{background:#12314f;color:#fff;border-color:#12314f}
+.ct-kepala.on::after{content:"▾"}
+.ct-panel{border:2px solid #12314f;border-top:0;border-radius:0 0 14px 14px;margin-top:-10px;padding:14px 12px 10px;background:#fff}
+#ct-cetak-wadah[data-mode="rapor"] .mode-sampul,#ct-cetak-wadah[data-mode="sampul"] .mode-rapor,#ct-cetak-wadah[data-mode="leger"] .ct-banyak,#ct-cetak-wadah[data-mode="leger"] .mode-rapor,#ct-cetak-wadah[data-mode="leger"] .mode-sampul{display:none!important}
+#ct-prat-jenis{display:none}
+.pel-ring{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pel-ring span{background:#fdecec;color:#9e1117;border-radius:999px;padding:3px 10px;font-weight:700;font-size:13.5px}
 .alur-er{margin:12px 0}
 .alur-er>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--yellow);color:#12314f;border:2px solid #12314f;border-radius:12px;padding:9px 16px;font-weight:800;font-size:15px;letter-spacing:.02em;box-shadow:0 3px 0 #12314f}
 .alur-er>summary:hover{filter:brightness(1.05)}
@@ -1340,37 +1357,48 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
       </div>
     </div>
     <div class="msg" id="ct-info"></div>
+    <!-- 74.07 (pemilik 17 Des 2026): ① Logo → ② 🔄 Perbarui Data Terbaru (berlaku 30 menit) → ③ Cek & Cetak bersusun. -->
+    <details class="card ct-langkah" id="ct-logo-box" open><summary><span class="ct-no">1</span><b>🖼️ Logo sampul rapor</b> <span class="sub">(logo kabupaten/kota &amp; logo sekolah)</span></summary>
+          <div class="panduan" style="margin-top:8px">Tampil di sampul: <b>logo kabupaten/kota di atas</b>, <b>logo sekolah di tengah</b>. Berkas harus <b>gambar PNG persegi 1:1</b> (misalnya 500 × 500 piksel). Bila belum diunggah, sampul memakai logo Tut Wuri Handayani.</div>
+          <div class="logo-sampul">
+            <div><b>Logo kabupaten/kota</b><div class="logo-lihat" id="ct-lg-kabupaten-lihat">Belum ada</div>
+              <label class="btn ghost small lg-unggah">Pilih berkas PNG<input type="file" accept="image/png" id="ct-lg-kabupaten" data-lg="kabupaten" hidden></label>
+              <button class="link lg-unggah" type="button" data-hapus-lg="kabupaten">hapus</button></div>
+            <div><b>Logo sekolah</b><div class="logo-lihat" id="ct-lg-sekolah-lihat">Belum ada</div>
+              <label class="btn ghost small lg-unggah">Pilih berkas PNG<input type="file" accept="image/png" id="ct-lg-sekolah" data-lg="sekolah" hidden></label>
+              <button class="link lg-unggah" type="button" data-hapus-lg="sekolah">hapus</button></div>
+          </div>
+          <p class="sub hidden" id="ct-lg-operator">Logo hanya bisa diunggah atau dihapus oleh <b>operator sekolah</b>. Minta operator mengunggahnya di sini atau di Profil Sekolah.</p>
+          <div class="msg" id="ct-lg-msg"></div>
+    </details>
+    <div class="card ct-langkah" id="ct-perbarui-kartu">
+      <div class="ct-judul"><span class="ct-no">2</span><b>🔄 Perbarui Data Terbaru</b></div>
+      <p class="sub" id="ct-perbarui-ket" style="margin:6px 0 10px">Klik tombol di bawah untuk menyiapkan data rapor terbaru kelas ini. Bagian <b>Cek &amp; Cetak</b> muncul sesudahnya dan berlaku 30 menit.</p>
+      <button class="btn btn-3d" type="button" id="ct-perbarui" style="width:auto">🔄 Perbarui Data Terbaru</button>
+    </div>
     <div id="ct-isi" class="hidden">
-      <div class="notice siap-bar" id="ct-siap-bar"></div>
+      <div class="ct-judul" style="margin:16px 0 8px"><span class="ct-no">3</span><b>🔍 Cek &amp; Cetak</b> <span class="sub">klik salah satu untuk membuka</span></div>
       <div class="notice hidden" id="ct-umum"></div>
       <div class="card kunci-bar" id="ct-kunci-bar"><span class="st" id="ct-kunci-status"></span><button class="btn small" type="button" id="ct-kunci-btn"></button></div>
       <div class="msg" id="ct-kunci-msg"></div>
-      <div class="tabs" role="tablist" style="margin-top:14px">
-        <button type="button" data-ct="cek" class="on">Kelengkapan</button>
-        <button type="button" data-ct="leger">Leger</button>
-        <button type="button" data-ct="cetak">Cetak Rapor</button>
-        <button type="button" data-ct="excel">Unduh Excel</button>
-      </div>
-      <div id="ct-cek">
+      <div class="ct-susun">
+      <button type="button" class="ct-kepala" data-ct="cek">✅ Cek Kelengkapan</button>
+      <div id="ct-cek" class="ct-panel">
         <div class="toolbar"><span class="sub" id="ct-siap"></span><button class="btn ghost small" type="button" id="ct-segar">Periksa ulang</button></div>
         <div class="tbl"><table class="siswa cek" style="width:100%"><thead><tr><th>No. Absen</th><th style="min-width:200px">Nama</th><th>Status</th><th>Yang perlu dilengkapi</th></tr></thead><tbody id="ct-cek-body"></tbody></table></div>
       </div>
-      <div id="ct-leger" class="hidden">
-        <div class="toolbar"><button class="btn ghost small" type="button" id="ct-cetak-leger">Cetak leger</button><button class="btn ghost small" type="button" id="ct-lihat-leger">👁 Lihat hasil cetak</button><span class="sub">Nilai bercetak miring masih sementara (belum lengkap). Peringkat hanya untuk siswa yang nilainya lengkap.</span></div>
+      <button type="button" class="ct-kepala" data-ct="leger">📊 Cek Leger</button>
+      <div id="ct-leger" class="ct-panel hidden">
+        <div class="toolbar"><button class="btn ghost small" type="button" id="ct-lihat-leger">👁 Lihat hasil cetak</button><button class="btn ghost small" type="button" id="ct-leger-word">📝 Unduh Word</button><button class="btn small" type="button" id="ct-cetak-leger">📄 Cetak PDF</button></div>
+        <p class="sub" style="margin:0 0 8px">Nilai bercetak miring masih sementara (belum lengkap). Peringkat hanya untuk siswa yang nilainya lengkap. <b>Cetak PDF</b>: di jendela cetak pilih printer, atau <b>Simpan sebagai PDF</b>.</p>
         <div class="tbl"><table class="siswa leger" style="width:100%"><thead><tr id="ct-leger-head"></tr></thead><tbody id="ct-leger-body"></tbody></table></div>
+        <div class="ct-tempat-prat"></div>
       </div>
-      <div id="ct-excel" class="hidden">
-        <div class="panduan">Satu berkas Excel untuk rombel dan semester ini, untuk disalin ke <b>e-Rapor</b>. Isinya:
-          <ul style="margin:6px 0 0;padding-left:18px">
-            <li><b>Daftar Siswa</b> — nomor absen, NISN, NIS, nama.</li>
-            <li><b>Rekap Nilai</b> — nilai akhir semua mapel, jumlah, rata-rata, peringkat.</li>
-            <li><b>Satu sheet per mapel</b> — nilai akhir, <b>TP tertinggi</b> dan <b>TP terendah</b> tiap siswa (kode dan isi TP, untuk dicentang di e-Rapor), serta deskripsi capaian.</li>
-            <li><b>Kokurikuler</b> serta <b>Ekskul &amp; Kehadiran</b> — deskripsi kokurikuler, ekstrakurikuler, ketidakhadiran, catatan wali kelas, dan keputusan naik kelas (semester 2).</li>
-          </ul></div>
-        <div class="toolbar"><button class="btn" type="button" id="ct-excel-btn" style="width:auto">Unduh Excel</button></div>
-        <div class="msg" id="ct-excel-msg"></div>
-      </div>
-      <div id="ct-cetak" class="hidden">
+      <button type="button" class="ct-kepala" data-ct="sampul">📘 Cek Sampul &amp; Identitas</button>
+      <div id="ct-sampul" class="ct-panel hidden"><div class="ct-tempat-prat"></div></div>
+      <button type="button" class="ct-kepala" data-ct="cetak">📄 Cek Rapor</button>
+      <div id="ct-cetak" class="ct-panel hidden"><div class="ct-tempat-prat">
+       <div id="ct-cetak-wadah">
         <div class="card" id="ct-prat" style="margin:0 0 14px">
           <h3 style="margin:0 0 4px">👁 Lihat &amp; Cetak per Siswa</h3>
           <div class="sub" style="margin-bottom:8px">Lihat dulu hasilnya di layar, lalu cetak satu per satu. Pindah siswa dengan tombol ◀ ▶ atau pilih nama.</div>
@@ -1389,34 +1417,34 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
           <div class="msg" id="ct-prat-msg"></div>
           <div class="prat-latar"><div id="ct-prat-isi"></div></div>
         </div>
-        <h3 style="margin:4px 0 6px">Cetak banyak siswa sekaligus</h3>
-        <div class="panduan">Pilih siswa, lalu klik <b>Cetak / Simpan PDF</b>. Di jendela cetak pilih printer, atau pilih <b>Simpan sebagai PDF</b> untuk menyimpan berkasnya. Ukuran kertas A4, tegak.</div>
-        <div class="toolbar">
-          <button class="btn" type="button" id="ct-cetak-btn" style="width:auto">Cetak / Simpan PDF</button>
-          <button class="btn ghost small" type="button" id="ct-rapor-word" title="Unduh rapor siswa terpilih sebagai berkas Word (isi sama dengan cetakan) untuk penyesuaian tata letak">📝 Unduh rapor (Word)</button>
-          <button class="btn ghost small" type="button" id="ct-sampul-btn">Cetak sampul &amp; identitas</button>
-          <button class="btn ghost small" type="button" id="ct-sampul-word" title="Unduh sampul &amp; identitas siswa terpilih sebagai berkas Word yang bisa diedit sekolah">Unduh sampul (Word)</button>
-          <label class="prat-lanjut"><input type="checkbox" class="sampul-pindah" checked style="width:17px;height:17px"> Sampul: sertakan Keterangan Pindah Sekolah</label>
+        <h3 style="margin:4px 0 6px" class="ct-banyak">Cetak banyak siswa sekaligus</h3>
+        <div class="panduan ct-banyak">Pilih siswa, lalu klik <b>📄 Cetak PDF</b> (di jendela cetak pilih printer, atau <b>Simpan sebagai PDF</b>; kertas A4 tegak) atau <b>📝 Unduh Word</b>.</div>
+        <div class="toolbar ct-banyak">
+          <button class="btn mode-rapor" type="button" id="ct-cetak-btn" style="width:auto">📄 Cetak PDF</button>
+          <button class="btn ghost small mode-rapor" type="button" id="ct-rapor-word" title="Unduh rapor siswa terpilih sebagai berkas Word (isi sama dengan cetakan) untuk penyesuaian tata letak">📝 Unduh Word</button>
+          <button class="btn mode-sampul" type="button" id="ct-sampul-btn" style="width:auto">📄 Cetak PDF</button>
+          <button class="btn ghost small mode-sampul" type="button" id="ct-sampul-word" title="Unduh sampul &amp; identitas siswa terpilih sebagai berkas Word yang bisa diedit sekolah">📝 Unduh Word</button>
+          <label class="prat-lanjut mode-sampul"><input type="checkbox" class="sampul-pindah" checked style="width:17px;height:17px"> Sertakan Keterangan Pindah Sekolah</label>
           <button class="btn ghost small" type="button" id="ct-semua">Pilih semua</button>
           <button class="btn ghost small" type="button" id="ct-lengkap">Hanya yang lengkap</button>
           <span class="sub" id="ct-jumlah"></span>
         </div>
-        <div class="msg" id="ct-msg"></div>
-        <!-- 74.04 (pemilik 17 Des 2026): unggah logo juga di halaman cetak rapor, dekat tombol sampul. Sama dengan kotak logo di Profil Sekolah. -->
-        <details class="card" id="ct-logo-box" style="margin:8px 0 12px"><summary><b>🖼️ Logo sampul rapor</b> <span class="sub">(logo kabupaten/kota &amp; logo sekolah)</span></summary>
-          <div class="panduan" style="margin-top:8px">Tampil di sampul: <b>logo kabupaten/kota di atas</b>, <b>logo sekolah di tengah</b>. Berkas harus <b>gambar PNG persegi 1:1</b> (misalnya 500 × 500 piksel). Bila belum diunggah, sampul memakai logo Tut Wuri Handayani.</div>
-          <div class="logo-sampul">
-            <div><b>Logo kabupaten/kota</b><div class="logo-lihat" id="ct-lg-kabupaten-lihat">Belum ada</div>
-              <label class="btn ghost small lg-unggah">Pilih berkas PNG<input type="file" accept="image/png" id="ct-lg-kabupaten" data-lg="kabupaten" hidden></label>
-              <button class="link lg-unggah" type="button" data-hapus-lg="kabupaten">hapus</button></div>
-            <div><b>Logo sekolah</b><div class="logo-lihat" id="ct-lg-sekolah-lihat">Belum ada</div>
-              <label class="btn ghost small lg-unggah">Pilih berkas PNG<input type="file" accept="image/png" id="ct-lg-sekolah" data-lg="sekolah" hidden></label>
-              <button class="link lg-unggah" type="button" data-hapus-lg="sekolah">hapus</button></div>
-          </div>
-          <p class="sub hidden" id="ct-lg-operator">Logo hanya bisa diunggah atau dihapus oleh <b>operator sekolah</b>. Minta operator mengunggahnya di sini atau di Profil Sekolah.</p>
-          <div class="msg" id="ct-lg-msg"></div>
-        </details>
-        <div class="pilih-siswa" id="ct-pilih"></div>
+        <div class="msg ct-banyak" id="ct-msg"></div>
+        <div class="pilih-siswa ct-banyak" id="ct-pilih"></div>
+       </div>
+      </div></div>
+      <button type="button" class="ct-kepala" data-ct="excel">📥 Unduh Excel</button>
+      <div id="ct-excel" class="ct-panel hidden">
+        <div class="panduan">Satu berkas Excel untuk rombel dan semester ini, untuk disalin ke <b>e-Rapor</b>. Isinya:
+          <ul style="margin:6px 0 0;padding-left:18px">
+            <li><b>Daftar Siswa</b> — nomor absen, NISN, NIS, nama.</li>
+            <li><b>Rekap Nilai</b> — nilai akhir semua mapel, jumlah, rata-rata, peringkat.</li>
+            <li><b>Satu sheet per mapel</b> — nilai akhir, <b>TP tertinggi</b> dan <b>TP terendah</b> tiap siswa (kode dan isi TP, untuk dicentang di e-Rapor), serta deskripsi capaian.</li>
+            <li><b>Kokurikuler</b> serta <b>Ekskul &amp; Kehadiran</b> — deskripsi kokurikuler, ekstrakurikuler, ketidakhadiran, catatan wali kelas, dan keputusan naik kelas (semester 2).</li>
+          </ul></div>
+        <div class="toolbar"><button class="btn" type="button" id="ct-excel-btn" style="width:auto">Unduh Excel</button></div>
+        <div class="msg" id="ct-excel-msg"></div>
+      </div>
       </div>
     </div>
   </section>
@@ -1671,8 +1699,8 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
   <dialog id="pel-cek" class="profil" style="max-width:600px;padding:18px 20px" aria-labelledby="pel-cek-judul">
     <h3 id="pel-cek-judul" style="margin:0 0 8px">⚠️ Identitas peserta didik belum lengkap</h3>
+    <div class="tombol" style="margin:0 0 10px"><button type="button" class="btn" id="pel-cek-buka">✏️ Lengkapi di Data Siswa</button> <button type="button" class="btn ghost" id="pel-cek-tutup">Tutup</button></div>
     <div id="pel-cek-isi"></div>
-    <div class="tombol"><button type="button" class="btn" id="pel-cek-buka">✏️ Lengkapi di Data Siswa</button> <button type="button" class="btn ghost" id="pel-cek-tutup">Tutup</button></div>
   </dialog>
   <div class="ajak-kopi hidden" id="ajak-kopi" role="status"><b>Rapor sudah dicetak 🎉</b>Semoga membantu. Jika berkenan, traktir kopi pengembang seikhlasnya. Aplikasi tetap gratis.
     <div class="aksi"><button type="button" class="btn small buka-kopi">☕ Traktir kopi</button> <button type="button" class="btn ghost small" id="ajak-tutup">Nanti saja</button></div></div>
@@ -5353,6 +5381,7 @@ async function bukaCetak(){
   $('#ct-rombel').innerHTML = DATA.rombel.map(r => '<option value="' + esc(r.id) + '">' + esc(labelRombel(r)) + (r.wali ? ' — ' + esc(r.wali) : '') + '</option>').join('');
   if (pilih && DATA.rombel.some(r => r.id === pilih)) $('#ct-rombel').value = pilih;
   $('#ct-semester').value = String(CT ? CT.semester : DATA.semester);
+  siapLogoCetak();
   await muatCetak();
 }
 /* 70.32: deskripsi kokurikuler di rapor cetak, rapor Word, dan Excel sama dengan yang disalin ke e-Rapor
@@ -5427,7 +5456,7 @@ function samakanDeskMapel(R){
    (paling lama 12 jam, paling banyak 3 kelas, dihapus saat Keluar/ganti peran). Membuka Cek & Cetak, cetak, Word, sampul,
    dan Isian wali kelas di Kelengkapan memakai data ini tanpa menunggu server. Tanggal-jam data selalu tampil; sebelum
    mencetak guru diingatkan; bila perangkat ini menyimpan perubahan sesudahnya, muncul anjuran Siapkan Ulang. */
-const SIAP_AWAL = 'rapor-siap:', SIAP_JAM = 12 * 3600000, SIAP_MAKS = 3;
+const SIAP_AWAL = 'rapor-siap:', SIAP_JAM = 30 * 60000, SIAP_MAKS = 3;   // 74.07: data berlaku 30 menit (sebelumnya 12 jam)
 let CT_WAKTU = 0, SIAP_SETUJU = 0;
 const SIAP = {
   kunci: (r, sem) => SIAP_AWAL + r + '|' + sem,
@@ -5450,16 +5479,30 @@ const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli'
 const jamSiap = w => { const d = new Date(w); return String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); };
 const waktuSiap = w => { const d = new Date(w); return HARI_ID[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN_ID[d.getMonth()] + ' ' + d.getFullYear() + ' pukul ' + jamSiap(w); };
 const ubahSesudahSiap = () => { const u = Number(ls.get('rapor-ubah-terakhir')) || 0; return u > CT_WAKTU ? u : 0; };
+/* 74.07 (pemilik 17 Des 2026): ② 🔄 Perbarui Data Terbaru = gerbang. Bagian ③ Cek & Cetak hanya terbuka bila data rapor
+   disiapkan ≤ 30 menit lalu dan belum ada perubahan yang disimpan dari perangkat ini sesudahnya. */
+const dataBasi = () => !CT || !CT_WAKTU || Date.now() - CT_WAKTU > SIAP_JAM || !!ubahSesudahSiap();
 function renderSiap(){
-  const el = $('#ct-siap-bar'); if (!el || !CT || !CT_WAKTU) return;
+  const k = $('#ct-perbarui-ket'), kartu = $('#ct-perbarui-kartu'); if (!k) return;
+  if (!CT || !CT_WAKTU) {
+    kartu.className = 'card ct-langkah';
+    k.innerHTML = 'Klik tombol di bawah untuk menyiapkan data rapor terbaru kelas ini. Bagian <b>Cek &amp; Cetak</b> muncul sesudahnya dan berlaku 30 menit.';
+    $('#ct-isi').classList.add('hidden'); return;
+  }
   const ubah = ubahSesudahSiap(), lama = Date.now() - CT_WAKTU > SIAP_JAM;
-  let isi = '📌 Rapor ini disusun dari data per <b>' + waktuSiap(CT_WAKTU) + '</b>.<br>Bila ada nilai atau isian yang diubah sesudah waktu tersebut, klik <b>🔄 Siapkan Ulang Rapor</b> sebelum mencetak.';
-  if (ubah) isi = '⚠️ Ada data yang baru disimpan pukul ' + jamSiap(ubah) + ', sesudah rapor disiapkan (' + jamSiap(CT_WAKTU) + ').<br>Klik <b>🔄 Siapkan Ulang Rapor</b> agar perubahan ini ikut tercetak.';
-  else if (lama) isi = '⏰ Data rapor ini disiapkan lebih dari 12 jam yang lalu (' + waktuSiap(CT_WAKTU) + ').<br>Klik <b>🔄 Siapkan Ulang Rapor</b> untuk memakai data terbaru.';
-  el.className = 'notice siap-bar' + (ubah || lama ? ' peringatan' : '');
-  el.innerHTML = '<div>' + isi + '</div><button class="btn small" type="button" id="ct-siap-ulang">🔄 Siapkan Ulang Rapor</button>';
+  if (ubah || lama) {
+    kartu.className = 'card ct-langkah basi';
+    k.innerHTML = (ubah ? '⚠️ Ada data yang baru disimpan pukul ' + jamSiap(ubah) + ', sesudah data rapor disiapkan (' + jamSiap(CT_WAKTU) + ').'
+      : '⏰ Data rapor disiapkan lebih dari 30 menit yang lalu (' + waktuSiap(CT_WAKTU) + ').') + '<br>Klik <b>🔄 Perbarui Data Terbaru</b> untuk membuka <b>Cek &amp; Cetak</b> lagi.';
+    $('#ct-isi').classList.add('hidden'); return;
+  }
+  const sisa = Math.max(1, Math.ceil((SIAP_JAM - (Date.now() - CT_WAKTU)) / 60000));
+  kartu.className = 'card ct-langkah segar';
+  k.innerHTML = '✅ Data rapor per <b>' + waktuSiap(CT_WAKTU) + '</b>. Berlaku <b>' + sisa + ' menit</b> lagi. Perubahan nilai atau isian sesudah waktu itu belum termasuk; klik tombol ini lagi bila perlu.';
+  $('#ct-isi').classList.remove('hidden');
 }
-$('#ct-siap-bar').addEventListener('click', e => { const b = e.target.closest('#ct-siap-ulang'); if (b) sibuk(b, () => muatCetak(true)); });
+$('#ct-perbarui').addEventListener('click', e => sibuk(e.target, () => muatCetak(true)));
+setInterval(() => { if (CT && CT_WAKTU && !$('#v-cetak').classList.contains('hidden')) renderSiap(); }, 30000);
 /** Sebelum cetak/unduh: ingatkan tanggal-jam data (sekali untuk setiap data yang disiapkan, dan lagi bila ada perubahan sesudahnya). */
 function tanyaSiap(){
   return new Promise(jawab => {
@@ -5475,19 +5518,31 @@ function tanyaSiap(){
   });
 }
 async function izinCetakSiap(){
-  if (!CT || !CT_WAKTU) return true;
-  if (SIAP_SETUJU === CT_WAKTU && !ubahSesudahSiap()) return true;
-  const j = await tanyaSiap();
-  if (j === true) { SIAP_SETUJU = CT_WAKTU; return true; }
-  if (j === false) await muatCetak(true);
+  if (!CT) return false;
+  if (!dataBasi()) return true;
+  renderSiap();
+  pesan('#ct-info', 'Data rapor sudah lebih dari 30 menit atau ada perubahan sesudahnya. Klik 🔄 Perbarui Data Terbaru dulu.', false);
+  $('#ct-perbarui-kartu').scrollIntoView({ behavior: 'smooth', block: 'start' });
   return false;
 }
 async function muatCetak(paksa){
   $('#ct-info').textContent = ''; $('#ct-msg').textContent = '';
   const rId = $('#ct-rombel').value, sem = Number($('#ct-semester').value);
-  const simpanan = paksa === true ? null : SIAP.ambil(rId, sem);
+  let simpanan = paksa === true ? null : SIAP.ambil(rId, sem);
+  // 74.07: simpanan hanya dipakai bila ≤ 30 menit dan belum ada perubahan sesudahnya; selain itu tunggu klik 🔄 Perbarui.
+  const lamaSiap = simpanan && simpanan.waktu, ubahLama = Number(ls.get('rapor-ubah-terakhir')) || 0;
+  if (simpanan && (Date.now() - simpanan.waktu > SIAP_JAM || ubahLama > simpanan.waktu)) simpanan = null;
   let res, waktu;
   if (simpanan) { res = simpanan.data; waktu = simpanan.waktu; }
+  else if (paksa !== true) {
+    CT = null; CT_WAKTU = 0; $('#ct-isi').classList.add('hidden'); renderSiap();
+    if (lamaSiap) {
+      $('#ct-perbarui-kartu').className = 'card ct-langkah basi';
+      $('#ct-perbarui-ket').innerHTML = (ubahLama > lamaSiap ? '⚠️ Ada data yang baru disimpan pukul ' + jamSiap(ubahLama) + ', sesudah data rapor disiapkan (' + jamSiap(lamaSiap) + ').'
+        : '⏰ Data rapor terakhir disiapkan ' + waktuSiap(lamaSiap) + ', lebih dari 30 menit yang lalu.') + '<br>Klik <b>🔄 Perbarui Data Terbaru</b> untuk membuka <b>Cek &amp; Cetak</b>.';
+    }
+    return;
+  }
   else {
     $('#ct-info').className = 'msg'; $('#ct-info').textContent = '⚡ Menyiapkan rapor…';
     res = await api({ aksi:'rekapRombel', rombel: rId, semester: sem });
@@ -5502,7 +5557,6 @@ async function muatCetak(paksa){
   CT = res; CT_WAKTU = waktu; $('#ct-kunci-msg').textContent = '';
   $('#ct-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + res.rombel.label + ' · Semester ' + res.semester;
   if (!res.siswa.length) { $('#ct-isi').classList.add('hidden'); return pesan('#ct-info', 'Rombel ini belum punya siswa.', false); }
-  $('#ct-isi').classList.remove('hidden');
   $('#ct-umum').classList.toggle('hidden', !res.masalahUmum.length);
   $('#ct-umum').innerHTML = '<b>Perlu dilengkapi sebelum mencetak:</b><ul style="margin:6px 0 0;padding-left:18px">' + res.masalahUmum.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>';
   renderCetak();
@@ -5511,7 +5565,8 @@ function renderCetak(){
   renderKunciCetak();
   renderSiap();
   document.querySelectorAll('[data-ct]').forEach(b => b.classList.toggle('on', b.dataset.ct === CT_TAB));
-  ['cek', 'leger', 'cetak', 'excel'].forEach(t => $('#ct-' + t).classList.toggle('hidden', t !== CT_TAB));
+  ['cek', 'leger', 'sampul', 'cetak', 'excel'].forEach(t => $('#ct-' + t).classList.toggle('hidden', t !== CT_TAB));
+  letakPrat();
   const n = CT.siswa.length;
   $('#ct-siap').innerHTML = 'Siap cetak ' + teksJumlah(CT.siap, n);
   $('#ct-cek-body').innerHTML = CT.siswa.map(s => '<tr><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td>' +
@@ -5529,7 +5584,18 @@ function renderCetak(){
     s.no + '. ' + esc(s.nama) + '<span class="st ' + (s.masalah.length ? 'cek-x">belum lengkap' : 'cek-ok">✓') + '</span></label>').join('');
   jumlahPilih();
   if (awal) PRAT_I = 0;
-  if (CT_TAB === 'cetak') { renderPratinjau(); hurufRapor().then(() => { if (CT_TAB === 'cetak') renderPratinjau(); }); }
+  if (pratTampak()) { renderPratinjau(); hurufRapor().then(() => { if (pratTampak()) renderPratinjau(); }); }
+}
+/* 74.07: satu wadah pratinjau + cetak banyak siswa dipakai bergantian oleh Cek Rapor, Cek Sampul & Identitas, dan Lihat hasil cetak leger. */
+let LEGER_LIHAT = false;
+const pratTampak = () => CT_TAB === 'cetak' || CT_TAB === 'sampul' || (CT_TAB === 'leger' && LEGER_LIHAT);
+function letakPrat(){
+  const w = $('#ct-cetak-wadah'), mode = CT_TAB === 'sampul' ? 'sampul' : CT_TAB === 'leger' ? 'leger' : 'rapor';
+  const tempat = $('#ct-' + (CT_TAB === 'sampul' || CT_TAB === 'leger' ? CT_TAB : 'cetak') + ' .ct-tempat-prat');
+  if (tempat && w.parentNode !== tempat) tempat.appendChild(w);
+  w.dataset.mode = mode;
+  w.classList.toggle('hidden', CT_TAB === 'leger' && !LEGER_LIHAT);
+  $('#ct-prat-jenis').value = mode;
 }
 function jumlahPilih(){ $('#ct-jumlah').textContent = document.querySelectorAll('#ct-pilih input:checked').length + ' siswa dipilih'; }
 $('#ct-pilih').addEventListener('change', jumlahPilih);
@@ -5538,7 +5604,10 @@ $('#ct-lengkap').addEventListener('click', () => {
   const siap = new Set(CT.siswa.filter(s => !s.masalah.length).map(s => s.id));
   document.querySelectorAll('#ct-pilih input').forEach(x => { x.checked = siap.has(x.value); }); jumlahPilih();
 });
-document.querySelectorAll('[data-ct]').forEach(b => b.addEventListener('click', () => { CT_TAB = b.dataset.ct; renderCetak(); }));
+document.querySelectorAll('[data-ct]').forEach(b => b.addEventListener('click', () => {
+  CT_TAB = CT_TAB === b.dataset.ct ? '' : b.dataset.ct; LEGER_LIHAT = false;   // 74.07: bersusun, klik lagi = tutup
+  renderCetak(); if (CT_TAB) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
 $('#ct-segar').addEventListener('click', e => sibuk(e.target, muatCetak));
 ['ct-rombel', 'ct-semester'].forEach(id => $('#' + id).addEventListener('change', () => muatCetak()));
 
@@ -5717,7 +5786,7 @@ function renderPratinjau(){
   isi.innerHTML = leger ? '<div class="leger-kertas">' + htmlLeger() + '</div>' : jenis === 'sampul' ? halamanSampul(s) : halamanRapor(s, 0);
   if (jenis === 'sampul' && !LOGO_SAMPUL) muatLogoSampul().then(() => { if (LOGO_SAMPUL && $('#ct-prat-jenis').value === 'sampul') renderPratinjau(); });
   const m = [];
-  if (!leger && jenis === 'rapor' && s.masalah.length) m.push('Rapor ' + s.nama + ' belum lengkap (' + s.masalah.length + ' kekurangan, lihat tab Kelengkapan): ' + s.masalah.slice(0, 2).join(' ') + (s.masalah.length > 2 ? ' …' : ''));
+  if (!leger && jenis === 'rapor' && s.masalah.length) m.push('Rapor ' + s.nama + ' belum lengkap (' + s.masalah.length + ' kekurangan, lihat Cek Kelengkapan): ' + s.masalah.slice(0, 2).join(' ') + (s.masalah.length > 2 ? ' …' : ''));
   $('#ct-prat-msg').className = 'msg' + (m.length ? ' err' : '');
   $('#ct-prat-msg').textContent = m.join(' ');
   pasKertas();
@@ -5730,12 +5799,24 @@ function pasKertas(){
   const lebar = isi.firstElementChild.offsetWidth, ada = latar.clientWidth - 24;
   if (lebar && ada > 0 && lebar > ada) isi.style.zoom = String(Math.max(0.3, ada / lebar));
 }
-window.addEventListener('resize', () => { if (CT_TAB === 'cetak' && CT) pasKertas(); });
+window.addEventListener('resize', () => { if (pratTampak() && CT) pasKertas(); });
 $('#ct-prat-jenis').addEventListener('change', renderPratinjau);
 $('#ct-prat-siswa').addEventListener('change', e => { PRAT_I = Number(e.target.value) || 0; renderPratinjau(); });
 $('#ct-prat-sebelum').addEventListener('click', () => { PRAT_I--; renderPratinjau(); });
 $('#ct-prat-berikut').addEventListener('click', () => { PRAT_I++; renderPratinjau(); });
-$('#ct-lihat-leger').addEventListener('click', () => { $('#ct-prat-jenis').value = 'leger'; CT_TAB = 'cetak'; renderCetak(); $('#ct-prat').scrollIntoView({ block:'start' }); });
+$('#ct-lihat-leger').addEventListener('click', () => { CT_TAB = 'leger'; LEGER_LIHAT = !LEGER_LIHAT; renderCetak(); if (LEGER_LIHAT) $('#ct-prat').scrollIntoView({ block:'start' }); });
+/* 74.07: leger sebagai berkas Word (.doc) — tabel yang sama dengan cetakan, kertas A4 mendatar. */
+$('#ct-leger-word').addEventListener('click', async () => {
+  if (!CT || !(await izinCetakSiap())) return;
+  const html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">' +
+    '<style>@page Section1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:36pt}div.Section1{page:Section1}body{font-family:Arial;font-size:9pt}' +
+    'h1{font-size:12pt;text-align:center}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:2pt 3pt;font-size:9pt}td.c,th{text-align:center}</style></head>' +
+    '<body><div class="Section1">' + htmlLeger() + '</div></body></html>';
+  const url = URL.createObjectURL(new Blob(['\ufeff' + html], { type: 'application/msword' })), a = document.createElement('a');
+  a.href = url; a.download = 'Leger ' + CT.rombel.label + ' Semester ' + CT.semester + ' ' + CT.tahunAjaran.replace('/', '-') + '.doc';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  pesan('#ct-info', 'Leger Word diunduh.', true);
+});
 $('#ct-prat-cetak').addEventListener('click', async () => {
   if (!CT) return;
   if (!(await izinCetakSiap())) return;
@@ -5766,7 +5847,7 @@ $('#ct-prat-cetak').addEventListener('click', async () => {
   }
 });
 $('#pel-cek-tutup').addEventListener('click', () => $('#pel-cek').close());
-$('#pel-cek-buka').addEventListener('click', () => { $('#pel-cek').close(); if (CT && CT.rombel) bukaSiswa(CT.rombel.id, true); });
+$('#pel-cek-buka').addEventListener('click', async () => { $('#pel-cek').close(); if (CT && CT.rombel) { await bukaSiswa(CT.rombel.id, true); const b = $('#s-sama-semua'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
 /* 17 Des 2026: logo kabupaten/kota & sekolah untuk sampul (Logo.gs). Dimuat sekali per halaman. */
 let LOGO_SAMPUL = null;
 async function muatLogoSampul(paksa){
@@ -5811,6 +5892,12 @@ function lihatLogoSampul(){
 }
 /* Pesan logo tampil di kotak tempat guru menekan tombol (Profil Sekolah atau Cek & Cetak Rapor). */
 const msgLogo = el => el && el.closest('#ct-logo-box') ? '#ct-lg-msg' : '#lg-msg';
+function siapLogoCetak(){
+  const op = !(typeof PERAN !== 'undefined' && PERAN && !PERAN.o);
+  $('#ct-lg-operator').classList.toggle('hidden', op);
+  $('#ct-logo-box').querySelectorAll('.lg-unggah').forEach(x => { x.classList.toggle('hidden', !op); });
+  muatLogoSampul().then(lihatLogoSampul);
+}
 $('#ct-logo-box').addEventListener('toggle', e => {
   if (!e.target.open) return;
   const op = !(typeof PERAN !== 'undefined' && PERAN && !PERAN.o);   // simpanLogo khusus operator (server)
@@ -5877,11 +5964,14 @@ async function izinPelengkap(siswa){
   }
   if (!kurang.length) return siswa;
   const d = $('#pel-cek');
-  $('#pel-cek-isi').innerHTML = '<p>Identitas peserta didik <b>' + kurang.length + ' siswa</b> belum lengkap, jadi sampul &amp; identitas belum bisa dicetak atau diunduh. ' +
-    'Isian wajib: <b>Status dalam Keluarga, Anak ke, Diterima di Kelas, Tanggal Diterima</b>. Tanggal diterima juga dipakai sebagai tanggal tanda tangan kepala sekolah.</p>' +
-    '<ul>' + kurang.slice(0, 40).map(x => '<li><b>' + esc(x.s.no + '. ' + x.s.nama) + '</b>: ' + esc(x.kurang.join(', ')) + '</li>').join('') + '</ul>' +
-    (kurang.length > 40 ? '<p class="sub">… dan ' + (kurang.length - 40) + ' siswa lain.</p>' : '') +
-    '<p class="sub">Sesudah melengkapi dan menyimpan Data Siswa, kembali ke Cek &amp; Cetak Rapor lalu klik 🔄 Siapkan Ulang Rapor bila diminta.</p>';
+  // 74.07: ringkas — jumlah per isian, tombol langsung ke Data Siswa di atas, daftar nama dilipat.
+  const per = WAJIB_PEL.map(([, n]) => [n, kurang.filter(x => x.kurang.includes(n)).length]).filter(x => x[1]);
+  $('#pel-cek-isi').innerHTML = '<p style="margin:0 0 6px"><b>' + kurang.length + ' siswa</b> belum lengkap, jadi sampul &amp; identitas belum bisa dicetak.</p>' +
+    '<div class="pel-ring">' + per.map(([n, j]) => '<span>' + esc(n) + ': ' + j + ' siswa</span>').join('') + '</div>' +
+    '<p class="sub" style="margin:0 0 8px">Klik <b>✏️ Lengkapi di Data Siswa</b>. Bila isinya sama untuk semua siswa (misalnya Diterima di Kelas I), pakai <b>Isi sama untuk semua siswa</b>, lalu <b>Simpan daftar siswa</b>. ' +
+    'Sesudah itu kembali ke sini dan klik <b>🔄 Perbarui Data Terbaru</b>. Tanggal diterima juga menjadi tanggal tanda tangan kepala sekolah.</p>' +
+    '<details><summary class="sub" style="cursor:pointer">Lihat nama siswa (' + kurang.length + ')</summary><ul style="margin:6px 0 0">' +
+    kurang.map(x => '<li><b>' + esc(x.s.no + '. ' + x.s.nama) + '</b>: ' + esc(x.kurang.join(', ')) + '</li>').join('') + '</ul></details>';
   $('#pel-cek-buka').textContent = '✏️ Lengkapi di Data Siswa ' + (CT && CT.rombel ? CT.rombel.label : '');
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   return null;
@@ -6795,7 +6885,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.06"></script>
+<script src="versi.js?v=74.07"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
