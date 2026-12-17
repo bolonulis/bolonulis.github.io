@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.11';
+var VERSI_DND = '74.12';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '17 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.12', '17 Des 2026', ['Sampul & identitas: "Pada tanggal" dan tanggal tanda tangan kepala sekolah kini terisi juga di sekolah yang Tanggal Diterima-nya tersimpan sebagai kolom tanggal.']],
   ['74.11', '17 Des 2026', ['Cek & Cetak Rapor: tombol 🔄 Perbarui Data Terbaru kini juga mengambil logo terbaru, jadi logo yang baru diunggah langsung tampil di sampul.', 'Bila aplikasi di perangkat ini masih versi lama, tombol 🔄 Perbarui mengajak memuat ulang halaman dulu agar rapor, sampul, dan identitas dicetak dengan aplikasi terbaru.']],
   ['74.10', '17 Des 2026', ['Data Siswa: Tanggal Lahir dan Tanggal Diterima bisa dipilih lewat kalender (tombol 📅 di setiap kotak); Isi sama untuk semua siswa → Tanggal Diterima juga memakai kalender. Mengetik dd/mm/yyyy dan tempel dari Excel tetap bisa.', 'Kalender Tanggal Pembagian Rapor dan tanggal kelulusan selalu menampilkan tanggal yang sudah tersimpan.']],
   ['74.09', '17 Des 2026', ['Data Siswa: Tanggal Diterima yang tampil sebagai "Mon Jul 13 2026 …" kini tampil kembali sebagai 13/07/2026 dan bisa disimpan. Sampul & identitas kembali menampilkan tanggal diterima dan tanggal tanda tangan.']],

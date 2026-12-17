@@ -1778,7 +1778,11 @@ const labelRombel = r => r.nama === String(r.kelas) ? 'Kelas ' + r.kelas : r.nam
 /* 74.09 (17 Des 2026): di sekolah lama kolom "Tanggal Diterima" berupa kolom tanggal Google Sheets, sehingga server mengirim
    "Mon Jul 13 2026 00:00:00 GMT+0700 (…)". Bentuk itu diubah kembali menjadi "YYYY-MM-DD" (lalu tampil dd/mm/yyyy). */
 const BLN_INGGRIS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const tglIso = v => { const t = String(v || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+/* 74.12: data rapor (rekapRombel) dibaca server lewat Sheets API sebagai NOMOR SERI tanggal ("46216" = 13 Juli 2026,
+   hitungan hari sejak 30 Des 1899). Hanya angka bulat 5 digit dalam rentang 1955–2119 yang dianggap tanggal. */
+const tglSeri = t => { if (!/^\d{5}$/.test(t)) return ''; const n = Number(t); if (n < 20000 || n > 80000) return '';
+  const d = new Date(Date.UTC(1899, 11, 30) + n * 86400000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
+const tglIso = v => { const t = String(v || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; if (tglSeri(t)) return tglSeri(t);
   const m = t.match(/^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4}) \d\d:\d\d/); const b = m ? BLN_INGGRIS.indexOf(m[1]) : -1;
   return b >= 0 ? m[3] + '-' + String(b + 1).padStart(2, '0') + '-' + m[2].padStart(2, '0') : ''; };
 const tglTampil = v => tglIso(v) ? tglIso(v).split('-').reverse().join('/') : (v || '');
@@ -6953,7 +6957,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.11"></script>
+<script src="versi.js?v=74.12"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
