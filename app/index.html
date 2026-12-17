@@ -490,7 +490,8 @@ table.leger td.j{text-align:center;font-weight:800}
 .pel-pindah .nm-pd{margin:7.9mm 0 0 1.2mm;white-space:nowrap}.pel-pindah .nm-pd span{display:inline-block;width:40mm}
 .pel-pindah table{width:169.9mm!important;border-collapse:collapse;table-layout:fixed}
 .pel-pindah th,.pel-pindah td{border:0.75pt solid #000;padding:0;vertical-align:top}
-.pel-pindah th{background:#F8F8FF;font-weight:700;text-align:center;vertical-align:middle;line-height:6mm}
+/* pemilik 17 Des 2026: tulisan tidak menempel garis tabel */
+.pel-pindah th{background:#F8F8FF;font-weight:700;text-align:center;vertical-align:middle;line-height:5mm;padding:1mm 2.5mm!important}
 .pel-pindah .ln{white-space:nowrap;overflow:hidden;height:6mm;line-height:4.5mm}
 .pel-keluar table{margin-top:6.2mm}
 .pel-keluar tbody td{height:63mm}
@@ -5801,7 +5802,7 @@ async function wordSampul(siswa, pindah){
   const sel = (isi, w, o = {}) => new D.TableCell({ width: { size: mm(w), type: D.WidthType.DXA }, borders: o.garis ? garis : kosong, columnSpan: o.span,
     shading: o.kepala ? { type: D.ShadingType.CLEAR, color: 'auto', fill: 'F8F8FF' } : undefined,
     verticalAlign: o.tengah ? D.VerticalAlign.CENTER : D.VerticalAlign.TOP,
-    margins: { top: mm(o.atas ?? 0.5), bottom: mm(o.bawah ?? 0.5), left: mm(o.kiri ?? 1), right: mm(1) }, children: Array.isArray(isi) ? isi : [isi] });
+    margins: { top: mm(o.atas ?? (o.garis ? 1 : 0.5)), bottom: mm(o.bawah ?? (o.garis ? 1 : 0.5)), left: mm(o.kiri ?? (o.garis ? 2.5 : 1)), right: mm(o.garis ? 2.5 : 1) }, children: Array.isArray(isi) ? isi : [isi] });
   const tabel = (baris, lebar, o = {}) => new D.Table({ alignment: o.align, indent: o.indent ? { size: mm(o.indent), type: D.WidthType.DXA } : undefined,
     width: { size: mm(lebar.reduce((a, b) => a + b, 0)), type: D.WidthType.DXA }, columnWidths: lebar.map(mm), borders: o.garis ? undefined : tanpa, rows: baris });
   const isi = v => (v === undefined || v === null || v === '') ? '' : String(v);
