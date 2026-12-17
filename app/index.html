@@ -390,6 +390,11 @@ body.di-dalam header .ke-beranda{order:2;float:none;margin:0 0 0 auto}
 .eks select,.eks input{padding:6px 8px!important;font-size:13px!important;border:1px solid #e3d8c0!important;border-radius:8px!important;background:#fff!important}
 .eks input.ket-buruk{border:2px solid #c2362b!important;background:#fdecea!important}
 .eks .e .ket-peringatan{grid-column:1/-1;color:#c2362b;font-size:13px;font-weight:600}
+#s-body td{position:relative}
+#s-body .kal-wadah{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+#s-body .kal-btn{border:0;background:none;cursor:pointer;font-size:16px;padding:2px 4px;line-height:1}
+#s-body .kal-pilih{position:absolute;right:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+#s-body input[data-k="tanggalLahir"],#s-body input[data-k="diterimaTanggal"]{padding-right:30px}
 #s-body input.wajib-kosong{border:2px solid #c0392b;background:#fff4f2}
 .logo-sampul{display:flex;flex-wrap:wrap;gap:18px;margin-top:10px}
 .logo-sampul>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:180px}
@@ -1777,6 +1782,7 @@ const tglIso = v => { const t = String(v || '').trim(); if (/^\d{4}-\d{2}-\d{2}$
   const m = t.match(/^[A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4}) \d\d:\d\d/); const b = m ? BLN_INGGRIS.indexOf(m[1]) : -1;
   return b >= 0 ? m[3] + '-' + String(b + 1).padStart(2, '0') + '-' + m[2].padStart(2, '0') : ''; };
 const tglTampil = v => tglIso(v) ? tglIso(v).split('-').reverse().join('/') : (v || '');
+const tglIsoDariKetik = v => { const m = String(v || '').trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); return m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : tglIso(v); };
 const tglPanjangIso = v => { const t = tglIso(v); if (!t) return ''; const [y, mo, d] = t.split('-'); return Number(d) + ' ' + ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Number(mo) - 1] + ' ' + y; };
 /** Lengkapi tanggal panjang identitas yang kosong karena bentuk tanggal panjang dari server (74.09). */
 function perbaikiTglIdentitas(R){
@@ -2984,7 +2990,7 @@ function renderProfil(){
     const tgl = p.kunci === 'Tanggal Pembagian Rapor';
     return '<div class="field"><label for="pf-' + i + '">' + esc(p.kunci) + '</label>' +
       '<input id="pf-' + i + '" type="' + (tgl ? 'date' : 'text') + '" data-kunci="' + esc(p.kunci) + '" value="' +
-      esc(tgl ? (/^\d{4}-\d{2}-\d{2}$/.test(p.nilai) ? p.nilai : '') : p.nilai) + '"' + (p.tetap ? ' disabled' : '') + '>' +
+      esc(tgl ? tglIso(p.nilai) : p.nilai) + '"' + (p.tetap ? ' disabled' : '') + '>' +
       (p.tetap ? '<div class="hint">Tidak bisa diubah (identitas akun).</div>' : p.ket ? '<div class="hint">' + esc(p.ket) + '</div>' : '') + '</div>';
   }).join('');
   $('#p-semester').value = String(DATA.semester);
@@ -3194,7 +3200,9 @@ function renderTabel(){
   $('#s-body').innerHTML = SISWA.map((s, i) => '<tr><td class="no">' + (i + 1) + '</td>' +
     KOLOM.map(c => '<td><input data-i="' + i + '" data-k="' + c.k + '" value="' + esc(s[c.k]) + '"' +
       (SOROT_WAJIB && WAJIB_PEL.some(([k]) => k === c.k) && !String(s[c.k] || '').trim() && String(s.nama || '').trim() ? ' class="wajib-kosong"' : '') +
-      (c.list ? ' list="' + c.list + '"' : '') + (c.ph ? ' placeholder="' + c.ph + '"' : '') + ' aria-label="' + esc(c.judul) + ' baris ' + (i + 1) + '"></td>').join('') +
+      (c.list ? ' list="' + c.list + '"' : '') + (c.ph ? ' placeholder="' + c.ph + '"' : '') + ' aria-label="' + esc(c.judul) + ' baris ' + (i + 1) + '">' +
+      (KOLOM_KAL.includes(c.k) ? '<span class="kal-wadah"><button type="button" class="kal-btn" data-kal="' + i + '|' + c.k + '" title="Pilih dari kalender" aria-label="Pilih ' + esc(c.judul) + ' baris ' + (i + 1) + ' dari kalender">📅</button>' +
+        '<input type="date" class="kal-pilih" tabindex="-1" aria-hidden="true"></span>' : '') + '</td>').join('') +
     '<td><button class="hapus" type="button" data-hapus-baris="' + i + '" title="Hapus baris" aria-label="Hapus baris ' + (i + 1) + '">×</button></td></tr>').join('');
   hitungJumlah();
   tandaKapital();
@@ -3252,6 +3260,25 @@ $('#s-body').addEventListener('input', e => {
   if (t.dataset.k === 'nama') tandaKapital();
 });
 
+/* 74.10 (pemilik 17 Des 2026: "tanggal lahir … juga manual klik pilih"): tombol 📅 di kotak Tanggal Lahir & Tanggal Diterima membuka
+   kalender; tanggal terpilih ditulis dd/mm/yyyy ke kotak teks (ketik & tempel dari Excel tetap bisa). */
+const KOLOM_KAL = ['tanggalLahir', 'diterimaTanggal'];
+$('#s-body').addEventListener('click', e => {
+  const k = e.target.closest('[data-kal]');
+  if (!k) return;
+  const [i, kol] = k.dataset.kal.split('|'), pilih = k.parentNode.querySelector('.kal-pilih');
+  pilih.dataset.i = i; pilih.dataset.kol = kol;
+  pilih.value = tglIso(tglIsoDariKetik(SISWA[Number(i)][kol]));
+  try { pilih.showPicker(); } catch (er) { pilih.focus(); pilih.click(); }
+});
+$('#s-body').addEventListener('change', e => {
+  const p = e.target.closest('.kal-pilih');
+  if (!p || !p.value || p.dataset.i === undefined) return;
+  const v = p.value.split('-').reverse().join('/'), i = Number(p.dataset.i);
+  SISWA[i][p.dataset.kol] = v;
+  const kotak = p.closest('td').querySelector('input[data-k]'); if (kotak) kotak.value = v;
+  UBAH = true; hitungJumlah();
+});
 $('#s-body').addEventListener('click', e => {
   const b = e.target.closest('[data-hapus-baris]');
   if (!b) return;
@@ -3293,16 +3320,19 @@ $('#s-seni-terapkan').addEventListener('click', () => {
    siswa pindahan biasanya berbeda, jadi menimpa yang sudah terisi selalu ditanya dulu. Belum tersimpan sampai Simpan daftar siswa. */
 const SAMA_KOLOM = {
   diterimaKelas: { ph: 'mis. I', list: 'dl-kelas-terima', cek: v => /^(i{1,3}|iv|vi?|[1-6])$/i.test(v), salah: 'Tulis kelas 1–6 atau I–VI, misalnya I.' },
-  diterimaTanggal: { ph: 'dd/mm/yyyy', list: '', cek: v => { const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return !!m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12; }, salah: 'Tulis tanggal dd/mm/yyyy, misalnya 15/07/2021.' },
+  diterimaTanggal: { ph: 'dd/mm/yyyy', list: '', kalender: true, cek: v => { const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return !!m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12; }, salah: 'Tulis tanggal dd/mm/yyyy, misalnya 15/07/2021.' },
   statusKeluarga: { ph: 'mis. Anak Kandung', list: 'dl-status-kel', cek: v => !!v, salah: '' }
 };
 $('#s-sama-kolom').addEventListener('change', e => {
   const k = SAMA_KOLOM[e.target.value], i = $('#s-sama-isi');
+  i.type = k.kalender ? 'date' : 'text';   // 74.10: Tanggal Diterima dipilih lewat kalender
   i.placeholder = k.ph; if (k.list) i.setAttribute('list', k.list); else i.removeAttribute('list'); i.value = '';
 });
 $('#s-sama-terapkan').addEventListener('click', () => {
   const kol = $('#s-sama-kolom').value, info = SAMA_KOLOM[kol], judul = $('#s-sama-kolom').selectedOptions[0].textContent;
-  const v = $('#s-sama-isi').value.trim(), timpa = $('#s-sama-timpa').checked;
+  const isian = $('#s-sama-isi').value.trim(), timpa = $('#s-sama-timpa').checked;
+  const v = /^\d{4}-\d{2}-\d{2}$/.test(isian) ? isian.split('-').reverse().join('/') : isian;   // dari kalender (YYYY-MM-DD) → dd/mm/yyyy
+  if (!isian && info.kalender) return pesan('#s-msg', 'Pilih dulu tanggalnya di kalender (klik kotak tanggal).', false);
   if (!v) return pesan('#s-msg', 'Ketik dulu isinya untuk ' + judul + '.', false);
   if (!info.cek(v)) return pesan('#s-msg', info.salah, false);
   const isi = SISWA.filter(s => !barisKosong(s));
@@ -3624,7 +3654,7 @@ $('#nl-body').addEventListener('keydown', e => {
    awal/akhir angka (atau isinya terpilih semua), supaya salah ketik tetap bisa dibetulkan. Kotak pilihan dan catatan
    (textarea) tidak ikut, karena panah di sana dipakai untuk memilih/pindah baris. */
 const TABEL_PANAH = '#nl-body, #wk-hadir-body, #ls-body, #s-body';
-const kotakPanah = el => el && el.tagName === 'INPUT' && !/^(checkbox|radio|file|button|submit)$/.test(el.type) && !el.disabled && !el.readOnly;
+const kotakPanah = el => el && el.tagName === 'INPUT' && !/^(checkbox|radio|file|button|submit|date)$/.test(el.type) && !el.disabled && !el.readOnly;
 function kotakDiSel(td){ return td ? [...td.querySelectorAll('input')].find(kotakPanah) : null; }
 document.addEventListener('keydown', e => {
   if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -5147,7 +5177,7 @@ function renderAturLulus(){
   const a = LS.atur, S = LS.sekolah;
   $('#la-kop1').value = a.kop1 || ''; $('#la-kop1').placeholder = 'PEMERINTAH ' + (/^(kab|kota)/i.test(S.kabupaten) ? S.kabupaten : 'KABUPATEN ' + S.kabupaten).toUpperCase();
   $('#la-tempat').value = a.tempat || ''; $('#la-tempat').placeholder = /^(kab|kota)/i.test(S.kabupaten) ? S.kabupaten : 'Kabupaten ' + S.kabupaten;
-  ['nomorTranskrip', 'nomorSkl', 'nomorSk', 'tanggalLulus', 'tanggalTranskrip'].forEach(k => { $('#la-' + k).value = a[k] || ''; });
+  ['nomorTranskrip', 'nomorSkl', 'nomorSk', 'tanggalLulus', 'tanggalTranskrip'].forEach(k => { $('#la-' + k).value = /^tanggal/.test(k) ? tglIso(a[k]) : (a[k] || ''); });   // 74.10: kalender tetap terisi
   const tambah = String(a.mapelTambahan || '').split(',');
   $('#la-tambahan-wrap').classList.toggle('hidden', !LS.mapelPilihan.length);
   $('#la-tambahan').innerHTML = LS.mapelPilihan.map(m => '<label><input type="checkbox" value="' + esc(m.kode) + '"' + (tambah.includes(m.kode) ? ' checked' : '') + '> ' + esc(m.nama) + '</label>').join('');
@@ -6909,7 +6939,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.09"></script>
+<script src="versi.js?v=74.10"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
