@@ -2014,6 +2014,9 @@ const jedaAcak = ([a, b]) => new Promise(r => setTimeout(r, a + Math.random() * 
    simpanRombel: ubah = menimpa; tambah = server menolak rombel kembar ("sudah ada"), jadi tidak bisa ganda.
    Tambah rombel, hapus, TP, mapel, program baru, pendaftaran, dan email TIDAK termasuk. */
 const AKSI_SIMPAN_ULANG = /^(simpanRombel|hapusRombel|simpanTp|simpanProfil|simpanSiswa|simpanNilai|simpanKok|simpanDimensiKok|simpanKegiatanKok|simpanNarasi|simpanEkskul|simpanEkskulSekolah|simpanPresensi|simpanKenaikan|simpanLulus|simpanAturLulus|programSimpan)$/;
+// 74.14 (pemilik 18 Des 2026): Masuk ikut dicoba lagi otomatis bila jawaban server tidak terbaca (server ramai/sambungan putus).
+// Sama dengan guru menekan Masuk sekali lagi; masuk tidak mengubah data sekolah selain catatan waktu masuk.
+const AKSI_MASUK_ULANG = /^masuk$/;
 /* Aksi yang hanya membaca data (tidak menulis, tidak mengirim email): boleh diulang sekali bila sambungan putus. */
 const AKSI_BACA_ULANG = /^(info|cekKode|statistik|testimoni|posterPublik|ebookPublik|sesi|dataSekolah|siswaRombel|mapelSekolah|unduhExcel|tpKelas|tpBawaan|tpEkspor|tpPembaruan|nilaiRombel|kokRombel|programInfo|programBuka|waliRombel|rekapRombel|lulusData|taBaruPratinjau)$/;
 
@@ -2035,7 +2038,7 @@ async function apiInti(body){
       res = await kirimKeLoket(LOKET.url(urut[k]), body);
     }
   }
-  if (res.putus && !res.batasWaktu && (AKSI_BACA_ULANG.test(body.aksi || '') || AKSI_SIMPAN_ULANG.test(body.aksi || ''))) {
+  if (res.putus && !res.batasWaktu && (AKSI_BACA_ULANG.test(body.aksi || '') || AKSI_SIMPAN_ULANG.test(body.aksi || '') || AKSI_MASUK_ULANG.test(body.aksi || ''))) {
     // Jawaban server tidak terbaca. Di browser, penolakan Google saat server penuh juga tampak seperti "putus"
     // (halaman galat Google tidak bisa dibaca), padahal permintaannya belum dijalankan. Aksi yang hanya membaca,
     // dan simpanan yang hasilnya sama walau terkirim dua kali, diulang paling banyak 2 kali di loket berikutnya.
@@ -6965,7 +6968,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.13"></script>
+<script src="versi.js?v=74.14"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
