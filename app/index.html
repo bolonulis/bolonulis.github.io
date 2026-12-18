@@ -2016,7 +2016,8 @@ const jedaAcak = ([a, b]) => new Promise(r => setTimeout(r, a + Math.random() * 
 const AKSI_SIMPAN_ULANG = /^(simpanRombel|hapusRombel|simpanTp|simpanProfil|simpanSiswa|simpanNilai|simpanKok|simpanDimensiKok|simpanKegiatanKok|simpanNarasi|simpanEkskul|simpanEkskulSekolah|simpanPresensi|simpanKenaikan|simpanLulus|simpanAturLulus|programSimpan)$/;
 // 74.14 (pemilik 18 Des 2026): Masuk ikut dicoba lagi otomatis bila jawaban server tidak terbaca (server ramai/sambungan putus).
 // Sama dengan guru menekan Masuk sekali lagi; masuk tidak mengubah data sekolah selain catatan waktu masuk.
-const AKSI_MASUK_ULANG = /^masuk$/;
+// 74.15: "Masuk Meja Guru" (pilihPeran) juga — hanya membaca daftar guru/rombel lalu mencatat nama guru di sesi; diulang hasilnya sama.
+const AKSI_MASUK_ULANG = /^(masuk|pilihPeran)$/;
 /* Aksi yang hanya membaca data (tidak menulis, tidak mengirim email): boleh diulang sekali bila sambungan putus. */
 const AKSI_BACA_ULANG = /^(info|cekKode|statistik|testimoni|posterPublik|ebookPublik|sesi|dataSekolah|siswaRombel|mapelSekolah|unduhExcel|tpKelas|tpBawaan|tpEkspor|tpPembaruan|nilaiRombel|kokRombel|programInfo|programBuka|waliRombel|rekapRombel|lulusData|taBaruPratinjau)$/;
 
@@ -6968,7 +6969,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.14"></script>
+<script src="versi.js?v=74.15"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
