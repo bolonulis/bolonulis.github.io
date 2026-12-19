@@ -8,10 +8,15 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.18';
+var VERSI_DND = '74.19';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '19 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.19', '19 Des 2026', ['Meja Guru disusun ulang: menu kiri juga tampil di Beranda Meja Guru, dan semua tombol pekerjaan guru tampil dalam satu layar dengan tanda ✅ bila sudah lengkap.',
+    'Urutan menu: ATP, Isi Nilai, Kokurikuler, Ekstrakurikuler, Ketidakhadiran Murid, Catatan Wali Kelas, Cek Kelengkapan Data, Cek & Cetak Rapor (lalu Kenaikan Kelas di semester 2 dan Transkrip & SKL di kelas 6), Kunci Rapor.',
+    'Ketidakhadiran Murid dan Catatan Wali Kelas kini halaman sendiri. Kunci Rapor kini halaman sendiri (tidak lagi di Cek & Cetak Rapor).',
+    'Cek Kelengkapan Data: tombol 🔄 Perbarui Data Terbaru di atas, dan tombol ▶️ Lanjutkan Cek dan Cetak Rapor bila data kelas sudah lengkap.',
+    'Program Kokurikuler kini dibuka dari Beranda Sekolah.']],
   ['74.18', '19 Des 2026', ['Sampul & identitas: Tanggal Diterima tetap terbaca walaupun di spreadsheet sekolah tersimpan bersama jam.']],
   ['74.17', '19 Des 2026', ['Data Siswa: kolom Nama Lengkap kembali sejajar dengan judulnya dan tidak lagi menutupi kolom Nama Panggilan.']],
   ['74.16', '19 Des 2026', ['Meja Guru lebih sederhana: guru kelas melihat 4 langkah besar berurutan (1 Isi Nilai, 2 Catatan Wali Kelas, 3 Kokurikuler, 4 Cetak Rapor) dengan tanda ✅ bila sudah lengkap dan petunjuk "Lanjutkan di sini".',

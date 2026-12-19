@@ -108,7 +108,7 @@ function pasangUlang(sem){
   });
 }
 /* Dipanggil di akhir bukaLengkap(res). */
-function pasang(res){
+function pasang(res, paksa){
   gaya();
   pasangUlang(res.semester);
   ANTRE++;   // hentikan putaran lama (semester/layar berganti)
@@ -132,7 +132,7 @@ function pasang(res){
     // Meja Guru Kelas: kelasnya sendiri, langsung dicek (data selalu baru setiap layar dibuka).
     daftar.forEach(r => { delete HASIL[kunci(sem, r.id)]; });
     gambarUlang(sem);
-    muatSemua(sem);
+    muatSemua(sem, !!paksa);   // 74.19: 🔄 Perbarui Data Terbaru di Kelengkapan = ambil data terbaru dari server
   }
 }
 

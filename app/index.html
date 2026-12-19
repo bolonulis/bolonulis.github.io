@@ -362,6 +362,13 @@ body.di-dalam header .ke-beranda{order:2;float:none;margin:0 0 0 auto}
   #v-beranda .tile b{display:inline}#v-beranda .tile>span{margin-top:3px}
   #v-beranda .akun{margin-top:8px;padding:8px 10px}#v-beranda .akun .aksi .btn{padding:6px 10px}
 }
+/* 74.19: Program Kokurikuler pindah ke Beranda Sekolah → di HP dibuat satu baris pendek selebar layar, dan keterangan panjang
+   kartu AI Gemini disembunyikan (judulnya tetap), supaya tautan Traktir Kopi di kaki tetap terlihat tanpa gulir. */
+@media (max-width:560px){
+  #v-beranda .menu .tile.t-prog{grid-column:1/-1;padding:9px 12px;min-height:0}
+  #v-beranda .menu .tile.t-prog>span{display:none}#v-beranda .menu .tile.t-prog b{display:inline;font-size:15px}#v-beranda .t-prog .ikon{display:inline-block;font-size:18px;margin:0 6px 0 0;vertical-align:-2px}
+  #v-beranda .menu .tile.t-ai .t-ai-isi>span{display:none}#v-beranda .menu .tile.t-ai{padding:8px 14px;gap:8px}
+}
 /* HP yang layarnya pendek: deskripsi kartu disembunyikan (nama lengkap tetap ada di judul kartu), ikon sebaris dengan nama */
 @media (max-width:560px) and (max-height:800px){
   #v-beranda .tile span{display:none}#v-beranda .tile .ikon{display:inline-block;font-size:18px;margin:0 6px 0 0;vertical-align:-2px}
@@ -394,6 +401,10 @@ body.di-dalam header .ke-beranda{order:2;float:none;margin:0 0 0 auto}
    dulu left:64px menggeser kolom Nama Lengkap menutupi Nama Panggilan. */
 #s-body td:not(:nth-child(-n+2)){position:relative}
 #s-body .kal-wadah{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+/* 74.19: Ketidakhadiran & Catatan Wali Kelas = dua halaman dari tabel yang sama */
+#wk-hadir-tabel.mode-hadir th.cat,#wk-hadir-tabel.mode-hadir td.cat{display:none}
+body.peran-guru #ct-kunci-bar,body.peran-guru #ct-kunci-msg{display:none!important}   /* 74.19: di Meja Guru kunci rapor di halaman 🔒 Kunci Rapor */
+#wk-hadir-tabel.mode-catatan th.hari,#wk-hadir-tabel.mode-catatan td.hari{display:none}
 #s-body .kal-btn{border:0;background:none;cursor:pointer;font-size:16px;padding:2px 4px;line-height:1}
 #s-body .kal-pilih{position:absolute;right:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 #s-body input[data-k="tanggalLahir"],#s-body input[data-k="diterimaTanggal"]{padding-right:30px}
@@ -887,6 +898,16 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
     <div class="bar">
       <div><button class="link back" type="button" data-ke="beranda">← Kembali ke Beranda</button><h2>📊 Kelengkapan Rapor</h2><div class="sub" id="lk-sub"></div></div>
     </div>
+    <!-- 74.19 (pemilik 19 Des 2026): 🔄 Perbarui Data Terbaru di atas Kelengkapan, sama dengan di Cek & Cetak Rapor -->
+    <div class="card ct-langkah" id="lk-perbarui-kartu" style="margin-bottom:12px">
+      <div class="ct-judul"><b>🔄 Perbarui Data Terbaru</b></div>
+      <p class="sub" id="lk-perbarui-ket" style="margin:6px 0 10px">Klik tombol di bawah untuk memeriksa ulang kelengkapan dengan data terbaru (nilai dan isian yang baru disimpan ikut terhitung).</p>
+      <button class="btn btn-3d" type="button" id="lk-perbarui" style="width:auto">🔄 Perbarui Data Terbaru</button>
+    </div>
+    <div class="card hidden" id="lk-lanjut" style="margin-bottom:12px;border:2px solid #9bd1ad;background:#f1fbf4">
+      <p style="margin:0 0 8px;font-weight:700">✅ Data rapor kelas Anda sudah lengkap.</p>
+      <button class="btn btn-3d" type="button" id="lk-lanjut-btn" style="width:auto">▶️ Lanjutkan Cek dan Cetak Rapor</button>
+    </div>
     <div class="card" style="margin-bottom:12px">
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
         <div><label for="lk-semester">Semester</label><select id="lk-semester"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
@@ -920,7 +941,12 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         <div class="t-prog-promo hidden" id="t-prog-promo"></div></button>
       <button class="tile" type="button" id="t-nilai" title="Sumatif lingkup materi dan sumatif akhir semester per rombel dan mapel, lengkap dengan nilai rapor dan deskripsinya."><i class="ikon" aria-hidden="true">✏️</i><b>Input Nilai</b><span>Sumatif, nilai rapor &amp; deskripsi</span></button>
       <button class="tile" type="button" id="t-kok" title="Subdimensi profil lulusan per kelas, capaian Mahir/Cakap/Berkembang, dan deskripsi otomatis."><i class="ikon" aria-hidden="true">🌱</i><b>Kokurikuler</b><span>Capaian profil lulusan per siswa</span></button>
-      <button class="tile" type="button" id="t-wk" title="Ekstrakurikuler, ketidakhadiran, catatan wali kelas, dan keputusan naik kelas/lulus."><i class="ikon" aria-hidden="true">🧑‍🏫</i><b>Catatan Wali Kelas</b><span>Ekskul, ketidakhadiran, catatan, kenaikan kelas</span></button>
+      <button class="tile" type="button" id="t-wk" title="Ekstrakurikuler yang diikuti siswa, predikat, dan keterangan."><i class="ikon" aria-hidden="true">⚽</i><b>Ekstrakurikuler</b><span>Ekskul yang diikuti, predikat, keterangan</span></button>
+      <!-- 74.19 (pemilik 19 Des 2026): Ketidakhadiran & Catatan Wali Kelas masing-masing halaman sendiri; Kenaikan Kelas (smt 2) & Kunci Rapor punya tombol sendiri. -->
+      <button class="tile hidden" type="button" id="t-hadir" title="Sakit, izin, dan tanpa keterangan setiap siswa."><i class="ikon" aria-hidden="true">🗓️</i><b>Ketidakhadiran Murid</b><span>Sakit, izin, tanpa keterangan</span></button>
+      <button class="tile hidden" type="button" id="t-catatan" title="Catatan wali kelas untuk setiap siswa."><i class="ikon" aria-hidden="true">🧑‍🏫</i><b>Catatan Wali Kelas</b><span>Catatan untuk setiap siswa</span></button>
+      <button class="tile hidden" type="button" id="t-naik" title="Keputusan naik kelas / lulus (semester 2)."><i class="ikon" aria-hidden="true">⬆️</i><b>Kenaikan Kelas</b><span>Keputusan naik kelas (semester 2)</span></button>
+      <button class="tile hidden" type="button" id="t-kunci" title="Kunci rapor kelas setelah final, agar tidak berubah karena salah ubah."><i class="ikon" aria-hidden="true">🔒</i><b>Kunci Rapor</b><span>Kunci rapor setelah final</span></button>
       <button data-langkah="3" class="tile" type="button" id="t-lengkap" title="Berapa siswa yang nilainya sudah lengkap, per kelas dan mapel, beserta guru pemegangnya."><i class="ikon" aria-hidden="true">📊</i><b>Kelengkapan Rapor</b><span id="t-lengkap-ket">Pantau kelas &amp; mapel yang belum lengkap</span></button>
       <button data-langkah="4" class="tile" type="button" id="t-cetak" title="Pemeriksaan kelengkapan, leger nilai, dan cetak rapor (bisa disimpan sebagai PDF)."><i class="ikon" aria-hidden="true">🖨️</i><b>Cek &amp; Cetak Rapor</b><span>Periksa per siswa, leger, cetak/PDF</span></button>
       <button class="tile" type="button" id="t-lulus" title="Kelas 6: nilai rata-rata kelas 5–6 dan praktik, nomor ijazah, cetak transkrip nilai dan Surat Keterangan Lulus."><i class="ikon" aria-hidden="true">🎓</i><b>Transkrip &amp; SKL</b><span>Khusus kelas 6</span></button>
@@ -1277,7 +1303,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         </div>
         <div class="msg" id="wk-hadir-msg"></div>
         <div id="wk-hadir-erapor" class="hidden"></div>
-        <div class="tbl" id="wk-hadir-tabel"><table class="siswa wk"><thead><tr><th>No. Absen</th><th style="min-width:200px">Nama</th><th class="hari">Sakit</th><th class="hari">Izin</th><th class="hari">Tanpa Ket.</th><th>Catatan wali kelas</th></tr></thead><tbody id="wk-hadir-body"></tbody></table></div>
+        <div class="tbl" id="wk-hadir-tabel"><table class="siswa wk"><thead><tr><th>No. Absen</th><th style="min-width:200px">Nama</th><th class="hari">Sakit</th><th class="hari">Izin</th><th class="hari">Tanpa Ket.</th><th class="cat">Catatan wali kelas</th></tr></thead><tbody id="wk-hadir-body"></tbody></table></div>
       </div>
 
       <div id="wk-naik" class="hidden">
@@ -1353,6 +1379,22 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
   </section>
 
   <!-- CEK & CETAK RAPOR -->
+  <!-- 74.19 KUNCI RAPOR (pemilik 19 Des 2026): halaman sendiri agar tidak salah klik di Cek & Cetak -->
+  <section id="v-kunci" class="hidden">
+    <div class="bar">
+      <div><button class="link back" type="button" data-ke="beranda">← Beranda</button><h2>🔒 Kunci Rapor</h2><div class="sub" id="kc-sub"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <div><label for="kc-rombel">Rombel</label><select id="kc-rombel"></select></div>
+        <div><label for="kc-semester">Semester</label><select id="kc-semester"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
+      </div>
+    </div>
+    <div class="card kunci-bar" id="kc-bar"><span class="st" id="kc-status">Memeriksa…</span><button class="btn small hidden" type="button" id="kc-btn">Kunci rapor</button></div>
+    <div class="msg" id="kc-msg"></div>
+    <p class="hint" style="margin:10px 2px">Kunci rapor bila nilai dan semua isian kelas ini sudah final. Sesudah dikunci, nilai, kokurikuler, ekstrakurikuler, ketidakhadiran, catatan, dan data siswa rombel ini tidak bisa diubah. Membuka kunci hanya bisa oleh operator/Kepala Sekolah dari Beranda Sekolah → Cek &amp; Cetak Rapor.</p>
+  </section>
+
   <section id="v-cetak" class="hidden">
     <div class="bar">
       <div><button class="link back" type="button" data-ke="beranda">← Beranda</button><h2>Cek &amp; Cetak Rapor</h2><div class="sub" id="ct-sub"></div></div>
@@ -1744,7 +1786,7 @@ const DRAF = {
 const jamDraf = t => { const d = new Date(t); return d.toLocaleDateString('id-ID', { day:'numeric', month:'long' }) + ' pukul ' + d.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }); };
 const KUNCI_KODE = 'rapor-kode';
 let INFO = { kodeAkses: false, daftarDibuka: true };
-const VIEWS = ['gerbang','masuk','daftar','lupa','reset','verifikasi','peran','lengkap','beranda','data','siswa','tp','nilai','kok','prog','wk','cetak','lulus'];
+const VIEWS = ['gerbang','masuk','daftar','lupa','reset','verifikasi','peran','lengkap','beranda','data','siswa','tp','nilai','kok','prog','wk','cetak','lulus','kunci'];
 let TOKEN_RESET = '';
 let DATA = null, ROMBEL = null, SISWA = [], UBAH = false, SENI_SEKOLAH = [], TARGET = 0;
 const SEMUA_SENI = ['Seni Musik', 'Seni Rupa', 'Seni Tari', 'Seni Teater'];
@@ -2206,30 +2248,36 @@ function tampil(v){
 
 /* Menu kiri Meja Guru: berisi menu yang sama dengan kartu di Meja Guru. Saat pindah, penjaga "belum disimpan"
    di tombol kembali tiap layar tetap dipakai (tombol kembali diklik dulu; bila guru membatalkan, tetap di layar itu). */
-const NAV_LAYAR = { 't-tp': 'tp', 't-prog': 'prog', 't-nilai': 'nilai', 't-kok': 'kok', 't-wk': 'wk', 't-lengkap': 'lengkap', 't-cetak': 'cetak', 't-lulus': 'lulus' };
+const NAV_LAYAR = { 't-tp': 'tp', 't-prog': 'prog', 't-nilai': 'nilai', 't-kok': 'kok', 't-wk': 'wk', 't-hadir': 'wk', 't-catatan': 'wk', 't-naik': 'wk',
+  't-lengkap': 'lengkap', 't-cetak': 'cetak', 't-lulus': 'lulus', 't-kunci': 'kunci' };
 // Operator sekolah (tanpa peran guru) juga mendapat menu kiri, ditambah Data Sekolah & Siswa (layar siswa termasuk di dalamnya).
 const NAV_OPERATOR = { 't-data': 'data' };
+// 74.19 (pemilik 19 Des 2026): urutan menu Meja Guru — ATP, Isi Nilai, Kokurikuler, Ekstrakurikuler, Ketidakhadiran, Catatan Wali Kelas,
+// Cek Kelengkapan, Cek & Cetak (lalu Kenaikan smt 2 & Transkrip/SKL kelas 6), Kunci Rapor. Kartu Beranda Meja Guru memakai urutan yang sama (CSS order).
+const URUT_MEJA = ['t-tp', 't-nilai', 't-kok', 't-wk', 't-hadir', 't-catatan', 't-lengkap', 't-cetak', 't-naik', 't-lulus', 't-kunci'];
+let WK_KARTU = 't-wk';   // kartu Meja Guru yang membuka layar wk (Ekstrakurikuler / Ketidakhadiran / Catatan / Kenaikan)
 function navLayar(){ return PERAN ? NAV_LAYAR : Object.assign({}, NAV_LAYAR, NAV_OPERATOR); }
 function navMeja(){
   const nav = $('#nav-meja'); if (!nav) return;
   const peta = navLayar(), kini = TAMPIL === 'siswa' ? 'data' : TAMPIL;
-  const dalam = !!TAMPIL && Object.values(peta).includes(kini);
+  // 74.19: di Meja Guru menu kiri juga tampil di Beranda Meja Guru
+  const dalam = !!TAMPIL && (Object.values(peta).includes(kini) || (!!PERAN && kini === 'beranda'));
   document.body.classList.toggle('meja-dalam', dalam);
   if (!dalam) return;
   nav.setAttribute('aria-label', PERAN ? 'Menu Meja Guru' : 'Menu Sekolah');
-  // 74.16: di Meja Guru jalur 1-2-3-4 kartu lain hanya disembunyikan di layar Meja Guru (Menu lainnya) → tetap ada di menu kiri;
-  // isi kartu langkah diganti tampilan langkah, jadi ikon & nama dibaca dari isi aslinya (data-jg-asli).
-  const jalur = document.body.classList.contains('jalur-aktif');
-  const isi = [...document.querySelectorAll('#v-beranda .menu .tile')].filter(t => peta[t.id] && !t.classList.contains('hidden') && (jalur || getComputedStyle(t).display !== 'none'));
   const asal = t => { if (t.dataset.jgAsli === undefined) return t; const d = document.createElement('div'); d.innerHTML = t.dataset.jgAsli; return d; };
-  nav.innerHTML = (PERAN ? '<span class="nm-judul">🍎 MEJA GURU</span><button type="button" data-ke="beranda"><i aria-hidden="true">🏠</i>Meja Guru</button>'
+  let isi = [...document.querySelectorAll('#v-beranda .menu .tile')].filter(t => peta[t.id] && !t.classList.contains('hidden') && (PERAN || getComputedStyle(t).display !== 'none'));
+  if (PERAN) isi = isi.filter(t => URUT_MEJA.includes(t.id)).sort((x, y) => URUT_MEJA.indexOf(x.id) - URUT_MEJA.indexOf(y.id));
+  const aktif = t => peta[t.id] === kini && (kini !== 'wk' || !PERAN || WK_KARTU === t.id);
+  const nama = t => esc([...((asal(t).querySelector('b') || {}).childNodes || [])].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim());
+  nav.innerHTML = (PERAN ? '<span class="nm-judul">🍎 MEJA GURU</span><button type="button" data-ke="beranda"' + (kini === 'beranda' ? ' class="on" aria-current="page"' : '') + '><i aria-hidden="true">🏠</i><span class="nm-teks">Beranda Meja Guru' + (kini === 'beranda' ? '<small class="nm-buka">sedang dibuka</small>' : '') + '</span></button>'
                          : '<span class="nm-judul">🏫 MENU SEKOLAH</span><button type="button" data-ke="beranda"><i aria-hidden="true">🏠</i>Beranda</button>') +
     // 70.20: halaman yang sedang dibuka diberi tulisan "sedang dibuka" + panah ▶ (CSS), tombol lain polos.
-    isi.map(t => '<button type="button" data-ke="' + t.id + '"' + (peta[t.id] === kini ? ' class="on" aria-current="page"' : '') + '><i aria-hidden="true">' +
-      esc((asal(t).querySelector('.ikon') || {}).textContent || '') + '</i><span class="nm-teks">' + esc([...((asal(t).querySelector('b') || {}).childNodes || [])].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()) +
-      (peta[t.id] === kini ? '<small class="nm-buka">sedang dibuka</small>' : '') + '</span></button>').join('') +
+    isi.map(t => '<button type="button" data-ke="' + t.id + '"' + (aktif(t) ? ' class="on" aria-current="page"' : '') + '><i aria-hidden="true">' +
+      esc((asal(t).querySelector('.ikon') || {}).textContent || '') + '</i><span class="nm-teks">' + nama(t) +
+      (aktif(t) ? '<small class="nm-buka">sedang dibuka</small>' : '') + '</span></button>').join('') +
     // Beranda Sekolah: paling bawah dan terpisah agar tidak salah pencet; disembunyikan di Berkas Offline (tombol aslinya juga disembunyikan di sana).
-    (!PERAN || getComputedStyle($('#b-ke-beranda')).display === 'none' ? '' : '<button type="button" class="nm-sekolah" data-ke="sekolah"><i aria-hidden="true">🏫</i>Beranda Sekolah</button>');
+    (!PERAN || (window.OFFLINE_API && !(window.COBA && window.COBA.aktif)) ? '' : '<button type="button" class="nm-sekolah" data-ke="sekolah"><i aria-hidden="true">🏫</i>Beranda Sekolah</button>');
   const on = nav.querySelector('.on'); if (on && on.scrollIntoView && innerWidth < 1000) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   subMenuNav();
 }
@@ -2420,8 +2468,12 @@ function terapkanPeran(){
   // Meja Guru: guru kelas = TP, Program, Nilai, Kokurikuler, Catatan Wali Kelas, Kelengkapan, Cetak (+ Transkrip & SKL
   // bila wali kelas 6); guru mapel = TP, Nilai, Kelengkapan.
   const wali6 = wali && PERAN_INFO && PERAN.k.some(id => (PERAN_INFO.rombel.find(r => r.id === id) || {}).kelas === 6);
+  // 74.19 (pemilik 19 Des 2026): Program Kokurikuler pindah ke Beranda Sekolah; Meja Guru wali kelas mendapat Ketidakhadiran, Catatan,
+  // Kenaikan Kelas (semester 2) dan Kunci Rapor sebagai tombol sendiri.
+  const smt2 = Number((DATA && DATA.semester) || 1) === 2;
   const tampilTile = { 't-data': !meja, 't-meja': !meja, 't-tp': meja, 't-nilai': meja, 't-kok': wali, 't-wk': wali,
-    't-cetak': !meja || wali, 't-lulus': !!wali6, 't-prog': wali, 't-lengkap': true, 't-ai': !meja };
+    't-hadir': wali, 't-catatan': wali, 't-naik': wali && smt2, 't-kunci': wali,
+    't-cetak': !meja || wali, 't-lulus': !!wali6, 't-prog': !meja, 't-lengkap': true, 't-ai': !meja };
   Object.entries(tampilTile).forEach(([id, v]) => $('#' + id).classList.toggle('hidden', !v));
   // Kartu "Segera hadir 2027" (tidak bisa diklik): Beranda Sekolah = buku induk & mutasi sekolah; Meja Guru = jadwal, Prota, Promes, RPP FLASH (+ mutasi kelas untuk guru kelas).
   const segera = { 'sh-induk': !meja, 'sh-mutasi': !meja, 'sh-mutasi-kelas': wali, 'sh-jadwal': meja, 'sh-prota': meja, 'sh-promes': meja, 'sh-rpp': meja };
@@ -2549,9 +2601,9 @@ $('#buka-panduan-awal').addEventListener('click', () => { tampilkanPanduanAwal(t
 
 /* ---------- Kelengkapan Rapor ---------- */
 let LK = null;
-async function bukaLengkap(){
+async function bukaLengkap(paksa){
   tampil('lengkap');
-  $('#lk-msg').textContent = '';
+  $('#lk-msg').textContent = ''; $('#lk-lanjut').classList.add('hidden');
   if (!$('#lk-semester').dataset.siap) { $('#lk-semester').value = String((DATA && DATA.semester) || 1); $('#lk-semester').dataset.siap = '1'; }
   $('#lk-isi').innerHTML = '<div class="sub">Menghitung kelengkapan…</div>';
   const res = await api({ aksi:'kelengkapan', semester: Number($('#lk-semester').value) });
@@ -2567,8 +2619,25 @@ async function bukaLengkap(){
       (r.siap !== null ? ' · <b>Rapor siap cetak: ' + r.siap + ' dari ' + r.total + ' siswa</b>' : '') + '</div>' +
       '<div class="lk-chips">' + (r.mapel.length ? r.mapel.map(chip).join('') : '<span class="hint">Tidak ada mapel untuk Anda di kelas ini.</span>') + '</div></div>';
   }).join('') : '<p class="hint">Belum ada kelas untuk ditampilkan.</p>';
-  if (window.LK_WALI) LK_WALI.pasang(res); // isian wali kelas (lk-wali.js, 70.10)
+  if (window.LK_WALI) LK_WALI.pasang(res, paksa === true); // isian wali kelas (lk-wali.js, 70.10)
+  $('#lk-perbarui-ket').innerHTML = '✅ Data per <b>' + esc(waktuSiap(Date.now())) + '</b>. Klik lagi bila ada nilai atau isian yang baru disimpan.';
+  // 74.19: semua kelas yang dicek siap cetak → tombol Lanjutkan Cek dan Cetak Rapor (guru mapel tidak mencetak rapor)
+  const dicek = res.rombel.filter(r => r.siap !== null && r.siap !== undefined && r.total > 0);
+  const bisaCetak = !$('#t-cetak').classList.contains('hidden');
+  $('#lk-lanjut').classList.toggle('hidden', !(bisaCetak && dicek.length && dicek.every(r => r.siap >= r.total)));
 }
+$('#lk-perbarui').addEventListener('click', e => sibuk(e.target, () => bukaLengkap(true)));
+$('#lk-lanjut-btn').addEventListener('click', () => {
+  // Isi Cek & Cetak sama dengan biasa; data rapor langsung disiapkan (seperti menekan 🔄 Perbarui Data Terbaru di sana)
+  $('#t-cetak').click();
+  const mulai = Date.now();
+  const t = setInterval(() => {
+    const b = $('#ct-perbarui');
+    if (Date.now() - mulai > 15000 || TAMPIL !== 'cetak') return clearInterval(t);
+    if (!$('#ct-isi').classList.contains('hidden')) return clearInterval(t);   // data masih segar: Cek & Cetak sudah terbuka
+    if (b && !b.disabled && $('#ct-rombel').value) { clearInterval(t); b.click(); }
+  }, 300);
+});
 $('#t-lengkap').addEventListener('click', () => {
   // Pengingat WA: Beranda (KS/operator → semua guru) dan Meja Guru Kelas (wali → guru mapel kelasnya). Guru mapel tidak perlu.
   const gmSaja = !!(PERAN && PERAN.g && !(PERAN.k && PERAN.k.length));
@@ -2576,7 +2645,7 @@ $('#t-lengkap').addEventListener('click', () => {
   $('#lk-wa').textContent = PERAN ? '📋 Salin pengingat WA untuk guru mapel' : '📋 Salin pengingat WA';
   bukaLengkap();
 });
-$('#lk-semester').addEventListener('change', bukaLengkap);
+$('#lk-semester').addEventListener('change', () => bukaLengkap());
 $('#lk-wa').addEventListener('click', async () => {
   if (!LK) return;
   const per = {}, wali = !!(PERAN && PERAN.k && PERAN.k.length);
@@ -4606,7 +4675,15 @@ let WK = null, WK_TAB = 'eks', WK_EKS = {}, WK_HADIR = {}, WK_NAIK = {}, WK_TANP
 const WK_UBAH = { eks:false, hadir:false, naik:false };
 const WK_HARI = [{ k:'sakit' }, { k:'izin' }, { k:'alpa' }];
 const hariSah = v => { const t = String(v ?? '').trim(); return t === '' || t === '-' || (/^\d+$/.test(t) && Number(t) <= 200); };
-$('#t-wk').addEventListener('click', () => bukaWali());
+// 74.19: satu layar wk, empat tombol Meja Guru (Ekstrakurikuler / Ketidakhadiran / Catatan Wali Kelas / Kenaikan Kelas)
+const WK_MODE_KARTU = { 't-wk': 'eks', 't-hadir': 'hadir', 't-catatan': 'catatan', 't-naik': 'naik' };
+let WK_MODE = '';
+Object.keys(WK_MODE_KARTU).forEach(id => $('#' + id).addEventListener('click', () => {
+  WK_KARTU = id; WK_MODE = PERAN ? WK_MODE_KARTU[id] : ''; if (WK_MODE) WK_TAB = WK_MODE === 'catatan' ? 'hadir' : WK_MODE;
+  // 74.19: judul, kolom, dan bagian langsung berganti saat diklik (tidak menunggu data dari server, yang bisa beberapa detik)
+  if (WK_MODE) { aturModeWali(); ['eks', 'hadir', 'naik'].forEach(t => $('#wk-' + t).classList.toggle('hidden', t !== WK_TAB)); }
+  bukaWali();
+}));
 function tinggalkanWali(){
   const apa = [WK_UBAH.eks && 'ekstrakurikuler', WK_UBAH.hadir && 'ketidakhadiran/catatan', WK_UBAH.naik && 'kenaikan'].filter(Boolean);
   if (apa.length && !confirm('Perubahan ' + apa.join(', ') + ' belum disimpan. Tinggalkan?')) return false;
@@ -4682,7 +4759,21 @@ async function muatWali(){
   renderWali();
 }
 
+const WK_JUDUL = { eks: '⚽ Ekstrakurikuler', hadir: '🗓️ Ketidakhadiran Murid', catatan: '🧑‍🏫 Catatan Wali Kelas', naik: '⬆️ Kenaikan Kelas' };
+function aturModeWali(){
+  // 74.19: di Meja Guru setiap tombol membuka satu bagian saja (tanpa deretan tab); Ketidakhadiran & Catatan memakai tabel yang sama,
+  // kolom bagian lain disembunyikan (isinya tetap ada dan ikut tersimpan seperti biasa).
+  const m = PERAN ? WK_MODE : '';
+  $('#v-wk h2').textContent = m ? WK_JUDUL[m] : 'Catatan Wali Kelas';
+  const tabs = $('#v-wk .tabs'); if (tabs) tabs.classList.toggle('hidden', !!m);
+  const t = $('#wk-hadir-tabel');
+  if (t) { t.classList.toggle('mode-hadir', m === 'hadir'); t.classList.toggle('mode-catatan', m === 'catatan'); }
+  const s = $('#wk-hadir-simpan');
+  if (s) s.textContent = m === 'hadir' ? 'Simpan ketidakhadiran' : m === 'catatan' ? 'Simpan catatan wali kelas' : 'Simpan ketidakhadiran & catatan';
+}
 function renderWali(){
+  if (PERAN && WK_MODE) WK_TAB = WK_MODE === 'catatan' ? 'hadir' : WK_MODE;
+  aturModeWali();
   document.querySelectorAll('[data-wk]').forEach(b => b.classList.toggle('on', b.dataset.wk === WK_TAB));
   ['eks', 'hadir', 'naik'].forEach(t => $('#wk-' + t).classList.toggle('hidden', t !== WK_TAB));
   renderEkskul(); renderHadir(); renderNaik();
@@ -5134,6 +5225,62 @@ $('#ct-kunci-btn').addEventListener('click', async e => {
   btn.disabled = true; btn.textContent = 'Memproses…';
   try { await ubahKunci(); } finally { btn.disabled = false; renderKunciCetak(); }
 });
+
+/* 74.19 (pemilik 19 Des 2026): 🔒 Kunci Rapor = halaman sendiri di Meja Guru (tidak lagi di Cek & Cetak Rapor, agar tidak salah klik).
+   Status dibaca dari data wali kelas (waliRombel). Wali kelas bisa mengunci; membuka kunci hanya operator/Kepala Sekolah dari Beranda Sekolah. */
+let KC = null;
+async function bukaKunci(){
+  tampil('kunci'); $('#kc-msg').textContent = '';
+  if (!DATA) { const d = await api({ aksi:'dataSekolah' }); if (d.sesiHabis) return; if (!d.ok) return pesan('#kc-msg', d.pesan, false); DATA = d; }
+  const milik = (DATA.rombel || []).filter(r => !PERAN || !PERAN.k || PERAN.k.includes(r.id));
+  const pilih = $('#kc-rombel').value;
+  $('#kc-rombel').innerHTML = milik.map(r => '<option value="' + esc(r.id) + '">' + esc(labelRombel(r)) + (r.wali ? ' — ' + esc(r.wali) : '') + '</option>').join('');
+  if (pilih && milik.some(r => r.id === pilih)) $('#kc-rombel').value = pilih;
+  if (!$('#kc-semester').dataset.siap) { $('#kc-semester').value = String(DATA.semester || 1); $('#kc-semester').dataset.siap = '1'; }
+  await muatKunci();
+}
+async function muatKunci(){
+  KC = null; $('#kc-status').textContent = 'Memeriksa…'; $('#kc-btn').classList.add('hidden');
+  if (!$('#kc-rombel').value) { $('#kc-status').textContent = 'Belum ada rombel.'; return; }
+  const res = await api({ aksi:'waliRombel', rombel: $('#kc-rombel').value, semester: Number($('#kc-semester').value) });
+  if (res.sesiHabis) return;
+  if (!res.ok) { $('#kc-status').textContent = ''; return pesan('#kc-msg', res.pesan, false); }
+  KC = { rombel: res.rombel, semester: res.semester, terkunci: res.terkunci || null };
+  $('#kc-sub').textContent = 'Tahun ajaran ' + res.tahunAjaran + ' · ' + labelRombel(res.rombel) + ' · Semester ' + res.semester;
+  renderKunciHalaman();
+}
+function renderKunciHalaman(){
+  if (!KC) return;
+  const t = KC.terkunci;
+  $('#kc-status').innerHTML = t ? '🔒 <b>Rapor terkunci</b> sejak ' + esc(t.waktu) + '. Nilai dan isian rombel ini tidak bisa diubah.' +
+    (PERAN ? ' <b>Untuk membuka kunci, minta operator/Kepala Sekolah dari Beranda Sekolah.</b>' : '')
+    : '🔓 <b>Belum dikunci.</b> Kunci setelah rapor final, agar tidak berubah karena salah ubah oleh pengguna akun sekolah.';
+  $('#kc-btn').textContent = t ? 'Buka kunci' : 'Kunci rapor';
+  $('#kc-btn').classList.toggle('ghost', !!t);
+  $('#kc-btn').classList.toggle('hidden', !!(t && PERAN));
+}
+$('#t-kunci').addEventListener('click', () => bukaKunci());
+$('#kc-rombel').addEventListener('change', () => muatKunci());
+$('#kc-semester').addEventListener('change', () => muatKunci());
+$('#kc-btn').addEventListener('click', e => sibuk(e.target, async () => {
+  if (!KC) return;
+  const label = labelRombel(KC.rombel) + ' semester ' + KC.semester;
+  let res;
+  if (KC.terkunci) {
+    const alasan = prompt('Buka kunci rapor ' + label + '.\nTuliskan alasannya (dicatat di log sekolah):');
+    if (alasan === null) return;
+    res = await api({ aksi:'bukaKunciRapor', rombel: KC.rombel.id, semester: KC.semester, alasan });
+  } else {
+    const c = window.JALUR && JALUR.ambil ? JALUR.ambil(KC.rombel.id, KC.semester) : null;
+    const belum = c && c.data && Array.isArray(c.data.siswa) ? c.data.siswa.filter(x => (x.masalah || []).length).length : 0;
+    if (!confirm('Kunci rapor ' + label + '?' + (belum ? '\n\nPerhatian: ' + belum + ' siswa belum lengkap.' : '') +
+      '\n\nSetelah dikunci, nilai, kokurikuler, ekstrakurikuler, ketidakhadiran, catatan, dan data siswa rombel ini tidak bisa diubah.')) return;
+    res = await api({ aksi:'kunciRapor', rombel: KC.rombel.id, semester: KC.semester });
+  }
+  if (res.sesiHabis) return;
+  pesan('#kc-msg', res.pesan, res.ok);
+  if (res.ok) { KC.terkunci = res.terkunci || null; renderKunciHalaman(); try { ls.set('rapor-ubah-terakhir', String(Date.now())); } catch (x) {} }
+}));
 async function ubahKunci(){
   const label = CT.rombel.label + ' semester ' + CT.semester;
   let res;
@@ -6978,13 +7125,13 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.18"></script>
+<script src="versi.js?v=74.19"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
 <script src="tempel-nilai.js?v=1"></script>
-<script src="lk-wali.js?v=5"></script>
-<script src="jalur-guru.js?v=1"></script>
+<script src="lk-wali.js?v=6"></script>
+<script src="jalur-guru.js?v=2"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>
