@@ -390,7 +390,9 @@ body.di-dalam header .ke-beranda{order:2;float:none;margin:0 0 0 auto}
 .eks select,.eks input{padding:6px 8px!important;font-size:13px!important;border:1px solid #e3d8c0!important;border-radius:8px!important;background:#fff!important}
 .eks input.ket-buruk{border:2px solid #c2362b!important;background:#fdecea!important}
 .eks .e .ket-peringatan{grid-column:1/-1;color:#c2362b;font-size:13px;font-weight:600}
-#s-body td{position:relative}
+/* 74.17: tempat tombol 📅 (74.10). Dua kolom pertama (No & Nama) tetap "sticky" (menempel saat digeser), jangan ditimpa relative:
+   dulu left:64px menggeser kolom Nama Lengkap menutupi Nama Panggilan. */
+#s-body td:not(:nth-child(-n+2)){position:relative}
 #s-body .kal-wadah{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
 #s-body .kal-btn{border:0;background:none;cursor:pointer;font-size:16px;padding:2px 4px;line-height:1}
 #s-body .kal-pilih{position:absolute;right:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
@@ -6975,7 +6977,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.16"></script>
+<script src="versi.js?v=74.17"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
