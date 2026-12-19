@@ -2198,6 +2198,7 @@ function tampil(v){
   if (v === 'gerbang') setTimeout(() => $('#g-kode').focus(), 0);
   if (fokus) setTimeout(() => $(fokus).focus(), 0);
   navMeja();
+  if (v === 'beranda' && window.JALUR) JALUR.segarkan(); // 74.16: Meja Guru jalur 1-2-3-4
 }
 
 /* Menu kiri Meja Guru: berisi menu yang sama dengan kartu di Meja Guru. Saat pindah, penjaga "belum disimpan"
@@ -2213,12 +2214,16 @@ function navMeja(){
   document.body.classList.toggle('meja-dalam', dalam);
   if (!dalam) return;
   nav.setAttribute('aria-label', PERAN ? 'Menu Meja Guru' : 'Menu Sekolah');
-  const isi = [...document.querySelectorAll('#v-beranda .menu .tile')].filter(t => peta[t.id] && !t.classList.contains('hidden') && getComputedStyle(t).display !== 'none');
+  // 74.16: di Meja Guru jalur 1-2-3-4 kartu lain hanya disembunyikan di layar Meja Guru (Menu lainnya) → tetap ada di menu kiri;
+  // isi kartu langkah diganti tampilan langkah, jadi ikon & nama dibaca dari isi aslinya (data-jg-asli).
+  const jalur = document.body.classList.contains('jalur-aktif');
+  const isi = [...document.querySelectorAll('#v-beranda .menu .tile')].filter(t => peta[t.id] && !t.classList.contains('hidden') && (jalur || getComputedStyle(t).display !== 'none'));
+  const asal = t => { if (t.dataset.jgAsli === undefined) return t; const d = document.createElement('div'); d.innerHTML = t.dataset.jgAsli; return d; };
   nav.innerHTML = (PERAN ? '<span class="nm-judul">🍎 MEJA GURU</span><button type="button" data-ke="beranda"><i aria-hidden="true">🏠</i>Meja Guru</button>'
                          : '<span class="nm-judul">🏫 MENU SEKOLAH</span><button type="button" data-ke="beranda"><i aria-hidden="true">🏠</i>Beranda</button>') +
     // 70.20: halaman yang sedang dibuka diberi tulisan "sedang dibuka" + panah ▶ (CSS), tombol lain polos.
     isi.map(t => '<button type="button" data-ke="' + t.id + '"' + (peta[t.id] === kini ? ' class="on" aria-current="page"' : '') + '><i aria-hidden="true">' +
-      esc((t.querySelector('.ikon') || {}).textContent || '') + '</i><span class="nm-teks">' + esc([...((t.querySelector('b') || {}).childNodes || [])].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()) +
+      esc((asal(t).querySelector('.ikon') || {}).textContent || '') + '</i><span class="nm-teks">' + esc([...((asal(t).querySelector('b') || {}).childNodes || [])].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()) +
       (peta[t.id] === kini ? '<small class="nm-buka">sedang dibuka</small>' : '') + '</span></button>').join('') +
     // Beranda Sekolah: paling bawah dan terpisah agar tidak salah pencet; disembunyikan di Berkas Offline (tombol aslinya juga disembunyikan di sana).
     (!PERAN || getComputedStyle($('#b-ke-beranda')).display === 'none' ? '' : '<button type="button" class="nm-sekolah" data-ke="sekolah"><i aria-hidden="true">🏫</i>Beranda Sekolah</button>');
@@ -2440,6 +2445,7 @@ function terapkanPeran(){
     o.textContent = o.dataset.asli + (Tg ? (Tg.kelasWali.includes(k) ? ' · kelas Anda' : (Tg.tugas.some(x => x.kelas === k) ? ' · ' + unik(Tg.tugas.filter(x => x.kelas === k).map(x => singkatMapel(x.namaMapel))).join(', ') : '')) : '');
   });
   if (kelas && kelas.size && !kelas.has(Number($('#tp-kelas').value))) $('#tp-kelas').value = String(Math.min(...kelas));
+  if (window.JALUR) JALUR.atur(); // 74.16: Meja Guru jalur 1-2-3-4
 }
 async function bukaPeran(){
   tampil('peran');
@@ -6969,12 +6975,13 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=74.15"></script>
+<script src="versi.js?v=74.16"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=4"></script>
 <script src="unduh-nilai.js?v=1"></script>
 <script src="tempel-nilai.js?v=1"></script>
-<script src="lk-wali.js?v=4"></script>
+<script src="lk-wali.js?v=5"></script>
+<script src="jalur-guru.js?v=1"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>

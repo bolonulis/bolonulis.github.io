@@ -55,8 +55,10 @@ async function muatSatu(r, sem, putaran, paksa){
   const pakaiSimpanan = simpanan && Date.now() - simpanan.waktu <= SIAP_JAM &&
     // 70.62: ada isian yang disimpan/dihapus sesudah data disiapkan → ambil data terbaru dari server
     !(ubahTerakhirLkw() > simpanan.waktu);
-  const waktu = pakaiSimpanan ? simpanan.waktu : Date.now();
-  const res = pakaiSimpanan ? simpanan.data : await api({ aksi: 'rekapRombel', rombel: r.id, semester: Number(sem) });
+  // 74.16: data rapor kelas yang baru saja diambil Meja Guru (jalur 1-2-3-4) dipakai juga, agar tidak meminta ulang
+  const dariJalur = !pakaiSimpanan && !paksa && window.JALUR && JALUR.ambil ? JALUR.ambil(r.id, Number(sem)) : null;
+  const waktu = pakaiSimpanan ? simpanan.waktu : dariJalur ? dariJalur.waktu : Date.now();
+  const res = pakaiSimpanan ? simpanan.data : dariJalur ? dariJalur.data : await api({ aksi: 'rekapRombel', rombel: r.id, semester: Number(sem) });
   if (putaran !== ANTRE) return;
   if (res.sesiHabis) { delete HASIL[k]; return; }
   if (!res.ok || !Array.isArray(res.siswa)) { HASIL[k] = { gagal: res.pesan || 'server sibuk' }; gambarUlang(sem); return; }
