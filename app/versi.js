@@ -8,10 +8,12 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.15';
+var VERSI_DND = '74.16';
 var VERSI_OFFLINE_MIN = '70.41';
-var TANGGAL_VERSI_DND = '18 Desember 2026';
+var TANGGAL_VERSI_DND = '19 Desember 2026';
 var CATATAN_VERSI = [
+  ['74.16', '19 Des 2026', ['Meja Guru lebih sederhana: guru kelas melihat 4 langkah besar berurutan (1 Isi Nilai, 2 Catatan Wali Kelas, 3 Kokurikuler, 4 Cetak Rapor) dengan tanda ✅ bila sudah lengkap dan petunjuk "Lanjutkan di sini".',
+    'Menu lain tetap ada di tombol "📂 Menu lainnya". Baru juga: tombol "🔠 Huruf besar" dan "🙋 Saya bingung".']],
   ['74.15', '18 Des 2026', ['Meja Guru: tombol "Masuk Meja Guru" kini juga mencoba lagi otomatis sampai dua kali bila sambungan sedang ramai atau terputus sesaat.']],
   ['74.14', '18 Des 2026', ['Masuk: bila sambungan sedang ramai atau terputus sesaat, aplikasi kini mencoba masuk lagi otomatis sampai dua kali sebelum memberi tahu Bapak/Ibu.']],
   ['74.13', '17 Des 2026', ['Cetak sampul & identitas: bila Status dalam Keluarga, Anak ke, Diterima di Kelas, atau Tanggal Diterima belum diisi, aplikasi memberi tahu lalu Bapak/Ibu bisa memilih ▶️ Lanjutkan cetak (isian kosong tercetak kosong) atau Tinggalkan untuk melengkapi dulu.']],
