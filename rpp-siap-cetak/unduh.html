@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unduh Paket Perangkat Ajar</title>
+<link rel="stylesheet" href="gaya.css?v=3">
+</head>
+<body>
+<main>
+  <h1>Unduh Paket Perangkat Ajar</h1>
+  <p class="sub">Ketik kode pesanan dan PIN unduh yang dikirim Admin lewat WA. Semua berkas Word disusun di HP atau laptop Bapak/Ibu, lalu terunduh dalam satu berkas ZIP. Boleh diunduh ulang kapan saja.</p>
+  <div class="kartu">
+    <label class="isian"><span class="label">Kode pesanan</span><input id="kode" autocomplete="off" autocapitalize="characters" placeholder="mis. RSC-261220-AB12" maxlength="30"></label>
+    <label class="isian"><span class="label">PIN unduh (6 angka)</span><input id="pin" inputmode="numeric" autocomplete="off" maxlength="6"></label>
+    <button id="tUnduh" type="button">⬇️ Unduh Paket</button>
+  </div>
+  <div id="hasil"></div>
+</main>
+<footer>Ada kendala? Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a></footer>
+<script src="konfigurasi.js?v=1"></script>
+<script src="aturan.js?v=2"></script>
+<script src="formulir.js?v=3"></script>
+<script src="docx.iife.js?v=9.7.1"></script>
+<script src="inti.js?v=2"></script>
+<script src="zip.js?v=1"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+function kabar(kelas, baris) {
+  $('hasil').innerHTML = ''; var d = document.createElement('div'); d.className = 'pesan ' + kelas;
+  baris.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; d.appendChild(p); });
+  $('hasil').appendChild(d); return d;
+}
+function keBita(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+$('tUnduh').onclick = function () {
+  var kode = $('kode').value.trim().toUpperCase(), pin = $('pin').value.replace(/\s/g, ''), t = $('tUnduh');
+  if (!kode || !/^\d{6}$/.test(pin)) { kabar('buruk', ['Isi kode pesanan dan PIN 6 angka.']); return; }
+  t.disabled = true; t.textContent = 'Memeriksa…';
+  panggilServer({ aksi: 'unduh', kode: kode, pin: pin }).then(function (r) {
+    if (!r.ok) { kabar('buruk', [r.pesan]); return; }
+    t.textContent = 'Menyusun berkas Word… (±1 menit)';
+    kabar('baik', ['Kode dan PIN benar. Berkas sedang disusun, mohon jangan tutup halaman ini.']);
+    return PaketSiapCetak.pesanan.buat(r.pesanan, r.bank).then(function (h) {
+      var nama = ('Paket Perangkat Ajar ' + r.pesanan.sekolah + ' ' + r.pesanan.id).replace(/[\\/:*?"<>|]/g, '').slice(0, 120) + '.zip';
+      var zip = ZipSederhana.buat(h.berkas.map(function (f) { return { nama: f.nama, data: keBita(f.base64) }; }));
+      var a = document.createElement('a'); a.href = URL.createObjectURL(zip); a.download = nama; a.id = 'tautanZip';
+      a.className = 'tombolWA'; a.textContent = '⬇️ Unduh lagi: ' + nama;
+      var d = kabar('baik', ['Selesai. ' + h.berkas.length + ' berkas Word sudah terunduh dalam satu ZIP:']);
+      var ul = document.createElement('ul'); h.berkas.forEach(function (f) { var li = document.createElement('li'); li.textContent = f.nama; ul.appendChild(li); }); d.appendChild(ul);
+      var c = document.createElement('p'); c.textContent = 'Cara membuka: di laptop klik kanan berkas ZIP lalu "Extract All"; di HP buka dengan aplikasi Files. Bila unduhan tidak mulai, tekan tombol di bawah ini.'; d.appendChild(c);
+      d.appendChild(a); a.click();
+    });
+  }).catch(function (e) { kabar('buruk', ['Belum berhasil. Periksa sambungan internet lalu coba lagi. Bila tetap gagal, hubungi Admin dengan menyebut kode pesanan.']); console.error(e); })
+    .then(function () { t.disabled = false; t.textContent = '⬇️ Unduh Paket'; });
+};
+</script>
+</body>
+</html>
