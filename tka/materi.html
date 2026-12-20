@@ -99,24 +99,17 @@ function premiumTerkunci() {
   el.hidden = false;
 }
 
-function bukaSandi(s) {
-  const bin = atob(s.split('').reverse().join('')), u = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-  return JSON.parse(new TextDecoder().decode(u));
-}
-function muatPremium() {
-  if (PREM) return Promise.resolve(PREM);
-  return new Promise((ok, gagal) => {
-    const s = document.createElement('script'); s.src = 'bank/materi-premium.js?v=1';
-    s.onload = () => { try { PREM = bukaSandi(MATERI_PREMIUM_TKA).mat; ok(PREM); } catch (e) { gagal(e); } };
-    s.onerror = () => gagal(new Error('Bagian Premium gagal dimuat. Periksa internet, lalu muat ulang.'));
-    document.head.appendChild(s);
-  });
+/** Bagian Premium (trik + latihan + jawaban) diminta ke server untuk indikator ini saja; server memeriksa Kelas Premium. */
+async function muatPremium() {
+  if (PREM) return PREM;
+  const r = await TKA.api({ aksi: 'materiPremium', kode: KODE, no: NO });
+  if (!r.ok) throw new Error(r.pesan || 'Bagian Premium gagal dimuat. Periksa internet, lalu muat ulang.');
+  return (PREM = r.materi);
 }
 async function premiumTerbuka() {
   const el = $('k-premium');
   el.innerHTML = '<div class="memuat">Memuat bagian Premium…</div>'; el.hidden = false;
-  let p; try { p = (await muatPremium())[NO]; } catch (e) { el.innerHTML = '<p>⚠️ ' + esc(e.message) + '</p>'; return; }
+  let p; try { p = await muatPremium(); } catch (e) { el.innerHTML = '<p>⚠️ ' + esc(e.message) + '</p>'; return; }
   el.innerHTML = '<h2>⭐ Trik cepat &amp; aman</h2>' + p.trik.map(t => '<div class="trik"><b>' + pc(esc(t.judul)) + '</b>' + pc(t.isi) + '</div>').join('') +
     '<h2 style="margin-top:18px">📝 Latihan</h2>' + (p.tabelLatihan ? '<div class="gbr">' + p.tabelLatihan + '</div>' : '') +
     p.latihan.map((q, i) => '<div class="latihan"><b>' + (i + 1) + '.</b> ' + pc(q.soal) + '<details><summary>Lihat jawaban</summary><div class="jwb"><b>' + pc(esc(q.jawab)) + '</b><br>Cara: ' + pc(esc(q.cara)) + '</div></details></div>').join('') +
