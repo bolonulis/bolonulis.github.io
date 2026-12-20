@@ -30,6 +30,12 @@ body{background:var(--latar);color:var(--ink);font-family:Nunito,Inter,ui-sans-s
 .contoh{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
 .contoh b.lbl{display:inline-block;background:var(--mint-l);color:var(--mint);border-radius:99px;padding:1px 10px;font-size:12.5px;margin-bottom:4px}
 .contoh ol{margin:6px 0 0;padding-left:22px}
+.lg{margin-top:8px;border:2px solid #c4b5fd;border-radius:14px;padding:10px;background:#faf5ff}
+.lg-gbr{text-align:center}.lg-gbr svg{max-width:100%;height:auto}.lg-gbr>div{display:none}.lg-gbr>div.aktif{display:block}
+.lg-teks{margin:8px 2px;font-size:15.5px;min-height:2.6em}.lg-teks small{display:block;color:var(--ungu);font-weight:800;font-size:12.5px}
+.lg-tombol{display:flex;gap:8px}.lg-tombol button{flex:1;border:0;border-radius:12px;padding:11px 8px;font:inherit;font-weight:800;cursor:pointer}
+.lg-maju{background:var(--ungu);color:#fff}.lg-mundur{background:#ede9fe;color:var(--ungu)}.lg-tombol button:disabled{opacity:.4;cursor:default}
+.lg details{margin-top:8px;font-size:14px}
 details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
 .trik{border-left:4px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:8px 12px;margin:8px 0}.trik>b{display:block}
 .latihan{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
@@ -59,7 +65,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
 <script src="konfigurasi.js?v=4"></script>
 <script src="tka.js?v=23"></script>
 <script src="bank/jalur.js?v=4"></script>
-<script src="bank/materi.js?v=2"></script>
+<script src="bank/materi.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id), esc = TKA.esc, pc = TKA.pecahan;
 const par = new URLSearchParams(location.search);
@@ -84,8 +90,30 @@ function gambarGratis() {
     '<div class="kartu"><h2>📘 Ringkasan materi</h2><ul class="ringkas">' + d.ringkas.map(x => '<li>' + pc(x) + '</li>').join('') + '</ul>' +
     '<div class="gbr">' + d.gambar + '</div><div class="awas">⚠️ <b>Hati-hati:</b> ' + pc(d.awas) + '</div></div>' +
     '<div class="kartu"><h2>✏️ Contoh soal</h2>' + d.contoh.map((c, i) => '<div class="contoh"><b class="lbl">Contoh ' + (i + 1) + '</b><div>' + pc(c.soal) + '</div>' +
-      '<details open><summary>Cara mengerjakan</summary><ol>' + c.langkah.map(l => '<li>' + pc(l) + '</li>').join('') + '</ol></details></div>').join('') + '</div>';
+      (c.gambar ? langkahBergambar(c) : '<details open><summary>Cara mengerjakan</summary><ol>' + c.langkah.map(l => '<li>' + pc(l) + '</li>').join('') + '</ol></details>') + '</div>').join('') + '</div>';
+  $('isi').querySelectorAll('.lg').forEach(tampilLangkah);
 }
+
+/* Contoh bergambar: satu gambar per langkah, digeser dengan tombol (seperti guru menjelaskan di papan tulis). */
+function langkahBergambar(c) {
+  return '<div class="lg" data-i="0" data-n="' + c.langkah.length + '"><div class="lg-gbr">' + c.gambar.map(g => '<div>' + g + '</div>').join('') + '</div>' +
+    '<div class="lg-teks">' + c.langkah.map((l, i) => '<div class="lg-t" hidden><small>Langkah ' + (i + 1) + ' dari ' + c.langkah.length + '</small>' + pc(l) + '</div>').join('') + '</div>' +
+    '<div class="lg-tombol"><button type="button" class="lg-mundur">◀ Sebelumnya</button><button type="button" class="lg-maju">Langkah berikutnya ▶</button></div>' +
+    '<details><summary>Lihat semua langkah sekaligus</summary><ol>' + c.langkah.map(l => '<li>' + pc(l) + '</li>').join('') + '</ol></details></div>';
+}
+function tampilLangkah(el) {
+  const i = +el.dataset.i, n = +el.dataset.n;
+  el.querySelectorAll('.lg-gbr>div').forEach((d, k) => d.classList.toggle('aktif', k === i));
+  el.querySelectorAll('.lg-t').forEach((d, k) => { d.hidden = k !== i; });
+  el.querySelector('.lg-mundur').disabled = i === 0;
+  const maju = el.querySelector('.lg-maju'); maju.textContent = i === n - 1 ? '↺ Ulangi dari awal' : 'Langkah berikutnya ▶';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.lg-tombol button'); if (!b) return;
+  const el = b.closest('.lg'), n = +el.dataset.n, i = +el.dataset.i;
+  el.dataset.i = b.classList.contains('lg-mundur') ? Math.max(0, i - 1) : (i === n - 1 ? 0 : i + 1);
+  tampilLangkah(el);
+});
 
 function premiumTerkunci() {
   const d = M.isi[NO], el = $('k-premium');
