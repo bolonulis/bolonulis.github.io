@@ -119,7 +119,8 @@ function json_(o) {
  *  bs  : banyak pernyataan yang tepat / banyak pernyataan. */
 function skorButir_(kunci, jawab) {
   if (jawab === undefined || jawab === null) return 0;
-  if (kunci.t === 'pg') return jawab === kunci.k ? 1 : 0;
+  // Kunci PG berupa daftar = beberapa pilihan sama-sama diterima (Contoh Soal 2026 MAT 15).
+  if (kunci.t === 'pg') return (Array.isArray(kunci.k) ? kunci.k.indexOf(jawab) >= 0 : jawab === kunci.k) ? 1 : 0;
   if (kunci.t === 'pgk') {
     if (!Array.isArray(jawab)) return 0;
     var benar = 0, salah = 0, sudah = {};
@@ -132,7 +133,8 @@ function skorButir_(kunci, jawab) {
   if (kunci.t === 'bs') {
     if (!Array.isArray(jawab)) return 0;
     var cocok = 0;
-    kunci.k.forEach(function (k, i) { if (jawab[i] === k) cocok++; });
+    // k === null: pernyataan dibebaskan, semua jawaban dianggap benar (Contoh Soal 2026 MAT 14).
+    kunci.k.forEach(function (k, i) { if (k === null || jawab[i] === k) cocok++; });
     return cocok / kunci.k.length;
   }
   return 0;
@@ -185,6 +187,10 @@ function nilai_(req) {
   if (uj) hasil.ujian = true;
   var saran = saranLatihan_(req.paket, h.skor);
   if (saran.length) hasil.saran = saran;
+  if (bahasGratis_(req.paket)) {
+    hasil.rinci = {};
+    Object.keys(bank).forEach(function (no) { hasil.rinci[no] = { skor: h.skor[no], kunci: bank[no].k, bahas: bank[no].b }; });
+  }
   if (akses && akses.ok) {
     hasil.premium = true;
     hasil.nama = akses.nama;
@@ -195,6 +201,10 @@ function nilai_(req) {
   }
   return hasil;
 }
+
+/** Paket yang kunci & pembahasannya terbuka untuk semua (Contoh Soal TKA SD 2026, sumber Kemendikdasmen). */
+var PAKET_BAHAS_GRATIS = ['sd-mat-6', 'sd-bi-6'];
+function bahasGratis_(paket) { return PAKET_BAHAS_GRATIS.indexOf(String(paket)) >= 0; }
 
 /** Remedial otomatis: latihan per indikator untuk soal yang belum benar penuh (skor terendah dahulu, maksimal 5).
  *  Hanya nama latihan yang dikirim, bukan kunci jawaban. */
