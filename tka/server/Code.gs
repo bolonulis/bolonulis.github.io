@@ -100,6 +100,7 @@ function doPost(e) {
     if (req.aksi === 'petaSiswa') return json_(petaSiswa_(req));
     if (req.aksi === 'mulaiItem') return json_(mulaiItem_(req));
     if (req.aksi === 'cobaGuru') return json_(cobaGuru_(req));
+    if (req.aksi === 'materiPremium') return json_(materiPremium_(req));
     return json_({ ok: false, pesan: 'Aksi tidak dikenal.' });
   } catch (err) {
     return json_({ ok: false, pesan: 'Server sedang sibuk. Coba lagi sebentar lagi. (' + err.message + ')' });
@@ -460,6 +461,17 @@ function aturSiswa_(req) {
     }
     return { ok: false, pesan: 'Kelas tidak ditemukan.' };
   } finally { kunci.releaseLock(); }
+}
+
+/** Bagian Premium Materi per Indikator (trik + latihan + jawaban), satu indikator, hanya untuk Kelas Premium.
+ *  Isinya tersimpan di Kunci.gs (MATERI_PREMIUM_TKA, terenkripsi di repo), tidak lagi di berkas halaman. */
+function materiPremium_(req) {
+  var k = dataKelas_(req.kode);
+  if (!k) return { ok: false, pesan: 'Kode kelas tidak ditemukan. Periksa kembali kode dari gurumu.' };
+  if (!premiumAktif_(k)) return { ok: false, terkunci: true, pesan: 'Bagian ini khusus Kelas Premium.' };
+  var semua = typeof MATERI_PREMIUM_TKA !== 'undefined' ? MATERI_PREMIUM_TKA : {};
+  var m = semua[String(Number(req.no))];
+  return m ? { ok: true, materi: m } : { ok: false, pesan: 'Materi indikator ini belum tersedia.' };
 }
 
 /** Siswa memeriksa kode kelas sebelum mengerjakan (tanpa PIN). */
