@@ -3616,7 +3616,7 @@ function renderNilai(){
   }).join('');
   $('table.nilai').classList.toggle('tanpa-deskripsi', !$('#nl-deskripsi').checked);
   statusNilai();
-  kunciLayar('#nl-editor', NL.terkunci || (NL.hanyaLihat ? { lihat: NL.hanyaLihat.guru || 'guru mapel' } : null), '.bebas');
+  kunciLayar('#nl-editor', NL.terkunci || (NL.hanyaLihat ? { lihat: NL.hanyaLihat.guru || 'guru mapel' } : null), '.bebas, #nl-erapor-buka, #nl-erapor'); // salin ke e-Rapor hanya membaca: tetap hidup saat rapor dikunci
 }
 function statusNilai(){
   const lengkap = NL.siswa.filter(s => (NL.hasil[s.id] || {}).lengkap).length;
@@ -4777,7 +4777,7 @@ function renderWali(){
   document.querySelectorAll('[data-wk]').forEach(b => b.classList.toggle('on', b.dataset.wk === WK_TAB));
   ['eks', 'hadir', 'naik'].forEach(t => $('#wk-' + t).classList.toggle('hidden', t !== WK_TAB));
   renderEkskul(); renderHadir(); renderNaik();
-  kunciLayar('#wk-isi', WK.terkunci, '.tabs, #wk-daftar-box');
+  kunciLayar('#wk-isi', WK.terkunci, '.tabs, #wk-daftar-box, #wk-eks-erapor, #wk-erapor, #wk-eks-berkas-box, #wk-hadir-erapor-buka, #wk-hadir-erapor, #ej-berkas, #ej-salin-hasil, .ej-tanya-semua, .ej-bar'); // salin ke e-Rapor tetap hidup saat rapor dikunci
 }
 document.querySelectorAll('[data-wk]').forEach(b => b.addEventListener('click', () => { WK_TAB = b.dataset.wk; renderWali(); }));
 
@@ -7125,9 +7125,9 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=75.00"></script>
+<script src="versi.js?v=75.01"></script>
 <script src="bantu-tulis.js?v=6"></script>
-<script src="eks-jalur.js?v=4"></script>
+<script src="eks-jalur.js?v=5"></script>
 <script src="unduh-nilai.js?v=1"></script>
 <script src="tempel-nilai.js?v=1"></script>
 <script src="lk-wali.js?v=6"></script>
