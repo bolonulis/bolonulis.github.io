@@ -305,8 +305,8 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 </div>
 <script src="../bersama.js?v=2"></script>
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=22"></script>
-<script src="bank/daftar.js?v=8"></script>
+<script src="tka.js?v=23"></script>
+<script src="bank/daftar.js?v=9"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/materi.js?v=1"></script>
 <script>
@@ -325,13 +325,20 @@ TKA.statistik().then(st => {
 });
 const RIWAYAT = TKA.riwayat.semua();
 
+/* Contoh Soal TKA 2026: unduhan langsung (soal & kunci-pembahasan, PDF & Word) */
+function unduhContoh(p) {
+  const n = 'Contoh-Soal-TKA-SD-2026-' + p.contoh, a = (f, t, j) => '<a class="btn pdf" href="pdf/' + n + f + '?v=1" download="' + n + f + '" title="' + j + '">' + t + '</a>';
+  return '</div><div class="aksi" style="margin-top:6px">' + a('-Soal.pdf', '⬇️ Soal PDF', 'Soal untuk dikerjakan di kertas') + a('-Soal.docx', '📝 Soal Word', 'Soal dalam berkas Word') +
+    a('-Kunci-Pembahasan.pdf', '🔑 Kunci PDF', 'Kunci jawaban dan pembahasan') + a('-Kunci-Pembahasan.docx', '🔑 Kunci Word', 'Kunci jawaban dan pembahasan dalam berkas Word');
+}
 $('daftar-paket').innerHTML = PAKET_TKA.map(p => {
   const r = RIWAYAT.find(x => x.paket === p.id && typeof x.nilai === 'number');
   return '<article class="pk" style="--w:' + p.warna + '">' + (masaBaru(p.baru) ? '<span style="position:absolute;top:14px;right:14px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px">BARU</span>' : '') + '<div class="kepala"><div class="ikon">' + p.ikon + '</div><div><div class="jenis">TKA ' + p.jenjang + ' · ' + p.paket.toUpperCase() + '</div><h3>' + TKA.esc(p.mapel) + '</h3></div></div>' +
-    '<ul><li>' + p.soal + ' soal · ' + p.durasi + ' menit</li><li>Pilihan ganda, pilihan ganda kompleks, benar/salah</li><li>Mengikuti indikator TKA ' + p.jenjang + '</li></ul>' +
+    (p.contoh ? '<ul><li>' + p.soal + ' soal · ' + p.durasi + ' menit</li><li>Soal contoh TKA SD 2026, <b>sumber: Kemendikdasmen</b> (gambar dibuat ulang)</li><li>Nilai, kunci, dan pembahasan <b>gratis</b></li></ul>'
+      : '<ul><li>' + p.soal + ' soal · ' + p.durasi + ' menit</li><li>Pilihan ganda, pilihan ganda kompleks, benar/salah</li><li>Mengikuti indikator TKA ' + p.jenjang + '</li></ul>') +
     (r ? '<p class="terakhir">Nilai terakhir: ' + TKA.angka(r.nilai) + '</p>' : '') +
     '<div class="aksi"><a class="btn" href="ujian.html?paket=' + p.id + '">Kerjakan ▶</a>' +
-    '<a class="btn pdf" href="pdf/' + p.id + '.pdf?v=3" download="Soal-Try-Out-TKA-' + p.jenjang + '-' + p.mapel.replace(/\s+/g, '-') + '-' + p.paket.replace(/\s+/g, '') + '.pdf" title="Unduh soal untuk dikerjakan di kertas">⬇️ Soal PDF</a></div></article>';
+    (p.contoh ? unduhContoh(p) : '<a class="btn pdf" href="pdf/' + p.id + '.pdf?v=3" download="Soal-Try-Out-TKA-' + p.jenjang + '-' + p.mapel.replace(/\s+/g, '-') + '-' + p.paket.replace(/\s+/g, '') + '.pdf" title="Unduh soal untuk dikerjakan di kertas">⬇️ Soal PDF</a>') + '</div></article>';
 }).join('') + '<div class="pk segera"><div style="font-size:30px">📚</div><b>⭐ Paket 3 eksklusif</b><span style="font-size:14px">Paket 3 Matematika dan Bahasa Indonesia tersedia khusus untuk <a href="guru.html">ujian serentak Kelas Intensif TKA</a>.<br>Gabung <a href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">grup WhatsApp</a> untuk kabar terbaru.</span></div>';
 
 /* ---------- latihan per indikator ---------- */
