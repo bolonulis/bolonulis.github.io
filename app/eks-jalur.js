@@ -88,7 +88,8 @@ function render(){
       '<button type="button" class="ej-ganti" data-ej-ganti="1">🔄 Ganti cara mengisi</button></div>' +
       (j === 'erapor' ? panelErapor() : panelLangsung());
   }
-  if (WK.terkunci) wadah.querySelectorAll('input, button, select').forEach(x => { if (!x.closest('.ej-bar') && !x.closest('.ej-tanya')) x.disabled = true; });
+  // 75.01: rapor terkunci = isian tidak bisa diubah, tetapi menyalin ke e-Rapor tetap bisa (pilih berkas → salinan langsung dari isian tersimpan).
+  if (WK.terkunci) wadah.querySelectorAll('input, button, select').forEach(x => { if (!x.closest('.ej-bar') && !x.closest('.ej-tanya') && !x.closest('.ej-tanya-semua') && x.id !== 'ej-berkas' && !x.closest('#ej-salin-hasil')) x.disabled = true; });
 }
 
 function panelLangsung(){
@@ -167,7 +168,7 @@ function panelErapor(){
     '<span class="sub" id="ej-status">' + (WK_UBAH.eks ? (belum ? '<b style="color:#b45309">' + belum + ' siswa belum berpredikat.</b> ' : '') + 'Belum disimpan.' : '✅ Tersimpan.') + '</span></div>';
   // Tahap 4: salin ke e-Rapor (terakhir)
   const sel = typeof SALIN_EKSKUL !== 'undefined' && SALIN_EKSKUL ? SALIN_EKSKUL.sel : '';
-  const t4 = !salin ? '<p class="sub ej-isi">Muncul sesudah Tahap 3 (klik 💾 Simpan).</p><div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil"></div>' :
+  const t4 = !salin ? '<p class="sub ej-isi">' + (WK.terkunci ? '🔒 Rapor sudah dikunci: cukup pilih berkas di Tahap 1, salinan langsung disiapkan dari isian yang sudah tersimpan.' : 'Muncul sesudah Tahap 3 (klik 💾 Simpan).') + '</p><div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil"></div>' :
     '<ol class="ej-langkah sub"><li>Klik <b>📋 Salin</b> di bawah.</li><li>Buka <b>berkas yang sama</b> (Tahap 1) di Excel, klik sel <b>' + esc(sel) + '</b>, tekan <b>Ctrl+V</b>.</li>' +
     '<li><b>Simpan</b> berkas (tetap .xlsx, nama jangan diubah), lalu <b>unggah</b> di e-Rapor.</li></ol>' +
     '<div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil">' + salin.html + '</div>';
@@ -210,6 +211,10 @@ async function bacaBerkas(berkas, yakin){
     st.tanya = { rombel: WK.rombel.id, berkas, n: WK.siswa.length, eks: ks };
     render(); return;
   }
+  if (WK.terkunci) {   // 75.01: tidak ada isian yang diubah; salinan langsung dari isian tersimpan
+    st.baca = { rombel: WK.rombel.id, nama: berkas.name, baris, takDikenal, ditambah: 0 };
+    await siapkanSalin(); return;
+  }
   let ditambah = 0;
   baris.forEach(x => { if (x.s && x.k && !cariIsian(x.s.id, x.k)) { WK_EKS[x.s.id].push({ kegiatan: x.k, predikat: '', keterangan: '' }); ditambah++; } });
   st.baca = { rombel: WK.rombel.id, nama: berkas.name, baris, takDikenal, ditambah };
@@ -239,14 +244,19 @@ async function simpanLaluSalin(btn){
     if (!res.ok) return pesan('#ej-msg', res.pesan, false, res.salah);
     pakaiWali(res, ['eks']); renderWali();
     if (!st.berkas || typeof prosesBerkasEkskul !== 'function') { render(); return; }
-    // Tahap 4 disiapkan dari berkas yang sama (Tahap 1).
+    await siapkanSalin();
+  });
+}
+
+// Tahap 4 disiapkan dari berkas yang sama (Tahap 1).
+async function siapkanSalin(){
+    if (!st.berkas || typeof prosesBerkasEkskul !== 'function') { render(); return; }
     st.salin = { rombel: WK.rombel.id, html: '' }; render();
     await prosesBerkasEkskul(st.berkas, null, { hasil: '#ej-salin-hasil', msg: '#ej-salin-msg' });
     const el = document.getElementById('ej-salin-hasil');
     if (!el || !el.innerHTML) { st.salin = null; return; }   // pesan galat tetap tampil di Tahap 4
     st.salin.html = el.innerHTML; render();
     const k4 = document.querySelector('#eks-jalur [data-tahap="4"]'); if (k4) k4.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
 }
 
 /* ---------- peristiwa ---------- */
