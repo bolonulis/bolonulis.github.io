@@ -3044,9 +3044,37 @@ function hapusRombel_(npsn, id) {
 
 /* ---------- aksi: siswa ---------- */
 
-function siswaDariBaris_(r) {
+/*
+ * 20 Des 2026 (perbaikan server tanggal): di sekolah lama kolom Siswa yang ditambahkan @73 tidak berformat teks, sehingga
+ * Google Sheets mengubah "2026-07-13" menjadi sel tanggal. Sel itu terbaca sebagai Date (getValues) atau nomor seri
+ * (Sheets API batchGet, mis. 46216 atau 46217.29 bila ada jam). Semuanya diubah menjadi teks YYYY-MM-DD; jam dibuang.
+ */
+var KOLOM_TANGGAL_SISWA = ['tanggalLahir', 'diterimaTanggal'];
+var ZONA_SS_ = {};
+function zonaSs_(ss) {
+  if (!ss) return 'Asia/Jakarta';
+  var id = ss.getId();
+  if (!ZONA_SS_[id]) { try { ZONA_SS_[id] = ss.getSpreadsheetTimeZone() || 'Asia/Jakarta'; } catch (e) { ZONA_SS_[id] = 'Asia/Jakarta'; } }
+  return ZONA_SS_[id];
+}
+function tanggalSel_(v, ss) {
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v.getTime()) ? '' : Utilities.formatDate(v, zonaSs_(ss), 'yyyy-MM-dd');
+  var t = teks_(v);
+  if (/^\d{5}(\.\d+)?$/.test(t)) {
+    var n = Math.floor(Number(t));
+    if (n >= 20000 && n <= 80000) {
+      var d = new Date(Date.UTC(1899, 11, 30) + n * 86400000), b = d.getUTCMonth() + 1, h = d.getUTCDate();
+      return d.getUTCFullYear() + '-' + (b < 10 ? '0' : '') + b + '-' + (h < 10 ? '0' : '') + h;
+    }
+  }
+  return t;
+}
+
+function siswaDariBaris_(r, ss) {
   var s = {};
-  Object.keys(KOLOM_SISWA).forEach(function (k) { s[k] = teks_(r[KOLOM_SISWA[k]]); });
+  Object.keys(KOLOM_SISWA).forEach(function (k) {
+    s[k] = KOLOM_TANGGAL_SISWA.indexOf(k) >= 0 ? tanggalSel_(r[KOLOM_SISWA[k]], ss) : teks_(r[KOLOM_SISWA[k]]);
+  });
   return s;
 }
 
@@ -3063,7 +3091,7 @@ function siswaRombel_(npsn, rombelId) {
     .sort(function (a, b) { return Number(a['No Urut']) - Number(b['No Urut']); })
     .filter(function (a) { return siswa[teks_(a['ID Siswa'])]; })
     .map(function (a) {
-      var s = siswaDariBaris_(siswa[teks_(a['ID Siswa'])]);
+      var s = siswaDariBaris_(siswa[teks_(a['ID Siswa'])], ss);
       s.seni = teks_(a['Seni Pilihan']);
       return s;
     });
@@ -3163,6 +3191,19 @@ function simpanSiswa_(npsn, rombelId, daftar, jumlah) {
         r[KOLOM_SISWA[k]] = s[k];
       });
     });
+    // 20 Des 2026: kolom teks Siswa (NIS, NISN, tanggal, Anak ke, …) diberi format teks sebelum menulis, agar sekolah lama yang
+    // kolom @73-nya belum berformat teks tidak lagi menyimpan tanggal sebagai sel tanggal. Sel tanggal lama ditulis ulang
+    // sebagai teks bila barisnya berubah; yang belum berubah tetap terbaca benar lewat siswaDariBaris_.
+    semuaSiswa.forEach(function (r) {
+      KOLOM_TANGGAL_SISWA.forEach(function (k) {
+        var v = r[KOLOM_SISWA[k]];
+        if (Object.prototype.toString.call(v) === '[object Date]' || /^\d{5}(\.\d+)?$/.test(teks_(v))) r[KOLOM_SISWA[k]] = tanggalSel_(v, ss);
+      });
+    });
+    var shSiswa = sheetSekolah_(ss, 'Siswa'), stSiswa = strukturSheet_('Siswa');
+    var kolTgl = stSiswa.kolom.indexOf('Tanggal Diterima') + 1;
+    // Cukup sekali per sekolah: bila kolom Tanggal Diterima sudah berformat teks, kolom lain juga sudah (dipasang bersamaan).
+    if (shSiswa.getRange(2, kolTgl).getNumberFormat() !== '@') formatTeks_(shSiswa, stSiswa, 2);
     tulisTabel_(ss, 'Siswa', semuaSiswa);
 
     var sisa = anggota.filter(function (a) { return !(teks_(a['ID Rombel']) === rombelId && teks_(a['Tahun Ajaran']) === ta); });
@@ -5272,7 +5313,7 @@ function rekapRombel_(npsn, req) {
   // siswa + identitas
   var identitas = {};
   bacaTabel_(ss, 'Siswa').forEach(function (r) {
-    var s = siswaDariBaris_(r);
+    var s = siswaDariBaris_(r, ss);
     s.tanggalLahirPanjang = tanggalPanjang_(s.tanggalLahir);
     s.jkPanjang = s.jk === 'L' ? 'Laki-laki' : s.jk === 'P' ? 'Perempuan' : s.jk;
     s.diterimaTanggalPanjang = tanggalPanjang_(s.diterimaTanggal);   // tanggal diterima = tanggal tanda tangan identitas peserta didik
@@ -5797,7 +5838,7 @@ function dataKelulusan_(ss) {
     '6-1': nilaiRaporTahun_(ss, ta, 6, 1, baris, aturan), '6-2': nilaiRaporTahun_(ss, ta, 6, 2, baris, aturan)
   };
   var identitas = {};
-  bacaTabel_(ss, 'Siswa').forEach(function (r) { identitas[teks_(r['ID Siswa'])] = siswaDariBaris_(r); });
+  bacaTabel_(ss, 'Siswa').forEach(function (r) { identitas[teks_(r['ID Siswa'])] = siswaDariBaris_(r, ss); });
   var keputusan = {};
   bacaTabel_(ss, 'Kenaikan').forEach(function (r) {
     if (teks_(r['Tahun Ajaran']) === ta) keputusan[teks_(r['ID Siswa'])] = keputusanNaik_(r.Keputusan) || '';

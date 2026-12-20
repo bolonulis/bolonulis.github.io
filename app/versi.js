@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '74.19';
+var VERSI_DND = '75.00';
 var VERSI_OFFLINE_MIN = '70.41';
-var TANGGAL_VERSI_DND = '19 Desember 2026';
+var TANGGAL_VERSI_DND = '20 Desember 2026';
 var CATATAN_VERSI = [
+  ['75.00', '20 Des 2026', ['Tanggal Lahir dan Tanggal Diterima di Data Siswa kini selalu tersimpan dan terbaca rapi (dd/mm/yyyy) di semua sekolah, termasuk sampul dan identitas peserta didik.']],
   ['74.19', '19 Des 2026', ['Meja Guru disusun ulang: menu kiri juga tampil di Beranda Meja Guru, dan semua tombol pekerjaan guru tampil dalam satu layar dengan tanda ✅ bila sudah lengkap.',
     'Urutan menu: ATP, Isi Nilai, Kokurikuler, Ekstrakurikuler, Ketidakhadiran Murid, Catatan Wali Kelas, Cek Kelengkapan Data, Cek & Cetak Rapor (lalu Kenaikan Kelas di semester 2 dan Transkrip & SKL di kelas 6), Kunci Rapor.',
     'Ketidakhadiran Murid dan Catatan Wali Kelas kini halaman sendiri. Kunci Rapor kini halaman sendiri (tidak lagi di Cek & Cetak Rapor).',
