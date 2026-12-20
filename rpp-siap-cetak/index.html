@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pesan Perangkat Ajar Siap Cetak</title>
+<link rel="stylesheet" href="gaya.css?v=3">
+</head>
+<body>
+<main>
+  <h1>Perangkat Ajar Siap Cetak</h1>
+  <p class="sub">Pilih kelas, semester, dan mata pelajaran, lalu isi jadwal dan data sekali. Perangkat ajar disusun sesuai jadwal dan kalender pendidikan. Jumlah JP mengikuti Permendikdasmen No. 13 Tahun 2025. Semua berkas berbentuk Word, diunduh dengan kode pesanan dan PIN dari Admin.</p>
+  <div class="kartu">
+    <strong>Isi satu paket (per mapel):</strong>
+    <ol>
+      <li>Jadwal Pelajaran</li>
+      <li>Alur Tujuan Pembelajaran (ATP)</li>
+      <li>Program Tahunan dan Program Semester</li>
+      <li>RPP dan Soal Sumatif Akhir Materi</li>
+      <li>Jurnal Mengajar Harian</li>
+      <li>Program Evaluasi</li>
+    </ol>
+    <p id="harga" class="bantu"></p>
+  </div>
+  <div id="wadah"><p>Memuat formulir…</p></div>
+  <div id="hasil"></div>
+  <button id="kirim" type="button" hidden disabled>Kirim Pesanan</button>
+</main>
+<footer>Pertanyaan: Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a> · <a href="unduh.html">Sudah punya PIN? Unduh paket</a></footer>
+<script src="konfigurasi.js?v=1"></script>
+<script src="aturan.js?v=2"></script>
+<script src="formulir.js?v=3"></script>
+<script>
+var WA_ADMIN = '6281196939694', QRIS = 'https://bolonulis.github.io/dukung/qris-bolonulis-kode.png?v=3';
+var form, hasil = document.getElementById('hasil'), tombol = document.getElementById('kirim');
+function tulis(kelas, isi) { hasil.innerHTML = ''; var d = document.createElement('div'); d.className = 'pesan ' + kelas; isi.forEach(function (x) { d.appendChild(x); }); hasil.appendChild(d); d.scrollIntoView({ behavior: 'smooth' }); }
+function p(t, kelas) { var e = document.createElement('p'); e.textContent = t; if (kelas) e.className = kelas; return e; }
+function rp(n) { return 'Rp' + Number(n).toLocaleString('id-ID'); }
+panggilServer({ aksi: 'katalog' }).then(function (k) {
+  if (!k.ok) throw new Error(k.pesan);
+  form = Formulir.pasang(document.getElementById('wadah'), k, {
+    saatLangkah: function (n) { tombol.hidden = n !== 4; hasil.innerHTML = ''; },
+    saatSetuju: function (ya) { tombol.disabled = !ya; } });
+  document.getElementById('harga').textContent = (k.harga ? 'Harga ' + rp(k.harga) + ' per mapel per semester.' : 'Harga: silakan hubungi Admin.') + ' Tanggal pada Program Semester dan Jurnal mengikuti ' + k.kalender + '.';
+}).catch(function () {
+  document.getElementById('wadah').innerHTML = '';
+  tulis('buruk', [p('Formulir belum bisa dibuka. Silakan coba lagi beberapa saat atau hubungi Admin.')]);
+});
+/** Layar pembayaran: kode pesanan, jumlah, QRIS, dan tombol kirim bukti bayar ke WA Admin (pesan sudah terisi). */
+function layarBayar(r, data) {
+  var teksWA = 'Assalamualaikum Admin, saya sudah membayar Paket Perangkat Ajar Siap Cetak.\nKode pesanan: ' + r.id + '\nJumlah: ' + (r.total ? rp(r.total) : '-') + '\nNama guru: ' + data.guru + '\nSekolah: ' + data.sekolah + '\n\nFoto bukti bayar saya kirim sesudah pesan ini.';
+  var gambar = document.createElement('img'); gambar.src = QRIS; gambar.alt = 'QRIS Bolo Nulis'; gambar.className = 'qris';
+  var wa = document.createElement('a'); wa.className = 'tombolWA'; wa.id = 'kirimBukti'; wa.target = '_blank'; wa.rel = 'noopener';
+  wa.href = 'https://wa.me/' + WA_ADMIN + '?text=' + encodeURIComponent(teksWA); wa.textContent = '📲 Kirim bukti bayar ke WA Admin';
+  tulis('baik', [p('Terima kasih, pesanan sudah kami terima.'), p('Kode pesanan (simpan atau tangkap layar):'), p(r.id, 'kode'),
+    p(r.total ? 'Jumlah yang dibayar: ' + rp(r.total) : 'Admin akan menghubungi Bapak/Ibu untuk jumlah pembayaran.', 'jumlahBayar'),
+    p('1. Pindai QRIS di bawah ini dengan aplikasi bank atau dompet digital, lalu ketik jumlah ' + (r.total ? rp(r.total) : 'dari Admin') + '.'),
+    gambar,
+    p('2. Tekan tombol hijau di bawah, lalu kirim foto bukti bayar di WA.'), wa,
+    p('3. Sesudah pembayaran diperiksa, Admin mengirim PIN unduh ke WA ' + data.wa + '. Buka halaman Unduh Paket, ketik kode pesanan dan PIN, lalu semua berkas Word terunduh.'),
+    p('Pembayaran ini untuk paket perangkat ajar pribadi guru, bukan dari dana BOS.', 'bantu')]);
+}
+tombol.onclick = function () {
+  if (!form.setuju()) return;
+  var data = form.ambil();
+  tombol.disabled = true; tombol.textContent = 'Mengirim…';
+  panggilServer({ aksi: 'pesan', pesanan: data }).then(function (r) {
+    if (!r.ok) {
+      var ul = document.createElement('ul'); (r.masalah || [r.pesan]).forEach(function (m) { var li = document.createElement('li'); li.textContent = m; ul.appendChild(li); });
+      tulis('buruk', [p('Mohon lengkapi dulu:'), ul]); return;
+    }
+    document.getElementById('wadah').hidden = true; tombol.hidden = true;
+    layarBayar(r, data);
+  }).catch(function () {
+    tulis('buruk', [p('Pesanan belum terkirim. Tekan Kirim Pesanan sekali lagi.')]);
+  }).then(function () { tombol.disabled = !form.setuju(); tombol.textContent = 'Kirim Pesanan'; });
+};
+</script>
+</body>
+</html>
