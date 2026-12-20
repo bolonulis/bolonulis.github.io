@@ -3,7 +3,10 @@ const PAKET_TKA = [
   { id: 'sd-mat-1', jenjang: 'SD', mapel: 'Matematika', paket: 'Paket 1', soal: 30, durasi: 75, warna: '#1f6fb2', ikon: '➗' },
   { id: 'sd-bi-1', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Paket 1', soal: 30, durasi: 75, warna: '#c0392b', ikon: '📖' },
   { id: 'sd-mat-2', jenjang: 'SD', mapel: 'Matematika', paket: 'Paket 2', soal: 30, durasi: 75, warna: '#1f6fb2', ikon: '📐', baru: '2026-11-10' },
-  { id: 'sd-bi-2', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Paket 2', soal: 30, durasi: 75, warna: '#c0392b', ikon: '📚', baru: '2026-11-11' }
+  { id: 'sd-bi-2', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Paket 2', soal: 30, durasi: 75, warna: '#c0392b', ikon: '📚', baru: '2026-11-11' },
+  /* Contoh Soal TKA SD 2026: soal contoh resmi (sumber Kemendikdasmen), gambar dibuat ulang; kunci & pembahasan gratis untuk semua (server: PAKET_BAHAS_GRATIS). */
+  { id: 'sd-mat-6', jenjang: 'SD', mapel: 'Matematika', paket: 'Contoh Soal TKA 2026', soal: 30, durasi: 75, warna: '#0e7490', ikon: '🏛️', baru: '2026-12-28', contoh: 'Matematika' },
+  { id: 'sd-bi-6', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Contoh Soal TKA 2026', soal: 30, durasi: 75, warna: '#0e7490', ikon: '🏛️', baru: '2026-12-28', contoh: 'Bahasa-Indonesia' }
 ];
 
 /* Paket EKSKLUSIF: hanya dapat dikerjakan lewat ujian serentak Kelas Premium. Soalnya disimpan di server,

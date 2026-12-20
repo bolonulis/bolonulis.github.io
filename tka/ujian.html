@@ -470,9 +470,9 @@ body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
 </div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=22"></script>
+<script src="tka.js?v=23"></script>
 <script src="piagam.js?v=1"></script>
-<script src="word-soal.js?v=3"></script>
+<script src="word-soal.js?v=4"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=4"></script>
 <script>
@@ -1143,7 +1143,9 @@ function isiHasil(r, res) {
   if (ada) langkah.push('Lihat <b>📈 Grafik perkembanganku</b> di <a href="./#riwayat">halaman Try Out TKA</a>.');
   $('h-langkah').hidden = !langkah.length;
   $('h-langkah-isi').innerHTML = langkah.map(x => '<li>' + x + '</li>').join('');
-  const premium = res.ok && res.premium;
+  // Contoh Soal TKA 2026: server mengirim kunci & pembahasan untuk semua (gratis, tanpa kode)
+  const gratis = !!(res.ok && !res.premium && res.rinci);
+  const premium = res.ok && (res.premium || gratis);
   const lewatKelas = !!(r.peserta && r.peserta.kodeKelas);
   $('h-kunci').hidden = !ada || premium || lewatKelas;
   $('h-kelas-info').hidden = !ada || premium || !lewatKelas;
@@ -1151,6 +1153,7 @@ function isiHasil(r, res) {
   $('h-aksi-unduh').hidden = false; $('h-pilih-unduh').hidden = false; document.body.classList.remove('tanpa-cetak');
   if (ada && !premium) siapkanKunci(r, res);
   if (premium) isiPremium(r, res);
+  if (gratis) $('h-akses-nama').textContent = 'Kunci dan pembahasan Contoh Soal TKA SD 2026 gratis untuk semua. Unduh sebanyak yang diperlukan.';
 }
 
 

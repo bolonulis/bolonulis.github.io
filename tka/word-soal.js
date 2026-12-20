@@ -134,9 +134,9 @@ const WordSoal = (() => {
 
   const ringkasKunci = (q, k) => {
     if (k == null) return '-';
-    if (q.tipe === 'pg') return HURUF[k] || String(k);
+    if (q.tipe === 'pg') return Array.isArray(k) ? k.map(i => HURUF[i] || String(i)).join(' / ') : HURUF[k] || String(k);
     if (q.tipe === 'pgk') return (Array.isArray(k) ? k : [k]).map(i => HURUF[i]).join(', ');
-    if (q.tipe === 'bs') return (Array.isArray(k) ? k : []).map((v, i) => '(' + (i + 1) + ') ' + (q.kolom ? q.kolom[v] : v)).join('; ');
+    if (q.tipe === 'bs') return (Array.isArray(k) ? k : []).map((v, i) => '(' + (i + 1) + ') ' + (v === true && q.kolom ? q.kolom[0] : v === false && q.kolom ? q.kolom[1] : v === null ? 'dibebaskan' : q.kolom ? q.kolom[v] : v)).join('; ');
     return String(k);
   };
 

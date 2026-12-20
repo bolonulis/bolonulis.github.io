@@ -155,7 +155,7 @@ const TKA = (() => {
   /** Teks jawaban siswa untuk satu butir, dalam bentuk ringkas (mis. "B", "A, C", "B–S–B"). */
   function ringkasJawaban(q, j) {
     if (j === undefined || j === null) return '–';
-    if (q.tipe === 'pg') return j;
+    if (q.tipe === 'pg') return Array.isArray(j) ? j.join(' / ') : j;
     if (q.tipe === 'pgk') return j.length ? j.join(', ') : '–';
     return j.map(v => v === true ? q.kolom[0] : v === false ? q.kolom[1] : '–').join(' · ');
   }
@@ -178,9 +178,9 @@ const TKA = (() => {
     } else {
       h += '<table class="tj-bs"><thead><tr><th>Pernyataan</th><th>Jawabanmu</th><th>Kunci</th></tr></thead><tbody>' +
         q.pernyataan.map((p, i) => {
-          const j = jawab ? jawab[i] : null, k = kunci ? kunci[i] : null;
+          const j = jawab ? jawab[i] : null, k = kunci ? kunci[i] : null, bebas = !!kunci && kunci[i] === null;
           const t = v => v === true ? q.kolom[0] : v === false ? q.kolom[1] : '–';
-          return '<tr><td>' + pecahan(p) + '</td><td class="' + (k != null && j === k ? 'ok' : 'x') + '">' + t(j) + '</td><td><b>' + t(k) + '</b></td></tr>';
+          return '<tr><td>' + pecahan(p) + '</td><td class="' + (bebas || (k != null && j === k) ? 'ok' : 'x') + '">' + t(j) + '</td><td><b>' + (bebas ? 'Dibebaskan' : t(k)) + '</b></td></tr>';
         }).join('') + '</tbody></table>';
     }
     return h;
