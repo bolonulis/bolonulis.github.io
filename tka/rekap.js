@@ -475,14 +475,21 @@ const RK = (() => {
     const kemajuan = urut.length >= 4 ? { awal: rataDari(urut.slice(0, 3)), kini: rataDari(urut.slice(-3)), jumlah: urut.length } : null;
     const xk = I().petaKemajuan().get(k);
     const belum = (DATA.rilis || []).filter(id => { const it = J.info(id); return it && it.jenis === 'jb' && I().keadaan(id, xk && xk.data[id]).k === 'belum'; }).length;
-    return { nama, kuasai, latih: latih.slice(0, 3), sisaLatih: latih.length, dinilai, kemajuan, latihanSelesai: urut.length, belum };
+    const jmlTes = [...pertamaPaket.keys()].filter(id => !/^(jb|lt)-/.test(id)).length;
+    return { nama, kuasai, latih: latih.slice(0, 3), sisaLatih: latih.length, dinilai, kemajuan, latihanSelesai: urut.length, jmlTes, belum };
+  }
+  /** Belum ada nilai per materi: bedakan anak yang sudah ikut try out/tes, sudah mulai berlatih, dan belum mulai (22 Des 2026). */
+  function belumPerMateri(r) {
+    if (r.jmlTes) return ['Ananda sudah mengikuti ' + r.jmlTes + ' try out/tes', 'Latihan per materi belum dikerjakan, jadi laporan per materi belum bisa ditampilkan. Mohon ajak ananda membuka', 'dan mulai dari latihan yang paling atas.'];
+    if (r.latihanSelesai) return ['Ananda sudah mulai berlatih', 'Hasilnya belum cukup untuk dinilai per materi. Mohon ajak ananda membuka', 'dan melanjutkan latihannya.'];
+    return ['Belum ada hasil latihan', 'Ananda belum mengerjakan latihan. Mohon ajak ananda membuka', 'dan mulai dari latihan yang paling atas.'];
   }
   function htmlOrtu(r, catatan) {
     const a = A(), perMapel = daftar => Object.keys(JALUR_TKA.mapel).map(m => { const x = daftar.filter(o => o.m === m); return x.length ? '<p style="margin:4px 0"><b>' + esc(mapelNama(m)) + ' (' + x.length + ' materi):</b> ' + x.slice(0, 5).map(o => esc(o.judul)).join(', ') + (x.length > 5 ? ', dan ' + (x.length - 5) + ' materi lainnya' : '') + '.</p>' : ''; }).join('');
     const naik = r.kemajuan ? Math.round(r.kemajuan.kini - r.kemajuan.awal) : 0;
     return '<div class="kop"><div><small>KELAS INTENSIF TKA · LAPORAN UNTUK ORANG TUA</small><h1>Laporan Belajar Ananda</h1>Perkembangan latihan persiapan TKA (Matematika dan Bahasa Indonesia)</div><div style="text-align:right">' + new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }) + '</div></div>' +
       '<table class="id"><tr><td>Nama</td><td>' + esc(r.nama) + '</td><td>Kelas</td><td>' + esc(KELAS.kelas) + '</td></tr><tr><td>Sekolah</td><td>' + esc(KELAS.sekolah) + '</td><td>Guru</td><td>' + esc(KELAS.guru) + '</td></tr></table>' +
-      (!r.dinilai ? '<h2>Belum ada hasil latihan</h2><p>Ananda belum mengerjakan latihan. Mohon ajak ananda membuka <b>Peta Belajar</b> dan mulai dari latihan yang paling atas.</p>' :
+      (!r.dinilai ? (([j, k, l]) => '<h2>' + j + '</h2><p>' + k + ' <b>Peta Belajar</b> ' + l + '</p>')(belumPerMateri(r)) :
         '<h2>📊 Nilai per materi</h2><p style="margin:0 0 4px;font-size:12.5px;color:#475569">Nilai pengerjaan pertama setiap latihan dan try out/tes, urut dari awal ke akhir (→ = setelah belajar). Hijau = sudah mencapai ' + a + '.</p>' +
           Object.keys(JALUR_TKA.mapel).map(m => { const t = tabelAnak(m, r.nama); return t ? '<h3>' + esc(mapelNama(m)) + '</h3>' + t.replace(/ class="(hm-[bck0])"/g, (x, c) => ' style="text-align:center;background:' + ({ 'hm-b': '#dcfce7', 'hm-c': '#fef3c7', 'hm-k': '#fee2e2', 'hm-0': '#f8fafc' })[c] + '"') : ''; }).join('') +
         '<h2>🌟 Yang sudah dikuasai ananda</h2>' + (r.kuasai.length ? '<p style="margin:0 0 4px">Ananda sudah menguasai <b>' + r.kuasai.length + ' dari ' + r.dinilai + ' materi</b> yang sudah dilatih:</p>' + perMapel(r.kuasai) : '<p>Ananda sedang berproses. Setiap latihan yang dikerjakan dengan sungguh-sungguh membawa ananda makin dekat ke tujuan.</p>') +
@@ -490,7 +497,7 @@ const RK = (() => {
           (naik > 0 ? ' (<b>naik ' + naik + ' poin</b> 🎉)' : naik < 0 ? ' (turun ' + (-naik) + ' poin; mohon bantu ananda tetap semangat berlatih)' : ' (stabil)') + '. Sudah ' + r.latihanSelesai + ' latihan dan tes dikerjakan.</p>' : '') +
         '<h2>🎯 Yang perlu dilatih' + (r.latih.length ? ' (maksimal 3)' : '') + '</h2>' + (r.latih.length ? '<table><tr><th style="width:38%">Materi</th><th>Kegiatan di rumah (10–15 menit)</th></tr>' + r.latih.map(x => '<tr><td><b>' + esc(x.judul) + '</b><br><small>' + esc(mapelNama(x.m)) + '</small></td><td>' + esc(kegiatanRumah(x.m, x.no)) + '</td></tr>').join('') + '</table>' +
           (r.sisaLatih > 3 ? '<p style="margin:4px 0 0;font-size:12.5px;color:#475569">Guru akan membimbing materi lainnya secara bertahap di sekolah.</p>' : '') : '<p>🎉 Semua materi yang sudah dilatih sudah dikuasai. Pertahankan dengan berlatih rutin.</p>')) +
-      (r.dinilai ? htmlTingkatOrtu(r.nama) : '') +
+      (r.latihanSelesai ? htmlTingkatOrtu(r.nama) : '') +
       (r.belum ? '<p style="margin:8px 0 0">📌 Ada <b>' + r.belum + ' latihan</b> dari guru yang belum dikerjakan ananda di Peta Belajar.</p>' : '') +
       '<h2>🏠 Cara mendampingi di rumah</h2><ul><li>Berikan pujian atas usaha ananda, bukan hanya pada nilainya.</li><li>Sediakan waktu belajar rutin 20–30 menit setiap hari. Sedikit tetapi teratur lebih baik.</li><li>Pastikan ananda cukup tidur dan sarapan sebelum belajar atau ujian.</li></ul>' +
       (catatan ? '<h2>Catatan guru</h2><div class="catatan">' + esc(catatan).replace(/\n/g, '<br>') + '</div>' : '') +
@@ -500,7 +507,7 @@ const RK = (() => {
   function teksOrtuWA(r, catatan) {
     const a = A();
     let t = 'Assalamu’alaikum/Salam sejahtera, Bapak/Ibu orang tua/wali *' + r.nama + '* 🙏\n\nBerikut perkembangan latihan TKA ananda di ' + KELAS.kelas + ':\n';
-    if (!r.dinilai) t += '\nAnanda belum mengerjakan latihan. Mohon ajak ananda membuka Peta Belajar 👉 ' + tautanKelas(KELAS) + '\n';
+    if (!r.dinilai) { const [j, k] = belumPerMateri(r); t += '\n' + (r.latihanSelesai ? j + '. ' : '') + k + ' Peta Belajar 👉 ' + tautanKelas(KELAS) + '\n'; }
     else {
       t += '\n🌟 *Sudah dikuasai:* ' + r.kuasai.length + ' dari ' + r.dinilai + ' materi' + (r.kuasai.length ? ' (' + r.kuasai.slice(0, 4).map(x => x.judul).join(', ') + (r.kuasai.length > 4 ? ', dan lainnya' : '') + ')' : '') + '\n';
       if (r.kemajuan) { const n = Math.round(r.kemajuan.kini - r.kemajuan.awal); t += '📈 *Kemajuan:* rata-rata ' + Math.round(r.kemajuan.awal) + ' → ' + Math.round(r.kemajuan.kini) + (n > 0 ? ' (naik ' + n + ' poin 🎉)' : '') + '\n'; }
@@ -508,7 +515,7 @@ const RK = (() => {
       else t += '\n🎉 Semua materi yang sudah dilatih sudah dikuasai (nilai minimal ' + a + ').\n';
       if (r.belum) t += '\n📌 Ada ' + r.belum + ' latihan dari guru yang belum dikerjakan. Buka Peta Belajar 👉 ' + tautanKelas(KELAS) + '\n';
     }
-    if (r.dinilai && teksTingkatOrtu(r.nama)) t += '\n' + teksTingkatOrtu(r.nama);
+    if (r.latihanSelesai && teksTingkatOrtu(r.nama)) t += '\n' + teksTingkatOrtu(r.nama);
     return t + (catatan ? '\n*Catatan guru:* ' + catatan + '\n' : '') + '\nMohon dampingi ananda berlatih 20–30 menit setiap hari. Terima kasih.\n— ' + KELAS.guru;
   }
   async function laporanOrtu(nama, mode, catatan) {
