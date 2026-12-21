@@ -45,6 +45,9 @@ function gaya(){
     '#wk-eks[data-jalur="erapor"]:not([data-ket="1"]) #wk-eks-editor{display:none}',
     '#eks-jalur .ej-tahap{border:2px solid #c7d7f5;border-radius:14px;padding:12px;margin-top:10px;background:#fff}',
     '#eks-jalur .ej-tahap.ej-mati{opacity:.5;background:#f7f8fa;border-color:#e3e6ec}',
+    /* 75.04: isian tersimpan, berkas belum dipilih → Tahap 1 disorot + pesan kuning sesudah Simpan */
+    '#eks-jalur .ej-tahap.ej-sorot{border:3px dashed #d9a400;background:#fffbe6}',
+    '#eks-jalur .ej-ingat{margin-top:10px;background:#fff3c0;border:1px solid #f0d77a;color:#5c4400;border-radius:10px;padding:8px 12px;font-weight:700}',
     '#eks-jalur .ej-tj{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:6px}',
     '#eks-jalur .ej-no{flex:none;width:30px;height:30px;border-radius:50%;background:#2457c5;color:#fff;font-weight:800;display:grid;place-items:center}',
     '#eks-jalur .ej-no.ej-ok{background:#1d7a3a}',
@@ -163,9 +166,11 @@ function panelErapor(){
   }
   // Tahap 3: simpan
   const tersimpan = b && !WK_UBAH.eks;
+  const perluBerkas = !b && !t && adaIsian && !WK_UBAH.eks && !salin;   // 75.04 (bukan saat menunggu jawaban pertanyaan berkas)
   const t3 = !b && !adaIsian ? '<p class="sub ej-isi">Muncul sesudah Tahap 2.</p>' :
     '<div class="toolbar" style="flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="btn btn-3d" style="width:auto" id="ej-simpan">💾 Simpan</button>' +
-    '<span class="sub" id="ej-status">' + (WK_UBAH.eks ? (belum ? '<b style="color:#b45309">' + belum + ' siswa belum berpredikat.</b> ' : '') + 'Belum disimpan.' : '✅ Tersimpan.') + '</span></div>';
+    '<span class="sub" id="ej-status">' + (WK_UBAH.eks ? (belum ? '<b style="color:#b45309">' + belum + ' siswa belum berpredikat.</b> ' : '') + 'Belum disimpan.' : '✅ Tersimpan.') + '</span></div>' +
+    (perluBerkas && st.ingat ? '<div class="ej-ingat" id="ej-ingat">✅ Tersimpan. Tahap 4 belum muncul karena <u>berkas e-Rapor belum dipilih</u>. Pilih berkasnya di Tahap 1 ⬆️ (kotak bergaris kuning), lalu tombol 📋 Salin muncul di Tahap 4.</div>' : '');
   // Tahap 4: salin ke e-Rapor (terakhir)
   const sel = typeof SALIN_EKSKUL !== 'undefined' && SALIN_EKSKUL ? SALIN_EKSKUL.sel : '';
   const t4 = !salin ? '<p class="sub ej-isi">' + (WK.terkunci ? '🔒 Rapor sudah dikunci: cukup pilih berkas di Tahap 1, salinan langsung disiapkan dari isian yang sudah tersimpan.'
@@ -175,10 +180,10 @@ function panelErapor(){
     '<li><b>Simpan</b> berkas (tetap .xlsx, nama jangan diubah), lalu <b>unggah</b> di e-Rapor.</li></ol>' +
     '<div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil">' + salin.html + '</div>';
   return '<div class="ej-kotak" id="ej-erapor"><b>📂 Ekstrakurikuler dari berkas e-Rapor: 4 tahap</b>' +
-    tahap(1, 'Pilih berkas e-Rapor', t1, true, !!b) +
+    tahap(1, 'Pilih berkas e-Rapor', t1, true, !!b).replace('class="ej-tahap"', perluBerkas ? 'class="ej-tahap ej-sorot"' : 'class="ej-tahap"') +
     tahap(2, 'Isi predikat', t2, !!b || adaIsian, !!b && !belum && peserta > 0) +
     tahap(3, 'Simpan', t3, !!b || adaIsian, tersimpan && !!salin) +
-    tahap(4, 'Salin ke e-Rapor', t4, !!salin, false) + '</div>';
+    tahap(4, 'Salin ke e-Rapor', t4, !!salin || perluBerkas, false) + '</div>';
 }
 
 /* ---------- baca berkas ---------- */
@@ -250,7 +255,12 @@ async function simpanLaluSalin(btn){
     if (res.sesiHabis) return;
     if (!res.ok) return pesan('#ej-msg', res.pesan, false, res.salah);
     pakaiWali(res, ['eks']); renderWali();
-    if (!st.berkas || typeof prosesBerkasEkskul !== 'function') { render(); return; }
+    if (!st.berkas || typeof prosesBerkasEkskul !== 'function') {
+      // 75.04: Simpan tanpa berkas → beri tahu langkah yang kurang dan arahkan ke Tahap 1.
+      st.ingat = !st.berkas; render();
+      const k1 = document.querySelector('#eks-jalur [data-tahap="1"]'); if (st.ingat && k1) k1.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     await siapkanSalin();
   });
 }
