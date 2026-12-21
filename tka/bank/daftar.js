@@ -19,5 +19,7 @@ const PAKET_EKSKLUSIF = [
   { id: 'sd-mat-5', jenjang: 'SD', mapel: 'Matematika', paket: 'Try Out Pengayaan', soal: 30, durasi: 75, warna: '#0f766e', ikon: '🎯', eksklusif: true, baru: '2026-12-20' },
   { id: 'sd-bi-5', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Try Out Pengayaan', soal: 30, durasi: 75, warna: '#0f766e', ikon: '🎯', eksklusif: true, baru: '2026-12-20' },
   { id: 'sd-mat-7', jenjang: 'SD', mapel: 'Matematika', paket: 'Try Out Bersama 2', soal: 30, durasi: 75, warna: '#be123c', ikon: '🏆', eksklusif: true, baru: '2026-12-29' },
-  { id: 'sd-bi-7', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Try Out Bersama 2', soal: 30, durasi: 75, warna: '#be123c', ikon: '🏆', eksklusif: true, baru: '2026-12-29' }
+  { id: 'sd-bi-7', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Try Out Bersama 2', soal: 30, durasi: 75, warna: '#be123c', ikon: '🏆', eksklusif: true, baru: '2026-12-29' },
+  { id: 'sd-mat-8', jenjang: 'SD', mapel: 'Matematika', paket: 'Try Out Bersama 3', soal: 30, durasi: 75, warna: '#1d4ed8', ikon: '🏆', eksklusif: true, baru: '2027-01-05' },
+  { id: 'sd-bi-8', jenjang: 'SD', mapel: 'Bahasa Indonesia', paket: 'Try Out Bersama 3', soal: 30, durasi: 75, warna: '#1d4ed8', ikon: '🏆', eksklusif: true, baru: '2027-01-05' }
 ];
