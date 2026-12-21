@@ -266,7 +266,8 @@ const RK = (() => {
           (r.bawah.length ? '<div class="ir-nama">' + r.bawah.map(chip).join('') + '</div>' : '') +
           (r.tutor.length && r.masih.length ? '<div class="rk-kecil">🤝 <b>Tutor sebaya:</b> ' + r.tutor.slice(0, 5).map(o => esc(o.s) + ' (' + bulat(o.n) + ')').join(', ') + '</div>' : '') +
           (r.belum.length ? '<div class="rk-kecil">⏳ <b>Belum mengerjakan (' + r.belum.length + '):</b> ' + r.belum.map(esc).join(', ') + '</div>' : '') +
-          (r.masih.length ? '<button type="button" class="btn ghost kecil cetak-sembunyi" data-kirim="' + r.no + '">📝 Kirim latihan ke ' + r.masih.length + ' siswa yang di bawah ' + a + '</button>' : '') + '</div>').join('') : kosong(m);
+          (r.masih.length ? '<button type="button" class="btn ghost kecil cetak-sembunyi" data-kirim="' + r.no + '">📝 Kirim latihan ke ' + r.masih.length + ' siswa yang di bawah ' + a + '</button>' : '') +
+          (typeof tombolMateri === 'function' ? tombolMateri(m, r.no) : '') + '</div>').join('') : kosong(m);
     }
     el.innerHTML = kepala + isi;
     pasang(el);

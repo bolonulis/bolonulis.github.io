@@ -127,6 +127,7 @@ th[data-urut]{cursor:pointer}th[data-urut]:hover{color:var(--biru)}
 .lemah{display:grid;gap:8px}
 .lemah div{display:grid;grid-template-columns:56px 1fr 170px;gap:10px;align-items:center;background:var(--latar);border-radius:10px;padding:8px 12px;font-size:14px}
 .lemah a.tugas{display:inline-block;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--aksen)}
+.mt-guru{display:block;margin-top:4px;font-size:12.5px;font-weight:700}.mt-guru a{color:#0f766e}
 .lemah .no{font-weight:800;color:var(--biru)}
 .lemah small{display:block;color:var(--muted);font-size:12.5px}
 .kosong{text-align:center;color:var(--muted);padding:26px 10px}
@@ -533,7 +534,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
     <h3>D. Membaca hasil (tab 📊 Analisis)</h3>
     <ul>
       <li><b>Peta warna</b>: setiap baris satu siswa, setiap kolom satu indikator dan versinya. Hijau = sudah mencapai <b>ambang tuntas</b> (bawaan 75, dapat diubah di tab 📋 Rekap Kelas), kuning = sedikit di bawah ambang, merah = perlu bimbingan, abu-abu = belum mengerjakan.</li>
-      <li><b>📋 Rekap Kelas</b>: daftar materi dari yang terlemah, berapa dan siapa saja siswa di bawah <b>ambang tuntas</b>, saran tindak lanjut (ajar ulang, kelompok kecil, atau perorangan), tutor sebaya, dan tombol kirim latihan. Nilai digabung dari semua latihan dan tes. <b>Ambang tuntas</b> (bawaan 75) diubah di kotak 🎯 paling atas tab ini. Tampilan bawaan <b>🔢 Angka per indikator</b> menunjukkan nilai setiap siswa berurutan: try out → V1–V4 → tes akhir → ujian. Tersedia juga tampilan per materi, 👤 per siswa, dan peta warna. Dari tab ini juga dibuat <b>laporan untuk orang tua</b> per anak atau sekaligus semua anak (<b>Buat laporan semua anak</b>).</li>
+      <li><b>📋 Rekap Kelas</b>: daftar materi dari yang terlemah, berapa dan siapa saja siswa di bawah <b>ambang tuntas</b>, saran tindak lanjut (ajar ulang, kelompok kecil, atau perorangan), tutor sebaya, dan tombol kirim latihan. Nilai digabung dari semua latihan dan tes. <b>Ambang tuntas</b> (bawaan 75) diubah di kotak 🎯 paling atas tab ini. Tampilan bawaan <b>🔢 Angka per indikator</b> menunjukkan nilai setiap siswa berurutan: try out → V1–V4 → tes akhir → ujian. Tersedia juga tampilan per materi, 👤 per siswa, dan peta warna. Dari tab ini juga dibuat <b>laporan untuk orang tua</b> per anak atau sekaligus semua anak (<b>Buat laporan semua anak</b>). Di bawah setiap materi ada <b>📖 Materi</b> (ringkasan, contoh, trik) dan <b>📤 Kirim materi ke siswa</b> untuk membagikan tautannya lewat WhatsApp; tombol yang sama ada di <b>🏁 Hasil Tes</b> dan kartu <b>💡 Jebakan umum</b>.</li>
       <li>Di atas tabel ada ringkasan <b>🔴 indikator perlu pendalaman</b>, <b>⚠️ hampir dikuasai</b>, dan <b>✅ sudah dikuasai</b>, beserta siswa yang belum mengerjakan dan yang perlu perhatian khusus.</li>
       <li>Ketuk satu kotak untuk melihat rinciannya. Untuk V2/V3/tes akhir, tersedia tombol <b>🔁 Izinkan ulang</b>. Tanda ⚠️ berarti waktu habis dan jawaban tidak terkumpul.</li>
       <li>Semua angka memakai <b>nilai asli</b> (pengerjaan pertama), termasuk V1. Angka kecil (mis. <sup>3×</sup>) menunjukkan jumlah percobaan V1. Ketuk kotak untuk melihat nilai asli → terbaik setelah belajar. Ringkasannya ada di bagian <b>🌱 Capaian asli kelas</b>.</li>
@@ -630,10 +631,10 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="bank/pembaruan.js?v=5"></script>
 <script src="bank/jebakan.js?v=1"></script>
 <script src="word-soal.js?v=5"></script>
-<script src="bank/materi.js?v=4"></script>
+<script src="bank/materi.js?v=6"></script>
 <script src="lipat.js?v=1"></script>
-<script src="jalur-guru.js?v=24"></script>
-<script src="rekap.js?v=5"></script>
+<script src="jalur-guru.js?v=25"></script>
+<script src="rekap.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = TKA.esc, angka = TKA.angka;
@@ -911,7 +912,8 @@ async function gambar() {
     '<div class="dua"><div class="kartu"><h2>🎯 Indikator yang perlu diperkuat</h2><p class="sub">5 soal dengan capaian kelas terendah. Fokuskan pembelajaran pada indikator ini.</p><div class="lemah">' +
       lemah.map(b => { const L = latihanUntuk(bank, b.q.no, b.q);
         return '<div><span class="no">No. ' + b.q.no + '</span><span>' + esc(b.q.indikator) + '<small>' + esc(b.q.elemen) + '</small>' +
-          (L ? '<a href="#" class="tugas cetak-sembunyi" data-lt="' + L.id + '">📝 Kirim latihan "' + esc(L.judul) + '" ke siswa' + '</a>' : '') + '</span><span>' + batang(b.p) + '</span></div>'; }).join('') + '</div></div>' +
+          (L ? '<a href="#" class="tugas cetak-sembunyi" data-lt="' + L.id + '">📝 Kirim latihan "' + esc(L.judul) + '" ke siswa' + '</a>' : '') +
+          tombolMateri(bank.mapel, b.q.ind || (L && L.nomor && L.nomor[0])) + '</span><span>' + batang(b.p) + '</span></div>'; }).join('') + '</div></div>' +
     '<div class="kartu"><h2>📊 Capaian per elemen</h2><p class="sub">Rata-rata kelas, seperti laporan hasil TKA.</p><table><tbody>' +
       [...elemen].map(([nm, e]) => '<tr><td>' + esc(nm) + '</td><td style="white-space:nowrap">' + batang(e.t / e.n) + '</td></tr>').join('') + '</tbody></table></div></div>' +
     Lipat.html('hs-siswa', '👩‍🎓 Nilai setiap siswa', siswa.length + ' siswa · ' + nilai.filter(v => v < 60).length + ' di bawah 60 · urutkan dan kirim remedial', '<div class="kartu"><div class="kepala-kelas"><div><p class="sub" style="margin:0"><b>Nilai asli</b> = pengerjaan pertama, capaian siswa yang sebenarnya. Semua angka dan analisis di halaman ini memakai nilai asli. Ketuk <b>nama</b> untuk melihat grafik perkembangan. Ketuk judul kolom untuk mengurutkan.</p></div>' +
@@ -1399,6 +1401,22 @@ async function bankUntuk(id) {
   }
   return TKA.muatBank(id);
 }
+/* ---------- 📖 Materi per indikator: buka & kirim ke siswa ---------- */
+function mpKode(mapel) { return mapel === 'bi' || mapel === 'Bahasa Indonesia' ? 'bi' : mapel === 'mat' || mapel === 'Matematika' ? 'mat' : ''; }
+function materiUntuk(mapel, no) { const m = mpKode(mapel); return typeof MATERI_TKA !== 'undefined' && m && MATERI_TKA.mapel[m] && no ? MATERI_TKA.mapel[m].isi[no] || null : null; }
+function tautanMateri(mapel, no) { return new URL('materi.html?no=' + no + (mpKode(mapel) === 'bi' ? '&mapel=bi' : '') + '&kelas=' + encodeURIComponent(KELAS.kode), location.href).href; }
+function tombolMateri(mapel, no) {
+  if (!materiUntuk(mapel, no)) return '';
+  return '<span class="mt-guru cetak-sembunyi"><a href="' + tautanMateri(mapel, no) + '" target="_blank" rel="noopener">📖 Materi</a> · <a href="#" data-kirim-mt="' + mpKode(mapel) + '|' + no + '">📤 Kirim materi ke siswa</a></span>';
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-kirim-mt]'); if (!a) return;
+  e.preventDefault();
+  const [m, no] = a.dataset.kirimMt.split('|'), d = materiUntuk(m, no); if (!d) return;
+  const pesan = 'Anak-anak ' + KELAS.kelas + ', ayo baca dulu *materi TKA ' + (m === 'bi' ? 'Bahasa Indonesia' : 'Matematika') + ': ' + d.judul + '* 📖\nIsinya ringkasan, contoh soal langkah demi langkah, dan latihan.\n👉 ' + tautanMateri(m, no) +
+    '\n\nBaca contohnya pelan-pelan sampai paham, lalu kerjakan latihannya.\n— ' + KELAS.guru;
+  window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank', 'noopener');
+});
 function tautanLatihan(id) { return TKA.jalur.info(id) ? new URL('belajar.html?kelas=' + KELAS.kode, location.href).href : new URL('ujian.html?paket=' + id, location.href).href; }
 $('d-isi').addEventListener('click', e => {
   const a = e.target.closest('a[data-lt]'); if (!a) return;
