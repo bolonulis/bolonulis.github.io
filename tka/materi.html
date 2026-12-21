@@ -99,7 +99,7 @@ function gambarGratis() {
       : '<p class="catatan" style="margin:6px 0 0">Hanya ' + d.p + '% jawaban siswa pengguna aplikasi ini yang benar pada indikator ini (data ' + esc(MATERI_TKA.per) + '). Ayo kuasai pelan-pelan! 💪</p></div>') +
     '<div class="kartu"><h2>📘 Ringkasan materi</h2><ul class="ringkas">' + d.ringkas.map(x => '<li>' + pc(x) + '</li>').join('') + '</ul>' +
     (d.gambar ? '<div class="gbr">' + d.gambar + '</div>' : '') + '<div class="awas">⚠️ <b>Hati-hati:</b> ' + pc(d.awas) + '</div></div>' +
-    '<div class="kartu"><h2>✏️ Contoh soal</h2>' + d.contoh.map((c, i) => '<div class="contoh"><b class="lbl">Contoh ' + (i + 1) + '</b><div>' + pc(c.soal) + '</div>' +
+    '<div class="kartu"><h2>✏️ Contoh soal</h2>' + d.contoh.map((c, i) => '<div class="contoh"><b class="lbl">Contoh ' + (i + 1) + '</b>' + (c.bacaan ? '' : '<div>' + pc(c.soal) + '</div>') +
       (c.bacaan ? stabilo(c) : c.gambar ? langkahBergambar(c) : '<details open><summary>Cara mengerjakan</summary><ol>' + c.langkah.map(l => '<li>' + pc(l) + '</li>').join('') + '</ol></details>') + '</div>').join('') + '</div>';
   $('isi').querySelectorAll('.lg').forEach(tampilLangkah);
 }
