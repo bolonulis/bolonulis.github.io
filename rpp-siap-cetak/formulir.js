@@ -267,7 +267,7 @@ var Formulir = (function () {
       baris('NIP kepala sekolah', inp('nipKepala', { inputmode: 'numeric', maxlength: 21 })),
       baris('Jumlah murid di kelas *', inp('jumlahMurid', { type: 'number', min: 1, max: 60 }), 'Menentukan cara belajar (sendiri, berpasangan, atau berkelompok) dan jumlah baris nama murid.')]),
       el('fieldset', {}, [el('legend', { teks: 'Nomor WA' }),
-        baris('Nomor WA guru *', inp('wa', { inputmode: 'tel', maxlength: 20, placeholder: 'mis. 0812 3456 7890' }), 'Kode unduh (PIN) dikirim Admin ke nomor WA ini sesudah pembayaran diterima.'),
+        baris('Nomor WA guru *', inp('wa', { inputmode: 'tel', maxlength: 20, placeholder: 'mis. 0812 3456 7890' }), 'Kabar paket siap dan PIN unduh dikirim Admin ke nomor WA ini.'),
         baris('Catatan untuk Admin', (f.catatan = el('textarea', { name: 'catatan', maxlength: 300, rows: 2 })))]),
       masalah2, el('p', { class: 'tombol' }, [el('button', { type: 'button', class: 'abu', id: 'kembali2', teks: '◀ Kembali' }), ' ', el('button', { type: 'button', id: 'lanjut2', teks: 'Lanjut: Periksa Pesanan ▶' })])]);
 
