@@ -143,6 +143,27 @@ const RK = (() => {
     });
     return { siswa, per };
   }
+  /* ---------- tingkat berpikir (Perkaban 047/2025): P Pengetahuan & Pemahaman, A Aplikasi, N Penalaran ---------- */
+  const TINGKAT = { P: ['📗', 'Pengetahuan & Pemahaman', 'mengingat dan memahami fakta, konsep, atau informasi yang tertulis jelas'], A: ['📘', 'Aplikasi', 'menerapkan konsep atau cara pada soal yang sudah biasa dikerjakan'], N: ['📕', 'Penalaran', 'menganalisis, menilai pernyataan, membandingkan kemungkinan, dan memecahkan masalah yang tidak biasa'] };
+  const SARAN_TINGKAT = { P: 'Perkuat konsep dasar: buka 📖 Materi per indikator dan latihan 🌱 V1, lalu minta siswa menjelaskan istilah dengan kata-katanya sendiri.', A: 'Perbanyak soal cerita bertahap (V1–V2): siswa menulis langkah satu per satu sebelum menghitung atau menjawab.', N: 'Latih soal Model TKA (V2–V4): minta siswa memberi alasan, memeriksa setiap pernyataan Benar/Salah, dan membandingkan pilihan jawaban.' };
+  const petaTingkat = () => typeof TKA_TINGKAT === 'undefined' ? {} : TKA_TINGKAT;
+  /** Skor per tingkat berpikir per siswa dari pengerjaan pertama setiap try out/tes yang soalnya sudah diberi label. */
+  function hitungTingkat(m) {
+    const peta = petaTingkat(), tes = tesAda(m).filter(p => peta[p.id]), siswa = I().namaSiswa(), per = new Map();
+    siswa.forEach(s => {
+      const o = { P: [0, 0], A: [0, 0], N: [0, 0] }; let ada = false;
+      tes.forEach(p => {
+        const b = pertama(p.id, s), t = peta[p.id]; if (!b || !Array.isArray(b.skor)) return;
+        b.skor.forEach((v, i) => { const sk = Number(v), lv = t[i]; if (!o[lv] || v === '' || v === null || isNaN(sk)) return; o[lv][0] += sk * 100; o[lv][1]++; ada = true; });
+      });
+      per.set(s, ada ? { P: o.P[1] ? o.P[0] / o.P[1] : null, A: o.A[1] ? o.A[0] / o.A[1] : null, N: o.N[1] ? o.N[0] / o.N[1] : null, j: o } : null);
+    });
+    const kelas = {}; ['P', 'A', 'N'].forEach(k => { kelas[k] = rataDari(siswa.map(s => per.get(s) && per.get(s)[k]).filter(v => v !== null && v !== undefined)); });
+    const ada = [...per.values()].filter(Boolean);
+    const lemah = ['P', 'A', 'N'].filter(k => kelas[k] !== null).sort((x, y) => kelas[x] - kelas[y])[0];
+    return { tes, siswa, per, kelas, lemah, dinilai: ada.length };
+  }
+  const lemahSiswa = r => ['P', 'A', 'N'].filter(k => r[k] !== null && r[k] < A()).sort((x, y) => r[x] - r[y]);
   /** Angka per materi per sumber untuk satu siswa: { no: { v1: {n, sb}, …, <id tes>: {n} } } (nilai asli; sb = setelah belajar). */
   function angkaSiswa(m, nama, km) {
     const x = (km || I().petaKemajuan()).get(I().kn(nama)), o = {};
@@ -236,8 +257,8 @@ const RK = (() => {
       '<div class="rk-ambang-isi"><input type="number" id="rk-ambang-n" min="50" max="95" step="1" value="' + a + '" aria-label="Ambang tuntas"><button type="button" class="btn kecil" id="rk-ambang-simpan">Simpan</button><span class="catatan" id="rk-ambang-pesan">Bawaan 75 · pilihan 50–95 · tersimpan di perangkat ini</span></div></div>';
     const kepala = '<div class="kepala-kelas"><div><h2 style="margin:0">📋 Rekap Kelas</h2><p class="sub" style="margin:2px 0 0">Siapa yang belum tuntas di materi apa, dan saran tindak lanjutnya. Nilai = <b>nilai asli</b> (pengerjaan pertama) dari <b>semua latihan dan tes</b>.</p></div></div>' + kotakAmbang +
       '<div class="tab-mini" id="rk-mapel">' + Object.keys(JALUR_TKA.mapel).map(x => '<button type="button" data-m="' + x + '" class="' + (x === m ? 'aktif' : '') + '">' + esc(mapelNama(x)) + '</button>').join('') + '</div>' +
-      '<div class="rk-kendali"><label' + (SUDUT === 'angka' ? ' hidden' : '') + '>Sumber nilai <select id="rk-sumber">' + pilihanSumber(m) + '</select></label>' +
-      '<div class="rk-sudut" role="group" aria-label="Sudut pandang"><button type="button" data-sudut="angka" class="' + (SUDUT === 'angka' ? 'aktif' : '') + '">🔢 Angka per indikator</button><button type="button" data-sudut="materi" class="' + (SUDUT === 'materi' ? 'aktif' : '') + '">🎯 Per materi</button><button type="button" data-sudut="siswa" class="' + (SUDUT === 'siswa' ? 'aktif' : '') + '">👩‍🎓 Per siswa</button><button type="button" data-sudut="peta">🗺️ Peta warna</button></div></div>' +
+      '<div class="rk-kendali"><label' + (SUDUT === 'angka' || SUDUT === 'tingkat' ? ' hidden' : '') + '>Sumber nilai <select id="rk-sumber">' + pilihanSumber(m) + '</select></label>' +
+      '<div class="rk-sudut" role="group" aria-label="Sudut pandang"><button type="button" data-sudut="angka" class="' + (SUDUT === 'angka' ? 'aktif' : '') + '">🔢 Angka per indikator</button><button type="button" data-sudut="materi" class="' + (SUDUT === 'materi' ? 'aktif' : '') + '">🎯 Per materi</button><button type="button" data-sudut="siswa" class="' + (SUDUT === 'siswa' ? 'aktif' : '') + '">👩‍🎓 Per siswa</button><button type="button" data-sudut="tingkat" class="' + (SUDUT === 'tingkat' ? 'aktif' : '') + '">🧠 Tingkat berpikir</button><button type="button" data-sudut="peta">🗺️ Peta warna</button></div></div>' +
       '<div class="rk-aksi cetak-sembunyi"><button type="button" class="btn ghost kecil" id="rk-cetak">🖨️ Cetak / PDF</button><button type="button" class="btn ghost kecil" id="rk-salin">📋 Salin ke Excel</button><button type="button" class="btn wa kecil" id="rk-wa">💬 Bagikan ke WA</button>' +
       '<label class="rk-nama"><input type="checkbox" id="rk-pakai-nama"' + (PAKAI_NAMA ? ' checked' : '') + '> Sertakan nama siswa di pesan WA</label>' +
       '<button type="button" class="btn emas kecil" id="rk-ortu-semua">📄 Buat laporan semua anak</button></div><p class="catatan" id="rk-pesan" style="margin:4px 0 0" aria-live="polite"></p>';
@@ -252,6 +273,15 @@ const RK = (() => {
           '<tr class="rk-a-rinci" data-rinci="' + r.no + '" hidden><td colspan="' + lebar + '"><table class="rk-angka rk-anak"><thead><tr><th>Siswa</th>' + ak.kol.map(k => '<th>' + esc(k.atas) + '<br>' + esc(k.bawah) + '</th>').join('') + '<th>Gabungan</th></tr></thead><tbody>' +
           ak.siswa.map(s => { const o = ak.per.get(s)[r.no], g = ak.gab.get(s)[r.no]; return '<tr><td class="rk-materi">' + esc(s) + '</td>' + (o ? ak.kol.map(k => selAngka(o[k.id], true)).join('') + '<td class="' + kelasWarna(g.n) + '"><b>' + bulat(g.n) + '</b></td>' : '<td colspan="' + (ak.kol.length + 1) + '" class="hm-0">⏳ belum mengerjakan</td>') + '</tr>'; }).join('') +
           '</tbody></table></td></tr>').join('') + '</tbody></table></div>' : kosong(m);
+    } else if (SUDUT === 'tingkat') {
+      const t = hitungTingkat(m), pct = v => v === null || v === undefined ? '<td class="hm-0">–</td>' : '<td class="' + kelasWarna(v) + '">' + bulat(v) + '</td>';
+      isi = '<div class="rk-tingkat-info"><b>🧠 Apa itu tingkat berpikir?</b> Setiap soal try out/tes diberi label sesuai Kerangka Asesmen TKA:<ul>' + ['P', 'A', 'N'].map(k => '<li>' + TINGKAT[k][0] + ' <b>' + TINGKAT[k][1] + '</b>: ' + TINGKAT[k][2] + '.</li>').join('') + '</ul><small>Dihitung dari <b>pengerjaan pertama</b> try out dan tes akhir (latihan V1–V4 tidak ikut). Angka = persen skor soal pada tingkat itu.</small></div>' +
+        (!t.dinilai ? '<div class="kosong"><b>Belum ada nilai try out/tes ' + esc(mapelNama(m)) + '</b>Tingkat berpikir muncul setelah siswa mengerjakan try out atau tes akhir.</div>' :
+        '<div class="rk-tingkat-kelas">' + ['P', 'A', 'N'].map(k => { const v = t.kelas[k]; return '<div class="rk-tk"><span>' + TINGKAT[k][0] + ' ' + TINGKAT[k][1] + '</span><div class="rk-tk-bar"><i class="' + (v === null ? 'hm-0' : kelasWarna(v)) + '" style="width:' + (v === null ? 0 : Math.max(3, Math.min(100, v))) + '%"></i></div><b>' + (v === null ? '–' : bulat(v)) + '</b></div>'; }).join('') + '</div>' +
+        (t.lemah ? '<div class="rk-baris rk-oranye"><div class="rk-info">🎯 <b>Paling perlu dilatih kelas ini: ' + TINGKAT[t.lemah][0] + ' ' + TINGKAT[t.lemah][1] + '</b> (rata-rata ' + bulat(t.kelas[t.lemah]) + ')</div><div class="rk-kecil">' + SARAN_TINGKAT[t.lemah] + '</div></div>' : '') +
+        '<p class="catatan" style="margin:8px 0 4px">Sumber: ' + t.tes.map(p => esc(p.nama)).join(', ') + '.</p>' +
+        '<div class="hm-wadah"><table class="rk-tabel" id="rk-tingkat"><thead><tr><th>No</th><th>Nama</th>' + ['P', 'A', 'N'].map(k => '<th>' + TINGKAT[k][0] + '<br>' + TINGKAT[k][1].replace(' & Pemahaman', '') + '</th>').join('') + '<th>Perlu dilatih</th></tr></thead><tbody>' +
+        t.siswa.map((s, i) => { const r = t.per.get(s); return '<tr><td>' + (i + 1) + '</td><td>' + esc(s) + '</td>' + (!r ? '<td colspan="4" class="hm-0">⏳ Belum mengerjakan try out/tes</td>' : ['P', 'A', 'N'].map(k => pct(r[k])).join('') + '<td>' + (lemahSiswa(r).map(k => TINGKAT[k][0] + ' ' + TINGKAT[k][1]).join('<br>') || '🎉 Semua ≥ ' + a) + '</td>') + '</tr>'; }).join('') + '</tbody></table></div>');
     } else if (SUDUT === 'siswa') {
       const rs = rekapSiswa(m, SUMBER);
       isi = rs.some(r => !r.kosong) ? '<div class="hm-wadah"><table class="rk-tabel"><thead><tr><th>No</th><th>Nama</th><th>Rata-rata<br><small>nilai asli</small></th><th>Tuntas</th><th>Materi yang perlu dilatih (maks. 3)</th><th class="cetak-sembunyi">Orang tua</th></tr></thead><tbody>' +
@@ -306,7 +336,7 @@ const RK = (() => {
   const pesan = t => { const p = $('rk-pesan'); if (p) p.textContent = t; };
 
   /* ---------- cetak, salin, WA ---------- */
-  function judulDok() { return 'Rekap Kelas ' + mapelNama(MAPEL) + ' (' + (SUDUT === 'angka' ? 'angka per indikator' : namaSumber()) + ')'; }
+  function judulDok() { return 'Rekap Kelas ' + mapelNama(MAPEL) + ' (' + (SUDUT === 'angka' ? 'angka per indikator' : SUDUT === 'tingkat' ? 'tingkat berpikir' : namaSumber()) + ')'; }
   function cetak() {
     const a = A(), kop = '<div class="kop"><div><small>KELAS INTENSIF TKA · REKAP KELAS</small><h1>' + esc(judulDok()) + '</h1>Ambang tuntas: ' + a + ' · nilai asli (pengerjaan pertama)</div><div style="text-align:right">' + esc(KELAS.kelas) + '<br>' + esc(KELAS.sekolah) + '<br>' + new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }) + '</div></div>';
     let isi;
@@ -318,6 +348,11 @@ const RK = (() => {
         ak.baris.map(r => '<tr><td>' + r.no + '. ' + esc(r.judul) + '</td>' + ak.kol.map(k => td(r.sel[k.id])).join('') + td({ n: r.gab }) + '<td>' + r.bawah + ' dari ' + r.dinilai + '</td></tr>').join('') + '</table>' +
         '<h2>Angka setiap siswa</h2>' + ak.siswa.map(s => { const o = ak.per.get(s), no = Object.keys(o).map(Number).sort((x, y) => x - y); return no.length ? '<section><h3>' + esc(s) + '</h3><table><tr><th>Materi</th>' + kepalaK + '<th>Gabungan</th></tr>' +
           no.map(n => '<tr><td>' + n + '. ' + esc(I().judulInd(MAPEL, n)) + '</td>' + ak.kol.map(k => td(o[n][k.id])).join('') + td(ak.gab.get(s)[n]) + '</tr>').join('') + '</table></section>' : ''; }).join('');
+    } else if (SUDUT === 'tingkat') {
+      const t = hitungTingkat(MAPEL), v = x => x === null || x === undefined ? '–' : bulat(x);
+      isi = '<p style="font-size:12.5px;color:#475569">Persen skor per tingkat berpikir (Kerangka Asesmen TKA) dari pengerjaan pertama: ' + t.tes.map(p => esc(p.nama)).join(', ') + '.</p><table><tr><th>Kelas</th>' + ['P', 'A', 'N'].map(k => '<th>' + TINGKAT[k][1] + '</th>').join('') + '</tr><tr><td>Rata-rata kelas</td>' + ['P', 'A', 'N'].map(k => '<td style="text-align:center">' + v(t.kelas[k]) + '</td>').join('') + '</tr></table>' +
+        (t.lemah ? '<p><b>Paling perlu dilatih: ' + TINGKAT[t.lemah][1] + '.</b> ' + SARAN_TINGKAT[t.lemah].replace(/[📖🌱]/gu, '') + '</p>' : '') +
+        '<table><tr><th>No</th><th>Nama</th>' + ['P', 'A', 'N'].map(k => '<th>' + TINGKAT[k][1] + '</th>').join('') + '<th>Perlu dilatih</th></tr>' + t.siswa.map((s, i) => { const r = t.per.get(s); return '<tr><td>' + (i + 1) + '</td><td>' + esc(s) + '</td>' + (!r ? '<td colspan="4">Belum mengerjakan try out/tes</td>' : ['P', 'A', 'N'].map(k => '<td style="text-align:center">' + v(r[k]) + '</td>').join('') + '<td>' + (lemahSiswa(r).map(k => TINGKAT[k][1]).join(', ') || 'Semua tuntas') + '</td>') + '</tr>'; }).join('') + '</table>';
     } else if (SUDUT === 'siswa') {
       isi = '<table><tr><th>No</th><th>Nama</th><th>Rata-rata</th><th>Tuntas</th><th>Materi yang perlu dilatih</th></tr>' + rekapSiswa(MAPEL, SUMBER).map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.s) + '</td>' +
         (r.kosong ? '<td colspan="3">Belum mengerjakan</td>' : '<td>' + bulat(r.rata) + '</td><td>' + r.tuntas + ' dari ' + r.dinilai + '</td><td>' + (r.lemah.map(x => esc(x.judul) + ' (' + bulat(x.n) + ')').join('; ') || 'Semua tuntas') + '</td>') + '</tr>').join('') + '</table>';
@@ -336,6 +371,8 @@ const RK = (() => {
         .concat(...ak.siswa.map(s => { const o = ak.per.get(s); return Object.keys(o).map(Number).sort((x, y) => x - y).map(n => [s, n, I().judulInd(MAPEL, n)].concat(ak.kol.map(k => nil(o[n][k.id])), [nil(ak.gab.get(s)[n])])); }))
         .map(b => b.map(sel).join('\t')).join('\n');
     }
+    if (SUDUT === 'tingkat') { const t = hitungTingkat(MAPEL), v = x => x === null || x === undefined ? '' : Math.round(x);
+      return [['No', 'Nama'].concat(['P', 'A', 'N'].map(k => TINGKAT[k][1]), ['Perlu dilatih'])].concat([['', 'Rata-rata kelas'].concat(['P', 'A', 'N'].map(k => v(t.kelas[k])), [''])], t.siswa.map((s, i) => { const r = t.per.get(s); return r ? [i + 1, s].concat(['P', 'A', 'N'].map(k => v(r[k])), [lemahSiswa(r).map(k => TINGKAT[k][1]).join('; ')]) : [i + 1, s, '', '', '', 'Belum mengerjakan']; })).map(b => b.map(sel).join('\t')).join('\n'); }
     if (SUDUT === 'siswa') return [['No', 'Nama', 'Rata-rata nilai asli', 'Materi tuntas', 'Materi dinilai', 'Materi yang perlu dilatih']].concat(rekapSiswa(MAPEL, SUMBER).map((r, i) => r.kosong ? [i + 1, r.s, '', '', '', 'Belum mengerjakan'] :
       [i + 1, r.s, Math.round(r.rata), r.tuntas, r.dinilai, r.lemah.map(x => x.judul + ' (' + Math.round(x.n) + ')').join('; ')])).map(b => b.map(sel).join('\t')).join('\n');
     return [['No materi', 'Materi', 'Capaian kelas', 'Jumlah di bawah ' + a, 'Jumlah dinilai', 'Nama (nilai asli → setelah belajar)', 'Belum mengerjakan', 'Tutor sebaya', 'Saran']].concat(rekapMateri(MAPEL, SUMBER).map(r =>
@@ -349,7 +386,12 @@ const RK = (() => {
   function teksWA() {
     const a = A(), nm = PAKAI_NAMA;
     let t = '📋 *Rekap Kelas ' + mapelNama(MAPEL) + '*\n' + KELAS.kelas + ' · ' + KELAS.sekolah + '\nSumber: ' + namaSumber() + ' · ambang tuntas ' + a + '\n';
-    if (SUDUT === 'siswa') {
+    if (SUDUT === 'tingkat') {
+      const tk = hitungTingkat(MAPEL);
+      t = '🧠 *Tingkat Berpikir ' + mapelNama(MAPEL) + '*\n' + KELAS.kelas + ' · ' + KELAS.sekolah + '\nDari try out/tes (pengerjaan pertama) · ' + tk.dinilai + ' siswa\n\n' + ['P', 'A', 'N'].map(k => TINGKAT[k][0] + ' ' + TINGKAT[k][1] + ': ' + (tk.kelas[k] === null ? '–' : Math.round(tk.kelas[k]))).join('\n') + '\n';
+      if (tk.lemah) t += '\n🎯 Paling perlu dilatih: *' + TINGKAT[tk.lemah][1] + '*\n' + SARAN_TINGKAT[tk.lemah] + '\n';
+      if (nm) { const kurang = tk.siswa.filter(s => tk.per.get(s) && lemahSiswa(tk.per.get(s)).length); if (kurang.length) t += '\n*Perlu berlatih:*\n' + kurang.map(s => '• ' + s + ': ' + lemahSiswa(tk.per.get(s)).map(k => TINGKAT[k][1]).join(', ')).join('\n') + '\n'; }
+    } else if (SUDUT === 'siswa') {
       const rs = rekapSiswa(MAPEL, SUMBER).filter(r => !r.kosong), kurang = rs.filter(r => r.lemah.length);
       t += '\n👩‍🎓 ' + rs.length + ' siswa bernilai · ' + (rs.length - kurang.length) + ' siswa tuntas semua materi\n';
       if (kurang.length) t += nm ? '\n*Perlu berlatih lagi:*\n' + kurang.map(r => '• ' + r.s + ': ' + r.lemah.map(x => x.judul).join(', ')).join('\n') + '\n' : '🎯 ' + kurang.length + ' siswa masih perlu berlatih pada 1–3 materi.\n';
