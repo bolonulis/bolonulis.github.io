@@ -466,7 +466,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 
   <details class="panduan cetak-sembunyi" id="panduan-guru">
     <summary>📘 Panduan lengkap untuk guru (ketuk untuk membuka)</summary>
-    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=5" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 23 halaman, edisi akhir Desember 2026)</b></a>: bergambar, dari membuat kelas sampai ujian serentak, piagam, dan laporan orang tua. Bisa dicetak.</p>
+    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=6" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 23 halaman, edisi akhir Desember 2026)</b></a>: bergambar, dari membuat kelas sampai ujian serentak, piagam, dan laporan orang tua. Bisa dicetak.</p>
     <h3>✨ Yang baru (Desember 2026)</h3>
     <ul>
       <li><b>Menu kiri</b> di dasbor guru (laptop): Ringkasan, Atur Rilis, Analisis, Rekap Kelas, Hasil Tes, Cetak Soal, Ujian Serentak, Riwayat Lama. Di HP menu ini menjadi baris yang bisa digeser di atas.</li>
@@ -559,7 +559,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Tes akhir</b> setelah semua indikator dilatih. Bandingkan dengan Nilai Awal untuk melihat perkembangan.</li>
     </ul>
     <h3>E. Kelas Premium</h3>
-    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=5" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 23 halaman)</b></a>: langkah 30 menit pertama, strategi 8 minggu, ritme mingguan, ujian serentak, piagam, rapor orang tua, dan laporan kepala sekolah.</p>
+    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=6" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 23 halaman)</b></a>: langkah 30 menit pertama, strategi 8 minggu, ritme mingguan, ujian serentak, piagam, rapor orang tua, dan laporan kepala sekolah.</p>
     <ul>
       <li>Ketuk <b>🎁 Coba Premium gratis 14 hari</b> di dasbor. Langsung aktif, tanpa pembayaran, dan berhenti otomatis setelah 14 hari. Coba gratis hanya sekali untuk setiap kelas.</li>
       <li>Siswa hanya melihat nilai. <b>Kunci dan pembahasan hanya untuk guru</b>, agar siswa belajar memahami, bukan menghafal jawaban.</li>
@@ -635,7 +635,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="lipat.js?v=1"></script>
 <script src="jalur-guru.js?v=26"></script>
 <script src="bank/tingkat.js?v=3"></script>
-<script src="rekap.js?v=8"></script>
+<script src="rekap.js?v=9"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = TKA.esc, angka = TKA.angka;
@@ -736,7 +736,7 @@ function gambarPremium() {
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (p.cobaDipakai ? '' : '<button class="btn hijau" id="p-coba" type="button">🎁 Coba Premium gratis ' + (p.hariCoba || 14) + ' hari</button>') +
       '<button class="btn emas" type="button" data-bayar>⭐ Aktifkan Premium</button></div>' + (p.cobaDipakai ? '<p style="flex-basis:100%;font-size:12.5px">Masa coba gratis kelas ini sudah selesai.</p>' : '');
   el.innerHTML += '<p style="flex-basis:100%;font-size:13.5px;margin:0">📘 ' + (p.aktif ? '<b>Baru memakai Premium?</b> ' : '') +
-    '<a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=5" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF)</b></a>: mulai dari mana, strategi 8 minggu menuju TKA, dan cara memakai setiap fitur.</p>';
+    '<a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=6" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF)</b></a>: mulai dari mana, strategi 8 minggu menuju TKA, dan cara memakai setiap fitur.</p>';
   if (!p.aktif || p.masaCoba) el.innerHTML += '<p style="flex-basis:100%;font-size:13px;margin:0">🏫 Kepala sekolah dapat mengaktifkan <b>beberapa kelas sekaligus</b> dengan harga yang sama, Rp50.000 per kelas per tahun ajaran. <a target="_blank" rel="noopener" href="' + waSekolah + '">Tanya Admin lewat WA</a></p>';
   if (!p.aktif || p.masaCoba) el.innerHTML += '<div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line);padding-top:10px">' +
     '<span style="font-size:13.5px">🔑 Sudah punya <b>kode akses Pembahasan</b>? Pakai untuk Premium kelas ini:</span>' +

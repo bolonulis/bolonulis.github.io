@@ -164,6 +164,24 @@ const RK = (() => {
     const lemah = ['P', 'A', 'N'].filter(k => kelas[k] !== null).sort((x, y) => kelas[x] - kelas[y])[0];
     return { tes, siswa, per, kelas, lemah, dinilai: ada.length, nTes: tes.filter(p => !p.latihan).length, nLatihan: tes.filter(p => p.latihan).length };
   }
+  /* tingkat berpikir satu anak untuk laporan orang tua (21 Des 2026) */
+  const RUMAH_TINGKAT = { P: 'Minta ananda menjelaskan arti istilah atau langkah dengan kata-katanya sendiri.', A: 'Ajak ananda memakai pelajaran pada kejadian sehari-hari (belanja, resep, jadwal) dan menuliskan langkahnya.', N: 'Biasakan bertanya "mengapa?" dan "bagaimana kamu tahu?", lalu minta ananda memeriksa jawabannya sendiri.' };
+  function tingkatAnak(nama) {
+    return Object.keys(JALUR_TKA.mapel).map(m => { const r = hitungTingkat(m).per.get(nama); return r ? { m, r, lemah: ['P', 'A', 'N'].filter(k => r[k] !== null && r[k] !== undefined).sort((x, y) => r[x] - r[y])[0] } : null; }).filter(Boolean);
+  }
+  function htmlTingkatOrtu(nama) {
+    const t = tingkatAnak(nama); if (!t.length) return '';
+    const v = x => x === null || x === undefined ? '–' : bulat(x), warna = x => x === null || x === undefined ? '#f8fafc' : x >= A() ? '#dcfce7' : x >= bawahTKA() ? '#fef3c7' : '#fee2e2';
+    const lemah = t.filter(x => x.r[x.lemah] < A());
+    return '<h2>🧠 Cara berpikir ananda</h2><p style="margin:0 0 4px;font-size:12.5px;color:#475569">Persen skor pada tiga jenis soal TKA: 📗 <b>Pengetahuan</b> (mengingat dan memahami), 📘 <b>Aplikasi</b> (memakai pada soal biasa), 📕 <b>Penalaran</b> (menalar dan menilai).</p>' +
+      '<table><tr><th>Mapel</th><th>📗 Pengetahuan</th><th>📘 Aplikasi</th><th>📕 Penalaran</th></tr>' + t.map(x => '<tr><td>' + esc(mapelNama(x.m)) + '</td>' + ['P', 'A', 'N'].map(k => '<td style="text-align:center;background:' + warna(x.r[k]) + '">' + v(x.r[k]) + '</td>').join('') + '</tr>').join('') + '</table>' +
+      (lemah.length ? '<p style="margin:6px 0 0">🏠 <b>Di rumah:</b> ' + [...new Set(lemah.map(x => x.lemah))].map(k => RUMAH_TINGKAT[k]).join(' ') + '</p>' : '<p style="margin:6px 0 0">🌟 Ketiga jenis soal sudah baik. Pertahankan!</p>');
+  }
+  function teksTingkatOrtu(nama) {
+    const t = tingkatAnak(nama); if (!t.length) return '';
+    const NM = { P: 'Pengetahuan', A: 'Aplikasi', N: 'Penalaran' };
+    return '🧠 *Cara berpikir:* ' + t.map(x => mapelNama(x.m) + ' ' + ['P', 'A', 'N'].filter(k => x.r[k] !== null && x.r[k] !== undefined).map(k => NM[k] + ' ' + Math.round(x.r[k])).join(', ')).join(' · ') + '\n';
+  }
   const lemahSiswa = r => ['P', 'A', 'N'].filter(k => r[k] !== null && r[k] < A()).sort((x, y) => r[x] - r[y]);
   /** Angka per materi per sumber untuk satu siswa: { no: { v1: {n, sb}, …, <id tes>: {n} } } (nilai asli; sb = setelah belajar). */
   function angkaSiswa(m, nama, km) {
@@ -472,6 +490,7 @@ const RK = (() => {
           (naik > 0 ? ' (<b>naik ' + naik + ' poin</b> 🎉)' : naik < 0 ? ' (turun ' + (-naik) + ' poin; mohon bantu ananda tetap semangat berlatih)' : ' (stabil)') + '. Sudah ' + r.latihanSelesai + ' latihan dan tes dikerjakan.</p>' : '') +
         '<h2>🎯 Yang perlu dilatih' + (r.latih.length ? ' (maksimal 3)' : '') + '</h2>' + (r.latih.length ? '<table><tr><th style="width:38%">Materi</th><th>Kegiatan di rumah (10–15 menit)</th></tr>' + r.latih.map(x => '<tr><td><b>' + esc(x.judul) + '</b><br><small>' + esc(mapelNama(x.m)) + '</small></td><td>' + esc(kegiatanRumah(x.m, x.no)) + '</td></tr>').join('') + '</table>' +
           (r.sisaLatih > 3 ? '<p style="margin:4px 0 0;font-size:12.5px;color:#475569">Guru akan membimbing materi lainnya secara bertahap di sekolah.</p>' : '') : '<p>🎉 Semua materi yang sudah dilatih sudah dikuasai. Pertahankan dengan berlatih rutin.</p>')) +
+      (r.dinilai ? htmlTingkatOrtu(r.nama) : '') +
       (r.belum ? '<p style="margin:8px 0 0">📌 Ada <b>' + r.belum + ' latihan</b> dari guru yang belum dikerjakan ananda di Peta Belajar.</p>' : '') +
       '<h2>🏠 Cara mendampingi di rumah</h2><ul><li>Berikan pujian atas usaha ananda, bukan hanya pada nilainya.</li><li>Sediakan waktu belajar rutin 20–30 menit setiap hari. Sedikit tetapi teratur lebih baik.</li><li>Pastikan ananda cukup tidur dan sarapan sebelum belajar atau ujian.</li></ul>' +
       (catatan ? '<h2>Catatan guru</h2><div class="catatan">' + esc(catatan).replace(/\n/g, '<br>') + '</div>' : '') +
@@ -489,6 +508,7 @@ const RK = (() => {
       else t += '\n🎉 Semua materi yang sudah dilatih sudah dikuasai (nilai minimal ' + a + ').\n';
       if (r.belum) t += '\n📌 Ada ' + r.belum + ' latihan dari guru yang belum dikerjakan. Buka Peta Belajar 👉 ' + tautanKelas(KELAS) + '\n';
     }
+    if (r.dinilai && teksTingkatOrtu(r.nama)) t += '\n' + teksTingkatOrtu(r.nama);
     return t + (catatan ? '\n*Catatan guru:* ' + catatan + '\n' : '') + '\nMohon dampingi ananda berlatih 20–30 menit setiap hari. Terima kasih.\n— ' + KELAS.guru;
   }
   async function laporanOrtu(nama, mode, catatan) {
