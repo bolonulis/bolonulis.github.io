@@ -61,6 +61,9 @@ var Formulir = (function () {
     function paketDipilih() { return Object.keys(paketCek).filter(function (k) { return paketCek[k].cek.checked && !paketCek[k].cek.disabled; }); }
     /** Mapel yang sementara ditutup (tampil "segera hadir"). Pemilik 21 Des 2026: IPAS dan PP ditutup sementara; 22 Des 2026: PJOK juga. */
     var DITUTUP = ['ipas', 'pp', 'pjok'];
+    /** Tema sampul (pemilik 22 Des 2026: guru memilih sendiri; semua berlatar terang supaya hemat tinta). */
+    var TEMA_SAMPUL = [['hijau', 'Hijau Daun'], ['biru', 'Biru Ceria'], ['navy', 'Biru Navy'], ['kayu', 'Papan Kayu']];
+    f.tema = {};
     /** Semua mapel kelas ditampilkan; yang belum siap abu-abu "segera hadir" (pemilik 20 Des 2026, 4A). */
     function isiPaket() {
       var lama = {}; Object.keys(paketCek).forEach(function (k) { lama[k] = paketCek[k].cek.checked; });
@@ -268,11 +271,18 @@ var Formulir = (function () {
       baris('Nama lengkap kepala sekolah dan gelar *', inp('kepala', { maxlength: 120 })),
       baris('NIP kepala sekolah', inp('nipKepala', { inputmode: 'numeric', maxlength: 21 })),
       baris('Jumlah murid di kelas *', inp('jumlahMurid', { type: 'number', min: 1, max: 60 }), 'Menentukan cara belajar (sendiri, berpasangan, atau berkelompok) dan jumlah baris nama murid.')]),
+      el('fieldset', {}, [el('legend', { teks: 'Tema sampul dokumen' }),
+        el('p', { class: 'bantu', teks: 'Setiap berkas Word diberi halaman sampul berhias. Isi dokumen tetap rapi dan hemat tinta.' }),
+        el('div', { class: 'temaSampul' }, TEMA_SAMPUL.map(function (t) {
+          var r = el('input', { type: 'radio', name: 'temaSampul', value: t[0] }); if (t[0] === 'biru') r.checked = true; f.tema[t[0]] = r;
+          return el('label', { class: 'kartuTema' }, [el('img', { src: 'tema/' + t[0] + '.jpg', alt: 'Contoh sampul ' + t[1], loading: 'lazy' }), el('span', {}, [r, ' ' + t[1]])]);
+        }))]),
       el('fieldset', {}, [el('legend', { teks: 'Nomor WA' }),
         baris('Nomor WA guru *', inp('wa', { inputmode: 'tel', maxlength: 20, placeholder: 'mis. 0812 3456 7890' }), 'Kabar paket siap dan PIN unduh dikirim Admin ke nomor WA ini.'),
         baris('Catatan untuk Admin', (f.catatan = el('textarea', { name: 'catatan', maxlength: 300, rows: 2 })))]),
       masalah2, el('p', { class: 'tombol' }, [el('button', { type: 'button', class: 'abu', id: 'kembali2', teks: '◀ Kembali' }), ' ', el('button', { type: 'button', id: 'lanjut2', teks: 'Lanjut: Periksa Pesanan ▶' })])]);
 
+    function temaDipilih() { var k = Object.keys(f.tema).filter(function (t) { return f.tema[t].checked; }); return k[0] || 'biru'; }
     function periksaData(p) {
       var m = [];
       [['sekolah', 'Nama satuan pendidikan'], ['kota', 'Kota/kabupaten'], ['guru', 'Nama guru'], ['kepala', 'Nama kepala sekolah']].forEach(function (k) { if (!p[k[0]]) m.push(k[1] + ' belum diisi.'); });
@@ -299,7 +309,8 @@ var Formulir = (function () {
       ringkasan.innerHTML = '';
       var t = el('table', { class: 'ringkas' });
       [['Guru', p.guru + ' (Guru Kelas ' + ROMAWI[p.kelas] + ')'], ['Sekolah', p.sekolah], ['Semester', p.semester.join(' dan ')],
-        ['Mata pelajaran', p.paket.map(function (x) { return paketCek[x.kode].judul; }).join(', ')], ['Nomor WA', p.wa],
+        ['Mata pelajaran', p.paket.map(function (x) { return paketCek[x.kode].judul; }).join(', ')],
+        ['Tema sampul', TEMA_SAMPUL.filter(function (t) { return t[0] === p.temaSampul; })[0][1]], ['Nomor WA', p.wa],
         ['Jumlah', harga ? n + ' mapel × ' + s + ' semester × ' + rp(harga) + ' = ' + rp(total) : 'hubungi Admin']]
         .forEach(function (b) { t.appendChild(el('tr', {}, [el('th', { teks: b[0] }), el('td', { teks: b[1] })])); });
       ringkasan.appendChild(t);
@@ -313,7 +324,7 @@ var Formulir = (function () {
     function ambil() {
       var p = {};
       ['sekolah', 'npsn', 'status', 'kota', 'guru', 'nipGuru', 'kepala', 'nipKepala', 'jumlahMurid', 'hariSekolah', 'kelas', 'wa', 'catatan'].forEach(function (k) { p[k] = String(f[k].value || '').trim(); });
-      p.jenisGuru = 'kelas'; p.semester = semesterDipilih();
+      p.jenisGuru = 'kelas'; p.semester = semesterDipilih(); p.temaSampul = temaDipilih();
       p.jumlahMurid = Number(p.jumlahMurid); p.hariSekolah = Number(p.hariSekolah); p.kelas = Number(p.kelas);
       p.nipGuru = p.nipGuru.replace(/\s/g, ''); p.nipKepala = p.nipKepala.replace(/\s/g, '');
       p.jadwalKelas = jadwalKelas();
