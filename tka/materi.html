@@ -46,6 +46,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
 .btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:14px;padding:10px 16px;font-weight:800;font-size:14.5px;background:var(--ungu);color:#fff;text-decoration:none}
 .btn.emas{background:#ffd21f;color:#3b2f00}.btn.lembut{background:var(--ungu-l);color:var(--ungu)}
 .pc{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.1;margin:0 2px}.pc>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}.pc-u{margin-right:1px}
+.pcb{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15;text-align:center}.pcb-a{border-bottom:2px solid currentColor;padding:0 4px 1px}.pcb-b{padding:1px 4px 0}.pcb.ada-crt .pcb-a{padding-top:.8em}.pcb.ada-crt .pcb-b{padding-bottom:.8em}.crt{position:relative;display:inline-block}.crt s{text-decoration:none;position:relative}.crt s::after{content:'';position:absolute;left:-3px;right:-3px;top:52%;border-top:2px solid #dc2626;transform:rotate(-25deg)}.crt i{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-size:.75em;font-weight:800;color:#dc2626;line-height:1}.crt-atas i{bottom:92%}.crt-bawah i{top:92%}
 .catatan{font-size:13px;color:var(--muted)}
 .memuat{text-align:center;padding:50px 16px;color:var(--muted)}
 /* Bagian Premium hanya dibaca di layar; tidak ikut tercetak kecuali guru Kelas Premium memakai tombol cetaknya sendiri. */
@@ -63,9 +64,9 @@ details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
   <div class="kartu" id="k-premium" hidden></div>
 </main>
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=23"></script>
+<script src="tka.js?v=24"></script>
 <script src="bank/jalur.js?v=4"></script>
-<script src="bank/materi.js?v=3"></script>
+<script src="bank/materi.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id), esc = TKA.esc, pc = TKA.pecahan;
 const par = new URLSearchParams(location.search);
@@ -151,7 +152,7 @@ async function premiumTerbuka() {
 function cetakLembar(p) {
   const d = M.isi[NO], kop = 'KELAS INTENSIF TKA' + (KELAS ? ' · ' + esc(KELAS.kelas) + ' · ' + esc(KELAS.sekolah) : '');
   const css = 'body{font-family:system-ui,sans-serif;max-width:780px;margin:auto;padding:24px;line-height:1.6;color:#16202a}h1{font-size:20px;margin:4px 0}small{color:#5b6b7f;font-weight:700;letter-spacing:.05em}ol li{margin:10px 0}.garis{border-bottom:1px dotted #94a3b8;height:26px}' +
-    '.pc{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.1;margin:0 2px}.pc>span:first-child{border-bottom:1.5px solid currentColor}.mt-tabel{border-collapse:collapse;margin:8px 0}.mt-tabel th,.mt-tabel td{border:1px solid #cbd5e1;padding:4px 10px}' +
+    '.pc{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.1;margin:0 2px}.pc>span:first-child{border-bottom:1.5px solid currentColor}.pcb{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15;text-align:center}.pcb-a{border-bottom:2px solid currentColor;padding:0 4px 1px}.pcb-b{padding:1px 4px 0}.pcb.ada-crt .pcb-a{padding-top:.8em}.pcb.ada-crt .pcb-b{padding-bottom:.8em}.crt{position:relative;display:inline-block}.crt s{text-decoration:none;position:relative}.crt s::after{content:\'\';position:absolute;left:-3px;right:-3px;top:52%;border-top:2px solid #dc2626;transform:rotate(-25deg)}.crt i{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-size:.75em;font-weight:800;color:#dc2626;line-height:1}.crt-atas i{bottom:92%}.crt-bawah i{top:92%}.mt-tabel{border-collapse:collapse;margin:8px 0}.mt-tabel th,.mt-tabel td{border:1px solid #cbd5e1;padding:4px 10px}' +
     '.alat{position:sticky;top:0;background:#fffbeb;border-bottom:1px solid #f5d58a;padding:8px 12px;margin:-24px -24px 16px}@media print{.alat{display:none}}';
   const html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Lembar latihan · ' + esc(d.judul) + '</title><style>' + css + '</style></head><body>' +
     '<div class="alat"><button onclick="print()" style="font:inherit;font-weight:700;padding:6px 14px">🖨️ Cetak / Simpan PDF</button></div>' +
