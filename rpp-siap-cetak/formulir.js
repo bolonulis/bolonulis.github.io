@@ -59,6 +59,8 @@ var Formulir = (function () {
 
     function semesterDipilih() { return [1, 2].filter(function (x) { return smtCek[x].checked; }); }
     function paketDipilih() { return Object.keys(paketCek).filter(function (k) { return paketCek[k].cek.checked && !paketCek[k].cek.disabled; }); }
+    /** Mapel yang sementara ditutup (tampil "segera hadir"). Pemilik 21 Des 2026: IPAS dan PP ditutup sementara. */
+    var DITUTUP = ['ipas', 'pp'];
     /** Semua mapel kelas ditampilkan; yang belum siap abu-abu "segera hadir" (pemilik 20 Des 2026, 4A). */
     function isiPaket() {
       var lama = {}; Object.keys(paketCek).forEach(function (k) { lama[k] = paketCek[k].cek.checked; });
@@ -68,7 +70,7 @@ var Formulir = (function () {
       var ada = {}; (katalog.mapel || []).filter(function (m) { return Number(m.kelas) === kelas; }).forEach(function (m) { ada[m.struktur] = m; });
       daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Satu paket = 6 dokumen untuk satu mata pelajaran, satu semester.' }));
       A.daftarMapel(kelas, kelas >= 5).forEach(function (m) {
-        var k = ada[m.kode], siap = k ? (k.semester || []) : [], kurang = smt.filter(function (x) { return siap.indexOf(x) < 0; });
+        var k = DITUTUP.indexOf(m.kode) < 0 ? ada[m.kode] : null, siap = k ? (k.semester || []) : [], kurang = smt.filter(function (x) { return siap.indexOf(x) < 0; });
         if (k && siap.length) {
           var c = el('input', { type: 'checkbox', class: 'pilihPaket', value: k.kode });
           c.checked = !!lama[k.kode]; c.onchange = hitungHarga;
