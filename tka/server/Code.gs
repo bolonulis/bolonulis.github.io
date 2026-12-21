@@ -183,8 +183,10 @@ function nilai_(req) {
     if (!uj.ok) return uj;
     if (uj.sudah) return { ok: true, nilai: uj.nilai, terjawab: h.terjawab, jumlah: h.jumlah, premium: false, ujian: true };
   }
-  if (!req.lihatUlang) catatNilai_(req, h, akses && akses.ok ? akses.kode : '');
-  if (uj) catatPesertaUjian_(uj.id, req.peserta.nama, h.nilai, req.keluar);
+  if (uj) {
+    var lama = catatPesertaUjian_(uj.id, req.peserta.nama, h.nilai, req.keluar, function (sh) { catatNilai_(req, h, akses && akses.ok ? akses.kode : '', sh); });
+    if (lama) return { ok: true, nilai: lama.nilai, terjawab: h.terjawab, jumlah: h.jumlah, premium: false, ujian: true };
+  } else if (!req.lihatUlang) catatNilai_(req, h, akses && akses.ok ? akses.kode : '');
 
   var hasil = { ok: true, nilai: h.nilai, terjawab: h.terjawab, jumlah: h.jumlah, premium: false };
   if (uj) hasil.ujian = true;
@@ -367,11 +369,13 @@ function onEdit(e) {
 
 /* ============================ PENCATATAN ============================ */
 
-function catatNilai_(req, h, kode) {
+/* sh (opsional) = lembar Nilai yang sudah dibuka. Membuka lembar berarti membaca, dan membaca sesudah menulis memaksa
+ * Google menyimpan dulu; dengan lembar yang dibuka lebih awal, kemajuan siswa dan baris nilai tersimpan dalam satu kali simpan. */
+function catatNilai_(req, h, kode, sh) {
   try {
     var p = req.peserta || {};
     var potong = function (s) { return String(s || '').slice(0, 80); };
-    lembar_(LEMBAR_NILAI, KEPALA_NILAI).appendRow([new Date(), potong(p.nama), potong(p.sekolah), potong(p.kelas), req.paket, h.nilai, h.terjawab + '/' + h.jumlah, kode, potong(req.perangkat),
+    (sh || lembar_(LEMBAR_NILAI, KEPALA_NILAI)).appendRow([new Date(), potong(p.nama), potong(p.sekolah), potong(p.kelas), req.paket, h.nilai, h.terjawab + '/' + h.jumlah, kode, potong(req.perangkat),
       potong(p.provinsi), potong(p.kabupaten), potong(p.kecamatan), rapikanKode_(p.kodeKelas).slice(0, 12),
       Object.keys(h.skor).sort(function (a, b) { return a - b; }).map(function (n) { return Math.round(h.skor[n] * 100) / 100; }).join(','),
       req.ujian ? String(req.ujian).slice(0, 12) : '', ringkasJawaban_(req.jawaban, h.skor)]);
@@ -837,14 +841,17 @@ function ringkasKeluar_(keluar) {
   return [n, catatan];
 }
 
-function catatPesertaUjian_(id, nama, nilai, keluar) {
-  try {
-    antreSiswa_(id + '|' + rapiNama_(nama), function () {
-      var p = cariPeserta_(id, nama), rk = ringkasKeluar_(keluar);
-      if (p.baris) p.sh.getRange(p.baris, 4, 1, 4).setValues([[new Date(), nilai, rk[0], rk[1]]]);
-      else p.sh.appendRow([id, String(nama).slice(0, 60), '', new Date(), nilai, rk[0], rk[1]]);
-    });
-  } catch (err) { /* abaikan */ }
+/** Mencatat pengumpulan ujian: baris Peserta dan baris Nilai (lewat catat) dalam satu kali simpan.
+ *  Bila siswa ternyata sudah mengumpulkan (kiriman ganda), tidak ada yang ditulis dan nilai lamanya dikembalikan.
+ *  Bila gagal menyimpan, galat diteruskan: peramban mengirim ulang, nilai tidak hilang diam-diam. */
+function catatPesertaUjian_(id, nama, nilai, keluar, catat) {
+  return antreSiswa_(id + '|' + rapiNama_(nama), function () {
+    var shNilai = lembar_(LEMBAR_NILAI, KEPALA_NILAI), p = cariPeserta_(id, nama), rk = ringkasKeluar_(keluar);
+    if (p.baris && p.data[3]) return { nilai: Number(p.data[4]) || 0 };
+    if (p.baris) p.sh.getRange(p.baris, 4, 1, 4).setValues([[new Date(), nilai, rk[0], rk[1]]]);
+    else p.sh.appendRow([id, String(nama).slice(0, 60), '', new Date(), nilai, rk[0], rk[1]]);
+    if (catat) catat(shNilai);
+  });
 }
 
 /* ---------- Piagam hasil ujian serentak ----------
@@ -1128,7 +1135,7 @@ function nilaiItem_(req, bank, jawaban) {
     return hasilItem_(it, bank, h, req, lihat);
   }
   var tolak = antreSiswa_(k.kode + '|' + rapiNama_(ps.nama), function () {
-    var p = cariKemajuan_(k.kode, ps.nama);
+    var shNilai = lembar_(LEMBAR_NILAI, KEPALA_NILAI), p = cariKemajuan_(k.kode, ps.nama);
     d = p.data[it.id];
     if (!d) return { ok: false, pesan: 'Mulai soal ini dari Peta Belajar terlebih dahulu.' };
     if (d.s !== 'mulai') {
@@ -1145,9 +1152,9 @@ function nilaiItem_(req, bank, jawaban) {
     p.data[it.id] = d;
     catatHari_(p.data, now);
     simpanKemajuan_(p, k.kode, ps.nama);
+    catatNilai_(req, h, '', shNilai);   // satu kali simpan bersama kemajuan
   });
   if (tolak) return tolak;
-  catatNilai_(req, h, '');
   return hasilItem_(it, bank, h, req, d);
 }
 
