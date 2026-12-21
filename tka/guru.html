@@ -346,7 +346,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
           <li><b>Mode ujian serentak</b>: jadwalkan tryout, semua siswa mulai dan selesai bersamaan, satu kali kesempatan, soal dan pilihan diacak, dipantau langsung</li>
           <li>Siswa hanya melihat nilai, <b>kunci tetap di tangan guru</b>, sehingga siswa tidak sekadar menghafal jawaban</li>
           <li>Bantuan prioritas lewat WhatsApp</li>
-          <li><b>Paket tryout eksklusif</b> khusus ujian serentak: soalnya belum pernah dilihat siswa (Paket 3, 🏆 Try Out Bersama 1, 2, dan 3, dan 🎯 Try Out Pengayaan, Matematika dan Bahasa Indonesia), lengkap dengan <b>🎖️ piagam beranimasi</b> yang Anda rilis untuk siswa</li>
+          <li><b>Paket tryout eksklusif</b> khusus ujian serentak: soalnya belum pernah dilihat siswa (Paket 3, 🏆 Try Out Bersama 1–4, dan 🎯 Try Out Pengayaan, Matematika dan Bahasa Indonesia), lengkap dengan <b>🎖️ piagam beranimasi</b> yang Anda rilis untuk siswa</li>
           <li><b>Peta kemampuan per soal</b> pada tes akhir dan tryout: tabel warna setiap siswa × soal, lengkap dengan daftar siswa yang belum menguasai</li>
           <li><b>Rapor untuk orang tua</b> (cetak/PDF dan ringkasan WA) dan <b>laporan kepala sekolah</b> siap tanda tangan</li>
           <li><b>Impor hasil TKA sekolah</b> dari web TKA: bandingkan pola sekolah tahun lalu dengan nasional dan latihan tahun ini, lalu dapatkan saran indikator yang perlu dirilis lebih dulu</li>
@@ -570,11 +570,11 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
     </ul>
     <h3>F. Ujian serentak (Kelas Premium)</h3>
     <ul>
-      <li>Di tab <b>🕘 Ujian Serentak</b>, pilih paket (⭐ paket eksklusif: Paket 3, 🏆 Try Out Bersama 1, 2, dan 3, atau 🎯 Try Out Pengayaan, atau 🏁 Paket edisi kelas), tanggal, jam mulai, dan durasi, lalu ketuk <b>＋ Jadwalkan</b>. Bagikan tautannya ke grup WA siswa.</li>
+      <li>Di tab <b>🕘 Ujian Serentak</b>, pilih paket (⭐ paket eksklusif: Paket 3, 🏆 Try Out Bersama 1–4, atau 🎯 Try Out Pengayaan, atau 🏁 Paket edisi kelas), tanggal, jam mulai, dan durasi, lalu ketuk <b>＋ Jadwalkan</b>. Bagikan tautannya ke grup WA siswa.</li>
       <li>Siswa membuka tautan sebelum jam mulai dan memilih namanya. Tombol <b>Mulai</b> aktif tepat pada jam ujian, dan semua siswa selesai bersamaan. Jawaban terkirim otomatis saat waktu habis.</li>
       <li>Setiap siswa hanya <b>satu kali</b> kesempatan. Urutan soal dan pilihan jawaban diacak per siswa agar tidak saling mencontek.</li>
       <li>Ketuk <b>👀 Pantau</b> untuk melihat siapa yang belum masuk, sedang mengerjakan, dan sudah selesai beserta nilainya.</li>
-      <li><b>⭐ Paket eksklusif</b> (Matematika dan Bahasa Indonesia Paket 3, 🏆 Try Out Bersama 1, 2, dan 3, dan 🎯 Try Out Pengayaan) hanya bisa dipilih untuk ujian serentak. Soalnya tidak tersedia di halaman umum, jadi belum pernah dilihat siswa. Soal baru terkirim ke HP siswa saat ujian dimulai.</li>
+      <li><b>⭐ Paket eksklusif</b> (Matematika dan Bahasa Indonesia Paket 3, 🏆 Try Out Bersama 1–4, dan 🎯 Try Out Pengayaan) hanya bisa dipilih untuk ujian serentak. Soalnya tidak tersedia di halaman umum, jadi belum pernah dilihat siswa. Soal baru terkirim ke HP siswa saat ujian dimulai.</li>
       <li><b>🔒 Mode Ujian Ketat</b> (kotak centang di bawah pilihan durasi, <b>bawaan menyala</b>):
         <ol>
           <li><b>Menyalakan/mematikan:</b> biarkan kotak <b>🔒 Mode Ujian Ketat</b> tercentang sebelum mengetuk ＋ Jadwalkan. Hapus centangnya bila ujian tidak perlu ketat. Ujian yang ketat diberi label <b>🔒 Ketat</b> di daftar. Pilihan tidak dapat diubah setelah dijadwalkan; batalkan lalu jadwalkan ulang bila perlu (sebelum ujian dimulai).</li>
@@ -621,9 +621,9 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 </div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=28"></script>
+<script src="tka.js?v=29"></script>
 <script src="piagam.js?v=1"></script>
-<script src="bank/daftar.js?v=9"></script>
+<script src="bank/daftar.js?v=10"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=5"></script>
 <script src="bank/nasional.js?v=1"></script>
@@ -634,7 +634,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="bank/materi.js?v=8"></script>
 <script src="lipat.js?v=1"></script>
 <script src="jalur-guru.js?v=25"></script>
-<script src="bank/tingkat.js?v=1"></script>
+<script src="bank/tingkat.js?v=2"></script>
 <script src="rekap.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -1278,6 +1278,37 @@ async function laporanKepsek() {
 let PANTAU = null;
 function statusUj(u, now) { return u.status === 'BATAL' ? ['batal', 'Dibatalkan'] : now < u.mulai ? ['akan', 'Terjadwal'] : now < u.selesai ? ['jalan', 'Sedang berlangsung'] : ['usai', 'Selesai']; }
 function tautanUjian(id) { return new URL('ujian.html?serentak=' + id, location.href).href; }
+/* ⏸️ Pengingat sebelum menjadwalkan Try Out Bersama 3 ke atas (keputusan pemilik 21 Des 2026):
+   paket ini disusun untuk siswa yang sudah berlatih sampai V4. Hanya pengingat; guru tetap bebas menjadwalkan. */
+function paketLanjut(id) {
+  const p = (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).find(x => x.id === id), m = p && /Try Out Bersama (\d+)/.exec(p.paket);
+  return m && +m[1] >= 3 ? p : null;
+}
+function kesiapanV4(m) {
+  const I = JG.inti, km = I.petaKemajuan(), siswa = I.namaSiswa(), a = ambangTKA();
+  const v4 = (DATA.rilis || []).filter(id => { const it = TKA.jalur.info(id); return it && it.jenis === 'jb' && it.m === m && it.versi === 4; });
+  const data = s => ((km.get(I.kn(s)) || {}).data) || {};
+  const nilai = (id, d) => { const k = I.keadaan(id, d[id]); return k.k === 'nilai' ? Number(k.n) || 0 : null; };
+  const mulai = siswa.filter(s => { const d = data(s); return v4.some(id => nilai(id, d) !== null); }).length;
+  const tuntas = v4.length ? siswa.filter(s => { const d = data(s); return v4.every(id => { const n = nilai(id, d); return n !== null && n >= a; }); }).length : 0;
+  return { v4: v4.length, mulai, tuntas, siswa: siswa.length, a };
+}
+function tanyaSiap(p) {
+  const m = /-bi-/.test(p.id) ? 'bi' : 'mat', nm = JALUR_TKA.mapel[m].nama, k = kesiapanV4(m);
+  const data = !k.v4 || !k.mulai ? 'Belum ada siswa yang mengerjakan latihan V4 ' + esc(nm) + '.'
+    : '<b>' + k.tuntas + ' dari ' + k.siswa + ' siswa</b> sudah menuntaskan latihan V4 ' + esc(nm) + '.<br><small>Tuntas = nilai minimal ' + k.a + ' pada semua ' + k.v4 + ' latihan V4 yang sudah dibuka. ' + k.mulai + ' siswa sudah mulai mengerjakan V4.</small>';
+  let d = $('dlg-siap'); if (!d) { d = document.createElement('dialog'); d.id = 'dlg-siap'; d.className = 'dlg-jg'; document.body.appendChild(d); }
+  d.innerHTML = '<h2 style="margin:0 0 8px">⏸️ Sebentar, Bapak/Ibu</h2>' +
+    '<p style="margin:0 0 8px"><b>' + esc(p.paket) + '</b> disusun untuk siswa yang sudah berlatih sampai <b>V4 (Model TKA lanjutan)</b>. Bila diberikan terlalu awal, nilai siswa bisa rendah dan membuat mereka kurang percaya diri.</p>' +
+    '<p style="margin:0 0 8px;background:#f5f3ff;border-radius:10px;padding:8px 10px">📊 <b>Di kelas ini:</b> ' + data + '</p>' +
+    '<p style="margin:0 0 12px">Apakah Bapak/Ibu sudah yakin siswa siap mengerjakan Try Out ini?</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn hijau" data-pilih="ya">✅ Ya, siswa sudah siap. Jadwalkan</button><button type="button" class="btn ghost" data-pilih="rekap">📋 Lihat Rekap Kelas dulu</button><button type="button" class="btn ghost" data-pilih="batal">Batal</button></div>';
+  return new Promise(selesai => {
+    d.onclick = e => { const b = e.target.closest('[data-pilih]'); if (!b) return; d.close(); if (b.dataset.pilih === 'rekap') JG.bukaTab('rekap', true); selesai(b.dataset.pilih === 'ya'); };
+    d.oncancel = () => selesai(false);
+    d.showModal();
+  });
+}
 function gambarUjian() {
   const el = $('k-ujian'); el.hidden = false;
   const daftar = (DATA && DATA.ujian) || [], selisih = DATA && DATA.sekarang ? DATA.sekarang - Date.now() : 0, now = Date.now() + selisih;
@@ -1296,7 +1327,7 @@ function gambarUjian() {
     '<li>Ujian hanya dapat <b>dibatalkan sebelum dimulai</b>.</li>' +
     '<li><b>🔒 Mode Ujian Ketat</b> (bawaan menyala): ujian berlayar penuh, soal tertutup setiap kali siswa keluar dari halaman (pindah aplikasi/tab), dan pada keluar ke-3 jawaban <b>dikumpulkan otomatis</b>. Catatan keluar tampil di 👀 Pantau. Halaman web tidak dapat mengunci HP; untuk benar-benar mengunci, pakai fitur <b>Sematkan aplikasi</b> di Android.</li>' +
     '<li>Saran: bagikan tautan sehari sebelumnya, dan minta siswa membuka tautan 10 menit sebelum mulai dengan baterai penuh.</li></ul></details></div>' +
-    '<div class="uj-form"><label>Paket<select id="uj-paket">' + (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).concat(JG.paketKelas()).map(p => '<option value="' + p.id + '" data-durasi="' + p.durasi + '">' + (p.eksklusif ? '⭐ ' : '🏁 ') + esc(p.mapel + ' · ' + p.paket) + (p.eksklusif ? ' (eksklusif, soal belum pernah dilihat siswa)' : '') + '</option>').join('') + '</select><span class="bantu">⭐ Paket eksklusif (Paket 3, 🏆 Try Out Bersama 1, 2, dan 3, 🎯 Try Out Pengayaan) · 🏁 Paket edisi kelas. Soalnya tidak ada di halaman umum.</span></label>' +
+    '<div class="uj-form"><label>Paket<select id="uj-paket">' + (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).concat(JG.paketKelas()).map(p => '<option value="' + p.id + '" data-durasi="' + p.durasi + '">' + (p.eksklusif ? '⭐ ' : '🏁 ') + esc(p.mapel + ' · ' + p.paket) + (p.eksklusif ? ' (eksklusif, soal belum pernah dilihat siswa)' : '') + '</option>').join('') + '</select><span class="bantu">⭐ Paket eksklusif (Paket 3, 🏆 Try Out Bersama 1–4, 🎯 Try Out Pengayaan) · 🏁 Paket edisi kelas. Soalnya tidak ada di halaman umum.</span></label>' +
     '<label>Tanggal<input type="date" id="uj-tgl" value="' + tgl + '"><span class="bantu">Hari pelaksanaan</span></label><label>Jam mulai<input type="time" id="uj-jam" value="08:00"><span class="bantu">Menurut jam di perangkat Anda</span></label>' +
     '<label>Durasi (menit)<input type="number" id="uj-durasi" min="10" max="180" value="' + PAKET_TKA[0].durasi + '"><span class="bantu">TKA asli: 75 menit</span></label>' +
     '<label class="uj-ketat" style="flex-direction:row;align-items:center;gap:8px;flex-basis:100%"><input type="checkbox" id="uj-ketat" checked style="width:auto"> <span><b>🔒 Mode Ujian Ketat</b> <span class="bantu" style="display:inline">layar penuh, peringatan bila keluar, keluar 3 kali = dikumpulkan otomatis</span></span></label>' +
@@ -1313,6 +1344,8 @@ function gambarUjian() {
   $('uj-buat').onclick = async () => {
     const mulai = new Date($('uj-tgl').value + 'T' + $('uj-jam').value).getTime();
     if (!mulai) { $('uj-salah').textContent = 'Isi tanggal dan jam mulai.'; return; }
+    const lanjut = paketLanjut($('uj-paket').value);
+    if (lanjut && !(await tanyaSiap(lanjut))) return;
     $('uj-buat').disabled = true; $('uj-salah').textContent = 'Menyimpan…';
     const r = await TKA.api({ aksi: 'buatUjian', kode: KELAS.kode, pin: KELAS.pin, paket: $('uj-paket').value, mulai, durasi: +$('uj-durasi').value, ketat: $('uj-ketat').checked });
     if (!r.ok) { $('uj-buat').disabled = false; $('uj-salah').textContent = r.pesan || 'Belum berhasil.'; return; }
