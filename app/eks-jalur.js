@@ -168,7 +168,9 @@ function panelErapor(){
     '<span class="sub" id="ej-status">' + (WK_UBAH.eks ? (belum ? '<b style="color:#b45309">' + belum + ' siswa belum berpredikat.</b> ' : '') + 'Belum disimpan.' : '✅ Tersimpan.') + '</span></div>';
   // Tahap 4: salin ke e-Rapor (terakhir)
   const sel = typeof SALIN_EKSKUL !== 'undefined' && SALIN_EKSKUL ? SALIN_EKSKUL.sel : '';
-  const t4 = !salin ? '<p class="sub ej-isi">' + (WK.terkunci ? '🔒 Rapor sudah dikunci: cukup pilih berkas di Tahap 1, salinan langsung disiapkan dari isian yang sudah tersimpan.' : 'Muncul sesudah Tahap 3 (klik 💾 Simpan).') + '</p><div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil"></div>' :
+  const t4 = !salin ? '<p class="sub ej-isi">' + (WK.terkunci ? '🔒 Rapor sudah dikunci: cukup pilih berkas di Tahap 1, salinan langsung disiapkan dari isian yang sudah tersimpan.'
+    : (!b && adaIsian && !WK_UBAH.eks) ? '👉 Isian sudah tersimpan. Cukup <b>pilih berkas e-Rapor di Tahap 1</b>, tombol 📋 Salin langsung muncul di sini.'   // 75.03
+    : 'Muncul sesudah Tahap 3 (klik 💾 Simpan).') + '</p><div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil"></div>' :
     '<ol class="ej-langkah sub"><li>Klik <b>📋 Salin</b> di bawah.</li><li>Buka <b>berkas yang sama</b> (Tahap 1) di Excel, klik sel <b>' + esc(sel) + '</b>, tekan <b>Ctrl+V</b>.</li>' +
     '<li><b>Simpan</b> berkas (tetap .xlsx, nama jangan diubah), lalu <b>unggah</b> di e-Rapor.</li></ol>' +
     '<div class="msg" id="ej-salin-msg"></div><div id="ej-salin-hasil">' + salin.html + '</div>';
@@ -219,6 +221,11 @@ async function bacaBerkas(berkas, yakin){
   baris.forEach(x => { if (x.s && x.k && !cariIsian(x.s.id, x.k)) { WK_EKS[x.s.id].push({ kegiatan: x.k, predikat: '', keterangan: '' }); ditambah++; } });
   st.baca = { rombel: WK.rombel.id, nama: berkas.name, baris, takDikenal, ditambah };
   if (ditambah) { WK_UBAH.eks = true; segarkanTabel(); }
+  // 75.03: isian sudah tersimpan & lengkap untuk semua peserta di berkas → salinan Tahap 4 langsung, tanpa Simpan ulang.
+  const pesertaOk = baris.filter(x => x.s && x.k);
+  if (!WK_UBAH.eks && pesertaOk.length && pesertaOk.every(x => { const e = cariIsian(x.s.id, x.k); return e && e.predikat; })) {
+    await siapkanSalin(); pesan(msg, '✅ Berkas terbaca dan isian sudah tersimpan. Tombol 📋 Salin sudah siap di Tahap 4.', true); return;
+  }
   render();
   pesan(msg, '✅ Berkas terbaca. Lanjut ke Tahap 2: klik predikat setiap siswa.', true);
 }
