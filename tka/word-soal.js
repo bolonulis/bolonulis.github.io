@@ -57,7 +57,22 @@ const WordSoal = (() => {
   }
 
   /* ---------- HTML soal → paragraf Word ---------- */
-  const pecahanTeks = s => String(s || '').replace(/\[\[(?:(\d+) )?(\d+)\/(\d+)\]\]/g, (_, u, a, b) => (u ? u + ' ' : '') + a + '/' + b);
+  /* Pecahan bersusun {{a//b}} (dengan coretan ~8>4~) → gambar SVG kecil, agar di Word tetap bertingkat. */
+  function pecahanSvg(a, b) {
+    const bersih = x => x.replace(/<[^>]+>/g, '').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    a = bersih(a); b = bersih(b);
+    const lb = c => c === ' ' ? 4.5 : /[0-9]/.test(c) ? 9 : /[×+−=]/.test(c) ? 10 : /[(),.]/.test(c) ? 5 : 9;
+    const bagian = x => { const out = []; x.replace(/~([^~>]+)>([^~]+)~|([^~]+)/g, (_, lama, baru, biasa) => { out.push(biasa !== undefined ? { t: biasa } : { t: lama, baru }); return ''; }); return out; };
+    const pa = bagian(a), pb = bagian(b), lebar = p => p.reduce((n, q) => n + [...q.t].reduce((m, c) => m + lb(c), 0), 0);
+    const W = Math.max(lebar(pa), lebar(pb)) + 10, crt = /~/.test(a + b), H = crt ? 64 : 44, garis = crt ? 32 : 22;
+    const tulis = (p, y, atas) => { let x = (W - lebar(p)) / 2, g = ''; p.forEach(q => { const w = [...q.t].reduce((m, c) => m + lb(c), 0);
+      g += '<text x="' + x + '" y="' + y + '" font-size="16" font-family="Calibri,Arial,sans-serif" fill="#16202a">' + q.t.replace(/ /g, '\u00a0') + '</text>';
+      if (q.baru) g += '<line x1="' + (x - 1) + '" y1="' + (y + 1) + '" x2="' + (x + w + 1) + '" y2="' + (y - 12) + '" stroke="#dc2626" stroke-width="2"/><text x="' + (x + w / 2) + '" y="' + (atas ? y - 15 : y + 15) + '" text-anchor="middle" font-size="11" font-weight="700" font-family="Calibri,Arial,sans-serif" fill="#dc2626">' + q.baru + '</text>';
+      x += w; }); return g; };
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + tulis(pa, garis - 4, true) + '<line x1="2" y1="' + garis + '" x2="' + (W - 2) + '" y2="' + garis + '" stroke="#16202a" stroke-width="1.6"/>' + tulis(pb, garis + 17, false) + '</svg>';
+  }
+  const pecahanTeks = s => String(s || '').replace(/\{\{([\s\S]+?)\/\/([\s\S]+?)\}\}/g, (_, a, b) => pecahanSvg(a, b))
+    .replace(/\[\[(?:(\d+) )?(\d+)\/(\d+)\]\]/g, (_, u, a, b) => (u ? u + ' ' : '') + a + '/' + b);
   const BLOK = new Set(['P', 'DIV', 'SECTION', 'ARTICLE', 'FIGURE', 'FIGCAPTION', 'H1', 'H2', 'H3', 'H4', 'LI', 'UL', 'OL', 'BLOCKQUOTE', 'HEADER', 'FOOTER', 'CAPTION']);
 
   /** Ubah satu potongan HTML menjadi daftar elemen Word (Paragraph/Table). Gambar sudah ditanam (data URI). */
