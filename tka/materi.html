@@ -190,6 +190,12 @@ function cetakLembar(p) {
 }
 
 gambarGratis();
+/* Pencatatan pemakaian: sekali per perangkat per materi per hari, tanpa nama (hanya peran). */
+(() => {
+  const hari = new Date().toISOString().slice(0, 10), k = 'tka-mt-' + MAPEL + '-' + NO;
+  try { if (localStorage.getItem(k) === hari) return; localStorage.setItem(k, hari); } catch (e) { return; }
+  TKA.api({ aksi: 'catatMateri', mapel: MAPEL, no: NO, peran: GURU ? 'guru' : KODE ? 'siswa' : 'umum' }).catch(() => {});
+})();
 (async () => {
   if (!KODE) { premiumTerkunci(); return; }
   const r = await TKA.api({ aksi: 'cekKelas', kode: KODE });
