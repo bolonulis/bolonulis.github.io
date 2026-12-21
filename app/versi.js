@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '75.03';
+var VERSI_DND = '75.04';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '21 Desember 2026';
 var CATATAN_VERSI = [
+  ['75.04', '21 Des 2026', ['Ekstrakurikuler cara berkas e-Rapor: bila Simpan ditekan tetapi berkas e-Rapor belum dipilih, muncul pesan petunjuk dan Tahap 1 ditandai garis kuning, supaya jelas langkah yang perlu dilakukan agar tombol salin muncul.']],
   ['75.03', '21 Des 2026', ['Ekstrakurikuler cara berkas e-Rapor: bila isian sudah tersimpan, cukup pilih berkas e-Rapor, tombol 📋 Salin langsung muncul di Tahap 4 tanpa perlu Simpan lagi. Petunjuk Tahap 4 juga dibuat lebih jelas.']],
   ['75.02', '21 Des 2026', ['Input Nilai kini menyebut kolom TP atau Tes yang masih kosong (misalnya "Kolom TP1 masih kosong"), dan kotaknya diberi garis kuning, supaya jelas apa yang perlu diisi sebelum tombol salin ke e-Rapor muncul.']],
   ['75.01', '20 Des 2026', ['Rapor yang sudah dikunci tetap bisa disalin ke e-Rapor: nilai mapel, ekstrakurikuler (termasuk cara pakai berkas e-Rapor), ketidakhadiran, dan catatan wali kelas. Isiannya tetap tidak bisa diubah.']],
