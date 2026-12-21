@@ -10,7 +10,7 @@
 <body>
 <main>
   <h1>Perangkat Ajar Siap Cetak</h1>
-  <p class="sub">Pilih kelas, semester, dan mata pelajaran, lalu isi jadwal dan data sekali. Perangkat ajar disusun sesuai jadwal dan kalender pendidikan. Jumlah JP mengikuti Permendikdasmen No. 13 Tahun 2025. Semua berkas berbentuk Word, diunduh dengan kode pesanan dan PIN dari Admin.</p>
+  <p class="sub">Pilih kelas, semester, dan mata pelajaran, lalu isi jadwal dan data sekali. Perangkat ajar disusun sesuai jadwal dan kalender pendidikan. Jumlah JP mengikuti Permendikdasmen No. 13 Tahun 2025. Semua berkas berbentuk Word. Paket disiapkan Admin paling lambat 1x24 jam sesudah pembayaran diterima, lalu diunduh dengan kode pesanan dan PIN.</p>
   <div class="kartu">
     <strong>Isi satu paket (per mapel):</strong>
     <ol>
@@ -30,7 +30,7 @@
 <footer>Pertanyaan: Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a> · <a href="unduh.html">Sudah punya PIN? Unduh paket</a></footer>
 <script src="konfigurasi.js?v=1"></script>
 <script src="aturan.js?v=2"></script>
-<script src="formulir.js?v=3"></script>
+<script src="formulir.js?v=4"></script>
 <script>
 var WA_ADMIN = '6281196939694', QRIS = 'https://bolonulis.github.io/dukung/qris-bolonulis-kode.png?v=3';
 var form, hasil = document.getElementById('hasil'), tombol = document.getElementById('kirim');
@@ -58,7 +58,7 @@ function layarBayar(r, data) {
     p('1. Pindai QRIS di bawah ini dengan aplikasi bank atau dompet digital, lalu ketik jumlah ' + (r.total ? rp(r.total) : 'dari Admin') + '.'),
     gambar,
     p('2. Tekan tombol hijau di bawah, lalu kirim foto bukti bayar di WA.'), wa,
-    p('3. Sesudah pembayaran diperiksa, Admin mengirim PIN unduh ke WA ' + data.wa + '. Buka halaman Unduh Paket, ketik kode pesanan dan PIN, lalu semua berkas Word terunduh.'),
+    p('3. Sesudah pembayaran diperiksa, paket disiapkan sesuai data dan jadwal Bapak/Ibu, paling lambat 1x24 jam. Admin mengirim kabar dan PIN unduh ke WA ' + data.wa + '. Buka halaman Unduh Paket, lalu ketik kode pesanan dan PIN.'),
     p('Pembayaran ini untuk paket perangkat ajar pribadi guru, bukan dari dana BOS.', 'bantu')]);
 }
 tombol.onclick = function () {
