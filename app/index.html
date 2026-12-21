@@ -230,6 +230,9 @@ table.nilai{width:100%}
 table.nilai td.angka input{width:62px;text-align:center;font-weight:600}
 /* 70.64 KKTP per TP: nilai di bawah KKTP diberi tanda (bukan galat) */
 table.nilai td.angka input.bawah-kktp{background:#fff1e6;border-color:#e08a3c;color:#8a3b00}
+/* 75.02: kotak TP/Tes yang masih kosong ditandai, dan peringatan menyebut kolomnya */
+table.nilai td.angka input.kosong-wajib{background:#fff8d6;border:2px dashed #d9a400}
+#nl-erapor-tunggu.peringatan-kosong{color:#7a4a00;background:#fff3c0;border:1px solid #f0d77a;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}
 table.nilai th.tp small.kktp{display:block;font-weight:600;font-size:11px;color:#8a5a00}
 .tp-kktp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff8e6;border:1px solid #f0d98a;border-radius:12px;padding:8px 12px;margin:8px 0}
 .tp-kktp input{width:80px;text-align:center;font-weight:700}
@@ -3627,7 +3630,9 @@ function statusNilai(){
   const siap = siapErapor();
   $('#nl-erapor-buka').classList.toggle('hidden', !siap.ok);
   $('#nl-erapor-tunggu').textContent = siap.ok ? '' : siap.alasan;
-  kiniAlur('nilai', siap.ok ? 2 : 1, siap.ok ? '✅ Langkah 1 selesai. Lanjutkan langkah 2.' : (siap.alasan ? '⏳ Langkah 1 belum: ' + siap.alasan.replace(/^Tombol salin ke e-Rapor muncul setelah semua TP dan Tes terisi/, 'isi semua TP dan Tes').replace(/^Simpan nilai dulu, lalu tombol salin ke e-Rapor muncul\./, 'klik Simpan nilai dulu.') : ''));
+  $('#nl-erapor-tunggu').classList.toggle('peringatan-kosong', !!siap.kosong);
+  document.querySelectorAll('#nl-body input[data-k]').forEach(x => x.classList.toggle('kosong-wajib', /^(TP\d+|TES)$/.test(x.dataset.k) && String(x.value).trim() === ''));
+  kiniAlur('nilai', siap.ok ? 2 : 1, siap.ok ? '✅ Langkah 1 selesai. Lanjutkan langkah 2.' : (siap.alasan ? '⏳ Langkah 1 belum: ' + (siap.singkat || siap.alasan).replace(/^Simpan nilai dulu, lalu tombol salin ke e-Rapor muncul\./, 'klik Simpan nilai dulu.') : ''));
   if (!siap.ok) $('#nl-erapor').classList.add('hidden');
 }
 
@@ -3708,11 +3713,15 @@ function kiniAlur(tempat, no, teks){
    Praktik boleh kosong. */
 function siapErapor(){
   if (!NL || !NL.siswa.length || !NL.tp.length) return { ok:false, alasan:'' };
-  const kurang = NL.siswa.filter(s => {
-    const isi = NL_ISI[s.id] || {};
-    return NL.tp.some(t => angkaIsi(isi[t.kode]) === null) || angkaIsi(isi.TES) === null;
-  }).length;
-  if (kurang) return { ok:false, alasan: 'Tombol salin ke e-Rapor muncul setelah semua TP dan Tes terisi (' + kurang + ' siswa belum).' };
+  // 75.02: sebut kolom mana yang masih kosong (kasus guru: "semuanya sudah terisi", padahal satu kolom TP kosong untuk semua siswa).
+  const kolom = NL.tp.map(t => ({ k: t.kode, label: t.kode })).concat([{ k: 'TES', label: 'SAS Tes' }]);
+  const kosong = kolom.map(c => ({ label: c.label, n: NL.siswa.filter(s => angkaIsi((NL_ISI[s.id] || {})[c.k]) === null).length })).filter(c => c.n);
+  if (kosong.length) {
+    const semua = NL.siswa.length, daftar = kosong.map(c => c.label + ' (' + (c.n === semua ? 'semua ' + semua + ' siswa' : c.n + ' siswa') + ')');
+    const teks = (daftar.length > 1 ? daftar.slice(0, -1).join(', ') + ' dan ' + daftar[daftar.length - 1] : daftar[0]);
+    return { ok:false, kosong:true, singkat: 'kolom ' + teks + ' masih kosong.',
+      alasan: '⚠️ Kolom ' + teks + ' masih kosong (kotak bergaris kuning). Isi dulu, lalu klik Simpan nilai, agar tombol 📋 Salin nilai untuk e-Rapor muncul.' };
+  }
   if (NL_UBAH) return { ok:false, alasan: 'Simpan nilai dulu, lalu tombol salin ke e-Rapor muncul.' };
   return { ok:true };
 }
@@ -7125,7 +7134,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=75.01"></script>
+<script src="versi.js?v=75.02"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=5"></script>
 <script src="unduh-nilai.js?v=1"></script>
