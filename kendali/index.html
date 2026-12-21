@@ -31,6 +31,10 @@
   .msg.err { color: var(--m); } .msg.ok { color: var(--h); }
   .t-kls { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin: 8px 0; } .t-jenis { font-weight: 700; margin-bottom: 2px; } .t-st { display: inline-block; font-size: 12.5px; background: #f1f5f9; border-radius: 99px; padding: 1px 8px; } .t-aksi { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; } .t-aksi .btn { margin: 0; }
   .tab-pes { display: inline-block; margin-left: 6px; background: #dc2626; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; font-weight: 800; line-height: 18px; }
+  .tab-pes.biru { background: #2563eb; } .tab-pes.hijau { background: #16a34a; }
+  .angka div.merah { background: #fef2f2; border-left: 5px solid #dc2626; } .angka div.merah b { color: #dc2626; }
+  .angka div.biru { background: #eff6ff; border-left: 5px solid #2563eb; } .angka div.biru b { color: #2563eb; }
+  .angka div.hijau { background: #f0fdf4; border-left: 5px solid #16a34a; } .angka div.hijau b { color: #16a34a; }
   .angka { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
   .angka div { background: #f8fafc; border-radius: 12px; padding: 10px 12px; }
   .angka b { display: block; font-size: 24px; } .angka span { font-size: 13px; color: var(--a); }
@@ -80,7 +84,7 @@
   <button data-t="siraja">👑 Si Raja</button>
   <button data-t="tka">📝 Kelas Intensif TKA</button>
   <button data-t="rkt">📋 RKT</button>
-  <button data-t="psc">📦 Paket Siap Cetak<span id="psc-pes" class="tab-pes sembunyi"></span></button>
+  <button data-t="psc">📦 Paket Siap Cetak<span id="psc-pes" class="tab-pes sembunyi" title="Perlu diklik Admin"></span><span id="psc-pes-b" class="tab-pes biru sembunyi" title="Sedang disiapkan"></span><span id="psc-pes-h" class="tab-pes hijau sembunyi" title="Selesai hari ini"></span></button>
   <button data-t="lain">🧭 Peran lain</button>
   <button data-t="brankas">🔐 Brankas</button>
   <button data-t="catatan">📅 Catatan</button>
@@ -1557,15 +1561,24 @@
       PSC = r.pesanan || [];
       var hit = function (st) { return PSC.filter(function (p) { return p.statusPesanan === st; }).length; };
       var masuk = PSC.filter(function (p) { return ['Lunas', 'Perlu Dicek', 'Siap Diunduh', 'Terkirim'].indexOf(p.statusPesanan) >= 0; }).reduce(function (a, p) { return a + (Number(p.total) || 0); }, 0);
-      angka('psc-angka', [['Menunggu pembayaran', hit('Menunggu Pembayaran')], ['Sedang disiapkan', hit('Lunas') + hit('Perlu Dicek')], ['Siap, WA belum dikirim', hit('Siap Diunduh')], ['WA siap terkirim', hit('Terkirim')], ['Sudah diunduh', PSC.filter(function (p) { return p.diunduh; }).length], ['Dana masuk', rpPsc(masuk)]]);
-      var tunggu = hit('Menunggu Pembayaran') + hit('Siap Diunduh') + hit('Perlu Dicek'), lenc = $('psc-pes');
-      lenc.textContent = tunggu ? String(tunggu) : ''; lenc.classList.toggle('sembunyi', !tunggu);
+      // Warna (pemilik 21 Des 2026): merah = perlu diklik Admin, biru = sedang diproses, hijau = selesai HARI INI.
+      var hariIni = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10).split('-').reverse().join('/');
+      var selesaiHariIni = PSC.filter(function (p) { return p.statusPesanan === 'Terkirim' && String(p.dikirim || '').slice(0, 10) === hariIni; }).length;
+      var merah = hit('Menunggu Pembayaran') + hit('Siap Diunduh') + hit('Perlu Dicek'), biru = hit('Lunas');
+      $('psc-angka').innerHTML = [['merah', 'Menunggu pembayaran', hit('Menunggu Pembayaran')], ['merah', 'Siap, WA belum dikirim', hit('Siap Diunduh')], ['merah', 'Perlu dicek', hit('Perlu Dicek')],
+        ['biru', 'Sedang disiapkan', biru], ['hijau', 'Selesai hari ini', selesaiHariIni], ['', 'WA siap terkirim (semua)', hit('Terkirim')], ['', 'Sudah diunduh', PSC.filter(function (p) { return p.diunduh; }).length], ['', 'Dana masuk', rpPsc(masuk)]]
+        .map(function (a) { return '<div class="' + a[0] + '"><b>' + esc(a[2]) + '</b><span>' + esc(a[1]) + '</span></div>'; }).join('');
+      [['psc-pes', merah], ['psc-pes-b', biru], ['psc-pes-h', selesaiHariIni]].forEach(function (x) { var l = $(x[0]); l.textContent = x[1] ? String(x[1]) : ''; l.classList.toggle('sembunyi', !x[1]); });
       tampilPsc();
     });
   }
   function tampilPsc() {
+    var warnaPilah = { 'Menunggu Pembayaran': '', 'Lunas': 'biru', 'Siap Diunduh': '', 'Terkirim': 'hijau' };
     $('psc-pilah').innerHTML = Object.keys(PSC_PILAH).map(function (st) {
-      return '<button class="btn kecil abu' + (st === pscPilah ? ' pilih' : '') + '" data-psc-pilah="' + esc(st) + '">' + esc(PSC_PILAH[st]) + '</button>'; }).join('');
+      var n = st === 'Semua' || st === 'Batal' ? 0 : PSC.filter(function (p) { return kelompokPsc(p.statusPesanan) === st; }).length;
+      var merahLunas = st === 'Lunas' && PSC.some(function (p) { return p.statusPesanan === 'Perlu Dicek'; });
+      return '<button class="btn kecil abu' + (st === pscPilah ? ' pilih' : '') + '" data-psc-pilah="' + esc(st) + '">' + esc(PSC_PILAH[st]) +
+        (n ? '<span class="tab-pes ' + (merahLunas ? '' : warnaPilah[st]) + '">' + n + '</span>' : '') + '</button>'; }).join('');
     var q = ($('psc-saring').value || '').trim().toLowerCase();
     var L = PSC.filter(function (p) {
       var st = kelompokPsc(p.statusPesanan);
