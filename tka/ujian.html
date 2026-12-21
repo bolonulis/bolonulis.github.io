@@ -444,6 +444,7 @@ body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
 
   <div id="h-premium" hidden>
     <div class="kartu">
+      <div id="h-tingkat"></div>
       <h2>📊 Analisis per elemen</h2>
       <div style="overflow-x:auto" id="h-analisis"></div>
       <div id="h-pilih-unduh" style="margin-top:16px;font-size:14px;line-height:1.5;background:#f0f7ff;border:1px solid #cfe0f5;border-radius:12px;padding:10px 14px">
@@ -475,6 +476,7 @@ body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
 <script src="word-soal.js?v=6"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=4"></script>
+<script src="bank/tingkat.js?v=3"></script>
 <script>
 const $ = id => document.getElementById(id);
 const par = new URLSearchParams(location.search);
@@ -1256,7 +1258,24 @@ $('h-kode-btn').onclick = async () => {
   bukaHasil(riwayatKini, true);
 };
 
+/* 🧠 Tingkat berpikir siswa (pemilik 21 Des 2026): persen skor pada soal Pengetahuan, Aplikasi, dan Penalaran + saran singkat. */
+function htmlTingkat(rinci) {
+  const t = typeof TKA_TINGKAT !== 'undefined' && TKA_TINGKAT[ID];
+  if (!t || !rinci) return '';
+  const j = { P: [0, 0], A: [0, 0], N: [0, 0] };
+  B.soal.forEach(q => { const lv = t[q.no - 1], rc = rinci[q.no]; if (j[lv] && rc) { j[lv][0] += Number(rc.skor) || 0; j[lv][1]++; } });
+  const N = { P: ['📗', 'Pengetahuan'], A: ['📘', 'Aplikasi'], N: ['📕', 'Penalaran'] }, ada = Object.keys(j).filter(k => j[k][1]);
+  if (!ada.length) return '';
+  const n = k => Math.round(j[k][0] / j[k][1] * 100), lemah = ada.slice().sort((a, b) => n(a) - n(b))[0];
+  const SARAN = { P: 'Baca lagi 📖 Materi per indikator dan pahami istilahnya dulu.', A: 'Latih soal cerita: tulis langkahnya satu per satu sebelum menghitung atau menjawab.', N: 'Latih soal penalaran: periksa setiap pilihan atau pernyataan, lalu tanyakan "mengapa?".' };
+  return '<div class="tingkat-siswa" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:12px;padding:10px 12px;margin:0 0 12px">' +
+    '<b>🧠 Tingkat berpikirmu</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">' +
+    ada.map(k => '<span style="background:#fff;border:1px solid #e5e7eb;border-radius:99px;padding:3px 10px;font-weight:700">' + N[k][0] + ' ' + N[k][1] + ' <b>' + n(k) + '</b></span>').join('') + '</div>' +
+    (n(lemah) < 75 ? '<small>Yang paling perlu dilatih: <b>' + N[lemah][1] + '</b>. ' + SARAN[lemah] + '</small>' : '<small>Hebat! Semua tingkat sudah baik. Pertahankan, ya! 🌟</small>') + '</div>';
+}
+
 function isiPremium(r, res) {
+  $('h-tingkat').innerHTML = htmlTingkat(res.rinci);
   $('h-analisis').innerHTML = TKA.htmlAnalisis(B, res.rinci);
   $('h-akses-nama').textContent = 'Akses Pembahasan aktif' + (res.nama ? ' atas nama ' + res.nama : '') + '. Unduh sebanyak yang diperlukan.';
   $('h-tinjau').innerHTML = B.soal.map(q => {
