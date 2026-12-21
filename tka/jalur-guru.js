@@ -85,28 +85,78 @@ const JG = (() => {
   }
 
   /* ---------- kartu pembaruan ---------- */
+  /* 🚀 Tiga langkah memulai (pemilik 22 Des 2026). Data 22 Des: 85 dari 167 kelas belum merilis latihan, 70 di antaranya
+     belum pernah dipakai sama sekali. Kartu ini hanya menampilkan SATU langkah pada satu waktu dan dikerjakan di tempat:
+     isi nama siswa → buka latihan pertama yang sudah dipilihkan → bagikan tautan. */
+  const MULAI_ID = ['jb-mat-01-v1', 'jb-mat-02-v1', 'jb-bi-01-v1', 'jb-bi-02-v1'].filter(id => ADA.has(id));
+  let LEWATI_NAMA = '';
+  const kunciMulai = () => 'tka-guru-mulai-' + KELAS.kode;
+  function langkahMulai() {   // 0 = tidak perlu; 1 = nama siswa; 2 = buka latihan; 3 = bagikan tautan
+    if (!(DATA.rilis || []).length) return (DATA.siswa || []).length || LEWATI_NAMA === KELAS.kode ? 2 : 1;
+    return TKA.simpan.get(kunciMulai(), '') === 'bagikan' && !(DATA.kemajuan || []).length ? 3 : 0;
+  }
+  function gambarMulai(el, n) {
+    const titik = ['Nama siswa', 'Buka latihan', 'Bagikan tautan'].map((t, i) =>
+      '<li class="' + (i + 1 < n ? 'ok' : i + 1 === n ? 'kini' : '') + '"' + (i + 1 === n ? ' aria-current="step"' : '') + '><b>' + (i + 1 < n ? '✓' : i + 1) + '</b>' + t + '</li>').join('');
+    const kepala = '<ol class="mulai-titik">' + titik + '</ol>';
+    if (n === 1) {
+      el.innerHTML = kepala + '<h2>Langkah 1 dari 3: isi nama siswa</h2>' +
+        '<p>Tulis satu nama per baris. Boleh disalin dari Excel atau WhatsApp. Siswa nanti cukup memilih namanya.</p>' +
+        '<textarea id="mulai-nama" rows="6" aria-label="Daftar nama siswa" placeholder="Contoh:&#10;Aisyah Putri&#10;Bima Saputra"></textarea>' +
+        '<div class="mulai-aksi"><button class="btn hijau" type="button" id="mulai-simpan">Simpan dan lanjut ›</button><button class="btn ghost" type="button" id="mulai-lewati">Nanti saja</button><span class="salah" id="mulai-pesan" role="status"></span></div>';
+      $('mulai-lewati').onclick = () => { LEWATI_NAMA = KELAS.kode; gambarBaru(); };
+      $('mulai-simpan').onclick = async e => {
+        const b = e.target, isi = $('mulai-nama').value.trim();
+        if (!isi) { $('mulai-pesan').textContent = 'Tulis minimal satu nama, atau ketuk Nanti saja.'; $('mulai-nama').focus(); return; }
+        b.disabled = true; $('mulai-pesan').textContent = 'Menyimpan…';
+        const r = await TKA.api({ aksi: 'aturSiswa', kode: KELAS.kode, pin: KELAS.pin, siswa: isi });
+        if (!r.ok) { b.disabled = false; $('mulai-pesan').textContent = r.pesan || 'Gagal menyimpan. Coba lagi.'; return; }
+        DATA.siswa = r.siswa; gambarSemua(); gambar();
+      };
+      return;
+    }
+    if (n === 2) {
+      const jml = (DATA.siswa || []).length;
+      el.innerHTML = kepala + '<h2>Langkah 2 dari 3: buka latihan pertama</h2>' +
+        '<p>' + (jml ? jml + ' siswa sudah terdaftar. ' : '') + 'Peta Belajar siswa <b>masih kosong</b> sampai Anda membuka latihannya. Kami pilihkan ' + MULAI_ID.length + ' latihan awal (V1, 5 soal, boleh diulang). Hapus centang yang tidak diperlukan.</p>' +
+        '<div class="mulai-pilih">' + MULAI_ID.map(id => '<label><input type="checkbox" value="' + id + '" checked><span><b>' + esc(judulInd(J.info(id).m, J.info(id).no)) + '</b><small>' + esc(JALUR_TKA.mapel[J.info(id).m].nama) + '</small></span></label>').join('') + '</div>' +
+        '<div class="mulai-aksi"><button class="btn hijau" type="button" id="mulai-buka">Buka latihan ini untuk siswa ›</button><button class="btn ghost" type="button" data-ke="rilis">Pilih sendiri di Atur Rilis</button><span class="salah" id="mulai-pesan" role="status"></span></div>';
+      el.querySelector('[data-ke]').onclick = () => bukaTab('rilis', true);
+      $('mulai-buka').onclick = async e => {
+        const b = e.target, ids = [...el.querySelectorAll('.mulai-pilih input:checked')].map(x => x.value);
+        if (!ids.length) { $('mulai-pesan').textContent = 'Centang minimal satu latihan.'; return; }
+        b.disabled = true; $('mulai-pesan').textContent = 'Membuka latihan…';
+        const r = await TKA.api({ aksi: 'simpanRilis', kode: KELAS.kode, pin: KELAS.pin, dibuka: ids });
+        if (!r.ok) { b.disabled = false; $('mulai-pesan').textContent = r.pesan || 'Gagal membuka latihan. Coba lagi.'; return; }
+        DATA.rilis = r.rilis; if (r.rilisWaktu) DATA.rilisWaktu = r.rilisWaktu;
+        TKA.simpan.set(kunciMulai(), 'bagikan');
+        try { localStorage.setItem('tka-guru-baru-' + KELAS.kode, '1'); } catch (x) { /* kartu pengenalan lama tidak perlu untuk kelas yang baru mulai */ }
+        gambarSemua(); gambar();
+      };
+      return;
+    }
+    el.innerHTML = kepala + '<h2>Langkah 3 dari 3: bagikan tautan ke siswa</h2>' +
+      '<p>✅ ' + (DATA.rilis || []).length + ' latihan sudah terbuka. Kirim tautan kelas ke grup WhatsApp. Siswa membuka tautan, memilih namanya, lalu mulai mengerjakan.</p>' +
+      '<div class="mulai-aksi"><a class="btn wa" id="mulai-wa" target="_blank" rel="noopener">Bagikan ke WhatsApp</a><button class="btn ghost" type="button" id="mulai-selesai">Sudah dibagikan</button></div>';
+    $('mulai-wa').href = $('d-wa').href;
+    $('mulai-selesai').onclick = () => { TKA.simpan.set(kunciMulai(), 'selesai'); gambarBaru(); };
+  }
+
   function gambarBaru() {
     const el = $('k-baru'); if (!el) return;
     let tutup = false; try { tutup = !!localStorage.getItem('tka-guru-baru-' + KELAS.kode); } catch (e) { tutup = false; }
-    const kosong = !(DATA.rilis || []).length;
-    el.hidden = tutup && !kosong;
-    el.classList.toggle('k-ingat-rilis', kosong);
-    // saat belum ada rilis, pengingat dipindah ke paling atas dasbor (terlihat tanpa menggulir, di tab mana pun)
+    const n = langkahMulai();
+    el.hidden = tutup && !n;
+    el.classList.toggle('k-ingat-rilis', !!n);
+    $('k-langkah').hidden = !!n;   // daftar panjang "Langkah berikutnya" muncul setelah tiga langkah ini selesai
+    // selama memulai, kartu berada paling atas dasbor (terlihat tanpa menggulir, di tab mana pun)
     const atas = $('v-dasbor'), asal = document.querySelector('[data-panel="ringkas"]');
-    if (kosong && atas && el.parentElement !== atas) atas.prepend(el);
-    if (!kosong && asal && el.parentElement !== asal) asal.prepend(el);
-    if (kosong) {   // 🔔 pengingat (pemilik 21 Des 2026): kelas belum merilis latihan apa pun → Peta Belajar siswa kosong
-      el.innerHTML = '<h2>🔔 Latihan belum dibuka untuk siswa</h2>' +
-        '<p style="margin:0 0 8px">Peta Belajar siswa di kelas ini <b>masih kosong</b>. Siswa baru bisa berlatih setelah Anda membuka latihannya. Caranya cukup 3 langkah:</p>' +
-        '<ol style="margin:0 0 10px 18px;padding:0;line-height:1.6"><li>Ketuk <b>📋 Atur Rilis</b>.</li><li>Centang <b>V1</b> pada 2–4 materi yang sedang dipelajari, lalu ketuk <b>💾 Simpan</b>.</li><li>Ketuk <b>Bagikan ke WhatsApp</b> untuk mengirim tautan kelas ke grup siswa.</li></ol>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn hijau" type="button" data-ke="rilis">📋 Buka Atur Rilis sekarang</button><button class="btn ghost" type="button" data-ke-panduan>📘 Baca panduan</button></div>';
-      el.querySelector('[data-ke]').onclick = () => bukaTab('rilis', true);
-      el.querySelector('[data-ke-panduan]').onclick = () => { const d = $('panduan-guru'); d.open = true; const s = $('pg-jalur'); if (s && s.tagName === 'DETAILS') s.open = true; (s || d).scrollIntoView({ behavior: 'smooth' }); };
-      return;
-    }
+    if (n && atas && el.parentElement !== atas) atas.prepend(el);
+    if (!n && asal && el.parentElement !== asal) asal.prepend(el);
+    if (n) { gambarMulai(el, n); return; }
     el.innerHTML = '<button class="tutup-k" type="button" aria-label="Tutup" title="Tutup">✕</button>' +
       '<h2>🆕 Kelas Intensif TKA kini lebih terarah!</h2>' +
-      '<p class="sub" style="margin:0 0 10px">' + (kosong ? 'Mulai hari ini, <b>semua soal di kelas Anda tertutup</b> dan baru terbuka setelah Anda rilis.' : 'Ringkasan cara kerja Jalur Belajar Bertahap.') + ' Yang baru:</p>' +
+      '<p class="sub" style="margin:0 0 10px">' + 'Ringkasan cara kerja Jalur Belajar Bertahap.' + ' Yang baru:</p>' +
       '<ul class="baru-isi"><li><b>Soal baru berjenjang</b> per indikator: 🌱 V1 Pemahaman → 🧩 V2 Model TKA → 🎯 V3 Prediksi TKA (→ 🚀 V4 Prediksi Lanjutan untuk Kelas Premium).</li>' +
       '<li><b>Sekali kesempatan</b> untuk V2, V3, dan tes akhir, agar nilai menunjukkan pemahaman siswa yang sebenarnya, bukan hasil menebak. V1 boleh diulang.</li>' +
       '<li>Siswa langsung membaca <b>pembahasan</b> setelah menyelesaikan latihan V1–V3.</li>' +
