@@ -13,7 +13,12 @@ const TKA = (() => {
   /** [[3/4]] → pecahan bersusun; [[1 1/4]] → pecahan campuran. */
   function pecahan(html) {
     return String(html ?? '').replace(/\[\[(?:(\d+) )?(\d+)\/(\d+)\]\]/g, (_, u, a, b) =>
-      (u ? '<span class="pc-u">' + u + '</span>' : '') + '<span class="pc"><span>' + a + '</span><span>' + b + '</span></span>');
+      (u ? '<span class="pc-u">' + u + '</span>' : '') + '<span class="pc"><span>' + a + '</span><span>' + b + '</span></span>')
+      // pecahan bersusun bebas {{pembilang//penyebut}}; ~8>4~ = angka 8 dicoret, diganti 4 (pencoretan)
+      .replace(/\{\{([\s\S]+?)\/\/([\s\S]+?)\}\}/g, (_, a, b) => {
+        const crt = (x, letak) => x.replace(/~([^~>]+)>([^~]+)~/g, (__, lama, baru) => '<span class="crt crt-' + letak + '"><s>' + lama + '</s><i>' + baru + '</i></span>');
+        return '<span class="pcb' + (/~[^~>]+>[^~]+~/.test(a + b) ? ' ada-crt' : '') + '"><span class="pcb-a">' + crt(a, 'atas') + '</span><span class="pcb-b">' + crt(b, 'bawah') + '</span></span>';
+      });
   }
 
   function idPerangkat() {
