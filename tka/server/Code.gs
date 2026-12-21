@@ -507,10 +507,8 @@ function cekKelas_(req) {
 function dasbor_(req) {
   var k = dataKelas_(req.kode);
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
-  var data = lembar_(LEMBAR_NILAI, KEPALA_NILAI).getDataRange().getValues().slice(1);
   var baris = [];
-  data.forEach(function (b) {
-    if (rapikanKode_(b[12]) !== k.kode) return;
+  barisNilaiKelas_(k.kode).forEach(function (b) {
     baris.push({ waktu: b[0] instanceof Date ? b[0].getTime() : String(b[0]), nama: String(b[1]), paket: String(b[4]), nilai: Number(b[5]) || 0,
       terjawab: String(b[6]), skor: String(b[13] || '').split(',').filter(String).map(Number), ujian: String(b[14] || '') });
   });
@@ -522,6 +520,24 @@ function dasbor_(req) {
 /* Kolom "Premium sampai" (I) di lembar Kelas menentukan status Premium. Diisi oleh:
  *  - guru sendiri: "Coba Premium gratis" sekali per kelas (PENGATURAN.HARI_COBA_PREMIUM hari), atau
  *  - Admin: menu "Aktifkan Kelas Premium…" setelah dukungan diterima (berlaku satu tahun ajaran). */
+
+/** Baris lembar Nilai milik satu kelas. Lembar ini puluhan ribu baris, jadi yang dibaca dulu hanya kolom Kode kelas,
+ *  lalu hanya potongan baris yang memuat kelas itu (baris yang berdekatan dibaca sekaligus). */
+var JEDA_POTONG_NILAI = 1500;
+function barisNilaiKelas_(kode) {
+  var sh = lembar_(LEMBAR_NILAI, KEPALA_NILAI), akhir = sh.getLastRow(), hasil = [];
+  if (akhir < 2) return hasil;
+  var potong = [];
+  sh.getRange(2, 13, akhir - 1, 1).getValues().forEach(function (b, i) {
+    if (!b[0] || rapikanKode_(b[0]) !== kode) return;
+    var r = i + 2, p = potong[potong.length - 1];
+    if (p && r - p[1] <= JEDA_POTONG_NILAI) p[1] = r; else potong.push([r, r]);
+  });
+  potong.forEach(function (p) {
+    sh.getRange(p[0], 1, p[1] - p[0] + 1, KEPALA_NILAI.length).getValues().forEach(function (b) { if (rapikanKode_(b[12]) === kode) hasil.push(b); });
+  });
+  return hasil;
+}
 
 function waktu_(v) {
   if (v instanceof Date) return v.getTime();
@@ -768,13 +784,12 @@ function mulaiUjian_(req) {
   if (now > u.selesai) return { ok: false, pesan: 'Waktu ujian sudah berakhir.' };
   var k = dataKelas_(u.kode);
   if (!k || !namaTerdaftar_(k, req.nama)) return { ok: false, pesan: 'Namamu tidak ada di daftar kelas ujian ini.' };
-  var kunci = LockService.getScriptLock();
-  kunci.waitLock(20000);
-  try {
+  var tolak = antreSiswa_(u.id + '|' + rapiNama_(req.nama), function () {
     var p = cariPeserta_(u.id, req.nama);
     if (p.baris && p.data[3]) return { ok: false, sudah: true, pesan: 'Kamu sudah mengumpulkan ujian ini. Ujian serentak hanya satu kali kesempatan.' };
     if (!p.baris) p.sh.appendRow([u.id, String(req.nama).slice(0, 60), new Date(), '', '']);
-  } finally { kunci.releaseLock(); }
+  });
+  if (tolak) return tolak;
   var bx = bankEksklusif_(u.paket);
   return bx ? { ok: true, sekarang: now, bank: bx } : { ok: true, sekarang: now };
 }
@@ -823,13 +838,13 @@ function ringkasKeluar_(keluar) {
 }
 
 function catatPesertaUjian_(id, nama, nilai, keluar) {
-  var kunci = LockService.getScriptLock();
-  kunci.waitLock(20000);
   try {
-    var p = cariPeserta_(id, nama), rk = ringkasKeluar_(keluar);
-    if (p.baris) p.sh.getRange(p.baris, 4, 1, 4).setValues([[new Date(), nilai, rk[0], rk[1]]]);
-    else p.sh.appendRow([id, String(nama).slice(0, 60), '', new Date(), nilai, rk[0], rk[1]]);
-  } catch (err) { /* abaikan */ } finally { kunci.releaseLock(); }
+    antreSiswa_(id + '|' + rapiNama_(nama), function () {
+      var p = cariPeserta_(id, nama), rk = ringkasKeluar_(keluar);
+      if (p.baris) p.sh.getRange(p.baris, 4, 1, 4).setValues([[new Date(), nilai, rk[0], rk[1]]]);
+      else p.sh.appendRow([id, String(nama).slice(0, 60), '', new Date(), nilai, rk[0], rk[1]]);
+    });
+  } catch (err) { /* abaikan */ }
 }
 
 /* ---------- Piagam hasil ujian serentak ----------
@@ -959,6 +974,24 @@ function rilisWaktu_(kode) {
   return w;
 }
 
+/** Antrean per siswa. Dulu semua siswa dari semua sekolah mengantre di satu LockService, sehingga saat satu kelas
+ *  menekan "Mulai" atau "Kumpulkan" bersamaan, sebagian menunggu lebih dari 20 detik dan mendapat pesan sibuk.
+ *  Setiap siswa hanya menulis barisnya sendiri dan appendRow bersifat atomik, jadi yang perlu dicegah hanya dua
+ *  permintaan bersamaan dari siswa yang SAMA (mis. kiriman ulang karena koneksi putus). */
+function antreSiswa_(kunci, kerja) {
+  var c = CacheService.getScriptCache(), nama = 'antre_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, String(kunci), Utilities.Charset.UTF_8));
+  for (var i = 0; c.get(nama); i++) {
+    if (i >= 40) throw new Error('kiriman sebelumnya masih diproses');
+    Utilities.sleep(500);
+  }
+  c.put(nama, '1', 30);
+  try {
+    var hasil = kerja();
+    SpreadsheetApp.flush();   // tersimpan dulu, baru kiriman berikutnya dari siswa ini dilayani
+    return hasil;
+  } finally { c.remove(nama); }
+}
+
 /** Baris kemajuan seorang siswa: { sh, baris, data }. */
 function cariKemajuan_(kode, nama) {
   var sh = lembar_(LEMBAR_KEMAJUAN, KEPALA_KEMAJUAN), kunci = kode + '|' + rapiNama_(nama);
@@ -977,7 +1010,7 @@ function cariKemajuan_(kode, nama) {
 function simpanKemajuan_(p, kode, nama) {
   var isi = JSON.stringify(p.data);
   if (p.baris) p.sh.getRange(p.baris, 4, 1, 2).setValues([[isi, new Date()]]);
-  else { p.sh.appendRow([p.kunci, kode, String(nama).replace(/\s+/g, ' ').trim().slice(0, 60), isi, new Date()]); p.baris = p.sh.getLastRow(); }
+  else { p.sh.appendRow([p.kunci, kode, String(nama).replace(/\s+/g, ' ').trim().slice(0, 60), isi, new Date()]); }
 }
 /** Semua kemajuan siswa di satu kelas (untuk dasbor guru). */
 function kemajuanKelas_(kode) {
@@ -1047,9 +1080,7 @@ function mulaiItem_(req) {
   if (dataRilis_(k.kode).indexOf(it.id) < 0) return { ok: false, terkunci: true, pesan: 'Soal ini belum dibuka oleh gurumu. Tunggu sampai gurumu merilisnya, ya.' };
   if (it.premium && !premiumAktif_(k)) return { ok: false, terkunci: true, pesan: 'Soal ini khusus Kelas Premium.' };
   var now = Date.now(), st, d;
-  var kunci = LockService.getScriptLock();
-  kunci.waitLock(20000);
-  try {
+  var tolak = antreSiswa_(k.kode + '|' + rapiNama_(req.nama), function () {
     var p = cariKemajuan_(k.kode, req.nama);
     d = p.data[it.id];
     st = statusItem_(it, d, now);
@@ -1060,7 +1091,8 @@ function mulaiItem_(req) {
       p.data[it.id] = d;
       simpanKemajuan_(p, k.kode, req.nama);
     }
-  } finally { kunci.releaseLock(); }
+  });
+  if (tolak) return tolak;
   return { ok: true, bank: bankEksklusif_(it.id), mulai: d.m, batas: d.m + it.durasi * 60000, durasi: it.durasi, sekali: it.sekali, lanjut: !!st.lanjut, sekarang: now };
 }
 
@@ -1095,9 +1127,7 @@ function nilaiItem_(req, bank, jawaban) {
     if (!lihat || !lihat.j) return { ok: false, pesan: 'Belum ada nilai untuk soal ini.' };
     return hasilItem_(it, bank, h, req, lihat);
   }
-  var kunci = LockService.getScriptLock();
-  kunci.waitLock(20000);
-  try {
+  var tolak = antreSiswa_(k.kode + '|' + rapiNama_(ps.nama), function () {
     var p = cariKemajuan_(k.kode, ps.nama);
     d = p.data[it.id];
     if (!d) return { ok: false, pesan: 'Mulai soal ini dari Peta Belajar terlebih dahulu.' };
@@ -1115,7 +1145,8 @@ function nilaiItem_(req, bank, jawaban) {
     p.data[it.id] = d;
     catatHari_(p.data, now);
     simpanKemajuan_(p, k.kode, ps.nama);
-  } finally { kunci.releaseLock(); }
+  });
+  if (tolak) return tolak;
   catatNilai_(req, h, '');
   return hasilItem_(it, bank, h, req, d);
 }
@@ -1150,15 +1181,14 @@ function izinUlang_(req) {
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
   var it = infoItem_(req.item);
   if (!it || !req.nama) return { ok: false, pesan: 'Pilih siswa dan soal.' };
-  var kunci = LockService.getScriptLock();
-  kunci.waitLock(15000);
-  try {
+  var tolak = antreSiswa_(k.kode + '|' + rapiNama_(req.nama), function () {
     var p = cariKemajuan_(k.kode, req.nama), d = p.data[it.id];
     if (!d) return { ok: false, pesan: 'Siswa ini belum pernah membuka soal tersebut, jadi tidak perlu diizinkan ulang.' };
     d.s = 'izin'; d.iz = (d.iz || 0) + 1;
     p.data[it.id] = d;
     simpanKemajuan_(p, k.kode, req.nama);
-  } finally { kunci.releaseLock(); }
+  });
+  if (tolak) return tolak;
   return { ok: true, kemajuan: kemajuanKelas_(k.kode) };
 }
 
