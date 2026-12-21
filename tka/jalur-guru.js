@@ -90,6 +90,20 @@ const JG = (() => {
     let tutup = false; try { tutup = !!localStorage.getItem('tka-guru-baru-' + KELAS.kode); } catch (e) { tutup = false; }
     const kosong = !(DATA.rilis || []).length;
     el.hidden = tutup && !kosong;
+    el.classList.toggle('k-ingat-rilis', kosong);
+    // saat belum ada rilis, pengingat dipindah ke paling atas dasbor (terlihat tanpa menggulir, di tab mana pun)
+    const atas = $('v-dasbor'), asal = document.querySelector('[data-panel="ringkas"]');
+    if (kosong && atas && el.parentElement !== atas) atas.prepend(el);
+    if (!kosong && asal && el.parentElement !== asal) asal.prepend(el);
+    if (kosong) {   // 🔔 pengingat (pemilik 21 Des 2026): kelas belum merilis latihan apa pun → Peta Belajar siswa kosong
+      el.innerHTML = '<h2>🔔 Latihan belum dibuka untuk siswa</h2>' +
+        '<p style="margin:0 0 8px">Peta Belajar siswa di kelas ini <b>masih kosong</b>. Siswa baru bisa berlatih setelah Anda membuka latihannya. Caranya cukup 3 langkah:</p>' +
+        '<ol style="margin:0 0 10px 18px;padding:0;line-height:1.6"><li>Ketuk <b>📋 Atur Rilis</b>.</li><li>Centang <b>V1</b> pada 2–4 materi yang sedang dipelajari, lalu ketuk <b>💾 Simpan</b>.</li><li>Ketuk <b>Bagikan ke WhatsApp</b> untuk mengirim tautan kelas ke grup siswa.</li></ol>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn hijau" type="button" data-ke="rilis">📋 Buka Atur Rilis sekarang</button><button class="btn ghost" type="button" data-ke-panduan>📘 Baca panduan</button></div>';
+      el.querySelector('[data-ke]').onclick = () => bukaTab('rilis', true);
+      el.querySelector('[data-ke-panduan]').onclick = () => { const d = $('panduan-guru'); d.open = true; const s = $('pg-jalur'); if (s && s.tagName === 'DETAILS') s.open = true; (s || d).scrollIntoView({ behavior: 'smooth' }); };
+      return;
+    }
     el.innerHTML = '<button class="tutup-k" type="button" aria-label="Tutup" title="Tutup">✕</button>' +
       '<h2>🆕 Kelas Intensif TKA kini lebih terarah!</h2>' +
       '<p class="sub" style="margin:0 0 10px">' + (kosong ? 'Mulai hari ini, <b>semua soal di kelas Anda tertutup</b> dan baru terbuka setelah Anda rilis.' : 'Ringkasan cara kerja Jalur Belajar Bertahap.') + ' Yang baru:</p>' +
