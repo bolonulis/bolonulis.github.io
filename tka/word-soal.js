@@ -84,7 +84,7 @@ const WordSoal = (() => {
       if (baris.some(r => !r._teks || r._teks.trim())) hasil.push(new D.Paragraph({ children: baris, spacing: { after: 80 }, ...gaya.paragraf, ...opsi }));
       baris = [];
     };
-    const teks = (t, f) => { if (!t) return; const r = new D.TextRun({ text: t, bold: f.b, italics: f.i, size: gaya.ukuran }); r._teks = t; baris.push(r); };
+    const teks = (t, f) => { if (!t) return; const r = new D.TextRun({ text: t, bold: f.b, italics: f.i, highlight: f.h ? 'yellow' : undefined, size: gaya.ukuran }); r._teks = t; baris.push(r); };
     async function jalan(n, f, daftar) {
       if (n.nodeType === 3) { teks(n.nodeValue.replace(/\s+/g, ' '), f); return; }
       if (n.nodeType !== 1) return;
@@ -136,7 +136,7 @@ const WordSoal = (() => {
       }
       const blok = BLOK.has(tag);
       if (blok) tutup();
-      const f2 = { b: f.b || tag === 'B' || tag === 'STRONG' || /^H\d$/.test(tag), i: f.i || tag === 'I' || tag === 'EM' };
+      const f2 = { b: f.b || tag === 'B' || tag === 'STRONG' || /^H\d$/.test(tag), i: f.i || tag === 'I' || tag === 'EM', h: f.h || tag === 'MARK' };
       if (tag === 'LI') teks(daftar && daftar.urut ? (++daftar.n) + '. ' : '• ', f2);
       const anak = tag === 'OL' ? { urut: true, n: 0 } : tag === 'UL' ? { urut: false } : daftar;
       for (const c of [...n.childNodes]) { if (c.nodeType === 1 && c.tagName.toUpperCase() === 'CAPTION') continue; await jalan(c, f2, anak); }
