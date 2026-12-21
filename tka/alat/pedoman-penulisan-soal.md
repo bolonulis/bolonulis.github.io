@@ -6,6 +6,32 @@ Soal resmi **tidak disalin**; dokumen ini hanya mencatat polanya sebagai acuan m
 
 ---
 
+## 0. Resep bentuk soal, kisi-kisi, dan aturan paket baru (keputusan Admin 13 Des 2026)
+Acuan isi tertinggi: **Perkaban BSKAP No. 047/H/AN/2025** (Kerangka Asesmen TKA SD/SMP). Tidak ada kisi-kisi resmi; indikator 1–30 hanya label soal TKA 2026 dan bisa berganti.
+
+**Aturan paket**
+- Soal/paket yang sudah dirilis sebelum 13 Des 2026 **tidak diubah atau dirapikan**. Perbaikan dilakukan dengan **menambah**: indikator baru atau Try Out baru.
+- Indikator baru versi Bolo Nulis melanjutkan nomor (MAT 31+, BI 31+), masing-masing V1–V4, **khusus Kelas Premium**, dan dilatihkan **sebelum** muncul di Try Out.
+- Setiap soal baru dicatat **cakupan Perkaban** dan **tingkat berpikir** (P = Pengetahuan & Pemahaman, A = Aplikasi, N = Penalaran).
+
+**Resep bentuk soal per paket 30 soal (±1)**
+
+| Mapel | Pilihan Ganda | PGK-MCMA | PGK-Kategori |
+|---|---|---|---|
+| Matematika | 16 | 6 | 8 |
+| Bahasa Indonesia | 15 | 9 | 6 |
+
+- PG 4 pilihan (angka diurutkan) · MCMA **3 pilihan, 2–3 benar** · Kategori **3 pernyataan** (boleh berupa gambar).
+- BI: Evaluasi & Apresiasi utamakan Kategori; Pemahaman Tekstual utamakan PG; kolom Kategori bergilir (Benar/Salah, Sesuai/Tidak Sesuai, Setuju/Tidak Setuju, Sebelum/Sesudah).
+- MAT: Kategori untuk penalaran/evaluasi banyak langkah; MCMA untuk soal "yang mungkin"; PG untuk satu–dua langkah. Kesulitan diatur lewat langkah dan penalaran, bukan lewat bentuk.
+
+**Kisi-kisi per paket 30 soal**
+- MAT: Bilangan 11–12 · Objek Geometri 4 · Pengukuran 9–10 · Data 5; tingkat berpikir ±25% P, ±50% A, ±25% N.
+- BI: Pemahaman Tekstual 8 · Pemahaman Inferensial 13–14 · Evaluasi & Apresiasi 8; 10–11 teks 150–200 kata (±60% informasi, ±40% fiksi; fiksi utamakan sudut pandang orang pertama).
+- Paket yang memuat indikator baru: minimal 2 soal dari indikator baru yang V1–V4-nya sudah dirilis.
+
+**Variasi:** setiap cakupan dibuat dalam 3 tingkat berpikir × 3 bentuk soal, dengan representasi (teks, gambar, tabel, diagram, infografik) dan konteks (personal, keluarga, lingkungan) bergilir.
+
 ## 1. Temuan utama (ringkas)
 
 | Aspek | Pola TKA asli | Kondisi Paket 1 kita | Arah perbaikan |
@@ -93,17 +119,17 @@ Soal resmi **tidak disalin**; dokumen ini hanya mencatat polanya sebagai acuan m
 
 ---
 
-## 7. Alur gambar AI (GPT/Gemini) untuk soal
+## 7. Alur gambar AI (GPT) untuk soal dan materi
 
 **Prinsip**: AI dipakai untuk **foto/ilustrasi konteks**. Semua **angka, label, dan teks** ditambahkan oleh pengembang
 (HTML/SVG di atas gambar) karena generator gambar sering salah menulis angka dan huruf.
 Gambar pembawa data yang presisi (grafik, jam, neraca, petak, kalender) tetap digambar dengan SVG.
 
-Langkah:
-1. Sebelum paket dirilis, pengembang memberi daftar prompt bernomor (nama berkas, rasio, isi, larangan).
-2. Admin membuat gambar di ChatGPT/Gemini, mengirim berkas dengan nama sesuai daftar.
-3. Pengembang memeriksa (sesuai cerita, tanpa teks/logo, aman untuk anak), mengecilkan ke ±1000 px WebP/JPG
-   (<150 KB), menyimpan di `tka/bank/gambar/`, menambahkan label angka, lalu memasang ke soal.
+Langkah (sejak 20–21 Des 2026, keputusan Admin):
+1. Pengembang menulis deskripsi gambar bernomor di berkas sumber paket (mis. `rencana/tryout-bersama-3/mat.js`, `rencana/tka-materi/ilustrasi-mat.js`), lalu membuat gambar langsung lewat GPT (gpt-image, 1536×1024). Ke GPT hanya deskripsi gambar, tanpa data siswa/guru/kunci.
+2. Matematika juga diberi ilustrasi AI agar menarik dan memantik imajinasi anak, **tetapi angka & ukuran tetap dari kode** (ditulis di soal atau ditumpuk di atas gambar).
+3. Pengembang memeriksa setiap gambar (sesuai cerita, tanpa teks/angka/logo/lambang negara/tokoh nyata, aman untuk anak; buat ulang bila melenceng), mengecilkan ke WebP 900 px (<150 KB), menyimpan di `tka/bank/gambar/`.
+4. Laporkan perkiraan biaya ke Admin (saldo terbatas, ±US$0,05 per gambar mutu sedang).
 
 Templat prompt:
 ```
