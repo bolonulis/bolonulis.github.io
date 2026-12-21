@@ -23,6 +23,7 @@ body{background:var(--latar);color:var(--ink);font-family:Nunito,Inter,ui-sans-s
 .pilih a{flex:none;border:1px solid #e3def5;background:#fff;border-radius:14px;padding:7px 12px;font-weight:800;font-size:13px;color:#3b3f63;text-decoration:none}
 .pilih a.aktif{background:#ede9fe;border-color:#c4b5fd;color:#4b2fbf}
 .ringkas{margin:0;padding-left:20px}.ringkas li{margin:6px 0}
+.ilus-materi{margin:-2px 0 12px}.ilus-materi img{display:block;width:100%;max-height:240px;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:#e2e8f0}
 .gbr{text-align:center;margin:12px 0}.mt-svg{max-width:100%;height:auto}
 .mt-tabel{border-collapse:collapse;margin:10px auto;font-size:14px}.mt-tabel caption{font-weight:800;margin-bottom:4px}
 .mt-tabel th,.mt-tabel td{border:1px solid #dfe5ec;padding:5px 12px;text-align:center}.mt-tabel th{background:#f1f5f9}
@@ -55,7 +56,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
 .catatan{font-size:13px;color:var(--muted)}
 .memuat{text-align:center;padding:50px 16px;color:var(--muted)}
 /* Bagian Premium hanya dibaca di layar; tidak ikut tercetak kecuali guru Kelas Premium memakai tombol cetaknya sendiri. */
-@media print{.bar,.pilih,.jangan-cetak,#k-premium{display:none!important}body{background:#fff}.kartu{box-shadow:none;border:0}}
+@media print{.bar,.pilih,.jangan-cetak,.ilus-materi,#k-premium{display:none!important}body{background:#fff}.kartu{box-shadow:none;border:0}}
 </style>
 </head>
 <body>
@@ -72,7 +73,7 @@ details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
 <script src="konfigurasi.js?v=4"></script>
 <script src="tka.js?v=28"></script>
 <script src="bank/jalur.js?v=4"></script>
-<script src="bank/materi.js?v=6"></script>
+<script src="bank/materi.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id), esc = TKA.esc, pc = TKA.pecahan;
 const par = new URLSearchParams(location.search);
@@ -94,7 +95,7 @@ function gambarGratis() {
   const d = M.isi[NO];
   document.title = d.judul + ' · Materi Kelas Intensif TKA';
   $('isi').innerHTML =
-    '<div class="kartu"><p class="sub">' + NAMA_MAPEL + ' · ' + esc(d.elemen) + ' · indikator ' + d.no + '</p><h1>' + esc(d.judul) + '</h1><p class="sub">' + esc(d.indikator) + '</p>' +
+    '<div class="kartu">' + (d.ilus ? '<figure class="ilus-materi"><img src="bank/gambar/' + d.ilus.f + '" alt="' + esc(d.ilus.alt) + '" width="900" height="600"></figure>' : '') + '<p class="sub">' + NAMA_MAPEL + ' · ' + esc(d.elemen) + ' · indikator ' + d.no + '</p><h1>' + esc(d.judul) + '</h1><p class="sub">' + esc(d.indikator) + '</p>' +
     (d.p == null ? '<p class="catatan" style="margin:6px 0 0">Indikator tambahan Bolo Nulis untuk melengkapi persiapan TKA. Ayo kuasai pelan-pelan! 💪</p></div>'
       : '<p class="catatan" style="margin:6px 0 0">Hanya ' + d.p + '% jawaban siswa pengguna aplikasi ini yang benar pada indikator ini (data ' + esc(MATERI_TKA.per) + '). Ayo kuasai pelan-pelan! 💪</p></div>') +
     '<div class="kartu"><h2>📘 Ringkasan materi</h2><ul class="ringkas">' + d.ringkas.map(x => '<li>' + pc(x) + '</li>').join('') + '</ul>' +
