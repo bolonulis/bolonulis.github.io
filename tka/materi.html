@@ -36,6 +36,11 @@ body{background:var(--latar);color:var(--ink);font-family:Nunito,Inter,ui-sans-s
 .lg-tombol{display:flex;gap:8px}.lg-tombol button{flex:1;border:0;border-radius:12px;padding:11px 8px;font:inherit;font-weight:800;cursor:pointer}
 .lg-maju{background:var(--ungu);color:#fff}.lg-mundur{background:#ede9fe;color:var(--ungu)}.lg-tombol button:disabled{opacity:.4;cursor:default}
 .lg details{margin-top:8px;font-size:14px}
+.tab-mapel{display:flex;gap:8px;margin:0 0 10px}.tab-mapel a{flex:1;text-align:center;padding:8px;border-radius:12px;background:#f1f5f9;color:var(--ink);font-weight:800;text-decoration:none;font-size:14.5px}.tab-mapel a.aktif{background:var(--ungu);color:#fff}
+.st-bacaan{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;line-height:1.85;font-size:15.5px}
+mark.st{background:transparent;color:inherit;padding:1px 2px;border-radius:4px;transition:background .3s,box-shadow .3s}.st-kuning{background:#fde047!important}.st-hijau{background:#86efac!important}.st-biru{background:#93c5fd!important}.st-merah{background:#fca5a5!important}.st-baru{box-shadow:0 0 0 2px #7c3aed}
+.st-soal{margin:10px 2px 4px;font-weight:700}.st-opsi{margin:4px 0 0;padding-left:22px;font-weight:400}.st-ket{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.latihan .st-bacaan{font-size:14.5px;margin:6px 0}
 details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
 .trik{border-left:4px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:8px 12px;margin:8px 0}.trik>b{display:block}
 .latihan{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
@@ -57,7 +62,8 @@ details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
 <div class="bar"><a class="merk" id="kembali" href="./"><img src="logo.svg" alt=""><span><small>KELAS INTENSIF TKA</small><b>Materi per Indikator</b></span></a><span class="kanan" id="bar-kanan"></span></div>
 <main class="wadah">
   <div class="kartu jangan-cetak">
-    <p class="sub" style="margin-bottom:8px">Pilih indikator (Matematika: 30 indikator TKA + 3 indikator tambahan):</p>
+    <nav class="tab-mapel" id="tab-mapel"></nav>
+    <p class="sub" style="margin-bottom:8px" id="pilih-ket">Pilih indikator (Matematika: 30 indikator TKA + 3 indikator tambahan):</p>
     <nav class="pilih" id="pilih"></nav>
   </div>
   <div id="isi"><div class="memuat">Memuat materi…</div></div>
@@ -66,17 +72,20 @@ details summary{cursor:pointer;font-weight:800;color:var(--ungu)}
 <script src="konfigurasi.js?v=4"></script>
 <script src="tka.js?v=28"></script>
 <script src="bank/jalur.js?v=4"></script>
-<script src="bank/materi.js?v=5"></script>
+<script src="bank/materi.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id), esc = TKA.esc, pc = TKA.pecahan;
 const par = new URLSearchParams(location.search);
-const M = MATERI_TKA.mapel.mat, KODE = (par.get('kelas') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const MAPEL = par.get('mapel') === 'bi' && MATERI_TKA.mapel.bi ? 'bi' : 'mat', NAMA_MAPEL = MAPEL === 'bi' ? 'Bahasa Indonesia' : 'Matematika';
+const M = MATERI_TKA.mapel[MAPEL], KODE = (par.get('kelas') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 let NO = +par.get('no'); if (!M.isi[NO]) NO = M.urut[0];
 /** Perangkat guru = kelas ini tersimpan beserta PIN di dasbor guru perangkat ini. */
 const GURU = !!KODE && (TKA.simpan.get('tka-guru-kelas', []) || []).some(k => k.kode === KODE && k.pin);
 let PREMIUM = false, KELAS = null, PREM = null;
 
-const tautan = no => 'materi.html?no=' + no + (KODE ? '&kelas=' + KODE : '');
+const tautan = (no, mp) => 'materi.html?no=' + no + ((mp || MAPEL) === 'bi' ? '&mapel=bi' : '') + (KODE ? '&kelas=' + KODE : '');
+if (MATERI_TKA.mapel.bi) $('tab-mapel').innerHTML = [['mat', '➗ Matematika'], ['bi', '📖 Bahasa Indonesia']].map(([k, n]) => '<a href="' + tautan(MATERI_TKA.mapel[k].urut[0], k) + '" class="' + (k === MAPEL ? 'aktif' : '') + '">' + n + '</a>').join('');
+if (MAPEL === 'bi') $('pilih-ket').textContent = 'Pilih indikator (Bahasa Indonesia: ' + M.urut.length + ' indikator, terus bertambah):';
 $('kembali').href = KODE ? (GURU ? 'guru.html' : 'belajar.html?kelas=' + KODE) : './#latihan';
 $('pilih').innerHTML = M.urut.map(no => '<a href="' + tautan(no) + '" class="' + (no === NO ? 'aktif' : '') + '">' + no + '. ' + esc(M.isi[no].judul) + '</a>').join('');
 setTimeout(() => { const a = $('pilih').querySelector('.aktif'); if (a) a.scrollIntoView({ inline: 'center', block: 'nearest' }); }, 50);
@@ -85,13 +94,13 @@ function gambarGratis() {
   const d = M.isi[NO];
   document.title = d.judul + ' · Materi Kelas Intensif TKA';
   $('isi').innerHTML =
-    '<div class="kartu"><p class="sub">Matematika · ' + esc(d.elemen) + ' · indikator ' + d.no + '</p><h1>' + esc(d.judul) + '</h1><p class="sub">' + esc(d.indikator) + '</p>' +
+    '<div class="kartu"><p class="sub">' + NAMA_MAPEL + ' · ' + esc(d.elemen) + ' · indikator ' + d.no + '</p><h1>' + esc(d.judul) + '</h1><p class="sub">' + esc(d.indikator) + '</p>' +
     (d.p == null ? '<p class="catatan" style="margin:6px 0 0">Indikator tambahan Bolo Nulis untuk melengkapi persiapan TKA. Ayo kuasai pelan-pelan! 💪</p></div>'
       : '<p class="catatan" style="margin:6px 0 0">Hanya ' + d.p + '% jawaban siswa pengguna aplikasi ini yang benar pada indikator ini (data ' + esc(MATERI_TKA.per) + '). Ayo kuasai pelan-pelan! 💪</p></div>') +
     '<div class="kartu"><h2>📘 Ringkasan materi</h2><ul class="ringkas">' + d.ringkas.map(x => '<li>' + pc(x) + '</li>').join('') + '</ul>' +
-    '<div class="gbr">' + d.gambar + '</div><div class="awas">⚠️ <b>Hati-hati:</b> ' + pc(d.awas) + '</div></div>' +
-    '<div class="kartu"><h2>✏️ Contoh soal</h2>' + d.contoh.map((c, i) => '<div class="contoh"><b class="lbl">Contoh ' + (i + 1) + '</b><div>' + pc(c.soal) + '</div>' +
-      (c.gambar ? langkahBergambar(c) : '<details open><summary>Cara mengerjakan</summary><ol>' + c.langkah.map(l => '<li>' + pc(l) + '</li>').join('') + '</ol></details>') + '</div>').join('') + '</div>';
+    (d.gambar ? '<div class="gbr">' + d.gambar + '</div>' : '') + '<div class="awas">⚠️ <b>Hati-hati:</b> ' + pc(d.awas) + '</div></div>' +
+    '<div class="kartu"><h2>✏️ Contoh soal</h2>' + d.contoh.map((c, i) => '<div class="contoh"><b class="lbl">Contoh ' + (i + 1) + '</b>' + (c.bacaan ? '' : '<div>' + pc(c.soal) + '</div>') +
+      (c.bacaan ? stabilo(c) : c.gambar ? langkahBergambar(c) : '<details open><summary>Cara mengerjakan</summary><ol>' + c.langkah.map(l => '<li>' + pc(l) + '</li>').join('') + '</ol></details>') + '</div>').join('') + '</div>';
   $('isi').querySelectorAll('.lg').forEach(tampilLangkah);
 }
 
@@ -102,12 +111,27 @@ function langkahBergambar(c) {
     '<div class="lg-tombol"><button type="button" class="lg-mundur">◀ Sebelumnya</button><button type="button" class="lg-maju">Langkah berikutnya ▶</button></div>' +
     '<details><summary>Lihat semua langkah sekaligus</summary><ol>' + c.langkah.map(l => '<li>' + pc(l) + '</li>').join('') + '</ol></details></div>';
 }
+/* Contoh Bahasa Indonesia: bacaan dengan stabilo yang menyala langkah demi langkah. */
+const tandai = s => String(s).replace(/⟦(\d+)\|([\s\S]*?)⟧/g, '<mark class="st" data-s="$1">$2</mark>');
+function stabilo(c) {
+  const n = c.langkah.length;
+  return '<div class="lg st" data-i="0" data-n="' + n + '"><div class="st-bacaan">' + tandai(c.bacaan) + '</div>' +
+    '<div class="st-soal">' + pc(c.soal) + (c.opsi ? '<ol type="A" class="st-opsi">' + c.opsi.map(o => '<li>' + pc(o) + '</li>').join('') + '</ol>' : '') + '</div>' +
+    '<div class="lg-teks">' + c.langkah.map((l, i) => '<div class="lg-t" data-s="' + l.s.join(',') + '" data-w="' + l.w + '" hidden><small>Langkah ' + (i + 1) + ' dari ' + n + '</small>' + l.t + '</div>').join('') + '</div>' +
+    '<div class="lg-tombol"><button type="button" class="lg-mundur">◀ Sebelumnya</button><button type="button" class="lg-maju">Langkah berikutnya ▶</button></div>' +
+    '<p class="st-ket"><mark class="st st-kuning">kuning</mark> kalimat utama/jawaban · <mark class="st st-hijau">hijau</mark> penjelas/bukti · <mark class="st st-biru">biru</mark> kata kunci · <mark class="st st-merah">merah</mark> jebakan</p>' +
+    '<details><summary>Lihat semua langkah sekaligus</summary><ol>' + c.langkah.map(l => '<li>' + l.t + '</li>').join('') + '</ol></details></div>';
+}
 function tampilLangkah(el) {
   const i = +el.dataset.i, n = +el.dataset.n;
   el.querySelectorAll('.lg-gbr>div').forEach((d, k) => d.classList.toggle('aktif', k === i));
   el.querySelectorAll('.lg-t').forEach((d, k) => { d.hidden = k !== i; });
   el.querySelector('.lg-mundur').disabled = i === 0;
   const maju = el.querySelector('.lg-maju'); maju.textContent = i === n - 1 ? '↺ Ulangi dari awal' : 'Langkah berikutnya ▶';
+  if (el.classList.contains('st')) {
+    el.querySelectorAll('.st-bacaan mark.st').forEach(m => { m.className = 'st'; });
+    el.querySelectorAll('.lg-t').forEach((d, k) => { if (k > i) return; d.dataset.s.split(',').forEach(s => { const m = el.querySelector('.st-bacaan mark.st[data-s="' + s + '"]'); if (m) m.className = 'st st-' + d.dataset.w + (k === i ? ' st-baru' : ''); }); });
+  }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.lg-tombol button'); if (!b) return;
@@ -122,9 +146,9 @@ function premiumTerkunci() {
     ? 'Buka <b>trik lengkap</b> dan <b>lembar latihan cetak</b> beserta kuncinya dengan Kelas Premium. Silakan <b>coba gratis 14 hari</b> dari dasbor guru, atau aktifkan Premium (Rp50.000 per kelas per tahun ajaran).'
     : KODE ? 'Bagian ini terbuka bila kelasmu memakai <b>Kelas Premium</b>. Ringkasan dan contoh di atas tetap bisa kamu pelajari sepuasnya 😊'
     : 'Bagian ini tersedia untuk siswa di <b>Kelas Intensif TKA Premium</b>. Guru dapat membuat kelas secara gratis di halaman guru, lalu mencoba Premium 14 hari.';
-  el.innerHTML = '<h2>⭐ Trik cepat &amp; aman · Latihan</h2><div class="kunci-box"><b>🔒 Khusus Kelas Premium</b>' +
+  el.innerHTML = '<h2>' + (MAPEL === 'bi' ? '⭐ Trik membaca' : '⭐ Trik cepat &amp; aman') + ' · Latihan</h2><div class="kunci-box"><b>🔒 Khusus Kelas Premium</b>' +
     '<ul>' + d.pratinjau.trik.map((t, i) => '<li>' + (i === 0 ? esc(t) : '<span class="kabur">' + esc(t) + '</span>') + '</li>').join('') + '</ul>' +
-    '<p style="margin:0 0 8px;font-size:14.5px">Berisi ' + d.pratinjau.trik.length + ' trik hitung cepat &amp; aman dan ' + d.pratinjau.latihan + ' soal latihan beserta jawaban dan caranya.</p>' +
+    '<p style="margin:0 0 8px;font-size:14.5px">Berisi ' + d.pratinjau.trik.length + (MAPEL === 'bi' ? ' trik membaca cepat &amp; teliti dan ' : ' trik hitung cepat &amp; aman dan ') + d.pratinjau.latihan + ' soal latihan beserta jawaban dan caranya.</p>' +
     '<p style="margin:0;font-size:14.5px">' + pesan + '</p>' + (GURU ? '<p style="margin:10px 0 0"><a class="btn emas" href="guru.html">🎁 Buka dasbor guru</a></p>' : '') + '</div>';
   el.hidden = false;
 }
@@ -132,7 +156,7 @@ function premiumTerkunci() {
 /** Bagian Premium (trik + latihan + jawaban) diminta ke server untuk indikator ini saja; server memeriksa Kelas Premium. */
 async function muatPremium() {
   if (PREM) return PREM;
-  const r = await TKA.api({ aksi: 'materiPremium', kode: KODE, no: NO });
+  const r = await TKA.api({ aksi: 'materiPremium', kode: KODE, no: (MAPEL === 'bi' ? 100 : 0) + NO });
   if (!r.ok) throw new Error(r.pesan || 'Bagian Premium gagal dimuat. Periksa internet, lalu muat ulang.');
   return (PREM = r.materi);
 }
@@ -140,9 +164,9 @@ async function premiumTerbuka() {
   const el = $('k-premium');
   el.innerHTML = '<div class="memuat">Memuat bagian Premium…</div>'; el.hidden = false;
   let p; try { p = await muatPremium(); } catch (e) { el.innerHTML = '<p>⚠️ ' + esc(e.message) + '</p>'; return; }
-  el.innerHTML = '<h2>⭐ Trik cepat &amp; aman</h2>' + p.trik.map(t => '<div class="trik"><b>' + pc(esc(t.judul)) + '</b>' + pc(t.isi) + '</div>').join('') +
+  el.innerHTML = '<h2>' + (MAPEL === 'bi' ? '⭐ Trik membaca' : '⭐ Trik cepat &amp; aman') + '</h2>' + p.trik.map(t => '<div class="trik"><b>' + pc(esc(t.judul)) + '</b>' + pc(t.isi) + '</div>').join('') +
     '<h2 style="margin-top:18px">📝 Latihan</h2>' + (p.tabelLatihan ? '<div class="gbr">' + p.tabelLatihan + '</div>' : '') +
-    p.latihan.map((q, i) => '<div class="latihan"><b>' + (i + 1) + '.</b> ' + pc(q.soal) + '<details><summary>Lihat jawaban</summary><div class="jwb"><b>' + pc(esc(q.jawab)) + '</b><br>Cara: ' + pc(esc(q.cara)) + '</div></details></div>').join('') +
+    p.latihan.map((q, i) => '<div class="latihan"><b>' + (i + 1) + '.</b> ' + (q.bacaan ? '<div class="st-bacaan">' + pc(q.bacaan) + '</div>' : '') + pc(q.soal) + '<details><summary>Lihat jawaban</summary><div class="jwb"><b>' + pc(esc(q.jawab)) + '</b><br>Cara: ' + pc(esc(q.cara)) + '</div></details></div>').join('') +
     (GURU ? '<p class="jangan-cetak" style="margin:14px 0 0"><button class="btn" type="button" id="cetak-lembar">🖨️ Cetak lembar latihan (soal + kunci)</button></p><p class="catatan">Tombol cetak hanya tampil di perangkat guru. Siswa membaca bagian ini di layar.</p>'
       : '<p class="catatan">Kerjakan dulu di buku tulismu, baru buka jawabannya. Bagian ini dibaca di layar saja.</p>');
   const b = $('cetak-lembar'); if (b) b.onclick = () => cetakLembar(p);
@@ -157,7 +181,7 @@ function cetakLembar(p) {
   const html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Lembar latihan · ' + esc(d.judul) + '</title><style>' + css + '</style></head><body>' +
     '<div class="alat"><button onclick="print()" style="font:inherit;font-weight:700;padding:6px 14px">🖨️ Cetak / Simpan PDF</button></div>' +
     '<small>' + kop + '</small><h1>Lembar Latihan · ' + esc(d.judul) + '</h1><p>Nama: ............................................ Kelas: ..........</p>' + (p.tabelLatihan || '') +
-    '<ol>' + p.latihan.map(q => '<li>' + pc(q.soal) + '<div class="garis"></div><div class="garis"></div></li>').join('') + '</ol>' +
+    '<ol>' + p.latihan.map(q => '<li>' + (q.bacaan ? '<p style="margin:0 0 4px"><i>' + pc(q.bacaan) + '</i></p>' : '') + pc(q.soal) + '<div class="garis"></div><div class="garis"></div></li>').join('') + '</ol>' +
     '<div style="break-before:page;page-break-before:always"></div><small>' + kop + ' · UNTUK GURU</small><h1>Kunci · ' + esc(d.judul) + '</h1>' +
     '<ol>' + p.latihan.map(q => '<li><b>' + pc(esc(q.jawab)) + '</b><br>' + pc(esc(q.cara)) + '</li>').join('') + '</ol></body></html>';
   const w = window.open('', '_blank'); if (!w) { alert('Izinkan jendela pop-up untuk membuka lembar latihan.'); return; }
