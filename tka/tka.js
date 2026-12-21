@@ -16,8 +16,8 @@ const TKA = (() => {
       (u ? '<span class="pc-u">' + u + '</span>' : '') + '<span class="pc"><span>' + a + '</span><span>' + b + '</span></span>')
       // pecahan bersusun bebas {{pembilang//penyebut}}; ~8>4~ = angka 8 dicoret, diganti 4 (pencoretan)
       .replace(/\{\{([\s\S]+?)\/\/([\s\S]+?)\}\}/g, (_, a, b) => {
-        const crt = (x, letak) => x.replace(/~([^~>]+)>([^~]+)~/g, (__, lama, baru) => '<span class="crt crt-' + letak + '"><s>' + lama + '</s><i>' + baru + '</i></span>');
-        return '<span class="pcb' + (/~[^~>]+>[^~]+~/.test(a + b) ? ' ada-crt' : '') + '"><span class="pcb-a">' + crt(a, 'atas') + '</span><span class="pcb-b">' + crt(b, 'bawah') + '</span></span>';
+        const crt = (x, letak) => x.replace(/~([^~>&]+)(?:>|&gt;)([^~]+)~/g, (__, lama, baru) => '<span class="crt crt-' + letak + '"><s>' + lama + '</s><i>' + baru + '</i></span>');
+        return '<span class="pcb' + (/~[^~>&]+(?:>|&gt;)[^~]+~/.test(a + b) ? ' ada-crt' : '') + '"><span class="pcb-a">' + crt(a, 'atas') + '</span><span class="pcb-b">' + crt(b, 'bawah') + '</span></span>';
       });
   }
 
