@@ -237,7 +237,7 @@ a{color:var(--ungu)}
 <script src="konfigurasi.js?v=4"></script>
 <script src="tka.js?v=28"></script>
 <script src="bank/jalur.js?v=5"></script>
-<script src="bank/materi.js?v=4"></script>
+<script src="bank/materi.js?v=6"></script>
 <script src="lipat.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -529,7 +529,7 @@ function gambarMapel() {
     }).join('');
     const mt = typeof MATERI_TKA !== 'undefined' && MATERI_TKA.mapel[MAPEL] && MATERI_TKA.mapel[MAPEL].isi[x.no];
     return '<div class="ind"><div class="judul"><b>' + x.no + '. ' + esc(x.judul) + '</b><small>' + esc(x.indikator) + '</small>' +
-      (mt ? '<a class="mt-link" href="materi.html?no=' + x.no + '&kelas=' + encodeURIComponent(KODE) + '">📖 Baca materi</a>' : '') + '</div><div class="pil">' + pil + '</div></div>';
+      (mt ? '<a class="mt-link" href="materi.html?no=' + x.no + (MAPEL === 'bi' ? '&mapel=bi' : '') + '&kelas=' + encodeURIComponent(KODE) + '">📖 Baca materi</a>' : '') + '</div><div class="pil">' + pil + '</div></div>';
   }).join('');
     total += gt; selesai += gs; siap += gsiap;
     const ringkas = g.isi.length + ' indikator' + (gt ? ' · ✅ ' + gs + ' dari ' + gt + ' selesai' : ' · belum dibuka guru') + (gsiap ? ' · ▶ ' + gsiap + ' siap' : '');
