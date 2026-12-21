@@ -92,6 +92,32 @@ h2{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--blue);margin:0 0 6px;letter-sp
 .kopi .no b{font-size:19px;white-space:nowrap}
 footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 @media(max-width:600px){.hero{padding:30px 22px}.dev{grid-template-columns:1fr;text-align:center}.dev .ava{margin:auto}.dev .aksi{justify-content:center}}
+
+/* --- CONTOH tampilan baru (cabang kerja, belum tayang) --- */
+.hero{position:relative;overflow:hidden}
+.hero .cerita{margin:-12px 0 20px;color:#ffe9a8;font-size:14.5px;font-style:italic;max-width:640px}
+.papan-angka{display:flex;gap:30px;flex-wrap:wrap;margin:24px 0 2px;padding-top:16px;border-top:1px solid rgba(255,255,255,.2)}
+.papan-angka b{display:block;font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.02em;color:var(--yellow);font-variant-numeric:tabular-nums}
+.papan-angka small{color:#d6e2ee;font-size:12.5px;font-weight:700;letter-spacing:.03em}
+.hero .gumpal{display:none}
+.hero .cangkir-hidup.cangkir-hidup{position:absolute;right:5%;top:50%;transform:translateY(-54%);width:190px;height:240px;pointer-events:none;z-index:1}
+.cangkir-hidup img{position:absolute;bottom:0;width:190px;height:190px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.35));animation:apung 5.5s ease-in-out infinite}
+.cangkir-hidup .uap{position:absolute;left:50%;top:6px;width:13px;height:38px;border-radius:999px;background:rgba(255,255,255,.55);filter:blur(5px);opacity:0;animation:uap 3.6s ease-in-out infinite}
+.cangkir-hidup .uap:nth-child(2){left:36%;height:30px;animation-delay:1.2s}
+.cangkir-hidup .uap:nth-child(3){left:64%;height:32px;animation-delay:2.4s}
+@keyframes uap{0%{transform:translateY(18px) scale(.7);opacity:0}30%{opacity:.85}100%{transform:translateY(-30px) scale(1.25);opacity:0}}
+@keyframes apung{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:940px){.cangkir-hidup{display:none}}
+.pemandu{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 0;padding:14px 18px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 24px rgba(18,49,79,.06)}
+.pemandu .tanya{font-weight:800;color:var(--blue)}
+.pemandu button{font:inherit;font-weight:800;font-size:14px;padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--cream);color:var(--ink);cursor:pointer}
+.pemandu button:hover{border-color:var(--blue)}
+.pemandu button.aktif{background:var(--blue);border-color:var(--blue);color:#fff}
+.pemandu .hapus{margin-left:auto;border:0;background:none;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;display:none}
+.pemandu.terpilih .hapus{display:inline}
+.app.baris.cocok{outline:3px solid var(--yellow);outline-offset:-1px}
+@media(max-width:600px){.pemandu{padding:12px 14px}.pemandu .tanya{width:100%}.pemandu button{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.cangkir-hidup{display:none}}
 </style>
 <style>.saluran-wa{margin-bottom:10px!important}</style>
 </head>
@@ -104,13 +130,27 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
   </nav>
 
   <header class="hero">
+    <div class="cangkir-hidup" aria-hidden="true"><span class="uap"></span><span class="uap"></span><span class="uap"></span><img src="logo/bolonulis-ikon.svg" alt=""></div>
     <small>APLIKASI UNTUK GURU SD · KURIKULUM MERDEKA</small>
     <h1>Dibuat oleh guru, untuk meringankan pekerjaan guru.</h1>
     <p>Kumpulan aplikasi untuk administrasi pembelajaran SD: dari menyusun RPP sampai mencetak rapor. Tanpa instal, cukup dibuka dari laptop atau HP.</p>
+    <p class="cerita">Dikembangkan di sela mengajar oleh seorang guru SD. Aplikasi utamanya gratis, dukungan seikhlasnya.</p>
     <div class="aksi"><a class="btn" href="#karya">Lihat aplikasi</a><a class="btn ghost" href="tka/guru.html">👩‍🏫 Kelas Intensif TKA</a><a class="btn ghost" href="app/">📒 Daftar Nilai Digital</a><a class="btn ghost" href="rpp-flash/app/" target="_blank" rel="noopener">⚡ RPP Flash</a><a class="btn ghost" href="rpp-siap-cetak/">🖨️ Perangkat Ajar Siap Cetak</a><a class="btn ghost" href="poster/">🖼️ Poster IPAS</a><a class="btn ghost" href="tka/">✏️ Try Out TKA</a><a class="btn ghost" href="si-raja/">👑 Si Raja</a><a class="btn ghost" href="rkt/">🧭 RKT Berbasis Data</a><a class="btn ghost" href="ebook/">📚 E-book gratis</a><a class="btn ghost" href="#pengembang">💬 Hubungi Admin</a></div>
+    <div class="papan-angka" id="papan-angka" hidden>
+      <div><b id="pa-sekolah">0</b><small>sekolah memakai</small></div>
+      <div id="pa-kab-w"><b id="pa-kab">0</b><small>kabupaten/kota</small></div>
+      <div id="pa-latihan-w" hidden><b id="pa-latihan">0</b><small>latihan TKA dikerjakan</small></div>
+    </div>
     <a class="grup-wa saluran-wa" href="https://whatsapp.com/channel/0029VbEAwBWBKfi7fUl1z731" target="_blank" rel="noopener"><span class="ikon">📢</span><span><b>Ikuti Saluran WhatsApp Admin</b>Pengumuman resmi yang tidak tenggelam: pembaruan aplikasi, panduan, dan karya baru. Nomor Anda tidak terlihat pengikut lain.</span><span class="ajak">Ikuti →</span></a>
     <a class="grup-wa" href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener"><span class="ikon">👥</span><span><b>Gabung Grup WhatsApp Guru</b>Kabar terbaru Daftar Nilai Digital, RPP Flash, e-book, dan masa promo, langsung ke WhatsApp Anda.</span><span class="ajak">Gabung →</span></a>
   </header>
+  <div class="pemandu" id="pemandu">
+    <span class="tanya">Saya adalah…</span>
+    <button type="button" data-peran="guru">👩‍🏫 Guru kelas</button>
+    <button type="button" data-peran="ks">🏫 Kepala sekolah</button>
+    <button type="button" data-peran="siswa">🎒 Siswa / orang tua</button>
+    <button type="button" class="hapus">✖ Tampilkan semua</button>
+  </div>
   <a class="sorot-baru" href="rpp-siap-cetak/" data-tampil-sampai="2027-01-31"><img src="rpp-siap-cetak/logo.svg" alt=""><span><b>BARU untuk Guru: Paket Perangkat Ajar Siap Cetak</b>IPAS kelas 3–6: RPP, soal sumatif, Prota &amp; Promes, dan jurnal mengajar lengkap dengan identitas sekolah dan jadwal kelas Anda. Rp25.000 per mapel per semester.</span><span class="ajak">Pesan sekarang →</span></a>
   <a class="sorot-baru" href="rkt/" data-tampil-sampai="2027-01-31"><img src="rkt/logo.svg" alt=""><span><b>BARU untuk Kepala Sekolah: RKT Berbasis Data</b>Susun draf RKT, RKJM 4 tahun, dan Lembar RKJP/ARKAS langsung dari unduhan Rapor Pendidikan sekolah. Gratis, bisa dikerjakan bersama tim.</span><span class="ajak">Coba sekarang →</span></a>
   <a class="sorot-baru" href="tka/guru.html" data-tampil-sampai="2026-11-11"><img src="tka/guru.svg" alt=""><span><b>BARU untuk Guru: Kelas Intensif TKA</b>Pantau latihan TKA seluruh siswa dari dasbor guru: nilai, siswa yang belum mengerjakan, dan indikator yang perlu diperkuat. Buat kelas gratis, langsung dapat Kode Kelas &amp; PIN.</span><span class="ajak">Coba sekarang →</span></a>
@@ -119,7 +159,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
     <h2>Aplikasi</h2>
     <p class="sub">Pilih aplikasi yang Bapak/Ibu butuhkan.</p>
     <div class="karya lajur">
-      <article class="app baris sorot" style="--warna:#1D3B78" data-sorot-sampai="2027-01-31">
+      <article class="app baris sorot" data-peran="ks" style="--warna:#1D3B78" data-sorot-sampai="2027-01-31">
         <span class="pita" data-tampil-sampai="2027-01-31">BARU · GRATIS</span>
         <details class="uraian">
           <summary>
@@ -134,7 +174,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           </div>
         </details>
       </article>
-      <article class="app baris sorot" style="--warna:#0f766e" data-sorot-sampai="2026-11-11">
+      <article class="app baris sorot" data-peran="guru" style="--warna:#0f766e" data-sorot-sampai="2026-11-11">
         <span class="pita" data-tampil-sampai="2026-11-11">BARU · GRATIS</span>
         <details class="uraian">
           <summary>
@@ -151,7 +191,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           </div>
         </details>
       </article>
-      <article class="app baris" style="--warna:var(--red)">
+      <article class="app baris" data-peran="guru ks" style="--warna:var(--red)">
         <details class="uraian">
           <summary>
             <div class="kepala"><img src="logo.svg" alt=""><div><div class="jenis">OLAH NILAI & CETAK RAPOR SD · KELAS 1–6</div><h3>Daftar Nilai Digital</h3></div></div>
@@ -168,7 +208,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           </div>
         </details>
       </article>
-      <article class="app baris" style="--warna:var(--hijau)">
+      <article class="app baris" data-peran="guru" style="--warna:var(--hijau)">
         <details class="uraian">
           <summary>
             <div class="kepala"><img src="rpp-flash/logo.svg" alt=""><div><div class="jenis">RPP · PEMBELAJARAN MENDALAM</div><h3>RPP Flash</h3></div></div>
@@ -184,7 +224,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           </div>
         </details>
       </article>
-      <article class="app baris" style="--warna:#0e7490">
+      <article class="app baris" data-peran="guru" style="--warna:#0e7490">
         <details class="uraian">
           <summary>
             <div class="kepala"><img src="rpp-siap-cetak/logo.svg" alt=""><div><div class="jenis" style="color:#0e7490">PERANGKAT AJAR · IPAS KELAS 3–6</div><h3>Paket Perangkat Ajar Siap Cetak</h3></div></div>
@@ -198,7 +238,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           </div>
         </details>
       </article>
-      <article class="app baris" style="--warna:#d97706">
+      <article class="app baris" data-peran="guru" style="--warna:#d97706">
         <details class="uraian">
           <summary>
             <div class="kepala"><img src="poster/k5/3-5-kecil.jpg" alt="" style="width:52px;height:52px;object-fit:cover;object-position:top;border-radius:10px"><div><div class="jenis" style="color:#b45309">POSTER INFOGRAFIS · IPAS KELAS 3–6</div><h3>Poster IPAS</h3></div></div>
@@ -212,7 +252,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           </div>
         </details>
       </article>
-      <article class="app baris" style="--warna:#1f6fb2">
+      <article class="app baris" data-peran="siswa guru" style="--warna:#1f6fb2">
         <details class="uraian">
           <summary>
             <div class="kepala"><img src="tka/logo.svg" alt=""><div><div class="jenis">LATIHAN SISWA · TKA SD</div><h3>Try Out TKA</h3></div></div>
@@ -226,7 +266,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           </div>
         </details>
       </article>
-      <article class="app baris" style="--warna:#7c3aed">
+      <article class="app baris" data-peran="guru siswa" style="--warna:#7c3aed">
         <span class="pita">BARU · GRATIS</span>
         <details class="uraian">
           <summary>
@@ -311,6 +351,52 @@ TKA.statistik().then(st => {
 });
 document.getElementById('rak-ebook').innerHTML = EBOOK.slice(0, 2).map(e => kartuEbook(e, 'ebook/')).join('');
 pasangCatatanEbook('');
+// CONTOH: papan angka hero (angka naik pelan saat halaman dibuka)
+function angkaNaik(el, target) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = target.toLocaleString('id-ID'); return; }
+  const mulai = performance.now(), lama = 1500;
+  (function tik(t) {
+    const p = Math.min(1, (t - mulai) / lama), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(target * e).toLocaleString('id-ID');
+    if (p < 1) requestAnimationFrame(tik);
+  })(mulai);
+}
+tanyaLayanan('rapor', 'statistik').then(s => {
+  if (!s.ok || !s.sekolah) return;
+  document.getElementById('papan-angka').hidden = false;
+  angkaNaik(document.getElementById('pa-sekolah'), Number(s.sekolah));
+  if (s.kabupaten) angkaNaik(document.getElementById('pa-kab'), Number(s.kabupaten));
+  else document.getElementById('pa-kab-w').hidden = true;
+});
+TKA.statistik().then(st => {
+  if (!st || !st.pengerjaan) return;
+  document.getElementById('papan-angka').hidden = false;
+  document.getElementById('pa-latihan-w').hidden = false;
+  angkaNaik(document.getElementById('pa-latihan'), Number(st.pengerjaan));
+});
+// CONTOH: pemandu "Saya adalah..." menyusun ulang kartu aplikasi
+(function () {
+  const p = document.getElementById('pemandu'), wadah = document.querySelector('.karya.lajur');
+  const asli = [...wadah.children];
+  function susun(peran) {
+    asli.forEach(k => k.classList.remove('cocok'));
+    if (!peran) { asli.forEach(k => wadah.appendChild(k)); p.classList.remove('terpilih'); return; }
+    const cocok = asli.filter(k => (k.dataset.peran || '').split(' ').includes(peran));
+    cocok.concat(asli.filter(k => !cocok.includes(k))).forEach(k => wadah.appendChild(k));
+    cocok.forEach(k => k.classList.add('cocok'));
+    p.classList.add('terpilih');
+    document.getElementById('karya').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  p.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('hapus')) { p.querySelectorAll('button').forEach(x => x.classList.remove('aktif')); susun(null); return; }
+    const sudah = b.classList.contains('aktif');
+    p.querySelectorAll('button').forEach(x => x.classList.remove('aktif'));
+    if (sudah) { susun(null); return; }
+    b.classList.add('aktif'); susun(b.dataset.peran);
+  });
+})();
+
 </script>
 </body>
 </html>
