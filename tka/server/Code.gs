@@ -41,6 +41,8 @@ var KEPALA_RILIS = ['Kode kelas', 'Dibuka', 'Diperbarui', 'Waktu buka'];
 var LEMBAR_KAPASITAS = 'Kapasitas';
 var KEPALA_KAPASITAS = ['Waktu', 'Jenis', 'Aksi', 'Jam', 'Jumlah', 'Loket', 'Perangkat'];
 var LEMBAR_KEMAJUAN = 'Kemajuan';
+var LEMBAR_MATERI = 'Kunjungan Materi';
+var KEPALA_MATERI = ['Waktu', 'Tanggal', 'Mapel', 'Indikator', 'Pembaca'];
 var KEPALA_KEMAJUAN = ['Kunci', 'Kode kelas', 'Nama', 'Data', 'Diperbarui'];
 var KEPALA_KELAS = ['Kode kelas', 'PIN guru', 'Nama guru', 'Sekolah', 'Kelas', 'No. WA', 'Dibuat', 'Daftar siswa', 'Premium sampai', 'Coba gratis dipakai', 'Catatan premium', 'Kode akses'];
 
@@ -101,6 +103,7 @@ function doPost(e) {
     if (req.aksi === 'mulaiItem') return json_(mulaiItem_(req));
     if (req.aksi === 'cobaGuru') return json_(cobaGuru_(req));
     if (req.aksi === 'materiPremium') return json_(materiPremium_(req));
+    if (req.aksi === 'catatMateri') return json_(catatMateri_(req));
     return json_({ ok: false, pesan: 'Aksi tidak dikenal.' });
   } catch (err) {
     return json_({ ok: false, pesan: 'Server sedang sibuk. Coba lagi sebentar lagi. (' + err.message + ')' });
@@ -482,6 +485,16 @@ function materiPremium_(req) {
   var semua = typeof MATERI_PREMIUM_TKA !== 'undefined' ? MATERI_PREMIUM_TKA : {};
   var m = semua[String(Number(req.no))];
   return m ? { ok: true, materi: m } : { ok: false, pesan: 'Materi indikator ini belum tersedia.' };
+}
+
+/** Pencatatan pemakaian (pemilik 21 Des 2026): satu baris per kunjungan halaman Materi per Indikator.
+ *  Halaman mengirim paling sering sekali per perangkat per materi per hari. Tanpa nama/kode kelas (hanya peran). */
+function catatMateri_(req) {
+  var mp = req.mapel === 'bi' ? 'bi' : 'mat', no = Math.floor(Number(req.no));
+  if (!(no >= 1 && no <= 40)) return { ok: false, pesan: 'Materi tidak dikenal.' };
+  var peran = ['siswa', 'guru', 'umum'].indexOf(req.peran) >= 0 ? req.peran : 'umum', now = new Date();
+  lembar_(LEMBAR_MATERI, KEPALA_MATERI).appendRow([now.getTime(), "'" + Utilities.formatDate(now, 'Asia/Jakarta', 'yyyy-MM-dd'), mp, no, peran]);
+  return { ok: true };
 }
 
 /** Siswa memeriksa kode kelas sebelum mengerjakan (tanpa PIN). */
@@ -1300,6 +1313,24 @@ function admin_(req) {
     for (var w = 0; w < minggu.length; w++) if (t > minggu[w].mulai && t <= minggu[w].mulai + 7 * H) { if (k) minggu[w].kelas++; else minggu[w].umum++; }
   });
   daftar.forEach(function (k) { for (var w = 0; w < minggu.length; w++) if (k.dibuat > minggu[w].mulai && k.dibuat <= minggu[w].mulai + 7 * H) minggu[w].kelasBaru++; });
+  // ujian serentak per paket (jadwal dari lembar Ujian, peserta dari lembar Nilai kolom "Ujian serentak")
+  var ujianPaket = {}, up = function (p) { return ujianPaket[p] || (ujianPaket[p] = { paket: p, jadwal: 0, kelas: {}, peserta: 0, jadwal30: 0 }); };
+  lembar_(LEMBAR_UJIAN, KEPALA_UJIAN).getDataRange().getValues().slice(1).forEach(function (b) {
+    var k = kelas[rapikanKode_(b[1])]; if (!k || !b[2] || String(b[7]).toLowerCase().indexOf('batal') >= 0) return;
+    var u = up(String(b[2])); u.jadwal++; u.kelas[k.kode] = 1; if (waktu_(b[3]) > now - 30 * H) u.jadwal30++;
+  });
+  lembar_(LEMBAR_NILAI, KEPALA_NILAI).getDataRange().getValues().slice(1).forEach(function (b) {
+    if (!String(b[14] || '').trim() || uji(b[1]) || !kelas[rapikanKode_(b[12])]) return; up(String(b[4])).peserta++;
+  });
+  // kunjungan Materi per Indikator
+  var materi = { kunjungan7: 0, kunjungan30: 0, peran: {}, mapel: {}, teratas: [] }, perMateri = {};
+  lembar_(LEMBAR_MATERI, KEPALA_MATERI).getDataRange().getValues().slice(1).forEach(function (b) {
+    var t = Number(b[0]) || 0; if (t <= now - 30 * H) return;
+    materi.kunjungan30++; if (t > now - 7 * H) materi.kunjungan7++;
+    var pr = String(b[4] || 'umum'), mp = String(b[2]), key = mp + '-' + b[3];
+    materi.peran[pr] = (materi.peran[pr] || 0) + 1; materi.mapel[mp] = (materi.mapel[mp] || 0) + 1; perMateri[key] = (perMateri[key] || 0) + 1;
+  });
+  materi.teratas = Object.keys(perMateri).map(function (k) { return { materi: k, n: perMateri[k] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 15);
   var guru = {}, sekolah = {}, terdaftar = 0, bayar = 0, coba = 0;
   daftar.forEach(function (k) {
     guru[rapi(k.guru) + '|' + rapi(k.sekolah)] = 1; if (k.sekolah) sekolah[rapi(k.sekolah)] = 1; terdaftar += k.terdaftar;
@@ -1314,7 +1345,9 @@ function admin_(req) {
     minggu: minggu,
     kelas: daftar.sort(function (a, b) { return b.terakhir - a.terakhir || b.dibuat - a.dibuat; }).slice(0, 400),
     populer: Object.keys(populer).map(function (id) { return { id: id, n: populer[id] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 20),
-    kapasitas: kapasitas_(kerjaHarian) };
+    kapasitas: kapasitas_(kerjaHarian),
+    ujianPaket: Object.keys(ujianPaket).map(function (p) { var u = ujianPaket[p]; return { paket: p, jadwal: u.jadwal, jadwal30: u.jadwal30, kelas: Object.keys(u.kelas).length, peserta: u.peserta }; }).sort(function (a, b) { return b.jadwal - a.jadwal; }),
+    materi: materi };
   try { c.put('admin_data', JSON.stringify(hasil), 300); } catch (e) { /* data terlalu besar untuk cache */ }
   return hasil;
 }
