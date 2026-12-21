@@ -308,7 +308,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 <script src="tka.js?v=28"></script>
 <script src="bank/daftar.js?v=9"></script>
 <script src="bank/latihan.js?v=3"></script>
-<script src="bank/materi.js?v=4"></script>
+<script src="bank/materi.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id);
 $('tahun').textContent = new Date().getFullYear();
@@ -344,16 +344,17 @@ $('daftar-paket').innerHTML = PAKET_TKA.map(p => {
 /* ---------- latihan per indikator ---------- */
 (() => {
   const grup = new Map();
-  const adaMateri = l => typeof MATERI_TKA !== 'undefined' && l.mapel === 'Matematika' && !!MATERI_TKA.mapel.mat.isi[(l.nomor || [])[0]];
+  const mpMateri = l => l.mapel === 'Matematika' ? 'mat' : l.mapel === 'Bahasa Indonesia' ? 'bi' : '';
+  const adaMateri = l => typeof MATERI_TKA !== 'undefined' && !!mpMateri(l) && !!MATERI_TKA.mapel[mpMateri(l)] && !!MATERI_TKA.mapel[mpMateri(l)].isi[(l.nomor || [])[0]];
   LATIHAN_TKA.forEach(l => { const k = l.mapel + ' · ' + l.elemen; if (!grup.has(k)) grup.set(k, []); grup.get(k).push(l); });
   $('daftar-latihan').innerHTML = [...grup].map(([g, isi]) => '<h3 class="lt-grup">' + TKA.esc(g) + '</h3><div class="lt-daftar">' + isi.map(l => {
     const r = RIWAYAT.find(x => x.paket === l.id && typeof x.nilai === 'number');
     return '<a class="lt" href="ujian.html?paket=' + l.id + '"><span class="nm"><b>' + TKA.esc(l.judul) + '</b><small>' + TKA.esc(l.indikator) + '</small></span>' +
       (r ? '<span class="ok">✔ ' + TKA.angka(r.nilai) + '</span>' : '') + (l.gratis ? '' : '<span class="tg p">⭐ Premium</span>') +
-      (adaMateri(l) ? '<span class="tg mt" data-materi="' + l.nomor[0] + '" role="link" title="Ringkasan materi dan contoh soal">📖 Materi</span>' : '') + '</a>';
+      (adaMateri(l) ? '<span class="tg mt" data-materi="' + l.nomor[0] + '" data-mp="' + mpMateri(l) + '" role="link" title="Ringkasan materi dan contoh soal">📖 Materi</span>' : '') + '</a>';
   }).join('') + '</div>').join('');
   // tombol 📖 Materi di dalam kartu latihan: buka halaman materi, bukan latihannya
-  $('daftar-latihan').addEventListener('click', e => { const m = e.target.closest('[data-materi]'); if (!m) return; e.preventDefault(); location.href = 'materi.html?no=' + m.dataset.materi; });
+  $('daftar-latihan').addEventListener('click', e => { const m = e.target.closest('[data-materi]'); if (!m) return; e.preventDefault(); location.href = 'materi.html?no=' + m.dataset.materi + (m.dataset.mp === 'bi' ? '&mapel=bi' : ''); });
 })();
 
 /* ---------- riwayat ---------- */
