@@ -230,6 +230,7 @@ table.nilai{width:100%}
 table.nilai td.angka input{width:62px;text-align:center;font-weight:600}
 /* 70.64 KKTP per TP: nilai di bawah KKTP diberi tanda (bukan galat) */
 table.nilai td.angka input.bawah-kktp{background:#fff1e6;border-color:#e08a3c;color:#8a3b00}
+table.nilai td.na small.sem{display:block;font-size:10px;font-weight:700;color:#b45309;white-space:nowrap}
 /* 75.02: kotak TP/Tes yang masih kosong ditandai, dan peringatan menyebut kolomnya */
 table.nilai td.angka input.kosong-wajib{background:#fff8d6;border:2px dashed #d9a400}
 #nl-erapor-tunggu.peringatan-kosong{color:#7a4a00;background:#fff3c0;border:1px solid #f0d77a;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}
@@ -1761,7 +1762,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
 <script src="wilayah.js"></script>
 <script src="offline.js?v=11"></script>
-<script src="coba.js?v=5"></script>
+<script src="coba.js?v=6"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -3495,7 +3496,31 @@ $('#t-tp').addEventListener('click', () => bukaTp());
 $('#t-nilai').addEventListener('click', () => bukaNilai());
 
 /* ---------- input nilai ---------- */
-let NL = null, NL_ISI = {}, NL_UBAH = false, NL_BASI = {};
+let NL = null, NL_ISI = {}, NL_UBAH = false, NL_BASI = {}, NL_SEMENTARA = {};
+/* 22 Des 2026 (pemilik: Nilai Akhir langsung terhitung seperti Excel, tanpa klik Simpan): rumus sama dengan server
+   (app/hitung-nilai.js dibuat dari Hitung.gs). Butuh aturan hitung dari server (NL.aturan); bila belum ada (server lama),
+   tetap cara lama: baris memudar sampai Simpan. Nilai tetap tersimpan hanya lewat Simpan nilai. */
+function hitungLangsung(s){
+  if (!NL || !NL.aturan || !window.HITUNG_NILAI) return false;
+  const isi = NL_ISI[s.id] || {};
+  try {
+    const h = HITUNG_NILAI.mapel({
+      tp: NL.tp.map(t => ({ kode: t.kode, materi: t.materi || t.tp, nilai: isi[t.kode], kktp: t.kktp })),
+      akhir: KOLOM_SAS.map(c => isi[c.k])
+    }, { bobot: NL.aturan.bobot, kktp: NL.aturan.kktp, deskripsi: NL.aturan.deskripsi, panggilan: s.panggilan });
+    NL.hasil[s.id] = { nilai: h.nilai, predikat: h.predikat, lengkap: h.lengkap, deskripsiTinggi: h.deskripsiTinggi,
+      deskripsiRendah: h.deskripsiRendah, peringatan: h.peringatan, salah: h.salah };
+    NL_BASI[s.id] = false; NL_SEMENTARA[s.id] = true;
+    return true;
+  } catch (e) { return false; }
+}
+function selHasilNilai(s){
+  const h = NL.hasil[s.id] || {};
+  const ket = [h.deskripsiTinggi, h.deskripsiRendah].filter(Boolean).map(esc).join('<br>') +
+    (h.peringatan && h.peringatan.length ? '<div class="w">⚠ ' + h.peringatan.map(esc).join('<br>⚠ ') + '</div>' : '');
+  return '<td class="na">' + (h.nilai ?? '–') + (NL_SEMENTARA[s.id] ? '<small class="sem" title="Dihitung langsung. Klik Simpan nilai agar tersimpan.">belum disimpan</small>' : '') +
+    '</td><td class="pr">' + esc(h.predikat || '') + '</td><td class="ket ds">' + ket + '</td>';
+}
 const KOLOM_SAS = [{ k:'TES', judul:'Tes' }, { k:'PRAKTIK', judul:'Praktik' }];
 /* Pemeriksaan cepat di layar; server tetap memeriksa ulang dengan aturan yang sama (bacaNilai_). */
 function angkaSah(v){
@@ -3562,7 +3587,7 @@ async function muatNilai(opsi){
     mapel: opsi.mapel !== undefined ? opsi.mapel : (NL ? NL.mapel.kode : ''), varian: opsi.varian });
   if (res.sesiHabis) return;
   if (!res.ok) { $('#nl-editor').classList.add('hidden'); return pesan('#nl-info', res.pesan, false); }
-  NL = res; NL_UBAH = false; NL_BASI = {};
+  NL = res; NL_UBAH = false; NL_BASI = {}; NL_SEMENTARA = {};
   renderCepat('nilai');
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
@@ -3608,14 +3633,13 @@ function renderNilai(){
     KOLOM_SAS.map(c => '<th class="sas" title="Sumatif akhir semester">SAS ' + c.judul + '</th>').join('') +
     '<th>Nilai</th><th>Predikat</th><th class="ds">Deskripsi rapor / catatan</th>';
   const kolom = NL.tp.map(t => t.kode).concat(KOLOM_SAS.map(c => c.k));
+  NL.siswa.forEach(s => { if (NL_BASI[s.id]) hitungLangsung(s); });   // angka dipulihkan/ditempel: hitung langsung bila bisa
   $('#nl-body').innerHTML = NL.siswa.map((s, i) => {
-    const h = NL.hasil[s.id] || {}, isi = NL_ISI[s.id] || {};
-    const ket = [h.deskripsiTinggi, h.deskripsiRendah].filter(Boolean).map(esc).join('<br>') +
-      (h.peringatan && h.peringatan.length ? '<div class="w">⚠ ' + h.peringatan.map(esc).join('<br>⚠ ') + '</div>' : '');
+    const isi = NL_ISI[s.id] || {};
     return '<tr class="' + (NL_BASI[s.id] ? 'basi' : '') + '"><td class="no">' + s.no + '</td><td>' + esc(s.nama) + '</td>' +
       kolom.map((k, j) => '<td class="angka"><input inputmode="decimal" data-s="' + i + '" data-c="' + j + '" data-k="' + k + '" value="' + esc(isi[k] || '') + '"' +
         (angkaSah(isi[k]) ? (bawahKktp(k, isi[k]) ? ' class="bawah-kktp" title="Di bawah KKTP"' : '') : ' class="salah"') + ' aria-label="' + esc(k + ' ' + s.nama) + '"></td>').join('') +
-      '<td class="na">' + (h.nilai ?? '–') + '</td><td class="pr">' + esc(h.predikat || '') + '</td><td class="ket ds">' + ket + '</td></tr>';
+      selHasilNilai(s) + '</tr>';
   }).join('');
   $('table.nilai').classList.toggle('tanpa-deskripsi', !$('#nl-deskripsi').checked);
   statusNilai();
@@ -3734,7 +3758,12 @@ $('#nl-body').addEventListener('input', e => {
   t.classList.toggle('salah', !angkaSah(t.value));
   t.classList.toggle('bawah-kktp', angkaSah(t.value) && bawahKktp(t.dataset.k, t.value));
   NL_UBAH = true; simpanDrafNilai();
-  if (!NL_BASI[s.id]) { NL_BASI[s.id] = true; t.closest('tr').classList.add('basi'); }
+  const tr = t.closest('tr');
+  if (hitungLangsung(s)) {   // Nilai, Predikat, Deskripsi baris ini langsung berubah
+    tr.classList.remove('basi');
+    tr.querySelectorAll('td.na, td.pr, td.ket').forEach(x => x.remove());
+    tr.insertAdjacentHTML('beforeend', selHasilNilai(s));
+  } else if (!NL_BASI[s.id]) { NL_BASI[s.id] = true; tr.classList.add('basi'); }
   statusNilai();
 });
 $('#nl-body').addEventListener('keydown', e => {
@@ -3839,7 +3868,7 @@ $('#nl-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   pesan('#nl-msg', res.pesan, res.ok, res.salah);
   if (!res.ok) return;
   DRAF.hapus('nilai', kunciNilai());
-  NL.hasil = res.hasil; NL_UBAH = false; NL_BASI = {};
+  NL.hasil = res.hasil; NL_UBAH = false; NL_BASI = {}; NL_SEMENTARA = {}; if (res.aturan) NL.aturan = res.aturan;
   if (res.nilai) NL.nilai = res.nilai;   // 70.49: nilai tersimpan terbaru (dipakai ⬇️ Unduh Excel tanpa membuka ulang mapel)
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
@@ -7138,7 +7167,8 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=75.05"></script>
+<script src="hitung-nilai.js?v=1"></script>
+<script src="versi.js?v=76.00"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>

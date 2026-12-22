@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '75.05';
+var VERSI_DND = '76.00';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '22 Desember 2026';
 var CATATAN_VERSI = [
+  ['76.00', '22 Des 2026', ['Input Nilai: Nilai Akhir, Predikat, dan Deskripsi langsung terhitung saat angka diketik atau ditempel, seperti di Excel. Tanda "belum disimpan" mengingatkan untuk klik Simpan nilai agar tersimpan.']],
   ['75.05', '22 Des 2026', ['Salin nilai untuk e-Rapor kini menyebut batas tempelnya (misalnya G7 sampai L31) dan mengingatkan agar jumlah serta urutan siswa sama dengan berkas e-Rapor. Bila berbeda, pakai pilihan berkas f_nilai supaya nilai tidak tertukar antarsiswa.']],
   ['75.04', '21 Des 2026', ['Ekstrakurikuler cara berkas e-Rapor: bila Simpan ditekan tetapi berkas e-Rapor belum dipilih, muncul pesan petunjuk dan Tahap 1 ditandai garis kuning, supaya jelas langkah yang perlu dilakukan agar tombol salin muncul.']],
   ['75.03', '21 Des 2026', ['Ekstrakurikuler cara berkas e-Rapor: bila isian sudah tersimpan, cukup pilih berkas e-Rapor, tombol 📋 Salin langsung muncul di Tahap 4 tanpa perlu Simpan lagi. Petunjuk Tahap 4 juga dibuat lebih jelas.']],
