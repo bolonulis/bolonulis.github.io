@@ -342,7 +342,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       </div>
       <div class="pr">
         <h3>⭐ Kelas Premium</h3><div class="hrg">Rp50.000 <small>/ kelas / tahun ajaran</small></div>
-        <div class="isi-premium">📦 <b>±1.900 soal</b>: 64 indikator (termasuk 4 ⭐ indikator baru) × latihan V1–V4, ditambah 10 paket isi 30 soal. 🔒 Mode Ujian Ketat untuk ujian serentak.<br>📋 Ujian serentak, analisis, rekap kelas, rapor orang tua, dan laporan kepala sekolah.</div>
+        <div class="isi-premium">📦 <b>Lebih dari 2.000 soal</b>: 64 indikator (termasuk 4 ⭐ indikator baru) × latihan V1–V4, ditambah 16 paket try out dan tes akhir. 🔒 Mode Ujian Ketat untuk ujian serentak.<br>📋 Ujian serentak, analisis, rekap kelas, rapor orang tua, dan laporan kepala sekolah.</div>
         <ul>
           <li>Semua fitur Kelas Gratis</li>
           <li><b>🚀 V4 Prediksi Lanjutan</b>: 10 soal per indikator untuk siswa yang ingin juara</li>
@@ -735,7 +735,7 @@ function gambarPremium() {
   el.innerHTML = p.aktif
     ? '<div><h2>⭐ Kelas Premium aktif' + (p.masaCoba ? ' (coba gratis)' : '') + '</h2><p>Berlaku sampai <b>' + tglID(p.sampai) + '</b>' + (sisa <= 31 ? ' (sisa ' + sisa + ' hari)' : '') + '. Kunci &amp; pembahasan setiap soal tersedia di dasbor Anda.</p></div>' +
       (p.masaCoba ? '<button class="btn emas" type="button" data-bayar>⭐ Lanjutkan Premium: Rp50.000/tahun ajaran</button>' : sisa <= 31 ? '<button class="btn emas" type="button" data-bayar>⭐ Perpanjang Premium</button>' : '')
-    : '<div><h2>Kelas Gratis</h2><p>Buka <b>kunci &amp; pembahasan setiap soal</b> di dasbor Anda dengan <b>Kelas Premium</b> (Rp50.000 per kelas per tahun ajaran): <b>±1.900 soal</b> (64 indikator × latihan V1–V4, ditambah 10 paket isi 30 soal), ujian serentak, analisis, rekap kelas, rapor orang tua, dan laporan kepala sekolah.</p></div>' +
+    : '<div><h2>Kelas Gratis</h2><p>Buka <b>kunci &amp; pembahasan setiap soal</b> di dasbor Anda dengan <b>Kelas Premium</b> (Rp50.000 per kelas per tahun ajaran): <b>lebih dari 2.000 soal</b> (64 indikator × latihan V1–V4, ditambah 16 paket try out dan tes akhir), ujian serentak, analisis, rekap kelas, rapor orang tua, dan laporan kepala sekolah.</p></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (p.cobaDipakai ? '' : '<button class="btn hijau" id="p-coba" type="button">🎁 Coba Premium gratis ' + (p.hariCoba || 14) + ' hari</button>') +
       '<button class="btn emas" type="button" data-bayar>⭐ Aktifkan Premium</button></div>' + (p.cobaDipakai ? '<p style="flex-basis:100%;font-size:12.5px">Masa coba gratis kelas ini sudah selesai.</p>' : '');
   el.innerHTML += '<p style="flex-basis:100%;font-size:13.5px;margin:0">📘 ' + (p.aktif ? '<b>Baru memakai Premium?</b> ' : '') +
