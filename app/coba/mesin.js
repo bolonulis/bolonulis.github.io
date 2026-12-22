@@ -3926,14 +3926,17 @@ function hasilNilai_(k, nilai, aturan) {
   return hasil;
 }
 
-function bentukLayar_(k, nilai, hasil) {
+function bentukLayar_(k, nilai, hasil, aturan) {
   return {
     ok: true, tahunAjaran: k.ta, semester: k.sem, rombel: k.rombel,
     mapelKelas: k.mapelKelas.map(function (m) { return { kode: m.kode, nama: m.nama, jenis: m.jenis }; }),
     mapel: { kode: k.mapel.kode, nama: k.mapel.nama, jenis: k.mapel.jenis }, varian: k.varian, varianAda: k.varianAda,
-    siswa: k.siswa.map(function (s) { return { id: s.id, no: s.no, nama: s.nama }; }), jumlahRombel: k.jumlahRombel,
+    siswa: k.siswa.map(function (s) { return { id: s.id, no: s.no, nama: s.nama, panggilan: s.panggilan }; }), jumlahRombel: k.jumlahRombel,
     tp: k.tp.map(function (t) { return { kode: t.kode, tp: t.tp, materi: t.materi, kktp: t.kktp }; }),
-    nilai: nilai, hasil: hasil
+    nilai: nilai, hasil: hasil,
+    // 22 Des 2026: aturan hitung ikut dikirim agar halaman bisa menghitung Nilai Akhir langsung saat guru mengetik
+    // (rumus sama: Hitung.gs dibawa ke halaman sebagai app/hitung-nilai.js). Tetap tersimpan hanya lewat Simpan.
+    aturan: aturan ? { bobot: aturan.bobot, kktp: aturan.kktp, deskripsi: aturan.deskripsi } : undefined
   };
 }
 
@@ -3944,7 +3947,8 @@ function nilaiRombel_(npsn, req) {
   var k = konteksNilai_(ss, req || {});
   if (k.galat) return { ok: false, pesan: k.galat };
   var nilai = nilaiTersimpan_(ss, k);
-  var layar = bentukLayar_(k, nilai, hasilNilai_(k, nilai, aturanNilai_(ss)));
+  var aturan = aturanNilai_(ss);
+  var layar = bentukLayar_(k, nilai, hasilNilai_(k, nilai, aturan), aturan);
   layar.terkunci = infoKunci_(ss, k.ta, k.sem, k.rombel.id);
   return layar;
 }
@@ -4010,9 +4014,10 @@ function simpanNilai_(npsn, req) {
     tulisTabel_(ss, 'Nilai', gantiDiTempat_(semua, diLingkup, kunciBaris, ganti));
     catatSekolah_(ss, 'simpan nilai', k.rombel.nama + ' ' + k.mapel.nama + (k.varian ? ' (' + k.varian + ')' : '') +
       ' smt ' + k.sem + ': ' + jumlah + ' angka');
-    var hasil = hasilNilai_(k, baru, aturanNilai_(ss));
+    var aturan = aturanNilai_(ss);
+    var hasil = hasilNilai_(k, baru, aturan);
     var belum = k.siswa.filter(function (s) { return !hasil[s.id].lengkap; }).length;
-    var layar = bentukLayar_(k, baru, hasil);
+    var layar = bentukLayar_(k, baru, hasil, aturan);
     layar.pesan = 'Nilai ' + k.mapel.nama + (k.varian ? ' (' + k.varian + ')' : '') + ' ' + labelRombel_(k.rombel) + ' tersimpan.' +
       (belum ? ' ' + belum + ' siswa nilainya belum lengkap.' : ' Semua siswa sudah lengkap.');
     return layar;
