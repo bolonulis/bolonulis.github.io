@@ -3950,8 +3950,12 @@ $('#nl-erapor-buka').addEventListener('click', async () => {
   const ok = await salinKePapan(baris.map(b => b.sel.join('\t')).join('\n'));
   $('#nl-erapor').classList.remove('hidden');
   $('#nl-erapor-judul').textContent = 'Nilai ' + NL.mapel.nama + (NL.varian ? ' (' + NL.varian + ')' : '') + ' ' + labelRombel(NL.rombel) + ' untuk e-Rapor';
-  pesan('#nl-erapor-msg', ok ? '✅ Tersalin ' + baris.length + ' siswa. Tempel di sel G7 format impor nilai e-Rapor.' : 'Gagal menyalin otomatis. Coba lagi dengan browser Chrome.', ok);
-  $('#nl-erapor-daftar').innerHTML = '<div class="tbl"><table class="siswa"><thead><tr><th>No</th><th>Nama</th><th>Nilai</th>' +
+  // 75.05 (kasus nyata: berkas e-Rapor 24 siswa, aplikasi 25 → Excel menolak; bila dipaksa, nilai bergeser ke siswa lain)
+  const akhir = hurufKolomX(7 + NL.tp.length) + (6 + baris.length);
+  pesan('#nl-erapor-msg', ok ? '✅ Tersalin ' + baris.length + ' siswa. Tempel di sel G7 format impor nilai e-Rapor (mengisi G7 sampai ' + akhir + ').' : 'Gagal menyalin otomatis. Coba lagi dengan browser Chrome.', ok);
+  $('#nl-erapor-daftar').innerHTML = '<div class="msg err" id="nl-erapor-awas" style="display:block;margin:0 0 10px">⚠️ <b>Cocokkan dulu dengan berkas e-Rapor:</b> berkas harus berisi <b>' + baris.length + ' siswa</b> dengan urutan nama yang sama (siswa terakhir di baris ' + (6 + baris.length) + '). ' +
+    'Bila jumlah siswanya berbeda, atau Excel menolak dengan pesan <i>"protected sheet"</i>, jangan dipaksa: pakai <b>✅ pilih berkas f_nilai dari e-Rapor</b> di bawah, supaya nilai tidak tertukar antarsiswa.</div>' +
+    '<div class="tbl"><table class="siswa"><thead><tr><th>No</th><th>Nama</th><th>Nilai</th>' +
     NL.tp.map((t, i) => '<th title="' + esc(t.tp) + '">TP ' + (i + 1) + '</th>').join('') + '<th>Keterangan</th></tr></thead><tbody>' +
     baris.map((b, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(b.s.nama) + '</td>' + b.sel.map(v => '<td style="text-align:center"><b>' + esc(v) + '</b></td>').join('') +
       '<td class="sub">' + esc(b.ket || '') + '</td></tr>').join('') + '</tbody></table></div>';
@@ -7134,7 +7138,7 @@ mulai();
 <script src="program.js?v=12"></script>
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
-<script src="versi.js?v=75.04"></script>
+<script src="versi.js?v=75.05"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>
