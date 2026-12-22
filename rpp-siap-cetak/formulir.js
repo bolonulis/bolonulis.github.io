@@ -274,7 +274,7 @@ var Formulir = (function () {
       el('fieldset', {}, [el('legend', { teks: 'Tema sampul dokumen' }),
         el('p', { class: 'bantu', teks: 'Pilih salah satu tema untuk halaman sampul berhias di setiap berkas Word, atau pilih "Tanpa sampul warna" bila tidak ingin memakai sampul. Isi dokumen tetap rapi dan hemat tinta.' }),
         el('div', { class: 'temaSampul' }, TEMA_SAMPUL.map(function (t) {
-          var r = el('input', { type: 'radio', name: 'temaSampul', value: t[0] }); if (t[0] === 'biru') r.checked = true; f.tema[t[0]] = r;
+          var r = el('input', { type: 'radio', name: 'temaSampul', value: t[0] }); if (t[0] === 'polos') r.checked = true; /* pemilik 22 Des 2026: Tanpa sampul warna terpilih lebih dulu */ f.tema[t[0]] = r;
           return el('label', { class: 'kartuTema' }, [el('img', { src: 'tema/' + t[0] + '.jpg', alt: 'Contoh sampul ' + t[1], loading: 'lazy' }), el('span', {}, [r, ' ' + t[1]])]);
         }))]),
       el('fieldset', {}, [el('legend', { teks: 'Nomor WA' }),
@@ -282,7 +282,7 @@ var Formulir = (function () {
         baris('Catatan untuk Admin', (f.catatan = el('textarea', { name: 'catatan', maxlength: 300, rows: 2 })))]),
       masalah2, el('p', { class: 'tombol' }, [el('button', { type: 'button', class: 'abu', id: 'kembali2', teks: '◀ Kembali' }), ' ', el('button', { type: 'button', id: 'lanjut2', teks: 'Lanjut: Periksa Pesanan ▶' })])]);
 
-    function temaDipilih() { var k = Object.keys(f.tema).filter(function (t) { return f.tema[t].checked; }); return k[0] || 'biru'; }
+    function temaDipilih() { var k = Object.keys(f.tema).filter(function (t) { return f.tema[t].checked; }); return k[0] || 'polos'; }
     function periksaData(p) {
       var m = [];
       [['sekolah', 'Nama satuan pendidikan'], ['kota', 'Kota/kabupaten'], ['guru', 'Nama guru'], ['kepala', 'Nama kepala sekolah']].forEach(function (k) { if (!p[k[0]]) m.push(k[1] + ' belum diisi.'); });
