@@ -3588,6 +3588,7 @@ async function muatNilai(opsi){
   if (res.sesiHabis) return;
   if (!res.ok) { $('#nl-editor').classList.add('hidden'); return pesan('#nl-info', res.pesan, false); }
   NL = res; NL_UBAH = false; NL_BASI = {}; NL_SEMENTARA = {};
+  NL_JEJAK = null; if (window.URUNGKAN) URUNGKAN.kosongkan('v-nilai');   // mapel/rombel baru: riwayat urungkan dikosongkan
   renderCepat('nilai');
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
@@ -3626,7 +3627,21 @@ function bawahKktp(kode, v){
   const t = (NL && NL.tp || []).find(x => x.kode === kode), k = t ? angkaKktp(t.kktp) : null, n = angkaIsi(v);
   return k !== null && n !== null && n < k;
 }
+/* ↶ Urungkan (22 Des 2026): perubahan besar sekaligus (tempel, Tempel dari Excel, Kosongkan nilai, draf dipulihkan)
+   dicatat sebagai satu langkah. NL_JEJAK = isian terakhir yang sudah tercatat. Ketikan per kotak dicatat oleh urungkan.js. */
+let NL_JEJAK = null;
+function pulihkanIsianNilai(teks){
+  NL_ISI = JSON.parse(teks);
+  NL.siswa.forEach(s => { NL_BASI[s.id] = true; });
+  NL_UBAH = true; simpanDrafNilai();
+  NL_JEJAK = teks; renderNilai();
+}
+window.sesudahUrungkan = layar => { if (layar === 'v-nilai' && NL) NL_JEJAK = JSON.stringify(NL_ISI); };
 function renderNilai(){
+  if (window.URUNGKAN && NL_JEJAK !== null) {
+    const kini = JSON.stringify(NL_ISI);
+    if (kini !== NL_JEJAK) URUNGKAN.catatBlok('v-nilai', 'perubahan nilai sekaligus', NL_JEJAK, kini, pulihkanIsianNilai);
+  }
   $('#nl-head').innerHTML = '<th title="Nomor absen">No. Absen</th><th style="min-width:200px">Nama</th>' +
     NL.tp.map((t, i) => '<th class="tp" title="' + esc(labelTp(NL, t, i) + ': ' + t.tp) + (angkaKktp(t.kktp) !== null ? ' · KKTP ' + angkaKktp(t.kktp) : '') + '">' + esc(labelTp(NL, t, i)) +
       (angkaKktp(t.kktp) !== null ? '<small class="kktp">KKTP ' + angkaKktp(t.kktp) + '</small>' : '') + '</th>').join('') +
@@ -3644,6 +3659,7 @@ function renderNilai(){
   $('table.nilai').classList.toggle('tanpa-deskripsi', !$('#nl-deskripsi').checked);
   statusNilai();
   kunciLayar('#nl-editor', NL.terkunci || (NL.hanyaLihat ? { lihat: NL.hanyaLihat.guru || 'guru mapel' } : null), '.bebas, #nl-erapor-buka, #nl-erapor'); // salin ke e-Rapor hanya membaca: tetap hidup saat rapor dikunci
+  NL_JEJAK = JSON.stringify(NL_ISI);
 }
 function statusNilai(){
   const lengkap = NL.siswa.filter(s => (NL.hasil[s.id] || {}).lengkap).length;
@@ -3869,6 +3885,7 @@ $('#nl-simpan').addEventListener('click', e => sibuk(e.target, async () => {
   if (!res.ok) return;
   DRAF.hapus('nilai', kunciNilai());
   NL.hasil = res.hasil; NL_UBAH = false; NL_BASI = {}; NL_SEMENTARA = {}; if (res.aturan) NL.aturan = res.aturan;
+  NL_JEJAK = null;   // isian dibaca ulang dari server: bukan perubahan guru, tidak dicatat urungkan
   if (res.nilai) NL.nilai = res.nilai;   // 70.49: nilai tersimpan terbaru (dipakai ⬇️ Unduh Excel tanpa membuka ulang mapel)
   NL_ISI = {};
   res.siswa.forEach(s => { NL_ISI[s.id] = {}; Object.entries(res.nilai[s.id] || {}).forEach(([k, v]) => { NL_ISI[s.id][k] = String(v).replace('.', ','); }); });
@@ -7168,7 +7185,8 @@ mulai();
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
 <script src="hitung-nilai.js?v=1"></script>
-<script src="versi.js?v=76.00"></script>
+<script src="urungkan.js?v=1"></script>
+<script src="versi.js?v=76.01"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>
