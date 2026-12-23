@@ -17,6 +17,7 @@
   function layak(el) {
     if (!el || !el.matches || !el.matches('input, textarea, select') || !layarDari(el)) return false;
     if (el.closest('.urungkan-bar')) return false;
+    if (el.closest('[data-tanpa-urung]')) return false;   // sakelar yang langsung tersimpan (mis. PIN Guru) bukan isian
     const t = (el.type || '').toLowerCase();
     if (['password', 'file', 'search', 'button', 'submit', 'hidden'].includes(t)) return false;
     if (el.tagName === 'SELECT' && el.id) return false;

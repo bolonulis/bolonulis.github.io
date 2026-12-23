@@ -892,6 +892,12 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
       <p>Pilih <b>nama Anda</b>. Di Meja Guru, Anda hanya melihat dan mengisi kelas serta mapel tugas Anda, jadi tidak akan salah isi.
         Setiap simpanan dicatat atas nama Anda. Perangkat ini akan mengingat nama Anda.</p>
       <div id="pr-isi"><div class="sub">Memuat…</div></div>
+      <div id="pr-pin-box" class="pr-pin hidden">
+        <label for="pr-pin">🔐 PIN <b id="pr-pin-nama"></b></label>
+        <input id="pr-pin" type="password" autocomplete="off" maxlength="40" placeholder="Ketik PIN Anda">
+        <div class="hint" id="pr-pin-awal">Belum pernah mengganti PIN? PIN awal = <b>kata sandi sekolah</b>.</div>
+        <div class="hint">Lupa PIN? Minta Admin sekolah mengatur ulang di Data Sekolah → 4 · Guru Mapel.</div>
+      </div>
       <div class="msg" id="pr-msg"></div>
       <button class="btn" type="button" id="pr-mulai" disabled style="margin-top:14px;width:100%">Pilih nama dulu</button>
     </div>
@@ -1663,6 +1669,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         </div>
         <div class="msg" id="gm-msg"></div>
       </div>
+      <div class="card" id="pin-admin" data-tanpa-urung="1"></div>
     </div>
   </section>
 
@@ -1762,7 +1769,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
 <script src="wilayah.js"></script>
 <script src="offline.js?v=11"></script>
-<script src="coba.js?v=6"></script>
+<script src="coba.js?v=7"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -1904,6 +1911,9 @@ const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanN
    tidak mengenal isian baru: membaca/menyimpan siswa atau ekskul di sana bisa menghilangkan isian itu. Aksi ini hanya ke loket versi 6. */
 const VERSI_PELENGKAP = 6;
 const AKSI_PELENGKAP = /^(siswaRombel|simpanSiswa|waliRombel|simpanEkskul|rekapRombel|logoSekolah|simpanLogo)$/;
+/* 8 = PIN Guru (23 Des 2026): loket berkode lama tidak memeriksa PIN. Memilih/melepas peran, ganti PIN, dan pengaturan PIN hanya ke loket versi 8. */
+const VERSI_PIN = 8;
+const AKSI_PIN = /^(peranInfo|pilihPeran|lepasPeran|gantiPin|aturPinGuru)$/;
 const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline|hapusSubdimensiKok)$/;
 const LOKET = {
   pilihan(){
@@ -1948,7 +1958,7 @@ const LOKET = {
     if (!LOKET_CADANGAN.length || AKSI_LOKET_UTAMA.test(aksi || '')) return [0];
     const n = LOKET_CADANGAN.length, mulai = LOKET.pilihan() - 1, hasil = [];
     const calon = []; for (let k = 0; k < n; k++) calon.push(1 + (mulai + k) % n);
-    const min = Math.max(VERSI_KODE_MIN, AKSI_PELENGKAP.test(aksi || '') ? VERSI_PELENGKAP : 0, AKSI_TP_ROMBEL.test(aksi || '') ? VERSI_TP_ROMBEL : 0);
+    const min = Math.max(VERSI_KODE_MIN, AKSI_PELENGKAP.test(aksi || '') ? VERSI_PELENGKAP : 0, AKSI_TP_ROMBEL.test(aksi || '') ? VERSI_TP_ROMBEL : 0, AKSI_PIN.test(aksi || '') ? VERSI_PIN : 0);
     const siap = await Promise.all(calon.map(i => LOKET.siap(i)));
     calon.forEach((i, k) => { if (siap[k] >= min) hasil.push(i); });
     hasil.push(0);
@@ -2048,6 +2058,8 @@ async function api(body){
   const tampilTunggu = TUNGGU.mulai(body && body.aksi);
   try {
     const res = await apiInti(body);
+    // PIN Guru: Meja Guru yang dipilih tanpa PIN ditolak server → muat ulang, guru memilih nama dan memasukkan PIN.
+    if (res && res.perluPin && body && body.aksi !== 'pilihPeran') setTimeout(() => location.reload(), 1500);
     try { if (res && res.ok && AKSI_UBAH_RAPOR.test((body && body.aksi) || '')) ls.set('rapor-ubah-terakhir', String(Date.now())); } catch (e) {}
     return res;
   }
@@ -2361,10 +2373,11 @@ async function masukBeranda(sekolah){
   if (info.ok && !PERAN && ingat) {
     let p = null; try { p = JSON.parse(ingat); } catch (e) { /* abaikan */ }
     const res = p ? await api({ aksi:'pilihPeran', peran: p }) : { ok: false };
-    if (res.ok) info = await muatPeran(); else ls.del('peran-perangkat');
+    if (res.ok) info = await muatPeran(); else if (res.perluPin) PIN_DIINGAT = p; else ls.del('peran-perangkat');
   }
   terapkanPeran();
   tampil('beranda');
+  if (PIN_DIINGAT) { const p = PIN_DIINGAT; PIN_DIINGAT = null; bukaPeran(p); }   // PIN Guru: nama guru perangkat ini sudah terpilih, tinggal PIN
   // 74.08: dari tombol kilat "Masuk sebagai operator untuk unggah logo" → langsung buka Cek & Cetak Rapor
   // (ditunda sesaat: Beranda selesai disiapkan dulu, lalu pindah bila guru masih di Beranda)
   if (!PERAN && ls.get('buka-sesudah') === 'cetak') { ls.del('buka-sesudah'); setTimeout(() => { if (TAMPIL === 'beranda') bukaCetak(); }, 1200); }
@@ -2377,7 +2390,7 @@ async function masukBeranda(sekolah){
    Beranda Sekolah dipakai bersama semua guru (akses penuh). Dari kartu "Meja Guru", guru memilih NAMANYA (tanpa
    kata sandi) dan hanya melihat/mengisi kelas & mapel tugasnya. Kembali ke Beranda tanpa kata sandi. Server memeriksa
    tugas guru di setiap permintaan (Peran.gs) dan mencatat setiap simpanan atas nama guru. */
-let PERAN = null, PERAN_INFO = null, PILIH = null;
+let PERAN = null, PERAN_INFO = null, PILIH = null, PIN_DIINGAT = null;
 let NPSN_AKTIF = '';
 /* SD N Bugangin: Jadwal, Prota, Promes, dan RPP SUPER sudah ada di Dashboard Guru sekolah, jadi kartunya menjadi tautan ke sana. */
 const NPSN_DASBOR_GURU = '20321653';
@@ -2506,7 +2519,7 @@ function terapkanPeran(){
   if (kelas && kelas.size && !kelas.has(Number($('#tp-kelas').value))) $('#tp-kelas').value = String(Math.min(...kelas));
   if (window.JALUR) JALUR.atur(); // 74.16: Meja Guru jalur 1-2-3-4
 }
-async function bukaPeran(){
+async function bukaPeran(pilihan){
   tampil('peran');
   $('#pr-msg').textContent = '';
   PILIH = null;
@@ -2514,7 +2527,9 @@ async function bukaPeran(){
   const r = await muatPeran();
   if (r.sesiHabis) return;
   if (!r.ok) { $('#pr-isi').innerHTML = ''; return pesan('#pr-msg', r.pesan, false); }
+  if (pilihan) { const i = (r.orang || []).findIndex(o => (pilihan.g && o.g === pilihan.g) || (pilihan.k || []).some(id => o.k.includes(id))); if (i >= 0) PILIH = i; }
   renderPeran();
+  if (pilihan && PILIH !== null && r.pinAktif) { pesan('#pr-msg', 'Masukkan PIN Anda untuk masuk Meja Guru.', true); $('#pr-pin').focus(); }
 }
 function renderPeran(){
   const orang = (PERAN_INFO && PERAN_INFO.orang) || [];
@@ -2524,6 +2539,13 @@ function renderPeran(){
     : '<p class="hint">Belum ada guru. Isi dulu di Beranda → Data Sekolah &amp; Siswa → tab 3 · Rombel, Guru Kelas &amp; Siswa dan 4 · Guru Mapel.</p>';
   $('#pr-mulai').disabled = PILIH === null;
   $('#pr-mulai').textContent = PILIH === null ? 'Pilih nama dulu' : 'Masuk Meja Guru sebagai ' + orang[PILIH].nama;
+  // PIN Guru (23 Des 2026): kotak PIN tampil bila sekolah menyalakan PIN Guru dan nama sudah dipilih
+  const pakaiPin = !!(PERAN_INFO && PERAN_INFO.pinAktif) && PILIH !== null;
+  $('#pr-pin-box').classList.toggle('hidden', !pakaiPin);
+  if (pakaiPin) {
+    $('#pr-pin-nama').textContent = orang[PILIH].nama;
+    $('#pr-pin-awal').classList.toggle('hidden', !!orang[PILIH].pinGanti);
+  }
 }
 $('#pr-isi').addEventListener('click', e => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
@@ -2531,13 +2553,16 @@ $('#pr-isi').addEventListener('click', e => {
 });
 $('#pr-mulai').addEventListener('click', e => sibuk(e.target, async () => {
   const o = PERAN_INFO.orang[PILIH]; if (!o) return;
-  const res = await api({ aksi:'pilihPeran', peran: { k: o.k, g: o.g } });
+  const pakaiPin = !!PERAN_INFO.pinAktif, pin = pakaiPin ? $('#pr-pin').value : undefined;
+  if (pakaiPin && !pin) { $('#pr-pin').focus(); return pesan('#pr-msg', 'Ketik PIN Anda dulu.', false); }
+  const res = await api({ aksi:'pilihPeran', peran: { k: o.k, g: o.g }, pin });
   if (res.sesiHabis) return;
-  if (!res.ok) return pesan('#pr-msg', res.pesan, false);
+  if (!res.ok) { if (pakaiPin) { $('#pr-pin').value = ''; $('#pr-pin').focus(); } return pesan('#pr-msg', res.pesan, false); }
   SIAP.hapusSemua();   // 70.60: ganti peran = data rapor siap peran lama dihapus
   location.reload(); // muat ulang: semua data yang tampil langsung sesuai tugas guru
 }));
 $('#pr-kembali').addEventListener('click', () => tampil('beranda'));
+$('#pr-pin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#pr-mulai').click(); } });
 $('#t-meja').addEventListener('click', () => bukaPeran());
 $('#nav-meja').addEventListener('click', e => {
   const b = e.target.closest('button[data-ke]'); if (!b || b.classList.contains('on')) return;
@@ -2552,8 +2577,15 @@ $('#nav-meja').addEventListener('click', e => {
   window.scrollTo(0, 0);
 });
 $('#b-ke-beranda').addEventListener('click', e => sibuk(e.target, async () => {
-  const res = await api({ aksi:'lepasPeran' });
+  let res = await api({ aksi:'lepasPeran' });
   if (res.sesiHabis) return;
+  // PIN Guru menyala: Beranda Sekolah perlu kata sandi sekolah (PIN Admin)
+  if (res.perluSandi && window.PIN_GURU) {
+    res = await PIN_GURU.minta({ judul: '🏫 Buka Beranda Sekolah', teks: 'Beranda Sekolah untuk Admin sekolah. Masukkan <b>kata sandi sekolah</b>.',
+      label: 'Kata sandi sekolah', tombol: 'Buka Beranda Sekolah', kirim: sandi => api({ aksi:'lepasPeran', sandi }) });
+    if (!res || !res.ok) return;
+  }
+  if (!res.ok) return;
   ls.del('peran-perangkat');
   location.reload();
 }));
@@ -2563,7 +2595,7 @@ function isiPanduanAwal(){
   const meja = !!PERAN, wali = !!(PERAN && PERAN.k && PERAN.k.length);
   const langkah = !meja ? [
       ['🏫 Data Sekolah & Siswa', 'Operator mengisi tab berurutan: <b>1 Profil → 2 Mata Pelajaran → 3 Rombel, Guru Kelas &amp; Siswa → 4 Guru Mapel</b>.'],
-      ['🍎 Meja Guru', 'Setiap guru masuk dengan <b>memilih namanya</b> (tanpa kata sandi), lalu mengisi bagiannya saja.'],
+      ['🍎 Meja Guru', PERAN_INFO && PERAN_INFO.pinAktif ? 'Setiap guru masuk dengan <b>memilih namanya lalu mengetik PIN</b>, lalu mengisi bagiannya saja.' : 'Setiap guru masuk dengan <b>memilih namanya</b> (tanpa kata sandi), lalu mengisi bagiannya saja.'],
       ['📊 Kelengkapan Rapor', 'Lihat kelas/mapel yang belum lengkap, lalu <b>salin pengingat WA</b> untuk guru.'],
       ['🖨️ Cek &amp; Cetak Rapor', 'Periksa dan cetak rapor <b>semua kelas</b>.']]
     : wali ? [
@@ -2724,6 +2756,7 @@ function mapelAgamaPeran(kode){
   return Object.values(PERAN_INFO.mapelKelas || {}).some(l => l.some(m => m.kode === kode && m.jenis === 'agama'));
 }
 function renderGuruMapel(){
+  if (window.PIN_GURU) PIN_GURU.renderAdmin();
   const mp = mapelSekolahPeran(), rombel = PERAN_INFO.rombel;
   if (!rombel.length) { $('#gm-daftar').innerHTML = '<p class="hint">Isi rombel dulu di tab 3 · Rombel, Guru Kelas &amp; Siswa.</p>'; return; }
   $('#gm-daftar').innerHTML = GM.length ? GM.map((b, i) => {
@@ -7198,8 +7231,8 @@ mulai();
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
 <script src="hitung-nilai.js?v=1"></script>
-<script src="urungkan.js?v=3"></script>
-<script src="versi.js?v=76.04"></script>
+<script src="urungkan.js?v=4"></script>
+<script src="versi.js?v=77.00"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>
@@ -7207,6 +7240,7 @@ mulai();
 <script src="lk-wali.js?v=6"></script>
 <script src="jalur-guru.js?v=2"></script>
 <script src="ke-erapor.js?v=1"></script>
+<script src="pin-guru.js?v=1"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>

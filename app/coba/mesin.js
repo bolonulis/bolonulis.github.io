@@ -1213,9 +1213,11 @@ function layani_(req) {
 function jalankanAksiSesi_(sesi, req) {
     switch (req.aksi) {
       case 'peranInfo': return peranInfo_(sesi);
-      case 'pilihPeran': return pilihPeran_(sesi, req.sesi, req.peran);
+      case 'pilihPeran': return pilihPeran_(sesi, req.sesi, req.peran, req.pin);
       case 'gantiPeran': return gantiPeran_(sesi, req.sesi, req.sandi);
-      case 'lepasPeran': return lepasPeran_(req.sesi);
+      case 'lepasPeran': return lepasPeran_(sesi, req.sesi, req.sandi);
+      case 'gantiPin': return gantiPin_(sesi, req.pinLama, req.pinBaru);
+      case 'aturPinGuru': return aturPinGuru_(sesi.npsn, req);
       case 'kelengkapan': return kelengkapan_(sesi, req);
       case 'unduhOffline': return unduhOffline_(sesi, req);
       case 'pesanOffline': return pesanOffline_(sesi, req);
@@ -1300,7 +1302,7 @@ function loket_() {
  * dibutuhkan halaman; loket yang tertinggal otomatis dilewati (semua permintaan lewat loket utama).
  * Naikkan angka ini, dan VERSI_KODE_MIN di app/index.html, bila halaman membutuhkan aksi/perilaku server yang baru.
  */
-var VERSI_KODE = 7; // 2 = peran guru (Peran.gs, 2 Des 2026); 3 = TP khusus rombel (7 Des 2026): aksi TP/nilai/rapor (AKSI_TP_ROMBEL di halaman); 4 = guru kelas melihat nilai guru mapel (7 Des 2026); 5 = guru agama per agama (10 Des 2026); 6 = Pelengkap Rapor: isian identitas baru, logo sampul, tidak ikut ekskul (17 Des 2026); 7 = KKTP per TP (17 Des 2026)
+var VERSI_KODE = 8; // 8 = PIN Guru (23 Des 2026): pilihPeran memeriksa PIN, lepasPeran minta kata sandi sekolah bila menyala; 2 = peran guru (Peran.gs, 2 Des 2026); 3 = TP khusus rombel (7 Des 2026): aksi TP/nilai/rapor (AKSI_TP_ROMBEL di halaman); 4 = guru kelas melihat nilai guru mapel (7 Des 2026); 5 = guru agama per agama (10 Des 2026); 6 = Pelengkap Rapor: isian identitas baru, logo sampul, tidak ikut ekskul (17 Des 2026); 7 = KKTP per TP (17 Des 2026)
 
 /** Kesalahan yang pesannya aman dan berguna untuk ditampilkan apa adanya kepada pengguna. */
 function galatPengguna_(pesan) {
@@ -6036,11 +6038,11 @@ var MAKS_GURU_MAPEL = 40;
 var MAKS_SALAH_GANTI_PERAN = 5;
 
 /* Aksi yang selalu boleh, juga di Meja Guru. */
-var AKSI_TANPA_PERAN = ['sesi', 'keluar', 'peranInfo', 'pilihPeran', 'lepasPeran', 'gantiPeran', 'kirimTestimoni', 'kelengkapan', 'unduhOffline', 'pesanOffline', 'logoSekolah']; // unduhOffline/pesanOffline: memeriksa peran sendiri (Offline.gs); logoSekolah: hanya membaca logo sampul
+var AKSI_TANPA_PERAN = ['sesi', 'keluar', 'peranInfo', 'pilihPeran', 'lepasPeran', 'gantiPeran', 'gantiPin', 'kirimTestimoni', 'kelengkapan', 'unduhOffline', 'pesanOffline', 'logoSekolah']; // unduhOffline/pesanOffline: memeriksa peran sendiri (Offline.gs); logoSekolah: hanya membaca logo sampul
 /* Aksi Beranda Sekolah (tidak tersedia di Meja Guru). */
 var AKSI_OPERATOR = ['gantiSandi', 'simpanProfil', 'simpanRombel', 'hapusRombel', 'simpanMapel', 'hapusMulok', 'unduhExcel',
   'bukaKunciRapor', 'taBaruPratinjau', 'taBaruJalankan',
-  'simpanGuruMapel', 'simpanLogo'];
+  'simpanGuruMapel', 'simpanLogo', 'aturPinGuru'];
 /* Aksi wali kelas untuk satu rombel (req.rombel). */
 var AKSI_WALI_ROMBEL = ['siswaRombel', 'simpanSiswa', 'kokRombel', 'simpanKok', 'simpanDimensiKok', 'hapusSubdimensiKok', 'simpanKegiatanKok',
   'waliRombel', 'simpanEkskul', 'simpanPresensi', 'simpanKenaikan', 'kunciRapor', 'rekapRombel'];
@@ -6085,7 +6087,11 @@ function bersihkanPeran_(p) {
   var k = Array.isArray(p.k) ? p.k.map(teks_).filter(function (x) { return /^R[0-9a-f]{6,20}$/.test(x); }).slice(0, 12) : [];
   var g = teks_(p.g).slice(0, 60);
   if (!k.length && !g) return null;
-  return { k: k, g: g, n: teks_(p.n).slice(0, 80) };
+  var hasil = { k: k, g: g, n: teks_(p.n).slice(0, 80) };
+  // PIN Guru (76.xx): u = kunci orang, pv = PIN sudah diperiksa server saat pilihPeran (hanya diisi server, lihat pilihPeran_)
+  if (p.u) hasil.u = teks_(p.u).slice(0, 80);
+  if (p.pv) hasil.pv = 1;
+  return hasil;
 }
 
 /* Nama pelaku simpanan di permintaan ini (Meja Guru), ditambahkan ke Log sekolah oleh catatSekolah_. */
@@ -6186,7 +6192,13 @@ function periksaPeran_(sesi, req) {
   PELAKU_ = peran ? (peran.n || peran.g || '') : '';
   if (AKSI_TANPA_PERAN.indexOf(aksi) >= 0 || !peran) return null; // Beranda Sekolah: akses penuh
   if (AKSI_OPERATOR.indexOf(aksi) >= 0) return { ok: false, bukanPeran: true, pesan: 'Bagian ini ada di Beranda Sekolah. Tekan Kembali ke Beranda.' };
-  var ss = bukaSekolah_(sesi.npsn), hak = hakPeran_(ss, peran);
+  var ss = bukaSekolah_(sesi.npsn);
+  if (!peran.pv && bacaPinGuru_(ss).aktif) {
+    // Peran dipilih sebelum PIN Guru dinyalakan (atau lewat jalan lain tanpa PIN): kembali ke pilih nama + PIN.
+    if (req.sesi) simpanPeranSesi_(req.sesi, null);
+    return { ok: false, bukanPeran: true, perluPin: true, pesan: 'Meja Guru sekarang memakai PIN. Pilih nama Anda lalu masukkan PIN.' };
+  }
+  var hak = hakPeran_(ss, peran);
   var rombel = teks_(req.rombel);
   if (AKSI_WALI_ROMBEL.indexOf(aksi) >= 0) {
     return hak.rombelWali[rombel] ? null : { ok: false, bukanPeran: true, pesan: 'Rombel ini bukan kelas Anda. ' + PESAN_BUKAN_PERAN };
@@ -6307,7 +6319,19 @@ function peranInfo_(sesi) {
   for (var k = 1; k <= 6; k++) {
     mapelKelas[k] = mapelAktifKelas_(ss, ta, k).map(function (m) { return { kode: m.kode, nama: m.nama, jenis: m.jenis }; });
   }
-  // Daftar ORANG untuk layar Meja Guru: wali kelas (dari Rombel) digabung dengan guru mapel bernama sama.
+  var orangList = daftarOrang_(rombel, guru), pin = bacaPinGuru_(ss);
+  orangList.forEach(function (o) { o.pinGanti = !!pin.pin[kunciOrang_(o.nama)]; });
+  return {
+    ok: true, tahunAjaran: ta, peran: sesi.peran || null,
+    orang: orangList,
+    rombel: rombel.map(function (r) { return { id: r.id, kelas: r.kelas, label: labelRombel_(r), wali: r.wali, nip: r.nip }; }),
+    guruMapel: guru, mapelKelas: mapelKelas, adaSiswa: rombel.length > 0,
+    pinAktif: pin.aktif, pinAwal: !!(sesi.peran && sesi.peran.pv && sesi.peran.u && !pin.pin[sesi.peran.u])
+  };
+}
+
+/** Daftar ORANG untuk layar Meja Guru: wali kelas (dari Rombel) digabung dengan guru mapel bernama sama. */
+function daftarOrang_(rombel, guru) {
   var orang = {}, urut = [];
   function tambah(nama) {
     var kunci = nama.toLowerCase();
@@ -6324,36 +6348,140 @@ function peranInfo_(sesi) {
     var o = tambah(g.nama);
     o.g = g.nama;
     var per = {};
-    g.tugas.forEach(function (t) { (per[t.namaMapel] = per[t.namaMapel] || []).push(t.label.replace(/^Kelas /, '')); });
+    (g.tugas || []).forEach(function (t) { (per[t.namaMapel] = per[t.namaMapel] || []).push(t.label.replace(/^Kelas /, '')); });
     Object.keys(per).forEach(function (m) { o.tugas.push(m + ' ' + per[m].join(', ')); });
   });
-  return {
-    ok: true, tahunAjaran: ta, peran: sesi.peran || null,
-    orang: urut.map(function (k) { return orang[k]; }),
-    rombel: rombel.map(function (r) { return { id: r.id, kelas: r.kelas, label: labelRombel_(r), wali: r.wali, nip: r.nip }; }),
-    guruMapel: guru, mapelKelas: mapelKelas, adaSiswa: rombel.length > 0
-  };
+  return urut.map(function (k) { return orang[k]; });
 }
 
 /** Memilih peran pertama kali (tanpa kata sandi). Bila sudah punya peran, harus lewat gantiPeran. */
-function pilihPeran_(sesi, reqSesi, peranBaru) {
+function pilihPeran_(sesi, reqSesi, peranBaru, pin) {
   var p = bersihkanPeran_(peranBaru);
   if (!p) return { ok: false, pesan: 'Pilih nama Anda terlebih dahulu.' };
+  delete p.u; delete p.pv;   // hanya server yang mengisi
   var ss = bukaSekolah_(sesi.npsn), ta = aturSekolah_(ss).tahunAjaran, ada = {}, wali = [];
-  daftarRombel_(ss, ta).forEach(function (r) { ada[r.id] = r; });
+  var daftarR = daftarRombel_(ss, ta);
+  daftarR.forEach(function (r) { ada[r.id] = r; });
+  var dataPin = bacaPinGuru_(ss), pinAwal = false;
+  if (dataPin.aktif) {
+    // Mode PIN Guru: peran diambil dari daftar orang (bukan dari halaman), lalu PIN orang itu diperiksa.
+    var guruNama = bacaGuruMapel_(ss, ta).map(function (g) { return { nama: g.nama }; });
+    var orang = daftarOrang_(daftarR, guruNama).filter(function (o) {
+      return (p.g && o.g === p.g) || p.k.some(function (id) { return o.k.indexOf(id) >= 0; });
+    })[0];
+    if (!orang) return { ok: false, pesan: 'Nama guru atau kelas tidak ditemukan. Muat ulang halaman lalu pilih lagi.' };
+    var kunci = kunciOrang_(orang.nama);
+    if (!teks_(pin)) return { ok: false, perluPin: true, nama: orang.nama, pesan: 'Masukkan PIN Anda untuk masuk Meja Guru.' };
+    var cek = periksaPinGuru_(sesi.npsn, dataPin, kunci, pin);
+    if (!cek.ok) return cek;
+    pinAwal = !dataPin.pin[kunci];
+    p = { k: orang.k.slice(), g: orang.g || '', n: '', u: kunci, pv: 1 };
+  }
   p.k = p.k.filter(function (id) { return ada[id]; });
   if (p.g && !bacaGuruMapel_(ss, ta).some(function (g) { return g.nama === p.g; })) p.g = '';
   if (!p.k.length && !p.g) return { ok: false, pesan: 'Nama guru atau kelas tidak ditemukan. Muat ulang halaman lalu pilih lagi.' };
   p.k.forEach(function (id) { if (ada[id].wali && wali.indexOf(ada[id].wali) < 0) wali.push(ada[id].wali); });
   p.n = p.g || wali.join(', ') || ('Guru Kelas ' + p.k.map(function (id) { return labelRombel_(ada[id]); }).join(', '));
   if (!simpanPeranSesi_(reqSesi, p)) return { ok: false, sesiHabis: true, pesan: 'Sesi berakhir. Silakan masuk lagi.' };
-  return { ok: true, peran: p, pesan: 'Selamat datang di Meja Guru.' };
+  return { ok: true, peran: p, pinAwal: pinAwal, pesan: 'Selamat datang di Meja Guru.' };
 }
 
-/** Kembali ke Beranda Sekolah (tanpa kata sandi). */
-function lepasPeran_(reqSesi) {
+/** Kembali ke Beranda Sekolah. Tanpa kata sandi, kecuali Mode PIN Guru menyala (PIN Admin = kata sandi sekolah). */
+function lepasPeran_(sesi, reqSesi, sandi) {
+  if (sesi && sesi.peran && bacaPinGuru_(bukaSekolah_(sesi.npsn)).aktif) {
+    if (!teks_(sandi)) return { ok: false, perluSandi: true, pesan: 'Masukkan kata sandi sekolah untuk membuka Beranda Sekolah.' };
+    return gantiPeran_(sesi, reqSesi, sandi);
+  }
   if (!simpanPeranSesi_(reqSesi, null)) return { ok: false, sesiHabis: true, pesan: 'Sesi berakhir. Silakan masuk lagi.' };
   return { ok: true };
+}
+
+/* ---------- PIN Guru (pemilik 22–23 Des 2026, rencana/DND-KARTU-PIN.md §7) ----------
+ * Pilihan per sekolah, bawaan MATI. Disimpan di Pengaturan "PIN Guru" (JSON):
+ *   { aktif: true/false, pin: { "<nama guru huruf kecil>": { h: hash, g: garam, w: waktu ganti } } }
+ * Guru yang belum mengganti PIN tidak punya entri: PIN-nya = kata sandi sekolah (PIN awal).
+ * PIN baru bebas, minimal 4 huruf/angka, tidak boleh sama dengan kata sandi sekolah. Hanya hash yang disimpan.
+ */
+var KUNCI_PIN_GURU = 'PIN Guru';
+var MAKS_SALAH_PIN = 5;
+var DETIK_TAHAN_PIN = 900;
+var PANJANG_MIN_PIN = 4;
+
+function kunciOrang_(nama) { return teks_(nama).replace(/\s+/g, ' ').toLowerCase(); }
+
+function bacaPinGuru_(ss) {
+  var isi = teks_(bacaKunciNilai_(ss, 'Pengaturan')[KUNCI_PIN_GURU]), d = null;
+  if (isi) { try { d = JSON.parse(isi); } catch (e) { d = null; } }
+  return { aktif: !!(d && d.aktif), pin: d && d.pin && typeof d.pin === 'object' ? d.pin : {} };
+}
+function tulisPinGuru_(ss, d) {
+  aturPengaturan_(ss, KUNCI_PIN_GURU, JSON.stringify({ aktif: !!d.aktif, pin: d.pin || {} }), 'PIN Meja Guru (teracak). Jangan diubah manual.');
+}
+
+/** Teks cocok dengan kata sandi sekolah? */
+function cocokSandiSekolah_(npsn, teks) {
+  var s = cariSekolah_('npsn', npsn);
+  return !!(s && teks && (samaPersis_(hashSandi_(String(teks), s.garam), s.hash) || samaPersis_(hashSandi_(String(teks).trim(), s.garam), s.hash)));
+}
+
+/** Memeriksa PIN seorang guru: PIN miliknya bila sudah diganti, selain itu kata sandi sekolah. Salah 5× → tunggu 15 menit. */
+function periksaPinGuru_(npsn, dataPin, kunci, pin) {
+  var cache = CacheService.getScriptCache(), hitung = 'pinSalah:' + hashToken_(npsn + '|' + kunci);
+  var salah = Number(cache.get(hitung)) || 0;
+  if (salah >= MAKS_SALAH_PIN) return { ok: false, tertahan: true, pesan: 'PIN salah ' + MAKS_SALAH_PIN + ' kali. Tunggu 15 menit, lalu coba lagi. Lupa PIN? Minta Admin sekolah mengatur ulang.' };
+  var milik = dataPin.pin[kunci], teks = String(pin == null ? '' : pin);
+  var benar = milik ? (samaPersis_(hashSandi_(teks, milik.g), milik.h) || samaPersis_(hashSandi_(teks.trim(), milik.g), milik.h))
+    : cocokSandiSekolah_(npsn, teks);
+  if (!benar) {
+    cache.put(hitung, String(salah + 1), DETIK_TAHAN_PIN);
+    var sisa = MAKS_SALAH_PIN - salah - 1;
+    return { ok: false, pinSalah: true, pesan: sisa > 0 ? 'PIN salah. Sisa ' + sisa + ' kali percobaan.' : 'PIN salah ' + MAKS_SALAH_PIN + ' kali. Tunggu 15 menit, lalu coba lagi. Lupa PIN? Minta Admin sekolah mengatur ulang.' };
+  }
+  cache.remove(hitung);
+  return { ok: true };
+}
+
+/** Guru di Meja Guru mengganti PIN-nya sendiri. */
+function gantiPin_(sesi, lama, baru) {
+  var peran = sesi.peran;
+  if (!peran || !peran.pv || !peran.u) return { ok: false, pesan: 'Masuk Meja Guru dengan PIN dulu, lalu ganti PIN.' };
+  var ss = bukaSekolah_(sesi.npsn), dataPin = bacaPinGuru_(ss);
+  if (!dataPin.aktif) return { ok: false, pesan: 'PIN Guru tidak dinyalakan di sekolah ini.' };
+  var b = String(baru == null ? '' : baru).trim();
+  if (b.length < PANJANG_MIN_PIN) return { ok: false, pesan: 'PIN baru minimal ' + PANJANG_MIN_PIN + ' huruf atau angka.' };
+  if (b.length > 40) return { ok: false, pesan: 'PIN baru terlalu panjang (paling banyak 40).' };
+  var cek = periksaPinGuru_(sesi.npsn, dataPin, peran.u, lama);
+  if (!cek.ok) return cek.pinSalah ? { ok: false, pinSalah: true, pesan: cek.pesan.replace(/^PIN salah/, 'PIN lama salah') } : cek;
+  if (cocokSandiSekolah_(sesi.npsn, b)) return { ok: false, pesan: 'PIN baru tidak boleh sama dengan kata sandi sekolah. Pilih PIN lain.' };
+  return denganKunci_(function () {
+    var d = bacaPinGuru_(ss), garam = acak_();
+    d.pin[peran.u] = { h: hashSandi_(b, garam), g: garam, w: new Date().toISOString() };
+    tulisPinGuru_(ss, d);
+    catatSekolah_(ss, 'ganti PIN guru', peran.n || peran.g || '');
+    return { ok: true, pesan: 'PIN baru tersimpan. Pakai PIN ini saat masuk Meja Guru berikutnya.' };
+  });
+}
+
+/** Admin (Beranda Sekolah): menyalakan/mematikan PIN Guru, atau mengatur ulang PIN seorang guru ke PIN awal. */
+function aturPinGuru_(npsn, req) {
+  var ss = bukaSekolah_(npsn);
+  return denganKunci_(function () {
+    var d = bacaPinGuru_(ss), pesan = '';
+    if (typeof req.aktif === 'boolean') {
+      d.aktif = req.aktif;
+      catatSekolah_(ss, 'PIN Guru', req.aktif ? 'dinyalakan' : 'dimatikan');
+      pesan = req.aktif ? 'PIN Guru dinyalakan. Guru masuk Meja Guru dengan PIN; PIN awal = kata sandi sekolah.' : 'PIN Guru dimatikan. Guru masuk Meja Guru cukup dengan memilih nama.';
+    }
+    if (teks_(req.aturUlang)) {
+      var k = kunciOrang_(req.aturUlang);
+      if (d.pin[k]) delete d.pin[k];
+      catatSekolah_(ss, 'atur ulang PIN guru', teks_(req.aturUlang).slice(0, 60));
+      pesan = 'PIN ' + teks_(req.aturUlang) + ' kembali ke PIN awal (kata sandi sekolah).';
+    }
+    tulisPinGuru_(ss, d);
+    var ganti = {}; Object.keys(d.pin).forEach(function (k) { ganti[k] = true; });
+    return { ok: true, pesan: pesan, pinAktif: d.aktif, pinGanti: ganti };
+  });
 }
 
 /** Mengganti peran: memeriksa kata sandi sekolah, lalu menghapus peran (halaman menampilkan pilihan lagi). */
