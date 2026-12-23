@@ -352,11 +352,9 @@ var Formulir = (function () {
     };
     lanjut1.onclick = function () {
       var jk = jadwalKelas(), m = A.periksa(jk, Number(f.hariSekolah.value));
-      // Bank RPP hanya punya pertemuan 2 JP dan 3 JP (sama dengan pemeriksaan server).
+      // Bank RPP hanya punya pertemuan 2 JP dan 3 JP dengan jumlah hari tetap (sama dengan pemeriksaan server).
       paketDipilih().forEach(function (k) {
-        A.jadwalMapel(jk, paketCek[k].struktur).forEach(function (j) {
-          if (j.jp !== 2 && j.jp !== 3) m.push(paketCek[k].judul + ': untuk paket ini setiap pertemuan harus 2 atau 3 JP (hari ' + HARI[j.hari] + ' ' + j.jp + ' JP).');
-        });
+        A.masalahPola(jk, paketCek[k].struktur).forEach(function (x) { m.push(paketCek[k].judul + ': ' + x); });
       });
       daftarMasalah(masalah1, m, 'Jadwal belum sesuai aturan. Mohon diperbaiki dulu:');
       if (!m.length) ke(3);
