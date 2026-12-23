@@ -18,6 +18,7 @@
       '.pr-pin label{display:block;font-weight:700;margin-bottom:6px}' +
       '.pr-pin input{width:100%;font-size:18px;padding:10px 12px;letter-spacing:2px}' +
       '.pr-pin .hint{margin-top:6px}' +
+      '.pr-pin .pr-pin-ingat{display:flex;align-items:center;gap:8px;font-weight:600;margin:10px 0 0;cursor:pointer}.pr-pin .pr-pin-ingat input{width:20px;height:20px;margin:0}' +
       '#pin-ingat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:10px 12px;border:1px solid #f0d77a;border-radius:12px;background:#fff3c0;color:#5c4400;font-size:14.5px}' +
       '#pin-ingat span{flex:1 1 260px}' +
       '#pin-ingat button{width:auto;margin:0;padding:6px 12px}' +
@@ -70,9 +71,10 @@
       kolom: [{ id: 'lama', label: 'PIN sekarang' + (PERAN_INFO && PERAN_INFO.pinAwal ? ' (kata sandi sekolah)' : '') }, { id: 'baru', label: 'PIN baru' }, { id: 'ulang', label: 'Ulangi PIN baru' }],
       tombol: 'Simpan PIN baru',
       periksa: ([lama, baru, ulang]) => !lama ? 'Isi PIN sekarang.' : String(baru).trim().length < 4 ? 'PIN baru minimal 4 huruf atau angka.' : baru !== ulang ? 'Ulangi PIN baru belum sama.' : '',
-      kirim: ([lama, baru]) => api({ aksi: 'gantiPin', pinLama: lama, pinBaru: baru })
+      kirim: ([lama, baru]) => api({ aksi: 'gantiPin', pinLama: lama, pinBaru: baru, ingat: !!ls.get('pin-token') || undefined })
     });
     if (res && res.ok) {
+      if (res.tokenPerangkat) ls.set('pin-token', res.tokenPerangkat);   // perangkat ini tetap diingat dengan PIN baru
       if (PERAN_INFO) PERAN_INFO.pinAwal = false;
       sessionStorage.removeItem(NANTI);
       aturMeja();

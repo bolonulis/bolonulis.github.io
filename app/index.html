@@ -895,6 +895,8 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
       <div id="pr-pin-box" class="pr-pin hidden">
         <label for="pr-pin">🔐 PIN <b id="pr-pin-nama"></b></label>
         <input id="pr-pin" type="password" autocomplete="off" maxlength="40" placeholder="Ketik PIN Anda">
+        <label class="pr-pin-ingat"><input type="checkbox" id="pr-pin-ingat" checked> Ingat saya di perangkat ini (tidak perlu PIN lagi, 90 hari)</label>
+        <div class="hint">Jangan dicentang di komputer atau HP yang dipakai bersama.</div>
         <div class="hint" id="pr-pin-awal">Belum pernah mengganti PIN? PIN awal = <b>kata sandi sekolah</b>.</div>
         <div class="hint">Lupa PIN? Minta Admin sekolah mengatur ulang di Data Sekolah → 4 · Guru Mapel.</div>
       </div>
@@ -2372,8 +2374,8 @@ async function masukBeranda(sekolah){
   const ingat = ls.get('peran-perangkat');
   if (info.ok && !PERAN && ingat) {
     let p = null; try { p = JSON.parse(ingat); } catch (e) { /* abaikan */ }
-    const res = p ? await api({ aksi:'pilihPeran', peran: p }) : { ok: false };
-    if (res.ok) info = await muatPeran(); else if (res.perluPin) PIN_DIINGAT = p; else ls.del('peran-perangkat');
+    const res = p ? await api({ aksi:'pilihPeran', peran: p, token: ls.get('pin-token') || undefined }) : { ok: false };   // PIN Guru: perangkat yang diingat tidak perlu PIN lagi
+    if (res.ok) info = await muatPeran(); else if (res.perluPin) { PIN_DIINGAT = p; ls.del('pin-token'); } else ls.del('peran-perangkat');
   }
   terapkanPeran();
   tampil('beranda');
@@ -2555,9 +2557,11 @@ $('#pr-mulai').addEventListener('click', e => sibuk(e.target, async () => {
   const o = PERAN_INFO.orang[PILIH]; if (!o) return;
   const pakaiPin = !!PERAN_INFO.pinAktif, pin = pakaiPin ? $('#pr-pin').value : undefined;
   if (pakaiPin && !pin) { $('#pr-pin').focus(); return pesan('#pr-msg', 'Ketik PIN Anda dulu.', false); }
-  const res = await api({ aksi:'pilihPeran', peran: { k: o.k, g: o.g }, pin });
+  const ingatAlat = pakaiPin && $('#pr-pin-ingat').checked;
+  const res = await api({ aksi:'pilihPeran', peran: { k: o.k, g: o.g }, pin, ingat: ingatAlat || undefined });
   if (res.sesiHabis) return;
   if (!res.ok) { if (pakaiPin) { $('#pr-pin').value = ''; $('#pr-pin').focus(); } return pesan('#pr-msg', res.pesan, false); }
+  if (res.tokenPerangkat) ls.set('pin-token', res.tokenPerangkat); else ls.del('pin-token');   // tanda rahasia perangkat (bukan PIN)
   SIAP.hapusSemua();   // 70.60: ganti peran = data rapor siap peran lama dihapus
   location.reload(); // muat ulang: semua data yang tampil langsung sesuai tugas guru
 }));
@@ -2586,7 +2590,7 @@ $('#b-ke-beranda').addEventListener('click', e => sibuk(e.target, async () => {
     if (!res || !res.ok) return;
   }
   if (!res.ok) return;
-  ls.del('peran-perangkat');
+  ls.del('peran-perangkat'); ls.del('pin-token');
   location.reload();
 }));
 
