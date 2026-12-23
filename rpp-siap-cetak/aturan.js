@@ -217,6 +217,15 @@ module.exports = function (S) {
     return ((pertemuanKisi(jk).per[kode]) || []).map(function (p) { return { hari: p.hari, jp: p.jp, jamKe: p.jamKe }; });
   }
 
+  /** Pola pertemuan paket (pemilik 23 Des 2026: pesanan harus pasti bisa dibuat). Isi paket memuat pertemuan 2 atau 3 JP dengan jumlah hari tetap
+   *  (6 JP = 3 hari, 7 JP = 3 hari, 8 JP = 4 hari). Jadwal 3 + 3 JP kurang hari, jadi ditolak sejak formulir. */
+  function masalahPola(jk, kode) {
+    var t = jadwalMapel(jk, kode), jp = t.reduce(function (a, p) { return a + p.jp; }, 0), m = [], perlu = Math.floor(jp / 2);
+    t.forEach(function (j) { if (j.jp !== 2 && j.jp !== 3) m.push('untuk paket ini setiap pertemuan harus 2 atau 3 JP (hari ' + HARI[j.hari] + ' ' + j.jp + ' JP).'); });
+    if (!m.length && t.length && t.length !== perlu) m.push('untuk paket ini ' + jp + ' JP seminggu harus dibagi dalam ' + perlu + ' hari (sekarang ' + t.length + ' hari).');
+    return m;
+  }
+
   /** Rekap per hari: [{ hari, nama, jp }] untuk hari 1..hariSekolah. */
   function rekapHari(jk, hariSekolah) {
     var out = [], kisi = (jk && jk.kisi) || {};
@@ -228,7 +237,7 @@ module.exports = function (S) {
   }
 
   return { HARI: HARI, SENI: SENI, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
-    daftarMapel: daftarMapel, isianKisi: isianKisi, pertemuanKisi: pertemuanKisi, periksa: periksa, jadwalMapel: jadwalMapel, rekapHari: rekapHari };
+    daftarMapel: daftarMapel, isianKisi: isianKisi, pertemuanKisi: pertemuanKisi, periksa: periksa, jadwalMapel: jadwalMapel, masalahPola: masalahPola, rekapHari: rekapHari };
 };
 
 });
