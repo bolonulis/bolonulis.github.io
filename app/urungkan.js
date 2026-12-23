@@ -86,7 +86,7 @@
     const el = ev.target;
     if (memulihkan) return;
     // pindah rombel/mapel/semester: isi layar berganti, riwayat lama tidak berlaku lagi
-    if (el && el.tagName === 'SELECT' && el.id && layarDari(el)) { kosongkan(layarDari(el).id); return; }
+    if (el && el.tagName === 'SELECT' && el.id && layarDari(el)) { if (/rombel|semester|kelas|varian|fase|sem$/.test(el.id)) kosongkan(layarDari(el).id); return; }
     if (!layak(el)) return;
     const awal = el._urungAwal === undefined ? (el.type === 'checkbox' || el.type === 'radio' ? !el.checked : '') : el._urungAwal;
     const kini = nilai(el);
@@ -147,6 +147,43 @@
     tampilLalu = layarTampil().map((s) => s.id).join(',');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
+
+  /* ---------- perubahan sekaligus lewat tombol (76.02) ----------
+     index.html mengisi window.URUNGKAN_SUMBER = { 'v-siswa': { ambil(), pasang(keadaan) }, ... }:
+     ambil() = data isian layar itu (bisa diubah jadi teks), pasang() = menampilkannya lagi.
+     Setiap tombol di layar itu (Isi sama, Terapkan, Centang semua, Tambah baris, hapus, Urutkan, …) diperiksa:
+     bila datanya berubah, dicatat sebagai satu langkah yang bisa diurungkan sekali klik. */
+  const BUKAN_UBAH = /simpan|salin|unduh|cetak|tampilkan|lihat|beranda|kembali|masuk|periksa|aktifkan|kode|kunci ai/i;
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('button');
+    if (!b || b.closest('.urungkan-bar')) return;
+    const label = (b.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!BUKAN_UBAH.test(label)) pantau(b, label);
+  }, true);
+  // tempel banyak baris (mis. daftar siswa dari Excel) juga satu langkah
+  document.addEventListener('paste', (ev) => { if (ev.target && ev.target.matches && ev.target.matches('input, textarea')) pantau(ev.target, 'tempel'); }, true);
+  function pantau(el, label) {
+    const layar = layarDari(el); if (!layar) return;
+    const sumber = (window.URUNGKAN_SUMBER || {})[layar.id]; if (!sumber) return;
+    const ambil = () => { const k = sumber.ambil(); return k === undefined ? undefined : { utuh: JSON.stringify(k), data: JSON.stringify(k.d) }; };
+    let lama; try { lama = ambil(); } catch (x) { return; }
+    if (!lama) return;
+    const awal = mundur.length;
+    setTimeout(() => {
+      if (layar.classList.contains('hidden')) return;
+      let baru; try { baru = ambil(); } catch (x) { return; }
+      if (!baru || baru.data === lama.data) return;
+      const tambahan = mundur.slice(awal);
+      if (tambahan.some((e) => e.jenis === 'blok')) return;   // layar sudah mencatatnya sendiri
+      mundur.length = Math.min(mundur.length, awal);           // ketikan yang terpicu tombol ini ikut satu langkah
+      const nama = label.replace(/^[^\p{L}\p{N}]+/u, '').slice(0, 40) || 'perubahan sekaligus';
+      catat({ jenis: 'blok', layar: layar.id, label: '"' + nama + '"', lama: lama.utuh, baru: baru.utuh, pulihkan: (v) => {
+        memulihkan = true;
+        try { sumber.pasang(JSON.parse(v)); } finally { memulihkan = false; }
+      } });
+      if (el.isConnected && el.matches('input, textarea, select')) el._urungAwal = nilai(el);   // tidak dicatat dua kali saat kolom ditinggalkan
+    }, 0);
+  }
 
   window.URUNGKAN = {
     /** Perubahan besar sekaligus (tempel, kosongkan): lama/baru = keadaan utuh, pulihkan(keadaan) menampilkannya. */

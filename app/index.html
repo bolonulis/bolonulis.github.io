@@ -3636,6 +3636,19 @@ function pulihkanIsianNilai(teks){
   NL_UBAH = true; simpanDrafNilai();
   NL_JEJAK = teks; renderNilai();
 }
+/* 76.02 (pemilik 23 Des 2026: "Lengkapi juga"): perubahan sekaligus lewat tombol di layar lain (Isi sama untuk semua siswa,
+   Terapkan seni, Urutkan, Tambah/hapus baris, Centang semua ekskul, Tambahkan ke semua siswa, Terapkan KKTP ke semua TP, …)
+   bisa diurungkan sekali klik. ambil() = data isian layar, pasang() = menampilkannya lagi (belum tersimpan sampai Simpan). */
+window.URUNGKAN_SUMBER = {   // d = data isian (dibandingkan), f = tanda "belum disimpan" (ikut dipulihkan)
+  'v-siswa': { ambil: () => ({ d: SISWA, f: UBAH }), pasang: k => { SISWA = k.d; UBAH = k.f; renderTabel(); } },
+  'v-wk': { ambil: () => WK ? { d: { eks: WK_EKS, hadir: WK_HADIR, naik: WK_NAIK, tanpa: WK_TANPA }, f: Object.assign({}, WK_UBAH) } : undefined,
+    pasang: k => { WK_EKS = k.d.eks; WK_HADIR = k.d.hadir; WK_NAIK = k.d.naik; WK_TANPA = k.d.tanpa; Object.assign(WK_UBAH, k.f); renderWali(); } },
+  'v-tp': { ambil: () => ({ d: TP_LIST, f: TP_UBAH }), pasang: k => { TP_LIST = k.d; TP_UBAH = k.f; renderTp(); } },
+  'v-kok': { ambil: () => KK ? { d: { isi: KK_ISI, nar: KK_NAR, keg: KK_KEG, dim: KK_DIM }, f: Object.assign({}, KK_UBAH) } : undefined,
+    pasang: k => { KK_ISI = k.d.isi; KK_NAR = k.d.nar; KK_KEG = k.d.keg; KK_DIM = k.d.dim; Object.assign(KK_UBAH, k.f); renderKok(); } },
+  'v-lulus': { ambil: () => LS ? { d: { isi: LS_ISI, ij: LS_IJ }, f: LS_UBAH } : undefined, pasang: k => { LS_ISI = k.d.isi; LS_IJ = k.d.ij; LS_UBAH = k.f; renderLulus(); } },
+  'v-data': { ambil: () => ({ d: { mapel: MAPEL, gm: GM }, f: 0 }), pasang: k => { MAPEL = k.d.mapel; GM = k.d.gm; if (MAPEL) renderMapel(); renderGuruMapel(); } }
+};
 window.sesudahUrungkan = layar => { if (layar === 'v-nilai' && NL) NL_JEJAK = JSON.stringify(NL_ISI); };
 function renderNilai(){
   if (window.URUNGKAN && NL_JEJAK !== null) {
@@ -7185,8 +7198,8 @@ mulai();
 <script src="prog-gerbang.js?v=1"></script>
 <script src="presensi-bugangin.js?v=1"></script>
 <script src="hitung-nilai.js?v=1"></script>
-<script src="urungkan.js?v=1"></script>
-<script src="versi.js?v=76.01"></script>
+<script src="urungkan.js?v=2"></script>
+<script src="versi.js?v=76.02"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>
