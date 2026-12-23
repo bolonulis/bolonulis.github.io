@@ -60,7 +60,7 @@ var Formulir = (function () {
     function semesterDipilih() { return [1, 2].filter(function (x) { return smtCek[x].checked; }); }
     function paketDipilih() { return Object.keys(paketCek).filter(function (k) { return paketCek[k].cek.checked && !paketCek[k].cek.disabled; }); }
     /** Mapel yang sementara ditutup (tampil "segera hadir"). Pemilik 21 Des 2026: IPAS dan PP ditutup sementara; 22 Des 2026: PJOK juga. */
-    var DITUTUP = ['ipas', 'pp', 'pjok', 'mtk'];
+    var DITUTUP = ['ipas', 'pp', 'pjok', 'mtk', 'bin'];
     /** Tema sampul (pemilik 22 Des 2026: guru memilih sendiri; semua berlatar terang supaya hemat tinta). */
     var TEMA_SAMPUL = [['hijau', 'Hijau Daun'], ['biru', 'Biru Ceria'], ['navy', 'Biru Navy'], ['kayu', 'Papan Kayu'], ['polos', 'Tanpa sampul warna']];
     f.tema = {};
