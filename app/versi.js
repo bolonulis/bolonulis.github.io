@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '76.01';
+var VERSI_DND = '76.02';
 var VERSI_OFFLINE_MIN = '70.41';
-var TANGGAL_VERSI_DND = '22 Desember 2026';
+var TANGGAL_VERSI_DND = '23 Desember 2026';
 var CATATAN_VERSI = [
+  ['76.02', '23 Des 2026', ['Perubahan sekaligus juga bisa diurungkan sekali klik: Isi sama untuk semua siswa, Tambah baris, Urutkan nama, Centang semua ekstrakurikuler, Yang belum berpredikat = Baik, Terapkan KKTP ke semua TP, dan tombol sejenis.']],
   ['76.01', '22 Des 2026', ['Tombol ↶ Urungkan dan ↷ Ulangi di semua layar isian (Isi Nilai, Data Siswa, Wali Kelas, Kokurikuler, Daftar TP, dan lainnya). Urungkan mengembalikan isian di layar; klik Simpan agar tersimpan. Di Isi Nilai, tempelan dari Excel juga bisa diurungkan sekaligus.']],
   ['76.00', '22 Des 2026', ['Input Nilai: Nilai Akhir, Predikat, dan Deskripsi langsung terhitung saat angka diketik atau ditempel, seperti di Excel. Tanda "belum disimpan" mengingatkan untuk klik Simpan nilai agar tersimpan.']],
   ['75.05', '22 Des 2026', ['Salin nilai untuk e-Rapor kini menyebut batas tempelnya (misalnya G7 sampai L31) dan mengingatkan agar jumlah serta urutan siswa sama dengan berkas e-Rapor. Bila berbeda, pakai pilihan berkas f_nilai supaya nilai tidak tertukar antarsiswa.']],
