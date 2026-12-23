@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '76.03';
+var VERSI_DND = '76.04';
 var VERSI_OFFLINE_MIN = '70.41';
 var TANGGAL_VERSI_DND = '23 Desember 2026';
 var CATATAN_VERSI = [
+  ['76.04', '23 Des 2026', ['Tombol ↶ Urungkan dan ↷ Ulangi kini berwarna pelangi agar mudah ditemukan.']],
   ['76.03', '23 Des 2026', ['Tombol 🔗 Cara memindahkan ke e-Rapor di Beranda dan Meja Guru: urutan menyalin TP, nilai, ekstrakurikuler, kokurikuler, serta ketidakhadiran dan catatan ke e-Rapor, lengkap dengan tombol Buka ke halamannya.']],
   ['76.02', '23 Des 2026', ['Perubahan sekaligus juga bisa diurungkan sekali klik: Isi sama untuk semua siswa, Tambah baris, Urutkan nama, Centang semua ekstrakurikuler, Yang belum berpredikat = Baik, Terapkan KKTP ke semua TP, dan tombol sejenis.']],
   ['76.01', '22 Des 2026', ['Tombol ↶ Urungkan dan ↷ Ulangi di semua layar isian (Isi Nilai, Data Siswa, Wali Kelas, Kokurikuler, Daftar TP, dan lainnya). Urungkan mengembalikan isian di layar; klik Simpan agar tersimpan. Di Isi Nilai, tempelan dari Excel juga bisa diurungkan sekaligus.']],

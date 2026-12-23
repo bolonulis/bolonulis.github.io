@@ -44,8 +44,12 @@
     if ($('#urungkan-gaya')) return;
     const g = document.createElement('style'); g.id = 'urungkan-gaya';
     g.textContent = '.urungkan-bar{position:sticky;top:6px;z-index:40;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:0 0 6px;pointer-events:none}' +
-      '.urungkan-bar button{pointer-events:auto;width:auto;margin:0;padding:6px 12px;border-radius:999px;border:1px solid #c9b98f;background:#fffdf5;color:#3b2f12;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer}' +
-      '.urungkan-bar button:disabled{color:#a8a29e;border-color:#e7e1d2;background:#f7f5ef;cursor:not-allowed;box-shadow:none}' +
+      /* 76.04 (pemilik 23 Des 2026: "warnanya tolong dibuat PELANGI"): latar pelangi, huruf putih bergaris gelap agar tetap terbaca */
+      '.urungkan-bar button{pointer-events:auto;width:auto;margin:0;padding:6px 14px;border-radius:999px;border:2px solid #fff;' +
+        'background:linear-gradient(90deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#3949ab,#8e24aa);color:#fff;font-weight:800;font-size:13px;' +
+        'text-shadow:0 0 2px #000,0 1px 2px #000;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}' +
+      '.urungkan-bar button:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 3px 10px rgba(0,0,0,.25)}' +
+      '.urungkan-bar button:disabled{opacity:.45;filter:saturate(.55);cursor:not-allowed;box-shadow:none}' +
       /* HP: menu sekolah ada di atas, jadi tombol pindah ke pojok kiri bawah */
       '@media (max-width:760px){.urungkan-bar{position:fixed;top:auto;bottom:10px;left:10px;right:auto;margin:0;max-width:calc(100% - 20px);justify-content:flex-start}.urungkan-bar .urungkan-pesan{order:-1;text-align:left}}' +
       '.urungkan-bar .urungkan-pesan{pointer-events:none;order:3;flex-basis:100%;text-align:right;font-size:12.5px;color:#5c4400;display:none}' +
