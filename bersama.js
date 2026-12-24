@@ -14,13 +14,14 @@ function tanyaLayanan(kunci, aksi) {
 }
 const escB = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/** "Sudah digunakan oleh 12 sekolah di 3 kabupaten/kota" ke elemen id, untuk aplikasi kunci. */
+/** "Sudah digunakan oleh 12 sekolah di 3 kabupaten/kota" ke elemen id, untuk aplikasi kunci. Janji bernilai true bila tampil. */
 function tampilPemakai(kunci, id) {
-  tanyaLayanan(kunci, 'statistik').then(s => {
+  return tanyaLayanan(kunci, 'statistik').then(s => {
     const el = document.getElementById(id);
-    if (!el || !s.ok || !s.sekolah) return;
+    if (!el || !s.ok || !s.sekolah) return false;
     el.textContent = '🏫 Sudah digunakan oleh ' + Number(s.sekolah).toLocaleString('id-ID') + ' sekolah' + (s.kabupaten ? ' di ' + s.kabupaten + ' kabupaten/kota' : '') + (s.rpp ? ' · ' + s.rpp + ' RPP disusun' : '');
     el.hidden = false;
+    return true;
   });
 }
 

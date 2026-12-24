@@ -1320,6 +1320,8 @@ test('Hitungan pemakai: catatPakai tanpa sesi, NPSN teracak, sekali per 6 jam, s
   t.p.waktu.maju(11 * 60 * 1000);   // lewat cache statistik
   let s = t.panggil({ aksi: 'statistik' });
   assert.deepEqual([s.sekolah, s.kabupaten], [2, 2]);
+  assert.deepEqual(s.sebaran, [{ kab: 'KABUPATEN CONTOH', sekolah: 1 }, { kab: 'KOTA CONTOH', sekolah: 1 }], 'sebaran per kab/kota, tanpa NPSN atau nama');
+  assert.equal(JSON.stringify(s).includes('20300001') || JSON.stringify(s).includes('SD '), false);
   // sekolah berakun ikut terhitung, tanpa dobel bila juga mengunduh
   const a = t.masuk(KS);
   t.panggil({ aksi: 'tambahSekolah', sesi: a, npsn: '20300001', nama: 'SD NEGERI CONTOH' });

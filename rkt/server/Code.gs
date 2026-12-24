@@ -1031,11 +1031,25 @@ function daftarPemakai_(maks) {
     .map(function (o) { return { npsn: o.npsn, nama: o.nama, kabupaten: o.kabupaten, pertama: iso_(o.pertama), terakhir: iso_(o.terakhir), kali: o.kali, akun: o.akun }; });
 }
 
+// Sebaran publik: jumlah sekolah per kabupaten/kota (kab terakhir yang tercatat tiap sekolah). Tanpa nama sekolah atau NPSN.
+function sebaranPakai_() {
+  if (!SpreadsheetApp.getActive().getSheetByName('Pakai')) return [];
+  var per = {}, kab = {};
+  baca_('Pakai').forEach(function (r) {
+    var h = String(r.sekolah || ''), k = String(r.kabupaten || ''), w = Number(r.waktu) || 0;
+    if (!h || !k) return;
+    if (!per[h] || w >= per[h].w) per[h] = { kab: k, w: w };
+  });
+  Object.keys(per).forEach(function (h) { kab[per[h].kab] = (kab[per[h].kab] || 0) + 1; });
+  return Object.keys(kab).map(function (k) { return { kab: k, sekolah: kab[k] }; })
+    .sort(function (a, b) { return b.sekolah - a.sekolah || (a.kab < b.kab ? -1 : 1); });
+}
+
 function aksiStatistik_() {
   batasiLaju_('statistik', 300, 60);
   var cache = CacheService.getScriptCache(), v = cache.get('statistik');
   if (v) { try { return JSON.parse(v); } catch (x) { /* hitung ulang */ } }
-  var h = hitungPakai_(), hasil = { sekolah: h.sekolah, kabupaten: h.kabupaten };
+  var h = hitungPakai_(), hasil = { sekolah: h.sekolah, kabupaten: h.kabupaten, sebaran: sebaranPakai_() };
   cache.put('statistik', JSON.stringify(hasil), STATISTIK_CACHE_DETIK);
   return hasil;
 }
