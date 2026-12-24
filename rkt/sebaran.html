@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sebaran Sekolah Pembuat RKT · RKT Berbasis Data</title>
+<meta name="description" content="Kabupaten/kota dan provinsi yang sekolahnya sudah menyusun RKT dengan aplikasi gratis RKT Berbasis Data.">
+<link rel="icon" type="image/svg+xml" href="../karya.svg?v=2">
+<style>
+:root{--red:#d71920;--yellow:#ffd21f;--blue:#12314f;--navy:#1D3B78;--cream:#fffaf0;--ink:#16202a;--muted:#5b6b7f;--line:#eadfc7}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;font-size:15.5px}
+.topline{height:6px;background:linear-gradient(90deg,var(--red) 0 42%,var(--yellow) 42% 68%,var(--blue) 68%)}
+.wrap{max-width:780px;margin:auto;padding:22px 18px 40px}
+a{color:var(--blue)}.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--blue);text-decoration:none}.brand img{width:32px;height:32px}
+article{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 26px}
+h1{margin:0 0 4px;color:var(--blue);font-size:1.6rem;line-height:1.25}.sub{color:var(--muted);margin:0 0 18px}
+.angka{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
+.angka div{background:#EEF2FA;border-radius:14px;padding:12px 10px;text-align:center}
+.angka b{display:block;font-size:1.8rem;color:var(--navy);line-height:1.1}.angka span{font-size:13px;color:var(--muted)}
+details{border:1px solid #E3E8F2;border-radius:12px;margin:8px 0;background:#fff}
+summary{cursor:pointer;list-style:none;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary .nm{font-weight:700;color:var(--blue)}summary .nm::before{content:"▸ ";color:var(--muted)}details[open] summary .nm::before{content:"▾ "}
+summary .jm{font-weight:700;color:var(--navy);white-space:nowrap}
+.batang{grid-column:1/-1;height:7px;background:#EEF2FA;border-radius:99px;overflow:hidden}.batang i{display:block;height:100%;background:var(--navy);border-radius:99px}
+ul.kab{margin:0;padding:0 14px 10px 34px}ul.kab li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #EEF1F6}
+ul.kab li:last-child{border-bottom:0}ul.kab li span{color:var(--muted);white-space:nowrap}
+.catatan{font-size:13.5px;color:var(--muted);margin-top:18px}
+.ajak{margin-top:18px;background:#FFF7D6;border:1px solid #E8D58A;border-radius:14px;padding:12px 16px}
+.btn{display:inline-block;background:var(--navy);color:#fff;text-decoration:none;border-radius:10px;padding:8px 14px;font-weight:700;margin-top:6px}
+#memuat{color:var(--muted)}
+footer{margin-top:18px;text-align:center;font-size:13.5px;color:var(--muted)}
+@media (max-width:520px){article{padding:18px 16px}.angka b{font-size:1.45rem}}
+</style>
+</head>
+<body>
+<div class="topline"></div>
+<div class="wrap">
+<a class="brand" href="./"><img src="../logo.svg" alt="">RKT Berbasis Data</a>
+<article>
+<h1>Sebaran sekolah pembuat RKT</h1>
+<p class="sub">Kabupaten/kota dan provinsi yang sekolahnya sudah menyusun RKT dengan aplikasi gratis ini.</p>
+<div class="angka" id="angka" hidden>
+  <div><b id="n-sekolah">0</b><span>sekolah</span></div>
+  <div><b id="n-kab">0</b><span>kabupaten/kota</span></div>
+  <div><b id="n-prov">0</b><span>provinsi</span></div>
+</div>
+<p id="memuat">Memuat data…</p>
+<div id="daftar"></div>
+<p class="catatan" id="catatan" hidden>Daerah diambil dari kop surat RKT (nama kabupaten/kota) saat sekolah mengunduh RKT, tercatat sejak 7 Desember 2026. Nama sekolah dan NPSN tidak ditampilkan. Sekolah yang menyimpan RKT di akun tetapi belum mengunduhnya ikut terhitung di jumlah sekolah, tetapi belum punya keterangan daerah. Angka diperbarui setiap 10 menit.</p>
+<div class="ajak">Sekolah Bapak/Ibu belum tercatat? Susun RKT dari unduhan Rapor Pendidikan, gratis.<br><a class="btn" href="./">Buka RKT Berbasis Data →</a></div>
+</article>
+<footer>Bolo Nulis · <a href="../">Beranda</a> · <a href="privasi.html">Kebijakan Privasi</a></footer>
+</div>
+<script src="konfigurasi.js"></script>
+<script src="../app/wilayah.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var angka = function (n) { return Number(n).toLocaleString('id-ID'); };
+  // nama kab/kota resmi (wilayah.js) -> provinsi; kunci dinormalkan: huruf besar, tanpa "ADMINISTRASI", "KAB." menjadi "KABUPATEN"
+  var kunci = function (t) { return String(t || '').toUpperCase().replace(/^KAB\.?\s+/, 'KABUPATEN ').replace(/\bADMINISTRASI\s+/g, '').replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var peta = {};
+  Object.keys(typeof WILAYAH !== 'undefined' ? WILAYAH : {}).forEach(function (p) { WILAYAH[p].forEach(function (k) { peta[kunci(k)] = { prov: p, kab: k }; }); });
+  function gagal() { $('memuat').textContent = 'Data sebaran belum bisa dimuat. Coba muat ulang halaman ini sebentar lagi.'; }
+  if (typeof RKT_API === 'undefined' || !RKT_API) { gagal(); return; }
+  fetch(RKT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'statistik' }) })
+    .then(function (r) { return r.json(); })
+    .then(function (s) {
+      if (!s || !s.ok) { gagal(); return; }
+      var prov = {}, lain = 0;
+      (s.sebaran || []).forEach(function (x) {
+        var w = peta[kunci(x.kab)], n = Number(x.sekolah) || 0;
+        if (!w) { lain += n; return; }
+        var p = prov[w.prov] || (prov[w.prov] = { nama: w.prov, sekolah: 0, kab: {} });
+        p.sekolah += n; p.kab[w.kab] = (p.kab[w.kab] || 0) + n;
+      });
+      var daftar = Object.keys(prov).map(function (k) { return prov[k]; }).sort(function (a, b) { return b.sekolah - a.sekolah || a.nama.localeCompare(b.nama, 'id'); });
+      var nKab = daftar.reduce(function (t, p) { return t + Object.keys(p.kab).length; }, 0), maks = daftar.length ? daftar[0].sekolah : 1;
+      $('n-sekolah').textContent = angka(s.sekolah || 0); $('n-kab').textContent = angka(nKab); $('n-prov').textContent = angka(daftar.length);
+      $('angka').hidden = false; $('catatan').hidden = false; $('memuat').hidden = true;
+      if (!daftar.length) { $('daftar').innerHTML = '<p class="sub">Belum ada sekolah dengan keterangan daerah.</p>'; return; }
+      $('daftar').innerHTML = daftar.map(function (p, i) {
+        var kab = Object.keys(p.kab).sort(function (a, b) { return p.kab[b] - p.kab[a] || a.localeCompare(b, 'id'); });
+        return '<details' + (i < 3 ? ' open' : '') + '><summary><span class="nm">' + esc(p.nama) + '</span><span class="jm">' + angka(p.sekolah) + ' sekolah · ' + kab.length + ' kab/kota</span>' +
+          '<span class="batang"><i style="width:' + Math.max(4, Math.round(p.sekolah / maks * 100)) + '%"></i></span></summary>' +
+          '<ul class="kab">' + kab.map(function (k) { return '<li>' + esc(k) + '<span>' + angka(p.kab[k]) + ' sekolah</span></li>'; }).join('') + '</ul></details>';
+      }).join('') + (lain ? '<p class="catatan">' + angka(lain) + ' sekolah lain menulis nama daerah yang belum dikenali di kop surat.</p>' : '');
+    })
+    .catch(gagal);
+})();
+</script>
+</body>
+</html>
