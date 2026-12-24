@@ -1113,8 +1113,17 @@ function alatWord(D) {
   const tengah = (t, o = {}) => par(t, Object.assign({ align: D.AlignmentType.CENTER }, o));
   const judul = (t) => par(t, { bold: true, before: 240, after: 60, align: D.AlignmentType.LEFT, keepNext: true });
   const sub = (t) => par(t, { bold: true, before: 120, after: 40, align: D.AlignmentType.LEFT, keepNext: true });
-  const sel = (t, o = {}) => new D.TableCell({ children: String(t ?? '').split('\n').map((s) => par(s, { line: 240, align: o.align || D.AlignmentType.LEFT, bold: o.bold })), shading: o.kepala ? { type: D.ShadingType.CLEAR, color: 'auto', fill: 'EDEDED' } : undefined, width: o.w ? { size: o.w, type: D.WidthType.DXA } : undefined, margins: { top: 40, bottom: 40, left: 80, right: 80 }, verticalAlign: o.kepala ? D.VerticalAlign.CENTER : undefined });
-  const tabel = (kepala, isi, lebar, o = {}) => { const w = lebar || kepala.map(() => Math.floor(LEBAR / kepala.length)); return new D.Table({ width: { size: LEBAR, type: D.WidthType.DXA }, columnWidths: w, borders: { top: GARIS, bottom: GARIS, left: GARIS, right: GARIS, insideHorizontal: GARIS, insideVertical: GARIS },
+  const sel = (t, o = {}) => new D.TableCell({ children: String(t ?? '').replace(/\/(?=[A-Za-z])/g, '/\u200B').split('\n').map((s) => par(s, { line: 240, align: o.align || D.AlignmentType.LEFT, bold: o.bold })), shading: o.kepala ? { type: D.ShadingType.CLEAR, color: 'auto', fill: 'EDEDED' } : undefined, width: o.w ? { size: o.w, type: D.WidthType.DXA } : undefined, margins: { top: 40, bottom: 40, left: 80, right: 80 }, verticalAlign: o.kepala ? D.VerticalAlign.CENTER : undefined });
+  /* Lebar kolom: kata terpanjang di kop (Arial 11 tebal) dan di isi tabel tidak boleh terpotong di tengah kata.
+     Kolom yang terlalu sempit dilebarkan; kelebihannya diambil dari kolom yang paling longgar. Kata sangat panjang (> 16 huruf) diabaikan. */
+  const kataTerpanjang = (t) => Math.max(0, ...String(t ?? '').split(/[\s/]+/).map((k) => k.length).filter((n) => n <= 16));
+  const lebarKop = (kepala, w0, isi = []) => { const w = w0.slice(), jumlah = (L) => L.reduce((a, b) => a + b, 0);
+    const minKop = kepala.map((h) => kataTerpanjang(h) * 135 + 220), minIsi = kepala.map((h, i) => Math.max(minKop[i], ...isi.map((r) => kataTerpanjang(r[i]) * 125 + 220)));
+    if (jumlah(minKop) > LEBAR) return w;
+    const min = minKop.slice(); kepala.map((h, i) => i).sort((a, b) => (minIsi[a] - minKop[a]) - (minIsi[b] - minKop[b])).forEach((i) => { if (jumlah(min) - min[i] + minIsi[i] <= LEBAR) min[i] = minIsi[i]; });
+    for (let i = 0; i < w.length; i++) { let kurang = min[i] - w[i]; while (kurang > 0) { let j = -1; for (let k = 0; k < w.length; k++) if (k !== i && w[k] - min[k] > 0 && (j < 0 || w[k] - min[k] > w[j] - min[j])) j = k; if (j < 0) break; const ambil = Math.min(kurang, w[j] - min[j], 200); w[j] -= ambil; w[i] += ambil; kurang -= ambil; } }
+    return w; };
+  const tabel = (kepala, isi, lebar, o = {}) => { const w = lebarKop(kepala, lebar || kepala.map(() => Math.floor(LEBAR / kepala.length)), isi.filter((r) => Array.isArray(r))); return new D.Table({ width: { size: LEBAR, type: D.WidthType.DXA }, columnWidths: w, borders: { top: GARIS, bottom: GARIS, left: GARIS, right: GARIS, insideHorizontal: GARIS, insideVertical: GARIS },
     rows: [new D.TableRow({ tableHeader: true, children: kepala.map((h, i) => sel(h, { kepala: true, bold: true, w: w[i] })) }), ...(isi.length ? isi : [kepala.map(() => '–')]).map((r) => new D.TableRow({ height: o.tinggi ? { value: o.tinggi, rule: D.HeightRule.ATLEAST } : undefined, children: r.map((x, i) => sel(x, { w: w[i] })) }))] }); };
   /** Tabel tanpa garis, mis. "Nomor : …" */
   const daftarTitik = (baris, kiri = 2000) => new D.Table({ width: { size: LEBAR, type: D.WidthType.DXA }, columnWidths: [kiri, 300, LEBAR - kiri - 300], borders: tanpaGaris,
@@ -1367,7 +1376,7 @@ async function unduhWord() {
     sub('Target yang dievaluasi'),
     tabel(['Prioritas', 'Yang dievaluasi (target proses)', 'Korektif / pemeliharaan', 'Preventif (risiko dan antisipasi)'], ks.map((k) => { const R = S.rencana[k.id]; return [namaPrio(k), R.proses, M.KOREKTIF + '\n' + M.PEMELIHARAAN, R.risiko || '–']; }), [2100, 2600, 2638, 2300]),
     sub('Lembar catatan evaluasi bulanan'),
-    tabel(['Bulan', 'Prioritas', 'Tercapai?', 'Sebab bila belum', 'Tindakan (korektif/preventif/pemeliharaan)'], [...BULAN.slice(6), ...BULAN.slice(0, 6)].map((b) => [b, '', '', '', '']), [1200, 2200, 1100, 2400, 2738], { tinggi: 420 }));
+    tabel(['Bulan', 'Prioritas', 'Tercapai?', 'Sebab bila belum', 'Tindakan (korektif, preventif, pemeliharaan)'], [...BULAN.slice(6), ...BULAN.slice(0, 6)].map((b) => [b, '', '', '', '']), [1200, 2200, 1100, 2400, 2738], { tinggi: 420 }));
 
   /* X */
   tambah(mulai('X. PENGESAHAN'),
