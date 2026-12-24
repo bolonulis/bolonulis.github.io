@@ -1317,10 +1317,14 @@ test('Hitungan pemakai: catatPakai tanpa sesi, NPSN teracak, sekali per 6 jam, s
   t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'X' });
   assert.equal(t.baris('Pakai').length, 4, 'tercatat lagi setelah 6 jam; kab tidak sah dikosongkan');
   assert.equal(t.baris('Pakai')[3][2], '');
+  t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'KABUPATEN KENDAL' });
+  t.panggil({ aksi: 'catatPakai', npsn: '20300001', kab: 'KABUPATEN KENDAL' });
+  assert.equal(t.baris('Pakai').length, 5, 'kab yang baru dipilih tetap tercatat walau belum 6 jam, sekali saja');
+  assert.equal(t.baris('Pakai')[4][2], 'KABUPATEN KENDAL');
   t.p.waktu.maju(11 * 60 * 1000);   // lewat cache statistik
   let s = t.panggil({ aksi: 'statistik' });
-  assert.deepEqual([s.sekolah, s.kabupaten], [2, 2]);
-  assert.deepEqual(s.sebaran, [{ kab: 'KABUPATEN CONTOH', sekolah: 1 }, { kab: 'KOTA CONTOH', sekolah: 1 }], 'sebaran per kab/kota, tanpa NPSN atau nama');
+  assert.deepEqual([s.sekolah, s.kabupaten], [2, 3]);
+  assert.deepEqual(s.sebaran, [{ kab: 'KABUPATEN KENDAL', sekolah: 1 }, { kab: 'KOTA CONTOH', sekolah: 1 }], 'sebaran per kab/kota, tanpa NPSN atau nama');
   assert.equal(JSON.stringify(s).includes('20300001') || JSON.stringify(s).includes('SD '), false);
   // sekolah berakun ikut terhitung, tanpa dobel bila juga mengunduh
   const a = t.masuk(KS);
@@ -1331,11 +1335,11 @@ test('Hitungan pemakai: catatPakai tanpa sesi, NPSN teracak, sekali per 6 jam, s
   assert.equal(s.sekolah, 3);
   t.p.props.setProperty('PIN_KENDALI', '24680');
   const r = t.panggil({ aksi: 'kendali', pin: '24680', op: 'ringkas' });
-  assert.equal(r.hitung.pemakai, 3); assert.equal(r.hitung.pemakaiKab, 2); assert.equal(r.hitung.pemakai7, 2);
+  assert.equal(r.hitung.pemakai, 3); assert.equal(r.hitung.pemakaiKab, 3); assert.equal(r.hitung.pemakai7, 2);
   assert.equal(r.pemakaiDaftar.length, 2);
   const d1 = r.pemakaiDaftar.find((x) => x.npsn === '20300001');
-  assert.equal(d1.nama, 'SD NEGERI CONTOH 1'); assert.equal(d1.kali, 2); assert.equal(d1.akun, true, 'berakun karena ada di lembar Sekolah');
-  assert.equal(d1.kabupaten, 'KABUPATEN CONTOH', 'kab terakhir yang tidak kosong');
+  assert.equal(d1.nama, 'SD NEGERI CONTOH 1'); assert.equal(d1.kali, 3); assert.equal(d1.akun, true, 'berakun karena ada di lembar Sekolah');
+  assert.equal(d1.kabupaten, 'KABUPATEN KENDAL', 'kab terakhir yang tidak kosong');
   assert.equal(r.pemakaiDaftar[0].npsn, '20300001', 'terbaru dulu');
   assert.equal(r.pemakaiDaftar.find((x) => x.npsn === '20300002').nama, '=HYPERLINK("x") SD DUA');
 });
