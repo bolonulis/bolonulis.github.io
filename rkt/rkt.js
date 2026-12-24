@@ -275,7 +275,7 @@ function gambarUnggah() {
   $('#profil').hidden = !d;
   if (!d) return;
   if (hitungPagu()) simpan();
-  $('#profil-isi').innerHTML = `<div class="kisi">
+  $('#profil-isi').innerHTML = `${daerahHtml()}<div class="kisi">
     <div><label>Status sekolah</label><select data-p="status">${['Negeri', 'Swasta'].map((x) => `<option ${P.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select><small>Menentukan batas honor (negeri 20%, swasta 40%).</small></div>
     <div><label>Letak sekolah</label><select data-p="lokasi">${['Perkotaan', 'Perdesaan', 'Daerah khusus/terpencil'].map((x) => `<option ${P.lokasi === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
     ${PROFIL.map(([f, t, ph, h]) => f === 'alokasi'
@@ -289,7 +289,31 @@ function gambarUnggah() {
   <p class="kecil">Hanya angka, tanpa nama guru atau murid. Data ini masuk ke bagian "Gambaran sekolah" pada dokumen dan dipakai menghitung anggaran.</p>
   <div class="ringkas-angka">${ringkasProfil()}</div>`;
 }
+/* Daerah sekolah (keputusan pemilik 24 Des 2026): provinsi dan kabupaten/kota dari daftar resmi (app/wilayah.js).
+   Mengisi baris 1 kop bila masih kosong/otomatis, dan tercatat untuk halaman Sebaran sekolah (tanpa nama sekolah). */
+const WIL = () => (typeof WILAYAH !== 'undefined' ? WILAYAH : {});
+function daerahHtml() {
+  const I = S.identitas, kab = WIL()[I.prov] || [];
+  const opsi = (L, pilih, kosong) => `<option value="">${kosong}</option>` + L.map((x) => `<option ${x === pilih ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  return `<div class="daerah${I.kabkota ? '' : ' belum'}" id="daerah"><div class="kisi">
+    <div><label for="d-prov">Provinsi</label><select id="d-prov" data-daerah="prov">${opsi(Object.keys(WIL()).sort((a, b) => a.localeCompare(b, 'id')), I.prov, 'Pilih provinsi…')}</select></div>
+    <div><label for="d-kab">Kabupaten/kota</label><select id="d-kab" data-daerah="kab" ${kab.length ? '' : 'disabled'}>${opsi(kab, I.kabkota, kab.length ? 'Pilih kabupaten/kota…' : 'Pilih provinsi dulu…')}</select></div></div>
+    <small>${I.kabkota ? '✓ Baris 1 kop surat ikut menyesuaikan. ' : '<b>Mohon dipilih.</b> Mengisi baris 1 kop surat secara otomatis. '}Hanya nama daerah (tanpa nama sekolah) yang tampil di halaman <a href="sebaran.html" target="_blank" rel="noopener">Sebaran sekolah</a>.</small></div>`;
+}
+const kopDaerah = (prov, kab) => prov === 'DKI Jakarta' ? 'PEMERINTAH PROVINSI DKI JAKARTA' : 'PEMERINTAH ' + kab.toUpperCase();
+function ubahDaerah(e) {
+  const f = e.target.dataset.daerah; if (!f || e.type !== 'change') return;
+  const I = S.identitas, lamaOto = !String(I.pemerintah || '').trim() || /^PEMERINTAH KABUPATEN\s*$/.test(I.pemerintah) || (I.prov && I.kabkota && I.pemerintah === kopDaerah(I.prov, I.kabkota));
+  if (f === 'prov') { I.prov = e.target.value; I.kabkota = ''; } else I.kabkota = e.target.value;
+  if (I.kabkota && lamaOto) I.pemerintah = kopDaerah(I.prov, I.kabkota);
+  simpan();
+  $('#daerah').outerHTML = daerahHtml();
+  if (f === 'kab') { const k = $('#d-kab'); if (k) k.focus(); }
+  if (I.kabkota) catatPakai();
+  navigasi();
+}
 function ubahProfil(e) {
+  if (e.target.dataset.daerah) return ubahDaerah(e);
   const f = e.target.dataset.p; if (!f) return;
   S.profil[f] = e.target.value;
   if (f === 'alokasi') S.profil.alokasiOto = false;
@@ -975,6 +999,7 @@ function daftarPeriksa() {
   ks.forEach((k) => L.push([!!(S.rencana[k.id] && S.rencana[k.id].acc), `Rencana ${namaPrio(k)} di-ACC (langkah 4)`, true]));
   L.push([num(S.profil.murid) > 0 && guru() > 0, 'Profil sekolah (jumlah murid dan guru) terisi di langkah 1']);
   L.push([!!S.identitas.sekolah && !!S.identitas.ks, 'Nama sekolah dan kepala sekolah terisi (bagian "Kop surat dan identitas")']);
+  L.push([!!S.identitas.kabkota, 'Provinsi dan kabupaten/kota dipilih (langkah 1)']);
   L.push([!!(S.identitas.logoKab && S.identitas.logoSek), 'Logo kabupaten dan logo sekolah diunggah']);
   L.push([!/\[[^\]]*\]/.test(semuaTeks), 'Tidak ada lagi tanda [ … ] dari contoh yang belum diganti']);
   L.push([!c.hargaContoh, c.hargaContoh ? `${c.hargaContoh} baris anggaran masih harga contoh` : 'Harga anggaran sudah disesuaikan']);
@@ -1133,14 +1158,15 @@ function bagianRkjm(W) {
 /* Pemakai RKT (keputusan pemilik 6–7 Des 2026): saat RKT Word diunduh, kirim NPSN, nama sekolah, kabupaten/kota, dan apakah
    memakai akun ke server RKT, untuk hitungan di beranda dan daftar sekolah di Kendali Admin. Isi RKT, nama guru/kepala
    sekolah, dan data Rapor tidak dikirim. Data contoh tidak dikirim. */
+const kabPakai = () => S.identitas.kabkota ? S.identitas.kabkota.toUpperCase() : String(S.identitas.pemerintah || '');
 function catatPakai() {
   try {
     const npsn = String(S.identitas.npsn || '').trim();
     if (S.demo || !/^\d{8}$/.test(npsn) || typeof RKT_API === 'undefined' || !RKT_API) return;
-    const kunci = 'rkt-pakai-' + npsn;
+    const kab = kabPakai(), kunci = 'rkt-pakai-' + npsn + '-' + kab;
     if (sessionStorage.getItem(kunci)) return;
     sessionStorage.setItem(kunci, '1');
-    fetch(RKT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'catatPakai', npsn, nama: String(S.identitas.sekolah || '').slice(0, 100), kab: S.identitas.pemerintah || '', akun: !!(window.RKT_AKUN && window.RKT_AKUN.aktif) }), keepalive: true }).catch(() => {});
+    fetch(RKT_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'catatPakai', npsn, nama: String(S.identitas.sekolah || '').slice(0, 100), kab, akun: !!(window.RKT_AKUN && window.RKT_AKUN.aktif) }), keepalive: true }).catch(() => {});
   } catch (e) { /* hiasan: jangan pernah mengganggu unduhan */ }
 }
 async function unduhWord() {
@@ -1379,7 +1405,7 @@ async function unduhExcel() {
 function unduh(blob, nama) { if (window.RKT_TANGKAP) { window.RKT_TANGKAP(blob, nama); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama.replace(/[\\/:*?"<>|\u2013\u2014]/g, '-'); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 /* Dipakai berkas penyerta (penyerta.js) */
-window.RKT = { caraIsi, contohIsi, DASAR, palingNaik, dataKosong, rekLengkap, cekRambu, MAKS_PRIORITAS, terpilihAccRkjm: () => terpilihAcc().map((k) => ({ k, tujuan: tujuanDari(k) })), indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, muatUlang, bolehAcc, kunci: SIMPAN, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
+window.RKT = { caraIsi, gambarUnggah, contohIsi, DASAR, palingNaik, dataKosong, rekLengkap, cekRambu, MAKS_PRIORITAS, terpilihAccRkjm: () => terpilihAcc().map((k) => ({ k, tujuan: tujuanDari(k) })), indDari, petaSNP, perluPerhatian, palingTurun, sudahBaik, skorTampil, lbl, NAMA_TINGKAT, tujuanRkjm, periodeRkjm, terpilih, gambarPrioritas, gambarUnduh, navigasi, kosongRkjm: () => kosong().rkjm, demo: () => !!S.demo, S: () => S, simpan, esc, lipat, rp, num, fmt, kontak, terpilihAcc, rencana: (id) => S.rencana[id], pustakaDocx, alatWord, unduh, jalankanUnduh, muatUlang, bolehAcc, kunci: SIMPAN, bisaUnduh, guru, ptk, semuaArkas, cekRambu };
 
 /* ---------------- awal ---------------- */
 function muatUlang() { S = muat() || kosong(); if (S.data && syarat(S.aktif)) S.aktif = 'p1'; gambar(); document.dispatchEvent(new CustomEvent('rkt-unduh-digambar')); }

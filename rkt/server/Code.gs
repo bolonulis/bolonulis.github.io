@@ -994,13 +994,14 @@ function aksiCatatPakai_(b) {
   var npsn = String(b.npsn || '');
   if (!/^\d{8}$/.test(npsn) || /^(0{8}|12345678)$/.test(npsn)) return {};   // contoh/isian kosong: abaikan diam-diam
   batasiLaju_('pakai', 120, 60);
-  var cache = CacheService.getScriptCache(), h = acakNpsn_(npsn), kc = 'pakai:' + h;
+  // kab baru (mis. baru dipilih di langkah 1) tetap tercatat walau sekolah ini tercatat kurang dari 6 jam lalu
+  var kab = rapikanKab_(b.kab), cache = CacheService.getScriptCache(), h = acakNpsn_(npsn), kc = 'pakai:' + h + ':' + kab;
   if (cache.get(kc)) return {};
   cache.put(kc, '1', PAKAI_JEDA_DETIK);
   var lp = SpreadsheetApp.getActive().getSheetByName('Pakai');
   if (!lp || String(lp.getRange(1, 4).getValue()) !== 'npsn') denganKunci_(siapkan_);   // lembar baru atau kolom baru
   var nama = String(b.nama || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
-  tambahBaris_('Pakai', [sekarang_(), h, rapikanKab_(b.kab), npsn, nama, b.akun === true ? 'ya' : '']);
+  tambahBaris_('Pakai', [sekarang_(), h, kab, npsn, nama, b.akun === true ? 'ya' : '']);
   return {};
 }
 
