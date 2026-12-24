@@ -16,11 +16,17 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
   s.layani(JSON.stringify({ aksi: 'catatPakai', npsn: '20300001', nama: 'SD NEGERI PEMAKAI <b>', kab: 'PEMERINTAH KABUPATEN CONTOH', akun: false }));
   s.layani(JSON.stringify({ aksi: 'catatPakai', npsn: '20300002', nama: 'SD SWASTA LAIN', kab: 'KOTA CONTOH', akun: false }));
   s.layani(JSON.stringify({ aksi: 'simpanDokumen', sesi: m.sesi, npsn: '01234567', ta: '2026/2027', versiDasar: 0, isi: { aktif: 'p2', identitas: { npsn: '01234567' }, kandidat: [], rencana: {}, urutPrioritas: [] } }));
+  // dua pengajuan serah terima untuk sekolah itu (pemilik lama tidak bisa dihubungi)
+  for (const em of ['bu.c@contoh.id', 'bu.d@contoh.id']) {
+    const q = s.layani(JSON.stringify({ aksi: 'masuk', idToken: 'palsu:' + em }));
+    s.layani(JSON.stringify({ aksi: 'setujuPrivasi', sesi: q.sesi }));
+    s.layani(JSON.stringify({ aksi: 'ajukanSerah', sesi: q.sesi, npsn: '01234567' }));
+  }
   const b = await chromium.launch();
   const p = await (await b.newContext({ viewport: { width: Number(process.env.LEBAR || 1200), height: 900 } })).newPage();
   const galat = [], catatLuar = [];
   p.on('pageerror', (e) => galat.push(e.message));
-  p.on('dialog', (d) => { if (d.type() === 'prompt') d.accept('HAPUS'); else d.accept(); });
+  p.on('dialog', (d) => { if (d.type() === 'prompt') d.accept(/Tolak/.test(d.message()) ? 'SK belum dikirim.' : 'HAPUS'); else d.accept(); });
   await p.route('https://*/**', (r) => r.fulfill({ status: 200, body: '' }));   // didaftarkan dulu: rute terakhir yang menang
   await p.route('http://localhost:8765/**', (r) => { const u = new URL(r.request().url()); let fp = ROOT + decodeURIComponent(u.pathname); if (fp.endsWith('/')) fp += 'index.html'; r.fulfill({ path: fp }); });
   await p.route('https://script.google.com/**', (r) => {
@@ -36,8 +42,28 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
   await p.waitForSelector('#isi:not(.sembunyi)');
   await p.waitForFunction(() => /RKT Berbasis Data/.test(document.getElementById('st-server').innerText) && !/RKT Berbasis Data — server akun\s*memeriksa/.test(document.getElementById('st-server').innerText));
   cek(/RKT Berbasis Data — server akun\s*Aktif/.test(await p.innerText('#st-server')), 'lampu status RKT tidak Aktif');
+  // lencana pengajuan muncul di tab RKT tanpa membuka tab
+  await p.waitForFunction(() => document.getElementById('tab-rk').textContent === '🔴2');
   await p.click('#tab [data-t="rkt"]');
   await p.waitForFunction(() => /SD NEGERI CONTOH/.test(document.getElementById('rk-baru').innerText));
+  // pengajuan serah terima: tolak satu, ACC satu (ACC baru aktif setelah SK dicentang)
+  const pj = await p.innerText('#rk-serah');
+  cek(/bu\.c@contoh\.id/.test(pj) && /bu\.d@contoh\.id/.test(pj) && /Pemilik sekarang: ks@guru\.sd\.belajar\.id/.test(pj) && /1 dokumen tersimpan/.test(pj), 'daftar pengajuan: ' + pj.slice(0, 300));
+  const kd = p.locator('#rk-serah [data-email="bu.d@contoh.id"]'), kc = p.locator('#rk-serah [data-email="bu.c@contoh.id"]');
+  await kd.locator('[data-pjop="tolak"]').click();
+  await kd.locator('[data-pj-balas] textarea').waitFor();
+  cek(/Alasan: SK belum dikirim\./.test(await kd.locator('[data-pj-balas] textarea').inputValue()), 'balasan tolak tanpa alasan');
+  cek(await kc.locator('[data-pjop="acc"]').isDisabled(), 'ACC aktif sebelum SK dicentang');
+  await kc.locator('[data-pj-cek]').check(); await kc.locator('[data-pjop="acc"]').click();
+  await kc.locator('[data-pj-balas] textarea').waitFor();
+  cek(/Disetujui\. Pemilik kini bu\.c@contoh\.id/.test(await kc.locator('[data-pj-msg]').innerText()), 'pesan ACC salah');
+  cek(/bu\.c@contoh\.id menjadi pemilik/.test(await kc.locator('[data-pj-balas] textarea').inputValue()), 'balasan ACC salah');
+  if (process.env.FOTO_PJ) await p.locator('#rk-serah-kartu').screenshot({ path: process.env.FOTO_PJ });
+  const st = s.baris('Pengajuan').slice(1).map((x) => x[2] + ':' + x[4]).sort().join(',');
+  cek(st === 'bu.c@contoh.id:acc,bu.d@contoh.id:tolak', 'status pengajuan di server: ' + st);
+  await p.click('#rk-muat');
+  await p.waitForFunction(() => /Tidak ada pengajuan/.test(document.getElementById('rk-serah').innerText));
+  cek(await p.locator('#tab-rk.sembunyi').count() === 1, 'lencana tab RKT tidak hilang');
   const angka = await p.innerText('#rk-angka');
   const pakai = await p.innerText('#rk-pakai');
   cek(/SD NEGERI PEMAKAI <b>/.test(pakai) && /20300001/.test(pakai) && /KABUPATEN CONTOH/.test(pakai) && /2 sekolah/.test(pakai), 'daftar sekolah pembuat RKT salah: ' + pakai.slice(0, 200));
@@ -68,7 +94,7 @@ const gagal = []; const cek = (ok, m) => { if (!ok) gagal.push(m); };
   await p.waitForTimeout(900);
   cek(/Belum ada sekolah/.test(await p.innerText('#rk-baru')), 'sekolah masih di daftar');
   cek(s.baris('Sekolah').length === 1, 'sheet Sekolah belum kosong');
-  cek(catatLuar.length === 3 && catatLuar.every((c) => c.aplikasi === 'RKT Berbasis Data'), 'catatLuar: ' + catatLuar.length);
+  cek(catatLuar.length === 5 && catatLuar.every((c) => c.aplikasi === 'RKT Berbasis Data'), 'catatLuar: ' + catatLuar.length);
   // PIN server RKT beda: pesan jelas, tidak keluar dari Kendali
   s.palsu.props.setProperty('PIN_KENDALI', '99999');
   await p.click('#rk-muat');

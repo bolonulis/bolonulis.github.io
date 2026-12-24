@@ -163,10 +163,14 @@ async function tambah(p, npsn, nama) {
     await p.waitForSelector('#akun-sudah-ada', { timeout: 10000 });
     const t = await p.innerText('#akun-sudah-ada');
     cek(t.includes('ks***@…belajar.id'), 'pemilikSamar tidak tampil: ' + t);
-    const wa = await p.locator('#akun-sudah-ada a[href*="wa.me/6281196939694"]').getAttribute('href');
-    const teks = wa ? decodeURIComponent(wa.split('?text=')[1] || '') : '';
-    cek(wa && wa.startsWith('https://wa.me/6281196939694?text=') && teks.includes('12345678') && teks.includes('SD NEGERI CONTOH') && teks.includes('bu.b@contoh.id'), 'tautan WA salah: ' + wa);
     cek(/Ajukan serah terima ke Admin/.test(t), 'tombol Ajukan serah terima ke Admin tidak ada');
+    await p.click('#akun-ajukan'); await p.waitForSelector('#akun-ajukan-ok', { timeout: 10000 });
+    const wa = await p.locator('#akun-ajukan-ok a[href*="wa.me/6281196939694"]').getAttribute('href');
+    const teks = wa ? decodeURIComponent(wa.split('?text=')[1] || '') : '';
+    cek(wa && wa.startsWith('https://wa.me/6281196939694?text=') && teks.includes('12345678') && teks.includes('SD NEGERI CONTOH') && teks.includes('bu.b@contoh.id') && /SK/.test(teks), 'tautan WA bukti SK salah: ' + wa);
+    cek(/Pengajuan terkirim/.test(await p.innerText('#akun-ajukan-ok')), 'pengajuan tidak terkirim');
+    await p.reload(); await p.waitForSelector('[data-pengajuan]', { timeout: 10000 });
+    cek(/menunggu pemeriksaan Admin/.test(await p.innerText('[data-pengajuan]')), 'kartu pengajuan menunggu tidak tampil');
     cek(!(await p.locator('[data-kartu="12345678"]').count()), 'pengguna kedua dapat kartu sekolah milik orang lain');
   }
 

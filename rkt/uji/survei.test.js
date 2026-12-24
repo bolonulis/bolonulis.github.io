@@ -139,11 +139,12 @@ test('server lama (sudah punya FOLDER_ID, belum ada lembar survei) menyiapkan le
   const s = buatServerPalsu();
   const p = s.palsu;
   // tiruan server lama: lembar survei belum ada, SKEMA_VERSI belum tercatat
-  delete p.lembar.SurveiKode; delete p.lembar.Survei;
+  delete p.lembar.SurveiKode; delete p.lembar.Survei; delete p.lembar.Pengajuan;
   p.props.deleteProperty ? p.props.deleteProperty('SKEMA_VERSI') : p.props.setProperty('SKEMA_VERSI', '');
   assert.ok(p.props.getProperty('FOLDER_ID'));
   const r = s.layani(JSON.stringify({ aksi: 'surveiInfo', kode: 'ABCDEF' }));
   assert.equal(r.kode, 'TIDAK_ADA', JSON.stringify(r));
   assert.ok(p.lembar.SurveiKode && p.lembar.Survei, 'lembar survei dibuat');
-  assert.equal(p.props.getProperty('SKEMA_VERSI'), '2');
+  assert.ok(p.lembar.Pengajuan, 'lembar Pengajuan dibuat');
+  assert.equal(p.props.getProperty('SKEMA_VERSI'), '3');
 });

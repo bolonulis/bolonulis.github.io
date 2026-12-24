@@ -29,7 +29,9 @@ var SKEMA = {
   Pakai: ['waktu', 'sekolah', 'kabupaten', 'npsn', 'nama', 'akun'],
   // Survei warga sekolah (keputusan pemilik 10 Des 2026): tanpa nama, NISN, nomor HP, email, atau alamat IP.
   SurveiKode: ['kode', 'npsn', 'ta', 'nama', 'dibuat', 'sampai', 'status', 'olehEmail'],
-  Survei: ['waktu', 'kode', 'npsn', 'ta', 'peran', 'kelas', 'jawab', 'saran']
+  Survei: ['waktu', 'kode', 'npsn', 'ta', 'peran', 'kelas', 'jawab', 'saran'],
+  // Pengajuan serah terima ke Admin (keputusan pemilik 14 Des 2026): muncul di Kendali, Admin tinggal ACC atau tolak.
+  Pengajuan: ['id', 'npsn', 'email', 'dibuat', 'status', 'diputus', 'catatan']
 };
 
 // ---------- Jam, galat, balasan ----------
@@ -146,7 +148,7 @@ function siapkan() { denganKunci_(siapkan_); }
 
 // Naikkan SKEMA_VERSI setiap kali SKEMA mendapat lembar atau kolom baru: server yang sudah berjalan
 // lalu menyiapkannya sendiri pada permintaan pertama setelah pemasangan.
-var SKEMA_VERSI = '2';   // 2 = lembar SurveiKode dan Survei (10 Des 2026)
+var SKEMA_VERSI = '3';   // 2 = lembar SurveiKode dan Survei (10 Des 2026); 3 = lembar Pengajuan (14 Des 2026)
 function pastikanSiap_() {
   var props = PropertiesService.getScriptProperties();
   if (props.getProperty('FOLDER_ID') && props.getProperty('SKEMA_VERSI') === SKEMA_VERSI) return;
@@ -363,7 +365,7 @@ function aksiDaftarSekolah_(b, s) {
     var sk2 = sekolahDi_(String(u[i].npsn));
     undangan.push({ id: String(u[i].id), jenis: String(u[i].jenis), npsn: String(u[i].npsn), nama: sk2 ? String(sk2.nama) : '', peran: String(u[i].peran), dari: String(u[i].dari) });
   }
-  return { sekolah: sekolah, undangan: undangan };
+  return { sekolah: sekolah, undangan: undangan, pengajuan: pengajuanSaya_(s.email) };
 }
 
 // ---------- Dokumen ----------
@@ -658,6 +660,46 @@ function aksiJawabUndangan_(b, s) {
   });
 }
 
+// ---------- Pengajuan serah terima ke Admin ----------
+// Untuk kepala sekolah baru yang tidak bisa menghubungi pemilik lama. Admin memeriksa bukti (SK) di luar aplikasi,
+// lalu ACC atau tolak di Kendali. Tidak ada pengambilalihan otomatis.
+var PENGAJUAN_TUNGGU = 'menunggu';
+var PENGAJUAN_MAKS = 3;                         // pengajuan menunggu per email
+var PENGAJUAN_TAMPIL_MS = 14 * 24 * 3600 * 1000; // pengajuan yang ditolak masih terlihat pemohon 14 hari
+
+function pengajuanSaya_(email) {
+  var now = sekarang_(), p = baca_('Pengajuan'), hasil = [];
+  for (var i = 0; i < p.length; i++) {
+    if (normalEmail(p[i].email) !== email) continue;
+    var st = String(p[i].status);
+    if (st !== PENGAJUAN_TUNGGU && !(st === 'tolak' && Number(p[i].diputus) > now - PENGAJUAN_TAMPIL_MS)) continue;
+    var sk = sekolahDi_(String(p[i].npsn));
+    hasil.push({ id: String(p[i].id), npsn: String(p[i].npsn), nama: sk ? String(sk.nama) : '', status: st, dibuat: iso_(p[i].dibuat), catatan: String(p[i].catatan || '') });
+  }
+  return hasil;
+}
+
+function aksiAjukanSerah_(b, s) {
+  var npsn = npsnDari_(b);
+  wajibSetuju_(s.email);
+  batasiLaju_('ajukan:' + s.email, 10, 3600);
+  return denganKunci_(function () {
+    if (!sekolahDi_(npsn)) galat_('TIDAK_ADA', 'NPSN ini belum terdaftar di RKT. Tidak perlu serah terima: tambahkan sekolahnya sendiri lewat + Tambah sekolah.');
+    if (peranDi_(npsn, s.email) === 'pemilik') galat_('TIDAK_VALID', 'Anda sudah menjadi pemilik sekolah ini.');
+    var p = baca_('Pengajuan'), milik = 0;
+    for (var i = 0; i < p.length; i++) {
+      if (normalEmail(p[i].email) !== s.email || p[i].status !== PENGAJUAN_TUNGGU) continue;
+      if (String(p[i].npsn) === npsn) return { id: String(p[i].id), sudah: true };
+      milik++;
+    }
+    if (milik >= PENGAJUAN_MAKS) galat_('TIDAK_BOLEH', 'Masih ada ' + milik + ' pengajuan yang menunggu Admin. Tunggu dulu, atau hubungi Admin, WA 0811-9693-9694.');
+    var id = idBaru_();
+    tambahBaris_('Pengajuan', [id, npsn, s.email, sekarang_(), PENGAJUAN_TUNGGU, '', '']);
+    catat_(s.email, 'ajukanSerah', npsn, '');
+    return { id: id };
+  });
+}
+
 // ---------- Pindah akun ----------
 
 // Pindahkan semua anggota, undangan tertunda, dan sesi dari lama ke baru. Dipanggil di dalam kunci.
@@ -826,6 +868,55 @@ function adminPindahAkun_(lama, baru) {
   });
 }
 
+function pengajuanDi_(id) {
+  if (typeof id !== 'string' || !/^[0-9a-f]{32}$/.test(id)) throw new Error('Kode pengajuan tidak sah.');
+  var p = baca_('Pengajuan');
+  for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i];
+  throw new Error('Pengajuan tidak ditemukan.');
+}
+
+function adminDaftarPengajuan_() {
+  return baca_('Pengajuan').filter(function (p) { return p.status === PENGAJUAN_TUNGGU; }).map(function (p) {
+    var npsn = String(p.npsn), sk = sekolahDi_(npsn);
+    return Object.assign({ id: String(p.id), npsn: npsn, email: normalEmail(p.email), dibuat: iso_(p.dibuat), nama: sk ? String(sk.nama) : '(sekolah sudah dihapus)', pemilik: pemilikDi_(npsn) }, kendaliRinci_(npsn));
+  });
+}
+
+// ACC: pemohon menjadi pemilik (pemilik lama menjadi pembaca). Pengajuan lain untuk sekolah yang sama dibatalkan.
+function adminAccPengajuan_(id) {
+  var x = denganKunci_(function () {
+    var p = pengajuanDi_(id);
+    if (p.status !== PENGAJUAN_TUNGGU) throw new Error('Pengajuan ini sudah diputus (' + p.status + ').');
+    return { npsn: String(p.npsn), email: normalEmail(p.email) };
+  });
+  var h = pemilikDi_(x.npsn) === x.email ? { npsn: x.npsn, lama: x.email, baru: x.email } : adminPindahPemilik_(x.npsn, x.email);
+  denganKunci_(function () {
+    var p = baca_('Pengajuan'), now = sekarang_();
+    for (var i = 0; i < p.length; i++) {
+      if (p[i].status !== PENGAJUAN_TUNGGU || String(p[i].npsn) !== x.npsn) continue;
+      var ini = p[i].id === id;
+      ubahSel_('Pengajuan', p[i]._baris, 'status', ini ? 'acc' : 'batal');
+      ubahSel_('Pengajuan', p[i]._baris, 'diputus', now);
+      if (!ini) ubahSel_('Pengajuan', p[i]._baris, 'catatan', 'Sekolah sudah diserahkan ke pemohon lain.');
+    }
+    catat_('ADMIN', 'accPengajuan', x.npsn, x.email);
+  });
+  return h;
+}
+
+function adminTolakPengajuan_(id, alasan) {
+  var c = typeof alasan === 'string' ? alasan.trim().slice(0, 200) : '';
+  return denganKunci_(function () {
+    var p = pengajuanDi_(id);
+    if (p.status !== PENGAJUAN_TUNGGU) throw new Error('Pengajuan ini sudah diputus (' + p.status + ').');
+    ubahSel_('Pengajuan', p._baris, 'status', 'tolak');
+    ubahSel_('Pengajuan', p._baris, 'diputus', sekarang_());
+    ubahSel_('Pengajuan', p._baris, 'catatan', c);
+    catat_('ADMIN', 'tolakPengajuan', String(p.npsn), normalEmail(p.email));
+    return { npsn: String(p.npsn), email: normalEmail(p.email) };
+  });
+}
+
 function adminHapusSekolah_(npsn) {
   wajibNpsnAdmin_(npsn);
   return denganKunci_(function () {
@@ -848,6 +939,7 @@ function adminHapusSekolah_(npsn) {
     };
     hapus('Dokumen', function (r) { return String(r.npsn) === npsn; });
     hapus('Undangan', function (r) { return String(r.npsn) === npsn; });  // terbuka maupun sudah dijawab
+    hapus('Pengajuan', function (r) { return String(r.npsn) === npsn; });
     hapus('Anggota', function (r) { return String(r.npsn) === npsn; });
     hapus('Sekolah', function (r) { return String(r.npsn) === npsn; });
     catat_('ADMIN', 'hapusSekolah', npsn, ada + ' dokumen');
@@ -949,6 +1041,7 @@ function kendaliRingkas_() {
     },
     terbaru: terbaru,
     pemakaiDaftar: daftarPemakai_(300),
+    pengajuan: adminDaftarPengajuan_(),
     log: log.slice(-20).reverse().map(function (l) { return { waktu: iso_(l.waktu), email: String(l.email), aksi: String(l.aksi), npsn: String(l.npsn || ''), rincian: String(l.rincian || '').slice(0, 120) }; })
   };
 }
@@ -964,6 +1057,8 @@ function aksiKendali_(b) {
     return { hasil: adminCari_(b.kata).map(function (x) { return Object.assign(x, kendaliRinci_(x.npsn)); }) };
   });
   if (op === 'pindahPemilik') return kendaliJalan_(function () { return adminPindahPemilik_(b.npsn, b.email); });
+  if (op === 'accPengajuan') return kendaliJalan_(function () { return adminAccPengajuan_(b.id); });
+  if (op === 'tolakPengajuan') return kendaliJalan_(function () { return adminTolakPengajuan_(b.id, b.alasan); });
   if (op === 'pindahAkun') return kendaliJalan_(function () { return { jumlah: adminPindahAkun_(b.lama, b.baru) }; });
   if (op === 'hapusSekolah') return kendaliJalan_(function () {
     if (b.konfirmasi !== 'HAPUS') throw new Error('Ketik HAPUS untuk menghapus sekolah.');
@@ -1207,6 +1302,7 @@ var AKSI = {
   jawabUndangan: aksiJawabUndangan_,
   buatKodePindah: aksiBuatKodePindah_,
   pakaiKodePindah: aksiPakaiKodePindah_,
+  ajukanSerah: aksiAjukanSerah_,
   catatPakai: aksiCatatPakai_,
   statistik: aksiStatistik_,
   surveiBuat: aksiSurveiBuat_,
