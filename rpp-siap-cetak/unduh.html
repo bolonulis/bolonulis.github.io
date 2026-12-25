@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Unduh Paket Perangkat Ajar</title>
-<link rel="stylesheet" href="gaya.css?v=4">
+<link rel="stylesheet" href="gaya.css?v=5">
 </head>
 <body>
 <main>
   <h1>Unduh Paket Perangkat Ajar</h1>
-  <p class="sub">Ketik kode pesanan dan PIN unduh dari pesan WA Admin. Setiap mata pelajaran berupa satu berkas ZIP berisi Jadwal, ATP, Prota dan Promes, RPP, Soal Sumatif, Jurnal Mengajar, dan Program Evaluasi dalam format Word. Boleh diunduh ulang kapan saja.</p>
+  <p class="sub">Ketik kode pesanan dan PIN unduh dari pesan WA Admin. Setiap mata pelajaran (guru agama: setiap kelas) berupa berkas ZIP (paket besar dibagi beberapa bagian, unduh semuanya) berisi Jadwal, ATP, Prota dan Promes, RPP, Soal Sumatif, Jurnal Mengajar, dan Program Evaluasi dalam bentuk PDF atau Word sesuai pesanan. Boleh diunduh ulang kapan saja.</p>
   <div class="kartu">
     <label class="isian"><span class="label">Kode pesanan</span><input id="kode" autocomplete="off" autocapitalize="characters" placeholder="mis. RSC-261220-AB12" maxlength="30"></label>
     <label class="isian"><span class="label">PIN unduh (6 angka)</span><input id="pin" inputmode="numeric" autocomplete="off" maxlength="6"></label>
@@ -20,8 +20,8 @@
 </main>
 <footer>Ada kendala? Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a></footer>
 <script src="konfigurasi.js?v=1"></script>
-<script src="aturan.js?v=2"></script>
-<script src="formulir.js?v=4"></script>
+<script src="aturan.js?v=3"></script>
+<script src="formulir.js?v=13"></script>
 <script>
 var $ = function (id) { return document.getElementById(id); };
 function kabar(kelas, baris) {
@@ -38,7 +38,7 @@ $('tBuka').onclick = function () {
   t.disabled = true; t.textContent = 'Memeriksa…';
   panggilServer({ aksi: 'unduh', kode: m.kode, pin: m.pin }).then(function (r) {
     if (!r.ok) { kabar(r.disiapkan ? 'baik' : 'buruk', [r.pesan]); return; }
-    var d = kabar('baik', ['Paket ' + r.pesanan.id + ' untuk ' + r.pesanan.sekolah + ' siap diunduh. Tekan tombol setiap mata pelajaran:']);
+    var d = kabar('baik', ['Paket ' + r.pesanan.id + ' untuk ' + r.pesanan.sekolah + ' siap diunduh' + (r.pesanan.bentuk ? ' (' + r.pesanan.bentuk + ')' : '') + '. Tekan setiap tombol di bawah ini:']);
     r.berkas.forEach(function (f) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tombolUnduh';
       b.textContent = '⬇️ ' + f.nama + ' (' + ukuran(f.ukuranKB) + ')'; b.style.display = 'block'; b.style.margin = '8px 0';
@@ -48,6 +48,9 @@ $('tBuka').onclick = function () {
     var c = document.createElement('p');
     c.textContent = 'Cara membuka: di laptop klik kanan berkas ZIP lalu pilih "Extract All". Di HP buka dengan aplikasi Files.';
     d.appendChild(c);
+    var s = document.createElement('p');
+    s.textContent = 'Paket ini untuk dipakai sendiri, mohon tidak dibagikan. Bila ada salah tulis nama, gelar, atau NIP, kabari Admin. Perbaikan gratis satu kali.';
+    d.appendChild(s);
   }).catch(function (e) { kabar('buruk', ['Belum berhasil. Periksa sambungan internet lalu coba lagi. Bila tetap gagal, hubungi Admin dengan menyebut kode pesanan.']); console.error(e); })
     .then(function () { t.disabled = false; t.textContent = '🔓 Buka Paket'; });
 };
