@@ -1216,7 +1216,7 @@ function jalankanAksiSesi_(sesi, req) {
       case 'pilihPeran': return pilihPeran_(sesi, req.sesi, req.peran, req.pin, req.ingat === true, req.token);
       case 'gantiPeran': return gantiPeran_(sesi, req.sesi, req.sandi);
       case 'lepasPeran': return lepasPeran_(sesi, req.sesi, req.sandi);
-      case 'gantiPin': return gantiPin_(sesi, req.pinLama, req.pinBaru, req.ingat === true);
+      case 'gantiPin': return gantiPin_(sesi, req.pinLama, req.pinBaru, req.ingat === true, req.tanpa === true);
       case 'aturPinGuru': return aturPinGuru_(sesi.npsn, req);
       case 'kelengkapan': return kelengkapan_(sesi, req);
       case 'unduhOffline': return unduhOffline_(sesi, req);
@@ -6320,13 +6320,14 @@ function peranInfo_(sesi) {
     mapelKelas[k] = mapelAktifKelas_(ss, ta, k).map(function (m) { return { kode: m.kode, nama: m.nama, jenis: m.jenis }; });
   }
   var orangList = daftarOrang_(rombel, guru), pin = bacaPinGuru_(ss);
-  orangList.forEach(function (o) { o.pinGanti = !!pin.pin[kunciOrang_(o.nama)]; });
+  orangList.forEach(function (o) { var k = kunciOrang_(o.nama); o.pinGanti = !!pin.pin[k]; if (pin.tanpa[k]) { o.tanpaPin = true; o.tanpaOleh = pin.tanpa[k].oleh || ''; } });
+  var uSaya = sesi.peran && sesi.peran.pv && sesi.peran.u;
   return {
     ok: true, tahunAjaran: ta, peran: sesi.peran || null,
     orang: orangList,
     rombel: rombel.map(function (r) { return { id: r.id, kelas: r.kelas, label: labelRombel_(r), wali: r.wali, nip: r.nip }; }),
     guruMapel: guru, mapelKelas: mapelKelas, adaSiswa: rombel.length > 0,
-    pinAktif: pin.aktif, pinAwal: !!(sesi.peran && sesi.peran.pv && sesi.peran.u && !pin.pin[sesi.peran.u])
+    pinAktif: pin.aktif, pinAwal: !!(uSaya && !pin.pin[uSaya] && !pin.tanpa[uSaya]), tanpaPin: !!(uSaya && pin.tanpa[uSaya])
   };
 }
 
@@ -6371,7 +6372,9 @@ function pilihPeran_(sesi, reqSesi, peranBaru, pin, ingat, token) {
     })[0];
     if (!orang) return { ok: false, pesan: 'Nama guru atau kelas tidak ditemukan. Muat ulang halaman lalu pilih lagi.' };
     var kunci = kunciOrang_(orang.nama), tokenBaru = '';
-    if (!teks_(pin) && teks_(token) && tokenCocok_(dataPin, kunci, token)) {
+    if (dataPin.tanpa[kunci]) {
+      // Guru Tanpa PIN (dipilih guru sendiri atau Admin): cukup memilih nama.
+    } else if (!teks_(pin) && teks_(token) && tokenCocok_(dataPin, kunci, token)) {
       // Perangkat yang sudah diingat: masuk tanpa mengetik PIN lagi.
     } else {
       if (!teks_(pin)) return { ok: false, perluPin: true, nama: orang.nama, pesan: 'Masukkan PIN Anda untuk masuk Meja Guru.' };
@@ -6379,7 +6382,7 @@ function pilihPeran_(sesi, reqSesi, peranBaru, pin, ingat, token) {
       if (!cek.ok) return cek;
       if (ingat) tokenBaru = ingatPerangkat_(ss, kunci);
     }
-    pinAwal = !dataPin.pin[kunci];
+    pinAwal = !dataPin.pin[kunci] && !dataPin.tanpa[kunci];
     p = { k: orang.k.slice(), g: orang.g || '', n: '', u: kunci, pv: 1 };
   }
   p.k = p.k.filter(function (id) { return ada[id]; });
@@ -6420,10 +6423,11 @@ function bacaPinGuru_(ss) {
   var isi = teks_(bacaKunciNilai_(ss, 'Pengaturan')[KUNCI_PIN_GURU]), d = null;
   if (isi) { try { d = JSON.parse(isi); } catch (e) { d = null; } }
   return { aktif: !!(d && d.aktif), pin: d && d.pin && typeof d.pin === 'object' ? d.pin : {},
-    ingat: d && d.ingat && typeof d.ingat === 'object' ? d.ingat : {} };
+    ingat: d && d.ingat && typeof d.ingat === 'object' ? d.ingat : {},
+    tanpa: d && d.tanpa && typeof d.tanpa === 'object' ? d.tanpa : {} };   // 25 Des 2026: guru Tanpa PIN { "<nama>": { w, oleh } }
 }
 function tulisPinGuru_(ss, d) {
-  aturPengaturan_(ss, KUNCI_PIN_GURU, JSON.stringify({ aktif: !!d.aktif, pin: d.pin || {}, ingat: d.ingat || {} }), 'PIN Meja Guru (teracak). Jangan diubah manual.');
+  aturPengaturan_(ss, KUNCI_PIN_GURU, JSON.stringify({ aktif: !!d.aktif, pin: d.pin || {}, ingat: d.ingat || {}, tanpa: d.tanpa || {} }), 'PIN Meja Guru (teracak). Jangan diubah manual.');
 }
 
 /* Perangkat yang diingat (pemilik 23 Des 2026: "agar tidak berulangkali memasukkan pin"): sesudah PIN benar, perangkat guru
@@ -6471,21 +6475,37 @@ function periksaPinGuru_(npsn, dataPin, kunci, pin) {
 }
 
 /** Guru di Meja Guru mengganti PIN-nya sendiri. */
-function gantiPin_(sesi, lama, baru, ingat) {
+function gantiPin_(sesi, lama, baru, ingat, tanpa) {
   var peran = sesi.peran;
   if (!peran || !peran.pv || !peran.u) return { ok: false, pesan: 'Masuk Meja Guru dengan PIN dulu, lalu ganti PIN.' };
   var ss = bukaSekolah_(sesi.npsn), dataPin = bacaPinGuru_(ss);
   if (!dataPin.aktif) return { ok: false, pesan: 'PIN Guru tidak dinyalakan di sekolah ini.' };
+  var sedangTanpa = !!dataPin.tanpa[peran.u];
+  if (tanpa) {
+    // 25 Des 2026: guru memilih Tanpa PIN sendiri. PIN sekarang harus benar dulu.
+    if (sedangTanpa) return { ok: true, pesan: 'Anda sudah masuk Meja Guru tanpa PIN.' };
+    var c = periksaPinGuru_(sesi.npsn, dataPin, peran.u, lama);
+    if (!c.ok) return c.pinSalah ? { ok: false, pinSalah: true, pesan: c.pesan.replace(/^PIN salah/, 'PIN sekarang salah') } : c;
+    return denganKunci_(function () {
+      var d = bacaPinGuru_(ss);
+      delete d.pin[peran.u]; delete d.ingat[peran.u];
+      d.tanpa[peran.u] = { w: new Date().toISOString(), oleh: 'guru' };
+      tulisPinGuru_(ss, d);
+      catatSekolah_(ss, 'guru memilih Tanpa PIN', peran.n || peran.g || '');
+      return { ok: true, tanpaPin: true, pesan: 'Tersimpan: Anda masuk Meja Guru tanpa PIN, cukup memilih nama. Bisa pakai PIN lagi kapan saja lewat tombol 🔐 Pakai PIN.' };
+    });
+  }
   var b = String(baru == null ? '' : baru).trim();
   if (b.length < PANJANG_MIN_PIN) return { ok: false, pesan: 'PIN baru minimal ' + PANJANG_MIN_PIN + ' huruf atau angka.' };
   if (b.length > 40) return { ok: false, pesan: 'PIN baru terlalu panjang (paling banyak 40).' };
-  var cek = periksaPinGuru_(sesi.npsn, dataPin, peran.u, lama);
+  var cek = sedangTanpa ? { ok: true } : periksaPinGuru_(sesi.npsn, dataPin, peran.u, lama);   // guru Tanpa PIN membuat PIN baru tanpa PIN lama
   if (!cek.ok) return cek.pinSalah ? { ok: false, pinSalah: true, pesan: cek.pesan.replace(/^PIN salah/, 'PIN lama salah') } : cek;
   if (cocokSandiSekolah_(sesi.npsn, b)) return { ok: false, pesan: 'PIN baru tidak boleh sama dengan kata sandi sekolah. Pilih PIN lain.' };
   return denganKunci_(function () {
     var d = bacaPinGuru_(ss), garam = acak_();
     d.pin[peran.u] = { h: hashSandi_(b, garam), g: garam, w: new Date().toISOString() };
     delete d.ingat[peran.u];   // PIN diganti: perangkat lain yang diingat harus memakai PIN baru
+    delete d.tanpa[peran.u];
     var t = '';
     if (ingat) { t = acak_(); d.ingat[peran.u] = [{ h: hashToken_('pin|' + t), s: new Date().getTime() + HARI_INGAT_PERANGKAT * 86400000 }]; }
     tulisPinGuru_(ss, d);
@@ -6510,12 +6530,22 @@ function aturPinGuru_(npsn, req) {
       var k = kunciOrang_(req.aturUlang);
       if (d.pin[k]) delete d.pin[k];
       delete d.ingat[k];   // perangkat yang diingat juga dilupakan
-      catatSekolah_(ss, 'atur ulang PIN guru', teks_(req.aturUlang).slice(0, 60));
-      pesan = 'PIN ' + teks_(req.aturUlang) + ' kembali ke PIN awal (kata sandi sekolah).';
+      var tadiTanpa = !!d.tanpa[k]; delete d.tanpa[k];
+      catatSekolah_(ss, tadiTanpa ? 'guru kembali Pakai PIN (oleh Admin)' : 'atur ulang PIN guru', teks_(req.aturUlang).slice(0, 60));
+      pesan = (tadiTanpa ? teks_(req.aturUlang) + ' kembali memakai PIN. PIN awal' : 'PIN ' + teks_(req.aturUlang) + ' kembali ke PIN awal') + ' (kata sandi sekolah).';
+    }
+    if (teks_(req.tanpaPin)) {
+      // 25 Des 2026: Admin memberi Tanpa PIN untuk seorang guru.
+      var kt = kunciOrang_(req.tanpaPin);
+      delete d.pin[kt]; delete d.ingat[kt];
+      d.tanpa[kt] = { w: new Date().toISOString(), oleh: 'admin' };
+      catatSekolah_(ss, 'guru Tanpa PIN (oleh Admin)', teks_(req.tanpaPin).slice(0, 60));
+      pesan = teks_(req.tanpaPin) + ' masuk Meja Guru tanpa PIN, cukup memilih nama.';
     }
     tulisPinGuru_(ss, d);
     var ganti = {}; Object.keys(d.pin).forEach(function (k) { ganti[k] = true; });
-    return { ok: true, pesan: pesan, pinAktif: d.aktif, pinGanti: ganti };
+    var tanpaDaftar = {}; Object.keys(d.tanpa).forEach(function (k) { tanpaDaftar[k] = d.tanpa[k].oleh || ''; });
+    return { ok: true, pesan: pesan, pinAktif: d.aktif, pinGanti: ganti, tanpaPin: tanpaDaftar };
   });
 }
 

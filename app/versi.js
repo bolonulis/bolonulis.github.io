@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '77.00';
+var VERSI_DND = '78.00';
 var VERSI_OFFLINE_MIN = '70.41';
-var TANGGAL_VERSI_DND = '23 Desember 2026';
+var TANGGAL_VERSI_DND = '25 Desember 2026';
 var CATATAN_VERSI = [
+  ['78.00', '25 Des 2026', ['🔓 PIN Guru kini bisa "Tanpa PIN" per guru: guru memilihnya sendiri (di pengingat PIN atau kotak Ganti PIN), atau Admin mengaturnya di daftar PIN Guru. Guru Tanpa PIN masuk Meja Guru cukup memilih nama. Tombol pintas 🔐 PIN Guru di Beranda Sekolah.']],
   ['77.00', '23 Des 2026', ['🔐 PIN Guru (pilihan sekolah, bawaan mati): Admin menyalakannya di Data Sekolah → 4 · Guru Mapel. Guru masuk Meja Guru dengan nama + PIN; PIN awal = kata sandi sekolah, lalu guru diajak mengganti PIN pribadi (minimal 4 huruf atau angka). Lupa PIN? Admin mengatur ulang. Dari Meja Guru ke Beranda Sekolah perlu kata sandi sekolah.']],
   ['76.04', '23 Des 2026', ['Tombol ↶ Urungkan dan ↷ Ulangi kini berwarna pelangi agar mudah ditemukan.']],
   ['76.03', '23 Des 2026', ['Tombol 🔗 Cara memindahkan ke e-Rapor di Beranda dan Meja Guru: urutan menyalin TP, nilai, ekstrakurikuler, kokurikuler, serta ketidakhadiran dan catatan ke e-Rapor, lengkap dengan tombol Buka ke halamannya.']],
