@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>Pesan Perangkat Ajar Siap Cetak</title>
-<link rel="stylesheet" href="gaya.css?v=4">
+<link rel="stylesheet" href="gaya.css?v=5">
 </head>
 <body>
 <main>
   <h1>Perangkat Ajar Siap Cetak</h1>
-  <p class="sub">Pilih kelas, semester, dan mata pelajaran, lalu isi jadwal dan data sekali. Perangkat ajar disusun sesuai jadwal dan kalender pendidikan. Jumlah JP mengikuti Permendikdasmen No. 13 Tahun 2025. Semua berkas berbentuk Word. Paket disiapkan Admin paling lambat 1x24 jam sesudah pembayaran diterima, lalu diunduh dengan kode pesanan dan PIN.</p>
+  <p class="sub">Pilih kelas, semester, dan mata pelajaran, lalu isi jadwal dan data sekali. Perangkat ajar disusun sesuai jadwal dan kalender pendidikan. Jumlah JP mengikuti Permendikdasmen No. 13 Tahun 2025. Paket disiapkan Admin paling lambat 1x24 jam sesudah pembayaran diterima, lalu diunduh dengan kode pesanan dan PIN.</p>
   <div class="kartu">
     <strong>Isi satu paket (per mapel):</strong>
     <ol>
@@ -30,7 +29,7 @@
 <footer>Pertanyaan: Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a> · <a href="unduh.html">Sudah punya PIN? Unduh paket</a></footer>
 <script src="konfigurasi.js?v=1"></script>
 <script src="aturan.js?v=3"></script>
-<script src="formulir.js?v=10"></script>
+<script src="formulir.js?v=13"></script>
 <script>
 var WA_ADMIN = '6281196939694', QRIS = 'https://bolonulis.github.io/dukung/qris-bolonulis-kode.png?v=3';
 var form, hasil = document.getElementById('hasil'), tombol = document.getElementById('kirim');
@@ -42,7 +41,7 @@ panggilServer({ aksi: 'katalog' }).then(function (k) {
   form = Formulir.pasang(document.getElementById('wadah'), k, {
     saatLangkah: function (n) { tombol.hidden = n !== 4; hasil.innerHTML = ''; },
     saatSetuju: function (ya) { tombol.disabled = !ya; } });
-  document.getElementById('harga').textContent = (k.harga ? 'Harga ' + rp(k.harga) + ' per mapel per semester.' : 'Harga: silakan hubungi Admin.') + ' Tanggal pada Program Semester dan Jurnal mengikuti ' + k.kalender + '.';
+  document.getElementById('harga').textContent = (k.harga ? 'Harga per mapel per semester: ' + (k.bentuk || [{ nama: 'PDF', harga: k.harga, buka: true }]).map(function (b) { return b.nama + ' ' + rp(b.harga) + (b.buka ? '' : ' (segera hadir)'); }).join(', ') + '.' : 'Harga: silakan hubungi Admin.') + ' Tanggal pada Program Semester dan Jurnal mengikuti ' + k.kalender + '.';
 }).catch(function () {
   document.getElementById('wadah').innerHTML = '';
   tulis('buruk', [p('Formulir belum bisa dibuka. Silakan coba lagi beberapa saat atau hubungi Admin.')]);

@@ -59,6 +59,10 @@
   .form-sel { background: #f8fafc; border-radius: 12px; padding: 10px; margin-top: 8px; }
   #masuk { max-width: 420px; margin: 40px auto; }
   #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #16202a; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 15px; max-width: 92%; z-index: 9; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .psc-kerja { border-left: 5px solid #dc2626; background: #fef2f2; border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 15px; } .psc-kerja.biru { border-color: #2563eb; background: #eff6ff; }
+  [data-p="psc"] details { border-top: 1px solid #e2e8f0; padding: 4px 0; } [data-p="psc"] summary { cursor: pointer; font-weight: 700; padding: 10px 0; font-size: 15px; } [data-p="psc"] details p, [data-p="psc"] details li { font-size: 15px; line-height: 1.5; margin: 6px 0; }
+  .psc-kls { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; } .psc-kls label { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; } .psc-kls input, .psc-ya input { width: 20px; height: 20px; flex: 0 0 auto; }
+  .psc-ya { display: flex; align-items: center; gap: 10px; font-size: 15px; padding: 8px 0; } .psc-kendala { background: #f8fafc; border-radius: 12px; padding: 10px; margin-top: 8px; } .psc-kendala .btn { display: block; width: 100%; text-align: left; margin: 6px 0 0; font-size: 15px; padding: 12px; } .psc-kendala .psc-form { margin: 4px 0 10px; }
   @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -262,12 +266,22 @@
 
 <section data-p="psc" class="sembunyi">
   <div class="kartu"><h2>📦 Paket Perangkat Siap Cetak <button class="btn kecil abu" id="psc-muat">🔄 Muat ulang</button></h2>
-    <p class="kecil">Pesanan guru dari formulir Paket Siap Cetak. (1) Cek bukti bayar di WA Admin, tekan <b>✅ Tandai Lunas</b>, lalu <b>📲 Kirim WA</b> "pesanan diterima, disiapkan paling lambat 1x24 jam". (2) Claude menyiapkan paket (dicek 5 kali sehari: 04.47, 08.47, 12.47, 16.47, 20.47 WIB). (3) Bila status <b>✅ Siap diunduh</b>, tekan <b>📲 Kirim WA: siap diunduh</b> berisi kode, PIN, dan alamat unduh.</p>
+    <p class="kecil">Pesanan guru dari formulir Paket Siap Cetak. (1) Cek bukti bayar di WA Admin, tekan <b>✅ Tandai Lunas</b>, lalu <b>📲 Kirim WA</b> "pesanan diterima, disiapkan paling lambat 1x24 jam". (2) Claude menyiapkan paket. (3) Bila status <b>✅ Siap diunduh</b>, tekan <b>📲 Kirim WA: siap diunduh</b> berisi kode, PIN, dan alamat unduh.</p>
     <div class="angka" id="psc-angka"></div><div class="msg" id="psc-msg"></div></div>
+  <div class="kartu"><h2>☝️ Yang perlu dikerjakan sekarang</h2><div id="psc-kerja"><p class="kecil">Memuat…</p></div></div>
+  <div class="kartu sembunyi" id="psc-kartu-atur"><h2>🏪 Buka dan tutup pemesanan</h2>
+    <p id="psc-atur-ringkas"></p>
+    <button class="btn" id="psc-saklar"></button>
+    <details id="psc-atur-buka"><summary>Atur mapel, harga, dan pengumuman</summary><div id="psc-atur"></div>
+      <button class="btn hijau" id="psc-atur-simpan">💾 Simpan</button></details>
+    <div class="msg" id="psc-atur-msg"></div></div>
   <div class="kartu"><h2>🧾 Pesanan</h2>
     <div class="pilah" id="psc-pilah"></div>
     <input id="psc-saring" placeholder="Saring: kode, sekolah, guru, nomor WA" autocomplete="off">
     <div id="psc-daftar"></div></div>
+  <div class="kartu"><h2>💡 Kalau terjadi ini, lakukan ini</h2>
+    <input id="psc-cari-solusi" placeholder="Cari: PIN, salah nama, belum bayar, HP…" autocomplete="off">
+    <div id="psc-solusi"></div></div>
 </section>
 
 <section data-p="lain" class="sembunyi">
@@ -380,6 +394,7 @@
     $('masuk').classList.add('sembunyi'); $('isi').classList.remove('sembunyi'); $('b-keluar').classList.remove('sembunyi');
     cekStatus(); muatAngka(); muatLain(); muatPesanan();
     if (pinSr) bukaSiraja();
+    muatPsc();      // lencana pesanan Paket Siap Cetak langsung tampil begitu masuk
     muatRkt();      // pengajuan serah terima RKT tampil sebagai lencana di tab RKT
     siapkanTka();   // kunci TKA + data Kelas Intensif dimuat di belakang layar, agar tab TKA langsung terbuka
   }
@@ -1605,13 +1620,14 @@
   var PSC_PILAH = { 'Menunggu Pembayaran': 'Menunggu', 'Lunas': 'Disiapkan', 'Siap Diunduh': 'Siap diunduh', 'Terkirim': 'Terkirim', 'Batal': 'Batal', 'Semua': 'Semua' };
   var kelompokPsc = function (st) { return st === 'Perlu Dicek' ? 'Lunas' : st; };
   function rpPsc(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+  var PSC_ATUR = null, PSC_PAKET = [];
   function muatPsc() {
     $('psc-daftar').innerHTML = '<p class="kecil">Memuat…</p>'; $('psc-msg').textContent = '';
     Promise.all([psc('daftar'), kirim(API.psc, { aksi: 'katalog' }).catch(galat)]).then(function (h) {
       var r = h[0];
-      if (!r.ok) { $('psc-daftar').innerHTML = ''; msg('psc-msg', r); angka('psc-angka', []); return; }
+      if (!r.ok) { $('psc-daftar').innerHTML = $('psc-kerja').innerHTML = ''; msg('psc-msg', r); angka('psc-angka', []); return; }
       ((h[1] && h[1].mapel) || []).forEach(function (m) { PSC_JUDUL[m.kode] = m.judul; });
-      PSC = r.pesanan || [];
+      PSC = r.pesanan || []; PSC_ATUR = r.atur || null; PSC_PAKET = (h[1] && h[1].mapel) || [];
       var hit = function (st) { return PSC.filter(function (p) { return p.statusPesanan === st; }).length; };
       var masuk = PSC.filter(function (p) { return ['Lunas', 'Perlu Dicek', 'Siap Diunduh', 'Terkirim'].indexOf(p.statusPesanan) >= 0; }).reduce(function (a, p) { return a + (Number(p.total) || 0); }, 0);
       // Warna (pemilik 21 Des 2026): merah = perlu diklik Admin, biru = sedang diproses, hijau = selesai HARI INI.
@@ -1622,7 +1638,7 @@
         ['biru', 'Sedang disiapkan', biru], ['hijau', 'Selesai hari ini', selesaiHariIni], ['', 'WA siap terkirim (semua)', hit('Terkirim')], ['', 'Sudah diunduh', PSC.filter(function (p) { return p.diunduh; }).length], ['', 'Dana masuk', rpPsc(masuk)]]
         .map(function (a) { return '<div class="' + a[0] + '"><b>' + esc(a[2]) + '</b><span>' + esc(a[1]) + '</span></div>'; }).join('');
       [['psc-pes', merah], ['psc-pes-b', biru], ['psc-pes-h', selesaiHariIni]].forEach(function (x) { var l = $(x[0]); l.textContent = x[1] ? String(x[1]) : ''; l.classList.toggle('sembunyi', !x[1]); });
-      tampilPsc();
+      tampilPsc(); tampilKerjaPsc(); tampilAturPsc();
     });
   }
   function tampilPsc() {
@@ -1648,19 +1664,229 @@
     var h = '<div class="t-kls" data-psc="' + esc(p.id) + '"><div class="t-jenis">' + esc(p.id) + ' <span class="t-st" style="background:' + (PSC_WARNA[st] || '#f1f5f9') + '">' + esc(PSC_LABEL[st] || st) + '</span></div>' +
       '<div class="kecil">' + esc(p.waktu) + ' · ' + esc(p.sekolah) + (p.kota ? ', ' + esc(p.kota) : '') + '</div>' +
       '<div>' + esc(p.guru) + ' · WA ' + esc(p.wa || '–') + '</div>' +
-      '<div><b>' + esc(mapel) + '</b> · semester ' + esc((p.semester || []).join(' dan ')) + ' · <b>' + esc(rpPsc(p.total)) + '</b></div>' +
+      '<div><b>' + esc(mapel) + '</b> · semester ' + esc((p.semester || []).join(' dan ')) + (p.bentuk ? ' · ' + (p.bentuk === 'pdf' ? 'PDF' : 'Word') : '') + ' · <b>' + esc(rpPsc(p.total)) + '</b></div>' +
       (p.catatan ? '<div class="kecil">Catatan guru: ' + esc(p.catatan) + '</div>' : '') +
       (aktif ? '<div class="kecil">Lunas ' + esc(p.diaktifkan || '–') + ' · ' + (p.dikirim ? 'WA siap ' + esc(p.dikirim) + ' · ' : '') + (p.diunduh ? '⬇️ diunduh ' + esc(p.diunduh) : 'belum diunduh') + '</div>' : '') +
-      (st === 'Perlu Dicek' ? '<div class="kecil" style="color:#b91c1c">Pemeriksaan paket belum lulus. Claude sedang memperbaiki; tanyakan di chat bila lebih dari 24 jam.</div>' : '') +
+      (st === 'Perlu Dicek' ? '<div class="kecil" style="color:#b91c1c">Paket belum lulus pemeriksaan' + ((p.masalah || []).length ? ': ' + esc(p.masalah.join(' ')) : '.') + ' Tekan "Ada kendala?" di bawah.</div>' : '') +
+      (p.perbaikan ? '<div class="kecil">Sudah diperbaiki ' + esc(p.perbaikan) + ' kali</div>' : '') + (p.catatanAdmin ? '<div class="kecil">📝 ' + esc(p.catatanAdmin) + '</div>' : '') +
       '<div class="t-aksi">';
     if (st === 'Menunggu Pembayaran') h += '<button class="btn kecil hijau" data-pscop="aktifkan">✅ Tandai Lunas</button>';
     if (st === 'Lunas' || st === 'Perlu Dicek') h += '<button class="btn kecil" data-pscop="aktifkan">📲 Kirim ulang WA "sedang disiapkan"</button>';
     if (st === 'Siap Diunduh') h += '<button class="btn kecil hijau" data-pscop="waSiap">📲 Kirim WA: siap diunduh</button>';
     if (st === 'Terkirim') h += '<button class="btn kecil" data-pscop="waSiap">📲 Kirim ulang WA siap diunduh</button>';
     if (st === 'Menunggu Pembayaran') h += '<button class="btn kecil merah" data-pscop="batal">Batal</button>';
+    if (PSC_ATUR) h += '<button class="btn kecil abu" data-pscop="kendala">⚙️ Ada kendala?</button>';
     if (p.wa) h += '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(p.wa, 'Assalamualaikum, Bapak/Ibu ' + p.guru + '. Kami dari Admin Bolo Nulis tentang pesanan paket perangkat ajar ' + p.id + '.')) + '">💬 Sapa WA</a>';
-    return h + '</div><div class="msg" data-psc-msg></div><div data-psc-wa></div></div>';
+    return h + '</div><div data-psc-kendala></div><div class="msg" data-psc-msg></div><div data-psc-wa></div></div>';
   }
+
+  /* ----- Kendali penuh dari HP (pemilik 25 Des 2026): yang perlu dikerjakan, buka/tutup, kendala per pesanan, buku solusi ----- */
+  var PSC_UNDUH = 'https://bolonulis.github.io/rpp-siap-cetak/unduh.html';
+  function pscCari(id) { return PSC.filter(function (x) { return x.id === id; })[0] || {}; }
+  /** Jam yang sudah lewat sejak "dd/MM/yyyy HH:mm" WIB. */
+  function jamLewat(t) { var m = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)/.exec(String(t || '')); return m ? (Date.now() - Date.UTC(+m[3], m[2] - 1, +m[1], +m[4] - 7, +m[5])) / 3600000 : 0; }
+  function tampilKerjaPsc() {
+    var st = function (s) { return PSC.filter(function (p) { return p.statusPesanan === s; }); }, h = [];
+    var kotak = function (biru, teks, tombol) { h.push('<div class="psc-kerja' + (biru ? ' biru' : '') + '">' + teks + '<br>' + tombol + '</div>'); };
+    var lihat = function (pilah) { return '<button class="btn kecil" data-psc-lihat="' + pilah + '">Lihat pesanannya</button>'; };
+    var salinC = function (t) { return '<button class="btn kecil" data-psc-salin="' + esc(t) + '">📋 Salin perintah untuk Claude</button>'; };
+    var siap = st('Siap Diunduh'), cek = st('Perlu Dicek'), lunas = st('Lunas'), tunggu = st('Menunggu Pembayaran');
+    var telat = lunas.filter(function (p) { return jamLewat(p.diaktifkan) >= 20; }), lama = tunggu.filter(function (p) { return jamLewat(p.waktu) >= 72; });
+    var belum = st('Terkirim').filter(function (p) { return !p.diunduh && jamLewat(p.dikirim) >= 72; });
+    if (siap.length) kotak(0, '<b>' + siap.length + ' paket sudah jadi.</b> Kirim WA "siap diunduh" ke guru.', lihat('Siap Diunduh'));
+    if (cek.length) kotak(0, '<b>' + cek.length + ' paket belum lulus pemeriksaan.</b> Minta Claude memperbaiki.', salinC('Periksa dan perbaiki pesanan Paket Siap Cetak yang Perlu Dicek: ' + cek.map(function (p) { return p.id; }).join(', ')) + lihat('Lunas'));
+    if (telat.length) kotak(0, '<b>' + telat.length + ' pesanan lunas sudah lebih dari 20 jam</b> dan paketnya belum jadi. Janji ke guru 1x24 jam.', salinC('Siapkan sekarang pesanan Paket Siap Cetak yang sudah lunas: ' + telat.map(function (p) { return p.id; }).join(', ')) + lihat('Lunas'));
+    if (tunggu.length > lama.length) kotak(0, '<b>' + (tunggu.length - lama.length) + ' pesanan menunggu pembayaran.</b> Cek bukti bayar di WA Admin, lalu tekan Tandai Lunas.', lihat('Menunggu Pembayaran'));
+    if (lama.length) kotak(0, '<b>' + lama.length + ' pesanan belum dibayar lebih dari 3 hari.</b> Ingatkan sekali lewat WA, atau batalkan.', lihat('Menunggu Pembayaran'));
+    if (belum.length) kotak(1, '<b>' + belum.length + ' paket belum diunduh lebih dari 3 hari.</b> Tanyakan apakah guru mengalami kesulitan.', lihat('Terkirim'));
+    if (lunas.length > telat.length) kotak(1, '<b>' + (lunas.length - telat.length) + ' pesanan lunas menunggu disusun.</b>', salinC('Siapkan semua pesanan Paket Siap Cetak yang sudah lunas') + lihat('Lunas'));
+    if (PSC_ATUR && PSC_ATUR.pesananDibuka && !PSC_ATUR.paketDibuka.length) kotak(0, '<b>Pemesanan dibuka, tetapi belum ada mapel yang dibuka.</b> Guru belum bisa memesan apa pun.', '<button class="btn kecil" data-psc-lihat="atur">Atur mapel</button>');
+    $('psc-kerja').innerHTML = h.join('') || '<p>✅ Tidak ada. Semua pesanan sudah tertangani.</p>';
+  }
+
+  /* Buka/tutup mapel, harga, pengumuman */
+  function tampilAturPsc(paksa) {
+    var a = PSC_ATUR; $('psc-kartu-atur').classList.toggle('sembunyi', !a); if (!a) return;
+    var b = $('psc-saklar');
+    $('psc-atur-ringkas').innerHTML = (a.pesananDibuka ? '🟢 <b>Pemesanan DIBUKA</b>' : '🔴 <b>Pemesanan DITUTUP</b>') + '<br>' + a.paketDibuka.length + ' dari ' + PSC_PAKET.length + ' paket dibuka · PDF ' + esc(rpPsc(a.hargaPdf)) + ' · Word ' + esc(rpPsc(a.hargaWord)) + (a.wordDibuka ? '' : ' (segera hadir)');
+    b.textContent = a.pesananDibuka ? '⛔ Tutup semua pemesanan' : '🟢 Buka pemesanan'; b.className = 'btn ' + (a.pesananDibuka ? 'merah' : 'hijau');
+    if (!paksa && $('psc-atur-buka').open && $('psc-atur').innerHTML) return; // sedang diisi: jangan ditimpa saat daftar dimuat ulang
+    var grup = {}, urut = [];
+    PSC_PAKET.forEach(function (m) { var g = m.judul.replace(/ Kelas \d+$/, ''); if (!grup[g]) { grup[g] = []; urut.push(g); } grup[g].push(m); });
+    var ya = function (id, on, teks) { return '<label class="psc-ya"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '> ' + teks + '</label>'; };
+    $('psc-atur').innerHTML = '<p class="kecil">Centang kelas yang boleh dipesan, lalu tekan Simpan. Yang tidak dicentang tampil "segera hadir".</p>' + urut.map(function (g, i) {
+      return '<div><b>' + esc(g) + '</b> <button class="btn kecil abu" data-psc-semua="' + i + '">Semua / kosongkan</button><div class="psc-kls" data-psc-grup="' + i + '">' + grup[g].sort(function (x, y) { return x.kelas - y.kelas; }).map(function (m) {
+        return '<label><input type="checkbox" value="' + esc(m.kode) + '"' + (a.paketDibuka.indexOf(m.kode) >= 0 ? ' checked' : '') + '> ' + esc(m.kelas) + '</label>'; }).join('') + '</div></div>'; }).join('') +
+      '<label for="psc-h-pdf">Harga PDF per mapel per semester (Rp)</label><input id="psc-h-pdf" inputmode="numeric" value="' + esc(a.hargaPdf || '') + '">' +
+      '<label for="psc-h-word">Harga Word per mapel per semester (Rp)</label><input id="psc-h-word" inputmode="numeric" value="' + esc(a.hargaWord || '') + '">' + ya('psc-word', a.wordDibuka, 'Word boleh dipesan') +
+      '<label for="psc-umum">Pengumuman di atas formulir (kosongkan bila tidak perlu)</label><input id="psc-umum" maxlength="300" value="' + esc(a.pengumuman) + '" placeholder="Contoh: Pesanan hari Minggu disiapkan hari Senin.">';
+  }
+  function simpanAturPsc(b, x, ok) {
+    sibuk(b, true);
+    psc('setelan', { setelan: x }).then(function (r) {
+      sibuk(b, false); msg('psc-atur-msg', r, ok); if (!r.ok) return;
+      PSC_ATUR = r.atur; if (!('pesananDibuka' in x)) $('psc-atur-buka').open = false; tampilAturPsc(); tampilKerjaPsc(); dnd('catatLuar', { aplikasi: 'Paket Siap Cetak', tindakan: 'setelan', rincian: Object.keys(x).join(', ') });
+    });
+  }
+  $('psc-saklar').onclick = function () {
+    var buka = !PSC_ATUR.pesananDibuka;
+    if (!confirm(buka ? 'Buka pemesanan? Guru langsung bisa memesan ' + PSC_ATUR.paketDibuka.length + ' paket yang dicentang.' : 'Tutup semua pemesanan? Pesanan yang sudah masuk tetap diproses dan tetap bisa diunduh.')) return;
+    simpanAturPsc(this, { pesananDibuka: buka }, buka ? 'Pemesanan sudah dibuka.' : 'Pemesanan sudah ditutup.');
+  };
+  $('psc-atur').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-psc-semua]'); if (!b) return;
+    var c = [].slice.call(document.querySelectorAll('[data-psc-grup="' + b.getAttribute('data-psc-semua') + '"] input')), isi = !c.every(function (x) { return x.checked; });
+    c.forEach(function (x) { x.checked = isi; });
+  });
+  $('psc-atur-simpan').onclick = function () {
+    var a = PSC_ATUR, uang = function (id) { return Number($(id).value.replace(/\D/g, '')); }, x = {}, u = [];
+    var paket = [].map.call(document.querySelectorAll('.psc-kls input:checked'), function (c) { return c.value; });
+    if (paket.slice().sort().join() !== a.paketDibuka.slice().sort().join()) { x.paketDibuka = paket; u.push(paket.length + ' paket dibuka (semula ' + a.paketDibuka.length + ')'); }
+    if (uang('psc-h-pdf') !== a.hargaPdf) { x.hargaPdf = uang('psc-h-pdf'); u.push('harga PDF ' + rpPsc(x.hargaPdf)); }
+    if (uang('psc-h-word') !== a.hargaWord) { x.hargaWord = uang('psc-h-word'); u.push('harga Word ' + rpPsc(x.hargaWord)); }
+    else if (x.hargaPdf && a.hargaWord) x.hargaWord = a.hargaWord; // yang tampil itulah yang disimpan, tidak ikut berubah diam-diam
+    if ($('psc-word').checked !== a.wordDibuka) { x.wordDibuka = $('psc-word').checked; u.push(x.wordDibuka ? 'Word DIBUKA' : 'Word ditutup'); }
+    if ($('psc-umum').value.trim() !== a.pengumuman) { x.pengumuman = $('psc-umum').value.trim(); u.push(x.pengumuman ? 'pengumuman: ' + x.pengumuman : 'pengumuman dihapus'); }
+    if (!u.length) { msg('psc-atur-msg', { ok: false, pesan: 'Tidak ada yang diubah.' }); return; }
+    if (confirm('Simpan perubahan ini?\n\n• ' + u.join('\n• ') + '\n\nPesanan lama tidak berubah harganya.')) simpanAturPsc(this, x, 'Tersimpan. Formulir guru langsung mengikuti.');
+  };
+
+  /* Pesan WA siap kirim */
+  function pesanPsc(p) {
+    var buka = 'Assalamualaikum, Bapak/Ibu ' + p.guru + '.\n\n', tutup = '\n\nSalam,\nAdmin Bolo Nulis', k = ' (kode ' + p.id + ')', rp = rpPsc(p.total);
+    var L = [
+      ['tagih', 'Bukti bayar belum diterima', 'Pesanan paket perangkat ajar' + k + ' sudah kami terima. Jumlahnya ' + rp + ', dibayar lewat QRIS Bolo Nulis. Bila sudah membayar, mohon kirim foto buktinya ke nomor ini. Bila tidak jadi memesan, tidak apa-apa, cukup beri kabar.', ['Menunggu Pembayaran']],
+      ['kurang', 'Pembayaran kurang', 'Terima kasih, pembayaran pesanan' + k + ' sudah kami terima, tetapi jumlahnya belum sesuai. Jumlah pesanan ' + rp + '. Mohon kekurangannya dibayar lewat QRIS yang sama, lalu kirim buktinya ke nomor ini.', ['Menunggu Pembayaran']],
+      ['cari', 'Pembayaran belum terlihat masuk', 'Terima kasih sudah mengirim bukti untuk pesanan' + k + '. Pembayarannya belum terlihat di catatan kami. Mohon kirim foto bukti yang memuat tanggal, jam, jumlah, dan nama penerima, supaya bisa kami cocokkan.', ['Menunggu Pembayaran']],
+      ['lebih', 'Pembayaran lebih', 'Pembayaran pesanan' + k + ' sudah kami terima dan jumlahnya lebih dari ' + rp + '. Kelebihannya akan kami kembalikan. Mohon kirim nomor rekening atau dompet digital beserta nama pemiliknya.', ['Menunggu Pembayaran', 'Lunas', 'Siap Diunduh', 'Terkirim']],
+      ['maaf', 'Minta maaf, paket terlambat', 'Mohon maaf, paket pesanan' + k + ' belum selesai disiapkan. Kami sedang menyelesaikannya dan akan mengabari begitu siap diunduh. Terima kasih atas kesabarannya.', ['Lunas', 'Perlu Dicek']],
+      ['perbaiki', 'Data sedang diperbaiki', 'Terima kasih sudah memberi tahu. Data pada pesanan' + k + ' sudah kami betulkan dan paketnya sedang disusun ulang, paling lambat 1x24 jam. Kami kabari bila sudah siap diunduh.', ['Lunas', 'Perlu Dicek']],
+      ['ingat', 'Paket belum diunduh', 'Paket perangkat ajar' + k + ' sudah siap diunduh di ' + PSC_UNDUH + ' dengan kode pesanan dan PIN yang kami kirim sebelumnya. Bila ada kesulitan, balas pesan ini, kami bantu.', ['Terkirim']],
+      ['cara', 'Cara mengunduh dan membuka di HP', 'Cara mengunduh paket' + k + ':\n1. Buka ' + PSC_UNDUH + ' di Chrome.\n2. Ketik kode pesanan dan PIN, lalu tekan unduh pada setiap mapel. Tunggu sampai selesai.\n3. Buka aplikasi Files (Berkas) di HP, masuk ke folder Download, ketuk berkas ZIP, lalu pilih Ekstrak.\n4. Buka folder hasilnya. Semua dokumen ada di dalamnya.\n\nBila ada laptop, mengunduh lewat laptop lebih mudah untuk mencetak.', ['Siap Diunduh', 'Terkirim']],
+      ['ulang', 'Jadwal, kelas, atau mapel salah', 'Jadwal, kelas, dan mapel menentukan seluruh isi paket, jadi perlu diisi ulang. Mohon kirim pesanan baru di https://bolonulis.github.io/rpp-siap-cetak/ lalu kabari kami kode barunya. Tidak perlu membayar lagi untuk jumlah paket yang sama. Pesanan lama' + k + ' akan kami batalkan.', ['Lunas', 'Perlu Dicek', 'Siap Diunduh', 'Terkirim']],
+      ['pakai', 'Berkas diduga dibagikan', 'Kami menerima kabar ada berkas paket' + k + ' yang beredar. Mungkin tidak disengaja, jadi kami ingin bertanya dulu. Paket ini untuk dipakai sendiri dan memuat nama Bapak/Ibu di setiap halaman. Mohon berkas dan PIN tidak dibagikan. Bila rekan guru membutuhkan, silakan memesan dengan namanya sendiri.', ['Terkirim']],
+      ['batal', 'Pesanan dibatalkan, uang dikembalikan', 'Pesanan' + k + ' sudah kami batalkan. Uang ' + rp + ' akan kami kembalikan. Mohon kirim nomor rekening atau dompet digital beserta nama pemiliknya. Mohon maaf atas ketidaknyamanannya.', ['Batal']]
+    ];
+    return L.filter(function (x) { return x[3].indexOf(p.statusPesanan) >= 0; }).map(function (x) { return [x[0], x[1], buka + x[2] + tutup]; });
+  }
+  function panelKendala(p) {
+    var st = p.statusPesanan, t = function (op, teks, kelas) { return '<button class="btn ' + (kelas || 'abu') + '" data-pscop="' + op + '">' + teks + '</button>'; }, jadi = st === 'Siap Diunduh' || st === 'Terkirim', h = '';
+    var wa = pesanPsc(p).map(function (x) { return '<option value="' + x[0] + '">' + esc(x[1]) + '</option>'; }).join('');
+    if (wa) h += '<label>💬 Pesan WA siap kirim</label><select data-psc-pesan><option value="">Pilih keadaannya…</option>' + wa + '</select><div data-psc-pesan-isi></div>';
+    if (st !== 'Batal') h += t('formData', '✏️ Salah nama, gelar, NIP, atau nomor WA') + '<div class="psc-form" data-psc-form></div>';
+    if (st === 'Lunas') h += t('perintah', '⏳ Paket lama belum jadi');
+    if (st === 'Perlu Dicek') h += t('perintah', '🛠️ Minta Claude memperbaiki paket ini');
+    if (st === 'Lunas' || st === 'Perlu Dicek') h += t('belumBayar', '↩️ Salah tekan Tandai Lunas');
+    if (jadi) h += t('pinBaru', '🔑 PIN hilang, terkunci, atau tersebar');
+    if (jadi || st === 'Perlu Dicek') h += t('susunUlang', '🔁 Berkas rusak atau isi keliru: susun ulang');
+    if (p.bentuk === 'pdf' && PSC_ATUR.wordDibuka && (jadi || st === 'Lunas')) h += t('keWord', '⬆️ Beralih dari PDF ke Word');
+    if (st !== 'Batal' && st !== 'Menunggu Pembayaran') h += t('batalkan', '❌ Batalkan dan tutup unduhan', 'merah');
+    if (st === 'Batal') h += t('pulihkan', '♻️ Salah membatalkan: pulihkan');
+    h += t('formCatatan', '📝 Catatan untuk diri sendiri') + '<div class="psc-form" data-psc-catat></div>';
+    return '<div class="psc-kendala">' + h + (p.riwayat ? '<details><summary>🕘 Riwayat</summary><div class="kecil" style="white-space:pre-wrap">' + esc(p.riwayat) + '</div></details>' : '') + '</div>';
+  }
+  var PSC_ISIAN = [['guru', 'Nama guru dan gelar'], ['nipGuru', 'NIP guru'], ['kepala', 'Nama kepala sekolah dan gelar'], ['nipKepala', 'NIP kepala sekolah'], ['sekolah', 'Nama sekolah'], ['npsn', 'NPSN'], ['kota', 'Kota/kabupaten'], ['wa', 'Nomor WA guru']];
+  /** Tindakan kendala. true = sudah ditangani di sini. */
+  function kendalaPsc(op, b, k, id, tulis) {
+    var p = pscCari(id), panel = k.querySelector('[data-psc-kendala]');
+    var jalan = function (nama, x, selesai) {
+      sibuk(b, true);
+      psc(nama, Object.assign({ id: id }, x || {})).then(function (r) {
+        sibuk(b, false);
+        if (r.ok) dnd('catatLuar', { aplikasi: 'Paket Siap Cetak', tindakan: nama, rincian: id });
+        selesai(r);
+      });
+    };
+    var segar = function (pesan, pilah) { return function (r) { if (!r.ok) { tulis(r, ''); return; } pscPilah = pilah; muatPsc(); msg('psc-msg', { ok: true }, id + ': ' + (r.pesan || pesan)); $('psc-msg').scrollIntoView({ block: 'center' }); }; };
+    if (op === 'kendala') { panel.innerHTML = panel.innerHTML ? '' : panelKendala(p); return true; }
+    if (op === 'formData') {
+      var f = panel.querySelector('[data-psc-form]');
+      f.innerHTML = f.innerHTML ? '' : PSC_ISIAN.map(function (x) { return '<label>' + x[1] + '</label><input data-psc-isi="' + x[0] + '" value="' + esc(p[x[0]]) + '" autocomplete="off">'; }).join('') + '<button class="btn hijau" data-pscop="simpanData">💾 Simpan data yang benar</button>';
+      return true;
+    }
+    if (op === 'simpanData') {
+      var d = {}; [].forEach.call(panel.querySelectorAll('[data-psc-isi]'), function (i) { d[i.getAttribute('data-psc-isi')] = i.value.trim(); });
+      var ubah = PSC_ISIAN.filter(function (x) { return d[x[0]] !== String(p[x[0]] == null ? '' : p[x[0]]).trim(); });
+      if (!ubah.length) { tulis({ ok: false, pesan: 'Tidak ada data yang berubah.' }); return true; }
+      if (!confirm('Simpan perubahan?\n\n' + ubah.map(function (x) { return '• ' + x[1] + ': ' + (d[x[0]] || '(kosong)'); }).join('\n') + (p.statusPesanan !== 'Menunggu Pembayaran' && ubah.some(function (x) { return x[0] !== 'wa'; }) ? '\n\nPaket akan disusun ulang dengan data ini.' : ''))) return true;
+      var lanjut = function (r) {
+        if (r.perluIzin) { if (confirm(r.pesan + '\n\nTetap perbaiki?')) jalan('ubahData', { data: d, tetap: true }, lanjut); return; }
+        if (r.ok) segar('', r.susunUlang ? 'Lunas' : pscPilah)(r); else tulis(r, '');
+      };
+      jalan('ubahData', { data: d }, lanjut); return true;
+    }
+    if (op === 'perintah') { salin((p.statusPesanan === 'Perlu Dicek' ? 'Periksa dan perbaiki' : 'Siapkan sekarang') + ' pesanan Paket Siap Cetak ' + id, b); tulis({ ok: true }, 'Perintah tersalin. Buka chat "Dokumen RPP Lengkap Siap Cetak" di aplikasi Claude, tempel, lalu kirim.'); return true; }
+    if (op === 'belumBayar') { if (confirm('Kembalikan ' + id + ' menjadi Menunggu pembayaran?')) jalan(op, {}, segar('Kembali menunggu pembayaran.', 'Menunggu Pembayaran')); return true; }
+    if (op === 'susunUlang') { if (confirm('Susun ulang paket ' + id + '? Guru belum bisa mengunduh sampai paket barunya jadi.')) jalan(op, {}, segar('', 'Lunas')); return true; }
+    if (op === 'keWord') { if (confirm('Alihkan ' + id + ' ke Word?\n\nPastikan tambahan ' + rpPsc((PSC_ATUR.hargaWord) * p.paket.length * p.semester.length - p.total) + ' sudah dibayar.')) jalan(op, {}, segar('', 'Lunas')); return true; }
+    if (op === 'pulihkan') { if (confirm('Pulihkan pesanan ' + id + '?')) jalan(op, {}, segar('Pesanan dipulihkan.', 'Semua')); return true; }
+    if (op === 'batalkan') {
+      var alasan = prompt('Batalkan ' + id + '? Unduhan guru langsung tertutup.\nUang dikembalikan sendiri lewat bank atau dompet digital.\n\nTulis alasannya:', ''); if (alasan === null) return true;
+      jalan(op, { alasan: alasan }, segar('Dibatalkan. Kirim WA pengembalian uang lewat "Ada kendala?".', 'Batal')); return true;
+    }
+    if (op === 'pinBaru') {
+      if (confirm('Ganti PIN ' + id + '? PIN lama langsung tidak berlaku.')) jalan(op, {}, function (r) {
+        if (!r.ok) { tulis(r, ''); return; }
+        psc('waSiap', { id: id }).then(function (w) { tulis(w, 'PIN sudah diganti. Tekan tombol hijau untuk mengirim PIN baru.'); if (w.ok) tampilWaPsc(k, w, '📲 Kirim PIN baru lewat WA'); });
+      });
+      return true;
+    }
+    if (op === 'formCatatan') { var c = panel.querySelector('[data-psc-catat]'); c.innerHTML = c.innerHTML ? '' : '<input maxlength="300" value="' + esc(p.catatanAdmin) + '"><button class="btn hijau" data-pscop="simpanCatatan">💾 Simpan catatan</button>'; return true; }
+    if (op === 'simpanCatatan') { jalan('catatan', { teks: panel.querySelector('[data-psc-catat] input').value }, segar('Catatan tersimpan.', pscPilah)); return true; }
+    return false;
+  }
+  document.querySelector('[data-p="psc"]').addEventListener('change', function (e) {
+    var s = e.target.closest('[data-psc-pesan]'); if (!s) return;
+    var k = s.closest('[data-psc]'), p = pscCari(k.getAttribute('data-psc')), x = pesanPsc(p).filter(function (y) { return y[0] === s.value; })[0], isi = k.querySelector('[data-psc-pesan-isi]');
+    isi.innerHTML = x ? '<textarea rows="8" data-psc-teks></textarea><a class="btn hijau" target="_blank" rel="noopener" data-psc-pesan-kirim>📲 Kirim lewat WA</a>' : '';
+    if (!x) return;
+    var ta = isi.querySelector('textarea'), a = isi.querySelector('a'), segarkan = function () { a.href = waLink(p.wa, ta.value); };
+    ta.value = x[2]; ta.oninput = segarkan; segarkan();
+  });
+  document.querySelector('[data-p="psc"]').addEventListener('click', function (e) {
+    var s = e.target.closest('[data-psc-salin]'), l = e.target.closest('[data-psc-lihat]');
+    if (s) { salin(s.getAttribute('data-psc-salin'), s); msg('psc-msg', { ok: true }, 'Perintah tersalin. Buka chat "Dokumen RPP Lengkap Siap Cetak" di aplikasi Claude, tempel, lalu kirim.'); }
+    if (l) {
+      if (l.getAttribute('data-psc-lihat') === 'atur') { $('psc-atur-buka').open = true; $('psc-kartu-atur').scrollIntoView(); return; }
+      pscPilah = l.getAttribute('data-psc-lihat'); $('psc-saring').value = ''; tampilPsc(); $('psc-pilah').scrollIntoView({ block: 'center' });
+    }
+  });
+
+  /* Buku solusi */
+  var K = '<b>⚙️ Ada kendala?</b>';
+  var PSC_SOLUSI = [
+    ['Guru sudah pesan, tetapi belum mengirim bukti bayar', 'Buka pesanannya, tekan ' + K + ', pilih pesan "Bukti bayar belum diterima", lalu kirim. Lebih dari 3 hari tanpa kabar: tekan Batal. Guru boleh memesan lagi kapan saja.'],
+    ['Bukti bayar meragukan atau palsu', 'Jangan menekan Tandai Lunas dulu. Buka catatan QRIS di HP dan cocokkan jumlah serta jamnya. Bila tidak ada, kirim pesan "Pembayaran belum terlihat masuk". Foto bukti saja belum cukup.'],
+    ['Uang yang dibayar kurang atau lebih', 'Tekan ' + K + ', pilih pesan "Pembayaran kurang" atau "Pembayaran lebih". Tandai Lunas sesudah jumlahnya cukup.'],
+    ['Ada uang masuk, tetapi tidak tahu dari siapa', 'Cari lewat kotak saring dengan nama sekolah atau guru, lalu cocokkan jumlah dan jamnya. Jangan menandai lunas dengan menebak. Tunggu guru mengirim bukti dan kode pesanan.'],
+    ['Salah menekan Tandai Lunas', 'Tekan ' + K + ', lalu "Salah tekan Tandai Lunas". Bila paketnya sudah telanjur jadi, pakai "Batalkan dan tutup unduhan".'],
+    ['Nama, gelar, atau NIP salah', 'Tekan ' + K + ', lalu "Salah nama, gelar, NIP, atau nomor WA". Betulkan dan simpan. Paket disusun ulang sendiri. Gratis satu kali; untuk yang kedua, Kendali bertanya dulu.'],
+    ['Jadwal, kelas, atau mapel salah', 'Kirim pesan "Jadwal, kelas, atau mapel salah". Guru memesan ulang tanpa membayar lagi. Tandai Lunas pesanan baru, lalu batalkan pesanan lama supaya jumlah uang tidak terhitung dua kali.'],
+    ['Nomor WA guru salah atau berganti', 'Betulkan lewat tombol yang sama dengan salah nama. Paket tidak disusun ulang. Sesudah itu kirim lagi WA "siap diunduh".'],
+    ['Lunas, tetapi paket belum jadi', 'Tekan ' + K + ', lalu "Paket lama belum jadi". Perintah tersalin. Buka chat Dokumen RPP Lengkap Siap Cetak di aplikasi Claude, tempel, kirim. Bila lewat 24 jam, kirim pesan "Minta maaf, paket terlambat".'],
+    ['Status "Perlu dicek"', 'Artinya paket ditahan karena pemeriksaan menemukan masalah, jadi berkas yang salah tidak sampai ke guru. Tekan ' + K + ', lalu "Minta Claude memperbaiki paket ini", tempel di chat Claude.'],
+    ['PIN hilang, salah 5 kali, atau tersebar', 'PIN hilang: tekan "Kirim ulang WA siap diunduh". Terkunci atau tersebar: tekan ' + K + ', lalu "PIN hilang, terkunci, atau tersebar". PIN lama mati dan PIN baru siap dikirim.'],
+    ['Guru tidak bisa mengunduh atau membuka berkas di HP', 'Kirim pesan "Cara mengunduh dan membuka di HP". Minta guru memakai Chrome dan sinyal yang baik. Bila masih gagal, sarankan lewat laptop.'],
+    ['Berkas rusak, halaman kosong, atau isi keliru', 'Minta foto halamannya. Kirim foto itu ke chat Claude supaya sumber salahnya dibetulkan dulu, baru tekan ' + K + ' dan "Susun ulang". Bila yang salah isi materinya, tutup kelas itu dulu di bagian Buka dan tutup pemesanan.'],
+    ['Guru meminta berkas yang bisa diubah (Word)', 'Bila Word sudah dibuka: minta guru membayar selisihnya, lalu tekan ' + K + ' dan "Beralih dari PDF ke Word". Bila belum dibuka, sampaikan bahwa Word segera hadir.'],
+    ['Guru minta uang kembali', 'Tekan ' + K + ', lalu "Batalkan dan tutup unduhan". Buka lagi pesanannya di kelompok Batal, kirim pesan "uang dikembalikan", lalu kembalikan uangnya sendiri lewat bank atau dompet digital.'],
+    ['Salah membatalkan pesanan', 'Pilih kelompok Batal, tekan ' + K + ', lalu "Pulihkan". Paket yang sudah jadi bisa diunduh lagi dengan PIN yang sama.'],
+    ['Berkas dibagikan atau dijual orang lain', 'Lihat nama guru dan sekolah di bagian bawah halamannya, lalu cari nama itu di kotak saring. Kirim berkasnya ke chat Claude bila namanya terpotong; kode pesanannya bisa dibaca. Tanyakan baik-baik dulu dengan pesan "Berkas diduga dibagikan", karena nama di berkas belum membuktikan siapa yang menyebarkan. Ganti PIN-nya.'],
+    ['Pesanan terlalu banyak', 'Tekan "Tutup semua pemesanan". Pesanan yang sudah masuk tetap diproses. Buka lagi bila sudah longgar, atau buka beberapa mapel saja.'],
+    ['Banyak pesanan palsu', 'Tutup pemesanan sebentar, lalu batalkan yang palsu. Paket hanya disusun sesudah ditandai lunas, jadi pesanan palsu tidak menghabiskan apa pun.'],
+    ['Libur atau tidak bisa memegang HP', 'Tulis pengumuman, misalnya "Pesanan hari Minggu disiapkan hari Senin", atau tutup pemesanan. Hapus pengumumannya bila sudah kembali.'],
+    ['Mengubah harga', 'Buka "Atur mapel, harga, dan pengumuman". Harga baru hanya untuk pesanan berikutnya.'],
+    ['Ada satu mapel atau kelas yang bermasalah', 'Hilangkan centang kelas itu di "Atur mapel, harga, dan pengumuman", lalu Simpan. Mapel lain tetap berjalan.'],
+    ['Halaman ini tidak mau memuat', 'Periksa internet, lalu tekan Muat ulang. Bila tulisan "PIN salah" muncul 5 kali, tunggu 30 menit. Bila tetap gagal, foto layarnya dan kirim ke chat Claude.'],
+    ['HP hilang atau dipakai orang lain', 'Segera ganti PIN Kendali di spreadsheet Pusat, lembar Pengaturan, baris PIN Kendali. PIN lama langsung tidak berlaku. Biasakan menekan Keluar sesudah selesai.']
+  ];
+  function tampilSolusi() {
+    var q = $('psc-cari-solusi').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var L = PSC_SOLUSI.filter(function (x) { var t = (x[0] + ' ' + x[1]).toLowerCase(); return q.every(function (w) { return t.indexOf(w) >= 0; }); });
+    $('psc-solusi').innerHTML = L.map(function (x) { return '<details' + (q.length && L.length < 4 ? ' open' : '') + '><summary>' + esc(x[0]) + '</summary><p>' + x[1] + '</p></details>'; }).join('') || '<p>Belum ada di daftar ini. Tulis kejadiannya di chat Claude.</p>';
+  }
+  $('psc-cari-solusi').oninput = tampilSolusi; tampilSolusi();
+
   $('psc-muat').onclick = muatPsc;
   $('psc-saring').oninput = tampilPsc;
   document.querySelector('[data-p="psc"]').addEventListener('click', function (e) {
@@ -1669,6 +1895,7 @@
     var b = e.target.closest('[data-pscop]'); if (!b) return;
     var k = b.closest('[data-psc]'), id = k.getAttribute('data-psc'), op = b.getAttribute('data-pscop'), m = k.querySelector('[data-psc-msg]');
     var tulis = function (r, ok) { m.className = 'msg ' + (r.ok ? 'ok' : 'err'); m.textContent = r.ok ? ok : (r.pesan || 'Gagal.'); };
+    if (kendalaPsc(op, b, k, id, tulis)) return;
     if (op === 'aktifkan') {
       var p = PSC.filter(function (x) { return x.id === id; })[0] || {};
       if (p.statusPesanan === 'Menunggu Pembayaran' && !confirm('Tandai Lunas pesanan ' + id + ' (' + rpPsc(p.total) + ')?\n\nPastikan bukti bayar sudah dicek di WA Admin. Sesudah ini Claude menyiapkan paketnya (paling lambat 1x24 jam).')) return;
