@@ -256,6 +256,14 @@ body.jalur .navbawah{background:#fbfaff}
 .semangat{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#f5f3ff,#ecfeff);border:1px solid #e0dbff;border-radius:18px;padding:14px;margin-top:14px}
 .semangat .emo{font-size:40px;line-height:1}
 .semangat b{display:block;font-size:16.5px}
+/* Navigasi di halaman hasil: tombol besar di kartu nilai + bilah bawah yang selalu terlihat saat membaca pembahasan. */
+.aksi-hasil .btn{white-space:normal;text-align:center;line-height:1.3;min-height:48px}.aksi-hasil .btn small{display:block;font-weight:600;font-size:12.5px;opacity:.85}body .aksi-hasil .btn.ghost{border:2px solid currentColor}body.jalur .aksi-hasil .btn:not(.ghost){background:#6d4df2}body.jalur .aksi-hasil .btn.ghost{color:#6d4df2}
+.nav-hasil{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;gap:4px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(20,30,60,.1);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav-hasil[hidden]{display:none}.nav-hasil a{flex:1;max-width:170px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;padding:5px 4px;font-size:12.5px;font-weight:800;line-height:1.2;text-align:center;text-decoration:none;color:var(--ink)}
+.nav-hasil a i{font-style:normal;font-size:20px;line-height:1}.nav-hasil a.utama{background:var(--biru);color:#fff}body.jalur .nav-hasil a.utama{background:#6d4df2}.nav-hasil a:focus-visible,.aksi-hasil .btn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+body.ada-nav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#k-tinjau{scroll-margin-top:70px}
+@media(max-width:560px){.aksi-hasil{display:grid;grid-template-columns:1fr}}
+@media print{.nav-hasil{display:none!important}}
 @media print{body.tanpa-cetak #h-premium{display:none!important}body.tanpa-cetak::after{content:"Pembahasan Kelas Intensif TKA hanya dapat dibaca di layar.";display:block;padding:20px;font:16px sans-serif}}
 /* Mode Ujian Ketat (ujian serentak Premium) */
 .jaga{position:fixed;inset:0;z-index:9999;background:#0f2235;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -404,9 +412,10 @@ body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
       </div>
     </div>
     <div class="peringatan" id="h-tertunda" hidden style="margin-top:14px"><b>Nilai belum dapat dihitung.</b> <span id="h-tertunda-teks"></span> Jawaban sudah tersimpan di perangkat ini. <button class="btn" type="button" id="h-ulang-kirim" style="margin-top:8px">Hitung nilai sekarang</button></div>
-    <div class="aksi" style="margin-top:16px"><a class="btn ghost" id="h-ulang" href="#">↻ Kerjakan ulang</a><a class="btn ghost" href="./">Daftar paket soal</a></div>
+    <div class="aksi aksi-hasil" id="h-aksi" style="margin-top:16px"><a class="btn" id="h-ulang" href="#">↻ Kerjakan ulang</a><a class="btn ghost" id="h-lanjut" href="#" hidden></a><a class="btn ghost" id="h-v1" href="#" hidden>🌱 Ulangi latihan V1</a><a class="btn ghost" id="h-baca" href="#k-tinjau" hidden>📝 Baca pembahasan</a><a class="btn ghost" id="h-materi" href="#" hidden>📖 Pelajari materinya</a><a class="btn ghost" id="h-daftar" href="./">Daftar paket soal</a></div>
+    <p class="catatan" id="h-ket-ulang" hidden style="margin:10px 0 0"></p>
     <div id="h-piagam" hidden></div>
-    <p class="catatan" style="margin:12px 0 0">🆕 <b>Paket soal lainnya segera hadir</b> dalam waktu dekat. <a href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">Gabung grup WhatsApp</a> agar tidak ketinggalan kabarnya.</p>
+    <p class="catatan" id="h-kabar" style="margin:12px 0 0">🆕 <b>Paket soal lainnya segera hadir</b> dalam waktu dekat. <a href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">Gabung grup WhatsApp</a> agar tidak ketinggalan kabarnya.</p>
   </div>
 
   <div class="kartu" id="h-langkah" hidden style="background:#f0f7ff;border:1px solid #cfe2f7">
@@ -462,7 +471,7 @@ body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
       </div>
       <p class="catatan" id="h-akses-nama"></p>
     </div>
-    <div class="kartu">
+    <div class="kartu" id="k-tinjau">
       <h2>📝 Kunci &amp; pembahasan per soal</h2>
       <div class="saring" id="h-saring"><button type="button" class="aktif" data-f="semua">Semua</button><button type="button" data-f="salah">Salah</button><button type="button" data-f="sebagian">Benar sebagian</button><button type="button" data-f="benar">Benar</button></div>
       <div id="h-tinjau"></div>
@@ -504,7 +513,7 @@ function pitaCoba() {
 }
 if (IT) { ID = ITEM; document.body.classList.add('jalur'); }
 
-function tampil(v) { ['v-memuat', 'v-awal', 'v-jawal', 'v-ujian', 'v-hasil'].forEach(x => { $(x).hidden = x !== v; }); window.scrollTo(0, 0); }
+function tampil(v) { if (v !== 'v-hasil') navHasil([]); ['v-memuat', 'v-awal', 'v-jawal', 'v-ujian', 'v-hasil'].forEach(x => { $(x).hidden = x !== v; }); window.scrollTo(0, 0); }
 function judulPaket() { return B.mapel + ' · ' + B.paket; }
 
 async function siapUjianSerentak() {
@@ -1113,6 +1122,14 @@ function jadwalKirimUlang(r) {
   }, jeda * 1000);
 }
 
+/** Bilah navigasi bawah: [ikon, tulisan, alamat, utama?]. Tampil bila ada minimal dua tujuan. */
+function navHasil(isi) {
+  let el = $('nav-hasil');
+  if (!el) { el = document.createElement('nav'); el.id = 'nav-hasil'; el.className = 'nav-hasil'; el.setAttribute('aria-label', 'Navigasi hasil'); document.body.append(el); }
+  el.hidden = isi.length < 2; document.body.classList.toggle('ada-nav', !el.hidden);
+  el.innerHTML = isi.map(([ikon, teks, ke, utama]) => '<a href="' + TKA.esc(ke) + '"' + (utama ? ' class="utama"' : '') + '><i aria-hidden="true">' + ikon + '</i>' + teks + '</a>').join('');
+}
+
 function isiHasil(r, res) {
   if (r.item) return isiHasilJalur(r, res);
   tampil('v-hasil');
@@ -1155,11 +1172,55 @@ function isiHasil(r, res) {
   $('h-aksi-unduh').hidden = false; $('h-pilih-unduh').hidden = false; document.body.classList.remove('tanpa-cetak');
   if (ada && !premium) siapkanKunci(r, res);
   if (premium) isiPremium(r, res);
+  $('h-baca').hidden = !premium;
+  navHasil([['📚', 'Daftar paket', './']].concat(premium ? [['📝', 'Pembahasan', '#k-tinjau']] : [], r.ujian ? [] : [['↻', 'Kerjakan ulang', $('h-ulang').getAttribute('href'), true]]));
   if (gratis) $('h-akses-nama').textContent = 'Kunci dan pembahasan Contoh Soal TKA SD 2026 gratis untuk semua. Unduh sebanyak yang diperlukan.';
 }
 
 
 /* ================= HASIL JALUR BELAJAR ================= */
+/** Latihan berikutnya yang sudah dibuka guru dan belum dikerjakan: versi lanjutan materi yang sama dulu, lalu urutan peta. */
+function latihanBerikut(it) {
+  if (!JK) return null;
+  const J = TKA.jalur, ada = new Set(JALUR_TKA.ada), milik = JK.milik || {};
+  const siap = (JK.rilisKelas || JK.rilis || []).filter(id => {
+    const x = J.info(id), m = milik[id];
+    return x && id !== it.id && ada.has(id) && !(x.premium && !JK.kelas.premium) && !(m && (m.habis || (m.s === 'selesai' && !m.lanjut)));
+  }).map(id => J.info(id));
+  const nilai = x => [x.jenis === 'jb' && it.jenis === 'jb' && x.m === it.m && x.no === it.no && x.versi > it.versi ? 0 : 1, x.jenis === 'kls' ? 1 : 0, x.m === it.m ? 0 : 1, x.no || 0, x.versi || 0];
+  return siap.sort((a, b) => { const p = nilai(a), q = nilai(b); for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) return p[i] - q[i]; return 0; })[0] || null;
+}
+function judulItem(x) {
+  if (x.jenis === 'kls') return 'Tes akhir ' + JALUR_TKA.mapel[x.m].nama + ' Paket ' + x.paket;
+  const d = JALUR_TKA.mapel[x.m].indikator.find(y => y.no === x.no);
+  return TKA.jalur.VERSI[x.versi].kode + ' · ' + (d ? d.judul : 'Indikator ' + x.no);
+}
+/** Tombol dan bilah navigasi hasil latihan kelas. V1 boleh diulang; V2–V4 dan tes akhir sekali kesempatan (aturan server). */
+function navJalur(r, ada, adaBahas) {
+  const it = TKA.jalur.info(r.item), coba = !!r.coba, n = r.nilai;
+  const ke = id => '?kelas=' + encodeURIComponent(r.kelas) + '&item=' + encodeURIComponent(id) + (coba ? '&coba=1' : '');
+  const pasang = (id, alamat, isi, utama) => { const b = $(id); b.hidden = !alamat; if (!alamat) return; b.href = alamat; if (isi) b.innerHTML = isi; b.className = utama ? 'btn' : 'btn ghost'; };
+  const peta = coba ? petaJalur() : TKA.jalur.hal('belajar').replace('uji-belajar', 'belajar') + '?kelas=' + encodeURIComponent(r.kelas);
+  const lanjut = ada ? latihanBerikut(it) : null;
+  const bolehUlang = ada && (!it.sekali || coba), utamaUlang = bolehUlang && !it.sekali && (n < 80 || !lanjut);
+  const rilis = JK ? JK.rilisKelas || JK.rilis || [] : [];
+  const v1 = ada && it.jenis === 'jb' && it.versi > 1 ? TKA.jalur.id(it.m, it.no, 1) : '', adaV1 = v1 && rilis.includes(v1);
+  pasang('h-ulang', bolehUlang ? ke(r.item) : '', coba ? '↻ Coba lagi' : '↻ Ulangi latihan', utamaUlang);
+  pasang('h-lanjut', lanjut ? ke(lanjut.id) : '', lanjut ? '<span>Latihan berikutnya ›<small>' + TKA.esc(judulItem(lanjut)) + '</small></span>' : '', !!lanjut && !utamaUlang);
+  pasang('h-v1', adaV1 ? ke(v1) : '', '🌱 Ulangi latihan V1', false);
+  pasang('h-baca', adaBahas ? '#k-tinjau' : '', '', false);
+  const materi = it.jenis === 'jb' ? 'materi.html?no=' + it.no + (it.m === 'bi' ? '&mapel=bi' : '') + '&kelas=' + encodeURIComponent(r.kelas) : '';
+  pasang('h-materi', materi, '', false);
+  pasang('h-daftar', peta, '🗺️ Kembali ke Peta Belajar', !lanjut && !utamaUlang);
+  $('h-aksi').prepend(utamaUlang || !lanjut ? $('h-ulang') : $('h-lanjut'));
+  const nama = it.jenis === 'jb' ? TKA.jalur.VERSI[it.versi].kode : 'Tes akhir';
+  $('h-ket-ulang').hidden = !(ada && it.sekali);
+  $('h-ket-ulang').innerHTML = coba ? '👀 Tombol <b>Coba lagi</b> hanya ada di mode guru. Siswa tidak melihatnya, karena ' + nama + ' hanya <b>sekali kesempatan</b>.'
+    : nama + ' hanya <b>sekali kesempatan</b>, jadi tidak bisa diulang.' + (adaV1 ? ' Untuk berlatih lagi, ulangi <b>V1</b> materi ini.' : '') + ' Ada kendala saat mengerjakan? Sampaikan ke gurumu.';
+  navHasil([['🗺️', 'Peta Belajar', peta]].concat(adaBahas ? [['📝', 'Pembahasan', '#k-tinjau']] : [],
+    bolehUlang ? [['↻', coba ? 'Coba lagi' : 'Ulangi', ke(r.item), utamaUlang]] : adaV1 ? [['🌱', 'Ulangi V1', ke(v1)]] : materi ? [['📖', 'Materi', materi]] : [],
+    lanjut ? [['▶', 'Lanjut', ke(lanjut.id), !utamaUlang]] : []));
+}
 function isiHasilJalur(r, res) {
   tampil('v-hasil');
   const it = TKA.jalur.info(r.item), vv = it.jenis === 'kls' ? null : TKA.jalur.VERSI[it.versi];
@@ -1175,13 +1236,7 @@ function isiHasilJalur(r, res) {
   $('h-terjawab').textContent = ada ? r.terjawab + ' dari ' + r.jumlah + ' soal dijawab' + (it.sekali ? '' : (r.jumlahCoba ? ' · percobaan ke-' + r.jumlahCoba : '')) : '';
   $('h-tertunda').hidden = ada;
   $('h-tertunda-teks').textContent = res.pesan || '';
-  $('h-ulang').hidden = it.sekali || !ada;
-  $('h-ulang').textContent = '↻ Ulangi latihan';
-  $('h-ulang').href = '?kelas=' + encodeURIComponent(r.kelas) + '&item=' + encodeURIComponent(r.item);
-  const kembali = $('h-ulang').nextElementSibling;
-  kembali.textContent = '🗺️ Kembali ke Peta Belajar'; kembali.href = TKA.jalur.hal('belajar').replace('uji-belajar', 'belajar') + '?kelas=' + encodeURIComponent(r.kelas);
-  kembali.className = 'btn';
-  const catatanLama = $('h-ulang').parentElement.nextElementSibling; if (catatanLama && catatanLama.classList.contains('catatan')) catatanLama.hidden = true;
+  $('h-kabar').hidden = true;
   let sem = document.getElementById('h-semangat');
   if (!sem) { sem = document.createElement('div'); sem.id = 'h-semangat'; sem.className = 'semangat'; $('h-tertunda').before(sem); }
   const n = r.nilai;
@@ -1204,9 +1259,6 @@ function isiHasilJalur(r, res) {
     langkah.push('👀 <b>Mode coba guru:</b> nilai ini <b>tidak disimpan</b>, tidak masuk dasbor, dan tidak mengubah nilai siswa.');
     langkah.push(it.jenis === 'jb' ? 'Siswa melihat hasil, nilai, dan pembahasan seperti halaman ini.' : 'Untuk tes akhir, siswa hanya melihat nilai. Kunci dan pembahasan tes akhir hanya untuk guru Kelas Premium.');
     langkah.push('Ketuk <b>↻ Coba lagi</b> untuk mengulang, atau kembali ke Peta Belajar mode guru.');
-    $('h-ulang').hidden = false; $('h-ulang').textContent = '↻ Coba lagi';
-    $('h-ulang').href = '?kelas=' + encodeURIComponent(r.kelas) + '&item=' + encodeURIComponent(r.item) + '&coba=1';
-    kembali.href = petaJalur();
     $('h-kelas-info').hidden = true;
   }
   $('h-langkah').hidden = !langkah.length;
@@ -1226,6 +1278,8 @@ function isiHasilJalur(r, res) {
   $('h-kelas-info').hidden = !(ada && it.jenis === 'kls') || !!r.coba;
   const premium = ada && !!r.rinci && B && B.soal && B.soal[0] && !!B.soal[0].tipe;
   $('h-premium').hidden = !premium;
+  navJalur(r, ada, premium);
+  if (ada && !JK && !r.coba) TKA.api({ aksi: 'petaSiswa', kode: r.kelas, nama: ps.nama }).then(p => { if (p.ok && riwayatKini === r) { JK = p; navJalur(r, ada, premium); } });   // hasil dibuka dari riwayat: ambil daftar latihan yang dibuka guru
   if (premium) {
     isiPremium(r, { rinci: r.rinci });
     $('h-analisis').hidden = true; $('h-analisis').previousElementSibling.hidden = true;
