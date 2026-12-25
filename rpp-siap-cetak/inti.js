@@ -145,6 +145,13 @@ const SOAL_FASE = {
 };
 /** Nama unjuk kerja di tengah kalimat: huruf kecil, nama diri tetap berhuruf besar. */
 const NAMA_DIRI = ['Allah', 'ciptaan-Nya', 'Nabi Adam', 'Rukun Iman', 'Rukun Islam', 'al-Fatihah', 'al-Ikhlas', 'an-Nas', 'al-Falaq', 'ar-Rahman', 'ar-Rahim', 'as-Salam', 'al-Mu\'min', 'Nabi Nuh', 'Jumat', 'Hudaibiyah', 'Fathu Makkah', 'al-Kausar', 'Swt', 'Nabi Muhammad', 'Alkitab', 'Sekolah Minggu', 'Tuhan', 'Jawa'];
+/** Bank materi menulis "Lampiran 4" untuk soal dan bahan guru; sejak 25 Des 2026 bahan yang dibacakan guru (simakan, panduan, cara membacakan) ada di Lampiran 5
+ *  bersama kisi-kisi dan kunci, supaya Lampiran 4 bersih untuk difotokopi. Unit praktik tidak berubah. */
+const tunjukLampiran = t => String(t)
+  .replace(/\b(simakan|Panduan Guru|cara membacakan)([^.;()]*\(?[^.;()]*)Lampiran 4/gi, '$1$2Lampiran 5')
+  .replace(/(membagikan lembar soal \(Lampiran 4\), lalu membacakan [^."]*"[^"]*" dua kali)/g, '$1 (Lampiran 5)');
+/** Kata terakhir tidak turun sendirian ke baris berikutnya (spasi tak putus di antara dua kata terakhir). */
+const ikat = t => String(t).replace(/ (\S{1,24})$/, '\u00A0$1');
 const kecilJudul = t => NAMA_DIRI.reduce((a, n) => a.replace(new RegExp('(^|[^a-z-])' + n.toLowerCase() + '(?![a-z])', 'g'), (_, x) => x + n), t.toLowerCase());
 // Cakupan kompetensi TKA SD menurut Peraturan Kepala BSKAP 047/H/AN/2025 (salinan rencana/tka-kisi/peta-cakupan.json; disamakan oleh tes/tka.test.js).
 const CAKUPAN_TKA = {
@@ -210,6 +217,32 @@ const RUBRIK_BICARA = [
   ['Ketepatan berbahasa', 'Seluruh tata bahasa, pilihan kosakata, dan ungkapan yang digunakan sudah tepat dan bervariasi.', 'Sebagian besar tata bahasa, pilihan kosakata, dan ungkapan yang digunakan sudah tepat. Terdapat beberapa kesalahan, tetapi tidak membingungkan pendengar.', 'Sebagian tata bahasa, pilihan kosakata, dan ungkapan yang digunakan sudah tepat meskipun tidak bervariasi. Terdapat beberapa kesalahan yang membingungkan pendengar.', 'Sebagian besar tata bahasa, pilihan kosakata, dan ungkapan yang digunakan tidak tepat. Terdapat banyak kesalahan yang membingungkan pendengar.'],
   ['Kefasihan berbahasa', 'Seluruh teks dilafalkan dengan sangat baik dan lancar. Dapat dimengerti oleh pendengar.', 'Sebagian besar teks dilafalkan dengan baik dan lancar. Dapat dimengerti oleh pendengar.', 'Sebagian besar teks dilafalkan dengan baik meskipun kadang kurang lancar. Dapat dimengerti oleh pendengar.', 'Teks tidak dilafalkan dengan baik dan sering kurang lancar. Sulit dimengerti oleh pendengar.'],
   ['Ekspresi dan alat bantu', 'Penggunaan ekspresi dan alat bantu sudah tepat. Menunjang penyampaian pesan.', 'Penggunaan ekspresi dan alat bantu sudah tepat. Menunjang penyampaian pesan.', 'Penggunaan ekspresi dan alat bantu kadang tidak tepat. Menunjang sebagian penyampaian pesan.', 'Penggunaan ekspresi dan alat bantu tidak tepat (tidak ada). Menghambat penyampaian pesan.']];
+/* ---------- PERKIRAAN TINGGI DAFTAR MURID (25 Des 2026) ----------
+ * Supaya daftar murid tidak meninggalkan beberapa baris saja di halaman berikutnya. Satuan twip (1/20 pt), huruf Arial 11 pt.
+ * Angka dicocokkan dengan PDF nyata: 102 rubrik Lampiran 6 yang berbeda (semua mapel) cocok semua. */
+const LEBAR_HURUF = {};
+[[191, "'"], [222, 'ijl’'], [260, '|'], [278, ' !,./:;I[\\]ft'], [333, '()-`r“”'], [334, '{}'], [355, '"'], [389, '*'], [469, '^'], [500, 'Jcksvxyz'], [584, '+<=>~'], [611, 'FTZ'],
+  [667, '&ABEKPSVXY'], [722, 'CDHNRUw'], [750, '✓'], [778, 'GOQ'], [833, 'Mm'], [889, '%'], [944, 'W'], [1000, '—'], [1015, '@']].forEach(([w, h]) => [...h].forEach(c => { LEBAR_HURUF[c] = w; })); // lainnya 556
+/** Jumlah baris satu tulisan pada lebar tertentu (tebal: ±3% lebih lebar). */
+const barisTeks = (t, lebar, tebal) => {
+  const w = k => [...k].reduce((a, c) => a + (LEBAR_HURUF[c] || 556), 0) * 0.22 * (tebal ? 1.03 : 1);
+  let n = 1, x = 0;
+  (String(t).match(/[^\s-]*-|[^\s-]+\s*|\s+/g) || []).forEach(k => { if (x && x + w(k.trimEnd()) > lebar) { n++; x = 0; } x += w(k); });
+  return n;
+};
+const TINGGI = { isi: 14818, baris: 253, murid: 283, muridRapat: 263 };   // isi halaman tegak; satu baris tulisan; baris murid biasa dan rapat
+const LEBAR_ISI = 9800, SISI_SEL = 216;
+/** Tinggi satu paragraf 11 pt: garis = jarak baris (240 = satu spasi), sesudah = jarak di bawahnya. */
+const tinggiP = (teks, geser, garis, sesudah) => barisTeks(teks, LEBAR_ISI - geser) * TINGGI.baris * garis / 240 + sesudah;
+const barisKepala = (kolom, lebar) => { const tot = lebar.reduce((a, b) => a + b, 0); return Math.max(...kolom.map((k, j) => barisTeks(k, lebar[j] / tot * LEBAR_ISI - SISI_SEL, true))); };
+/** Berapa baris murid yang muat di sisa halaman sesudah isi setinggi `atas` dan baris judul tabel. */
+const muatMurid = (atas, kolom, lebar, rapat) => Math.floor((TINGGI.isi - atas - barisKepala(kolom, lebar) * TINGGI.baris - 30) / (rapat ? TINGGI.muridRapat : TINGGI.murid));
+/** Lampiran 6: berapa murid yang muat sehalaman dengan rubriknya. rubrik = [[4 tulisan], ...]; keterangan = [tulisan]. */
+const muatLampiran6 = (rubrik, lebarRubrik, keterangan, kolom, lebar, padat) => {
+  const isi = rubrik.reduce((a, b) => a + 10 + TINGGI.baris * Math.max(...b.map((x, j) => barisTeks(x, lebarRubrik[j] / 100 * LEBAR_ISI - SISI_SEL))), 0);
+  const ket = keterangan.reduce((a, x) => a + 304 * barisTeks(x, LEBAR_ISI), 0) + (padat ? 80 : 140);
+  return muatMurid(353 + 283 + isi + ket, kolom, lebar, padat);
+};
 function butirSumatif(s) {
   const out = [];
   (s.pg || []).forEach(q => out.push({ bentuk: 'pg', teks: q[0], opsi: q[1], kunci: q[2], skor: 1 }));
@@ -331,8 +364,8 @@ module.exports = function buatRPP(c) {
     out.push(new D.Paragraph({ pageBreakBefore: true, keepNext: true, children: [T('Lampiran 11. Rangkuman Materi untuk Murid (dibagikan atau difotokopi sesudah pelajaran)', { bold: true, size: 22 })], spacing: { after: 100 } }));
     out.push(new D.Table({ width: { size: L, type: D.WidthType.DXA }, columnWidths: [L], borders: tanpaBingkai, rows: [new D.TableRow({ children: [new D.TableCell({
       width: { size: L, type: D.WidthType.DXA }, shading: { fill: BIRU, type: D.ShadingType.CLEAR, color: 'auto' }, margins: { top: 80, bottom: 80, left: 200, right: 200 },
-      children: [PR([T('RANGKUMAN MATERI · ' + I.namaMapel + ' Kelas ' + KLS, { bold: true, size: 26, color: 'FFFFFF' })], { spacing: { after: 0 } }),
-        PR([T('TP ' + u.tp + ' · ' + u.topik, { bold: true, size: 22, color: 'FFE08A' })], { spacing: { after: 0 } })] })] })] }));
+      children: [PR([T('RANGKUMAN MATERI · ' + I.namaMapel + ' Kelas\u00A0' + KLS, { bold: true, size: 26, color: 'FFFFFF' })], { spacing: { after: 0 } }),
+        PR([T('TP\u00A0' + u.tp + ' · ' + ikat(u.topik), { bold: true, size: 22, color: 'FFE08A' })], { spacing: { after: 0 } })] })] })] }));
     out.push(PR([T('Nama: ........................................     Tanggal: ..................', { size: 22, color: '555555' })], { spacing: { before: 100, after: 80 } }));
     // Tinggi gambar × 0,92 (24 Des 2026): cadangan ruang, karena di Word asli kotak terakhir bisa meluber ke halaman kedua.
     out.push(PR([gbr(aset, r.utama[0], lpx, Math.round((r.tinggi || (r.pasangan ? 290 : 360)) * .92))], { alignment: D.AlignmentType.CENTER, spacing: { after: 20 } }));
@@ -458,8 +491,8 @@ module.exports = function buatRPP(c) {
     out.push(new D.Paragraph({ pageBreakBefore: true, keepNext: true, children: [T('Lampiran 12. Lembar Pengayaan (untuk murid yang sudah tuntas)', { bold: true, size: 22 })], spacing: { after: 100 } }));
     out.push(new D.Table({ width: { size: L, type: D.WidthType.DXA }, columnWidths: [L], borders: tanpaBingkai, rows: [new D.TableRow({ children: [new D.TableCell({
       width: { size: L, type: D.WidthType.DXA }, shading: { fill: '2E7D4F', type: D.ShadingType.CLEAR, color: 'auto' }, margins: { top: 80, bottom: 80, left: 200, right: 200 },
-      children: [PR([T('PENGAYAAN · ' + I.namaMapel + ' Kelas ' + KLS, { bold: true, size: 26, color: 'FFFFFF' })], { spacing: { after: 0 } }),
-        PR([T('TP ' + u.tp + ' · ' + u.topik, { bold: true, size: 22, color: 'FFE08A' })], { spacing: { after: 0 } })] })] })] }));
+      children: [PR([T('PENGAYAAN · ' + I.namaMapel + ' Kelas\u00A0' + KLS, { bold: true, size: 26, color: 'FFFFFF' })], { spacing: { after: 0 } }),
+        PR([T('TP\u00A0' + u.tp + ' · ' + ikat(u.topik), { bold: true, size: 22, color: 'FFE08A' })], { spacing: { after: 0 } })] })] })] }));
     out.push(PR([T('Nama: ........................................     Tanggal: ..................', { size: 22, color: '555555' })], { spacing: { before: 100, after: 80 } }));
     if (r.pengantar) out.push(PR(kaya(r.pengantar), { spacing: { after: 80, line: 264 } }));
     const tinggi = r.tinggi || (r.gambar.length > 2 ? 215 : 230);
@@ -560,11 +593,18 @@ module.exports = function buatRPP(c) {
   const subjudulBaru = t => new D.Paragraph({ pageBreakBefore: true, keepNext: true, children: [T(t, { bold: true, size: 22 })], spacing: { before: 0, after: 100 } });
   const tebalBaru = (t, o = {}) => new D.Paragraph({ pageBreakBefore: true, keepNext: true, alignment: o.align, children: [T(t, { bold: true })], spacing: { after: o.after == null ? 80 : o.after } });
   // Pemilik 23 Des 2026: guru diberi tahu bahwa nilai praktik juga ada di Excel dan sudah terisi Baik.
-  const kabarExcel = tambahan => DWI || I.tanpaExcel ? sela(20) : P([T('Lebih cepat dengan Excel: ', { bold: true }), T('nilai praktik ini juga ada di berkas Excel Buku Nilai, tombol Praktik. Skor semua murid sudah terisi 3 (Baik). Bapak/Ibu cukup mengubah murid yang Sangat Baik (4), Cukup (2), atau Kurang (1) sesuai rubrik di atas' + tambahan + '. Bila memakai Excel, lembar kertas ini hanya untuk catatan saat mengamati.')], { size: 20, before: 60 });
+  const kabarExcel = tambahan => DWI || I.tanpaExcel || !PS.excel ? sela(20) : P([T('Lebih cepat dengan Excel: ', { bold: true }), T('nilai praktik ini juga ada di berkas Excel Buku Nilai, tombol Praktik. Skor semua murid sudah terisi 3 (Baik). Bapak/Ibu cukup mengubah murid yang Sangat Baik (4), Cukup (2), atau Kurang (1) sesuai rubrik di atas' + tambahan + '. Bila memakai Excel, lembar kertas ini hanya untuk catatan saat mengamati.')], { size: 20, before: 60 });
   /** PJOK: rubrik unjuk kerja (aspek skor 4–1) lalu lembar penilaian satu kelas di halaman baru (kolom aspek, jumlah, nilai). */
   // Lebar kolom mengikuti panjang isi (24 Des 2026): kolom terpanjang lebih lebar supaya tabel tidak meninggi dan kata panjang tidak terpotong.
   const lebarRubrik = aspek => { const p = [1, 2, 3, 4].map(k => Math.max(...aspek.map(a => String(a[k] || '').length))), min = Math.min(...p), lebih = p.map(x => x - min), jml = lebih.reduce((a, b) => a + b, 0);
     return [6, 18].concat(lebih.map(x => 18 + (jml ? 4 * x / jml : 1))); };
+  /** Baris daftar murid; rapat = tanpa jarak bawah, supaya 1–3 murid terakhir tidak sendirian di halaman berikutnya. */
+  const barisMurid = (kosong, rapat) => Array.from({ length: n }, (_, i) => [String(i + 1), ''].concat(Array(kosong).fill('')).map(x => rapat ? [P(x, { size: 20, after: 0, diTabel: true, align: x ? D.AlignmentType.CENTER : undefined })] : x));
+  /** Lembar penilaian satu halaman (judul + keterangan + daftar murid): rapat hanya bila susunan biasa lebih 1–3 murid. */
+  const daftarMurid = (judul, keterangan, kolom, lebar) => {
+    const atas = 293 + (barisTeks(judul, LEBAR_ISI, true) - 1) * TINGGI.baris + keterangan.reduce((a, x) => a + 380 * barisTeks(x, LEBAR_ISI) + 120, 0), lebih = n - muatMurid(atas, kolom, lebar);
+    return tabel(kolom, barisMurid(kolom.length - 2, lebih >= 1 && lebih <= 3), lebar);
+  };
   const lembarPraktik = (judulLembar, tugas, aspek, kktpL, excel) => {
     const r = [], mx = aspek.length * 4;
     r.push(P([T(kr('Tugas berkarya: ', 'Tugas gerak: '), { bold: true }), T(tugas)], { after: 60, before: 80 }));
@@ -572,12 +612,13 @@ module.exports = function buatRPP(c) {
     r.push(tabel(['No', 'Aspek yang dinilai', '4 (Sangat baik)', '3 (Baik)', '2 (Cukup)', '1 (Perlu bimbingan)'], aspek.map((a, i) => [String(i + 1), a[0], a[1], a[2], a[3], a[4]]), lebarRubrik(aspek), undefined, 'akhir'));
     r.push(P('Skor maksimal ' + mx + '. Nilai = jumlah skor ÷ ' + mx + ' × 100. Nilai minimal ' + kktpL + ' (jumlah skor minimal ' + Math.ceil(kktpL / 100 * mx) + ').', { size: 20, before: 40, rapat: true }));
     r.push(tebalBaru(judulLembar, { align: D.AlignmentType.CENTER, after: 40 }));
-    r.push(P('Hari, tanggal: ........................................   Tempat: ........................................', { size: 20, align: D.AlignmentType.CENTER, after: 60 }));
-    r.push(P(aspek.map((a, i) => 'A' + (i + 1) + ' = ' + a[0]).join('; ') + '. Isi skor 1–4 sesuai rubrik.', { size: 18, after: 40 }));
-    if (excel) r.push(P([T('Lebih cepat dengan Excel: ', { bold: true, size: 18 }), T('buka berkas Buku Nilai, tombol Praktik. Skor semua murid sudah terisi 3 (Baik). Cukup ubah murid yang Sangat Baik (4), Cukup (2), atau Kurang (1).', { size: 18 })], { size: 18, after: 40 }));
+    const ket = ['Hari, tanggal: ........................................   Tempat: ........................................', aspek.map((a, i) => 'A' + (i + 1) + ' = ' + a[0]).join('; ') + '. Isi skor 1–4 sesuai rubrik.'];
+    const ketExcel = ['Lebih cepat dengan Excel: ', 'buka berkas Buku Nilai, tombol Praktik. Skor semua murid sudah terisi 3 (Baik). Cukup ubah murid yang Sangat Baik (4), Cukup (2), atau Kurang (1).'];
+    r.push(P(ket[0], { size: 20, align: D.AlignmentType.CENTER, after: 60 }));
+    r.push(P(ket[1], { size: 18, after: 40 }));
+    if (excel && PS.excel) { ket.push(ketExcel.join('')); r.push(P([T(ketExcel[0], { bold: true, size: 18 }), T(ketExcel[1], { size: 18 })], { size: 18, after: 40 })); }
     const lb = Math.max(7, Math.floor(36 / aspek.length));   // kolom No dan Jumlah cukup lebar supaya judulnya tidak terpotong (23 Des 2026)
-    r.push(tabel(['No', 'Nama Murid'].concat(aspek.map((_, i) => 'A' + (i + 1)), ['Jumlah', 'Nilai', 'Tuntas / Belum']),
-      Array.from({ length: n }, (_, i) => [String(i + 1), ''].concat(aspek.map(() => ''), ['', '', ''])), [6, 60 - lb * aspek.length].concat(aspek.map(() => lb), [13, 9, 12])));
+    r.push(daftarMurid(judulLembar, ket, ['No', 'Nama Murid'].concat(aspek.map((_, i) => 'A' + (i + 1)), ['Jumlah', 'Nilai', 'Tuntas / Belum']), [6, 60 - lb * aspek.length].concat(aspek.map(() => lb), [13, 9, 12])));
     return r;
   };
 
@@ -599,10 +640,12 @@ module.exports = function buatRPP(c) {
     r.push(P('Sumber: ' + p.sumber, { size: 18, italics: true, before: 40 }));
     r.push(P('Skor maksimal ' + mx + '. Nilai praktik = jumlah skor ÷ ' + mx + ' × 100. Nilai TP ' + u.tp + ' = rata-rata nilai tes tertulis dan nilai praktik.', { size: 20 }));
     r.push(kabarExcel(''));
-    r.push(tebalBaru('LEMBAR PENILAIAN ' + p.nama.toUpperCase() + ' TP ' + u.tp + ' · ' + I.namaMapel + ' Kelas ' + KLS, { align: D.AlignmentType.CENTER, after: 40 }));
-    r.push(P('Tanggal: ........................................', { size: 20, align: D.AlignmentType.CENTER, after: 60 }));
-    r.push(P('Isi skor 1–4 sesuai rubrik. ' + p.aspek.map((a, i) => 'P' + (i + 1) + ' = ' + a[0]).join('; ') + '.', { size: 18, after: 40 }));
-    r.push(tabel(['No', 'Nama Murid'].concat(p.aspek.map((_, i) => 'P' + (i + 1)), ['Jumlah', 'Nilai', 'Tuntas / Belum']), Array.from({ length: n }, (_, i) => [String(i + 1), ''].concat(p.aspek.map(() => ''), ['', '', ''])), [6, 60 - 10 * p.aspek.length].concat(p.aspek.map(() => 10), [13, 9, 12])));
+    const jdl = 'LEMBAR PENILAIAN ' + p.nama.toUpperCase() + ' TP ' + u.tp + ' · ' + I.namaMapel + ' Kelas ' + KLS;
+    const ket = ['Tanggal: ........................................', 'Isi skor 1–4 sesuai rubrik. ' + p.aspek.map((a, i) => 'P' + (i + 1) + ' = ' + a[0]).join('; ') + '.'];
+    r.push(tebalBaru(jdl, { align: D.AlignmentType.CENTER, after: 40 }));
+    r.push(P(ket[0], { size: 20, align: D.AlignmentType.CENTER, after: 60 }));
+    r.push(P(ket[1], { size: 18, after: 40 }));
+    r.push(daftarMurid(jdl, ket, ['No', 'Nama Murid'].concat(p.aspek.map((_, i) => 'P' + (i + 1)), ['Jumlah', 'Nilai', 'Tuntas / Belum']), [6, 60 - 10 * p.aspek.length].concat(p.aspek.map(() => 10), [13, 9, 12])));
     return r;
   };
   const rubrikBicara = (u, kktpL) => {
@@ -612,21 +655,38 @@ module.exports = function buatRPP(c) {
     r.push(P('Sumber: Panduan Guru Bahasa Indonesia: Bergerak Bersama untuk SD/MI Kelas V (Edisi Revisi), Tabel 12 Rubrik Asesmen Berbicara, hlm. 36.', { size: 18, italics: true, before: 40 }));
     r.push(P('Skor maksimal ' + mx + '. Nilai berbicara = jumlah skor ÷ ' + mx + ' × 100. Nilai minimal ' + kktpL + ' (jumlah skor minimal ' + Math.ceil(kktpL / 100 * mx) + ').', { size: 20 }));
     r.push(kabarExcel(', satu kali untuk setiap TP berbicara dalam satu bab'));
-    r.push(tebalBaru('LEMBAR PENILAIAN BERBICARA TP ' + u.tp + ' · ' + I.namaMapel + ' Kelas ' + KLS, { align: D.AlignmentType.CENTER, after: 40 }));
-    r.push(P('Kegiatan: ' + u.topik + '   Tanggal: ........................................', { size: 20, align: D.AlignmentType.CENTER, after: 60 }));
-    r.push(P('Isi skor 1–4 sesuai rubrik. ' + RUBRIK_BICARA.map((a, i) => 'B' + (i + 1) + ' = ' + a[0]).join('; ') + '.', { size: 18, after: 40 }));
-    r.push(tabel(['No', 'Nama Murid'].concat(RUBRIK_BICARA.map((_, i) => 'B' + (i + 1)), ['Jumlah', 'Nilai', 'Tuntas / Belum']), Array.from({ length: n }, (_, i) => [String(i + 1), '', '', '', '', '', '', '', '']), [6, 28, 8, 8, 8, 8, 13, 9, 12]));
+    const jdl = 'LEMBAR PENILAIAN BERBICARA TP ' + u.tp + ' · ' + I.namaMapel + ' Kelas ' + KLS;
+    const ket = ['Kegiatan: ' + u.topik + '   Tanggal: ........................................', 'Isi skor 1–4 sesuai rubrik. ' + RUBRIK_BICARA.map((a, i) => 'B' + (i + 1) + ' = ' + a[0]).join('; ') + '.'];
+    r.push(tebalBaru(jdl, { align: D.AlignmentType.CENTER, after: 40 }));
+    r.push(P(ket[0], { size: 20, align: D.AlignmentType.CENTER, after: 60 }));
+    r.push(P(ket[1], { size: 18, after: 40 }));
+    r.push(daftarMurid(jdl, ket, ['No', 'Nama Murid'].concat(RUBRIK_BICARA.map((_, i) => 'B' + (i + 1)), ['Jumlah', 'Nilai', 'Tuntas / Belum']), [6, 28, 8, 8, 8, 8, 13, 9, 12]));
     return r;
   };
 
   /** Lembar isian murid (LKPD p.lembar, juga lembar tugas sumatif karya). */
-  const cetakLembar = (m, daftar, rapat) => {
+  const cetakLembar = (m, daftar, rapat, tengah) => {
     daftar.forEach(b => {
+      // Lembar baru (bank/lkpd-*.js): isi sel di tengah dan tidak menempel garis. "\n" di atas dan di bawah tulisan hanya menambah tinggi baris,
+      // jadi dibuang dan tingginya dijaga; sel kosong untuk menulis dan tulisan yang dijawab di sel yang sama ("Alasanku:") tetap dari atas.
+      let tinggi = null;
+      if (tengah && b.kolom) {
+        tinggi = [];
+        b = Object.assign({}, b, { baris: b.baris.map((r, i) => { const kosong = r.some(x => typeof x === 'string' && !x.trim()), centang = r.some(x => typeof x === 'string' && x.trim() === '☐');
+          // Tulisan yang jawabannya ditulis di sel yang sama; kolom pertama yang bersebelahan dengan sel kosong = nama baris.
+          const isian = (x, k) => /:\s*$|\n\n$/.test(x) ? !kosong || k > 0 : /\?\s*$/.test(x) && !kosong && !centang;
+          const rr = r.map((x, k) => typeof x !== 'string' ? x : !x.trim() ? '' : isian(x, k) ? x.replace(/\n$/, '') : x.replace(/\.{4}|Rp\s*$/.test(x) ? /^\n+(?=[\s\S]*\n$)|^\n(?=\n)/ : /^\n+/, '').replace(/\n+$/, ''));
+          // Tinggi baris = tinggi semula, sehingga jarak ±2 pt di atas dan bawah sel tidak memanjangkan baris yang sudah lega.
+          // Tanpa jarak tambahan: baris bergambar (gambar sudah punya jarak sendiri) dan, di LKPD yang sangat penuh (rapat: 'penuh'), baris yang tulisannya sudah setinggi barisnya.
+          const ubah = rr.some((x, j) => x !== r[j]), nBaris = q => Math.max(...q.map(x => String(x).split('\n').length));
+          if (r.some(x => /\{\{gbr:/.test(x)) || (rapat === 'penuh' && nBaris(rr) === nBaris(r))) tinggi.tetap = (tinggi.tetap || []).concat(i);
+          if (ubah) tinggi[i] = nBaris(r) * (BESAR ? 342 : 273); return rr; }) });
+      }
       if (b.baru) { out.push(tebalBaru(b.baru, { after: 40 })); return; }
       if (b.judul) out.push(P(b.judul, { bold: true, before: 60, after: 20, keepNext: true, size: BESAR, rapat }));
       if (b.gambar) { out.push(PR([gbr(m.asetGambar, b.gambar[0], 560, b.gambar[1] || 300)], { alignment: D.AlignmentType.CENTER, spacing: { before: 20, after: 80 } })); }
       else if (b.kotak) out.push(tabel([b.namaKotak || 'Tempat menggambar'], [[Array(b.kotak).fill('').join('\n')]], [100]), sela(480));
-      else if (b.kolom) { out.push(tabel(b.kolom, BESAR || JSON.stringify(b.baris).includes('{{gbr:') ? b.baris.map(r => r.map((x, j) => selA(m, x, (b.lebar || [])[j] || 100 / r.length))) : b.baris, b.lebar)); out.push(sela(rapat ? 160 : 280)); }
+      else if (b.kolom) { tabel.lembar = tinggi; out.push(tabel(b.kolom, BESAR || JSON.stringify(b.baris).includes('{{gbr:') ? b.baris.map(r => r.map((x, j) => selA(m, x, (b.lebar || [])[j] || 100 / r.length))) : b.baris, b.lebar)); tabel.lembar = null; out.push(sela(rapat ? 160 : 280)); }
       else if (b.tegak) out.push(garisTegak(b.tegak), celah(120));
       else for (let i = 0; i < b.garis; i++) out.push(P(TITIK, { after: 40, keepNext: i < b.garis - 1 }));
     });
@@ -657,15 +717,17 @@ module.exports = function buatRPP(c) {
         f.kategori.map(q => ({ bentuk: 'PG kompleks kategori', teks: q[0], label: q[1], pernyataan: q[2], kunci: q[2].map((x, j) => (j + 1) + ') ' + x[1]).join('   '), ind: q[3], skor: q[2].length })),
         f.isian.map(q => ({ bentuk: 'Isian singkat', teks: q[0], kunci: q[1], ind: q[2], skor: 1 })),
         f.uraian.map(q => ({ bentuk: 'Uraian', teks: q[0], kunci: q[1], skor: q[2], ind: q[3], ruang: q[4] })));
+      const tunjuk = t => PRK ? t : tunjukLampiran(t);
       const kktp = kktpTp(u.tp), maks = soal.reduce((a, s) => a + s.skor, 0), minimal = Math.ceil(kktp / 100 * maks);
       const pakaiHalaman = u.pertemuan.some(p => p.langkah.some(l => (BIN ? /(ke|di|mengelilingi) (halaman|lingkungan) sekolah|luar kelas/i : /halaman/i).test(l.r.filter(x => !/["“].*halaman/i.test(x) || !BIN).join(" "))));
 
-      // Berkas terpisah per RPP (pemilik 21 Des 2026): penanda potong, tanpa pindah halaman di awal berkas.
-      if (c.pisah) out.push({ __potong: { jenis: 'rpp', no: (c.nomorAwal || 0) + nomorRPP, tp: u.tp, judul: u.topik, semester: I.semester } });
+      // Satu berkas per materi (pemilik 25 Des 2026): penanda awal setiap RPP dan sumatif, dipakai paket.js untuk membagi berkas dan menyusun daftar isi.
+      const noRPP = (c.nomorAwal || 0) + nomorRPP;
+      if (c.pisah) out.push({ __potong: { jenis: 'rpp', no: noRPP, tp: u.tp, judul: u.topik, materi: m.no, judulMateri: m.judul, tanggal: hari.map(b => b ? hariTgl(b.tanggal) : '-') } });
       /* ---------- KEPALA ---------- */
       // Bagian atas seragam dengan dokumen lain (pemilik 20 Des 2026); baris khusus RPP menyusul.
       // Pindah halaman lewat judul (bukan paragraf pemisah sendiri) supaya tidak muncul halaman kosong (21 Des 2026).
-      out.push(HB('RENCANA PELAKSANAAN PEMBELAJARAN', !c.pisah && out.length > 0));
+      out.push(HB('RENCANA PELAKSANAAN PEMBELAJARAN' + (c.pisah ? ' (RPP ' + String(noRPP).padStart(2, '0') + ')' : ''), out.length > 0));
       out.push(P([T('TAHUN PELAJARAN ' + id.ta, { bold: true })], { align: D.AlignmentType.CENTER, after: 120 }));
       out.push(P('"' + u.judul + '"', { align: D.AlignmentType.CENTER, bold: true, italics: true, after: 200 }));
       out.push(info([
@@ -701,12 +763,12 @@ module.exports = function buatRPP(c) {
       const ra = atpTp(u.tp), kpTp = (ra && ra.kp) || [];
       out.push(P([T('TP ' + u.tp + ' (ATP): ', { bold: true }), T(ra ? (Array.isArray(ra.tp) ? ra.tp.join(' ') : ra.tp) : u.tpTeks)], { before: 80, after: rpt ? 80 : 30, rapat: rpt }));
       if (kpTp.length) {
-        out.push(P([T('Keterampilan proses:', { bold: true, size: 20 })], { after: 20, keepNext: true, rapat: true }));
-        kpTp.forEach(x => out.push(P(x, { size: 20, indent: { left: 360 }, after: 20, rapat: true })));
+        // Judul dan butir pertamanya satu paragraf: LibreOffice kadang mengabaikan "tetap bersama paragraf berikutnya", judul tertinggal di dasar halaman (25 Des 2026).
+        out.push(P([T('Keterampilan proses:', { bold: true, size: 20 }), T(kpTp[0], { size: 20, break: 1 })], { indent: { left: 360, hanging: 360 }, after: 20, rapat: true, utuh: true }));
+        kpTp.slice(1).forEach(x => out.push(P(x, { size: 20, indent: { left: 360 }, after: 20, rapat: true })));
       }
       out.push(P([T('TP e-Rapor: ', { bold: true }), T(u.tpRapor || m.tpRapor || '')], { rapat: true, after: 80 }));
-      out.push(subjudul('B.2 Praktik Pedagogis'));
-      out.push(P([T('Model pembelajaran: ', { bold: true }), T(model.nama + '. ' + model.alasan)], { rapat: true, after: 80 }));
+      out.push(P([T('B.2 Praktik Pedagogis', { bold: true, size: 22 }), T('Model pembelajaran: ', { bold: true, break: 1 }), T(model.nama + '. ' + model.alasan)], { before: 140, rapat: true, after: 80, utuh: true })); // satu paragraf, alasannya sama dengan Keterampilan proses
       out.push(tabel(['No', 'Tahap Sintaks', 'Kegiatan pada Pembelajaran Ini'], model.sintaks.map((s, i) => [String(i + 1), s[0], isi(s[1])]), [6, 24, 70], undefined, KKA && 'kepala'));
       out.push(rpt ? P('', { rapat: true, after: 0, size: 12 }) : P(''));
       out.push(tabel(['No', 'Metode', 'Diterapkan pada'], u.metode.map((x, i) => [String(i + 1), metodeNama(x[0]), x[1]]), [6, 24, 70]));
@@ -729,7 +791,8 @@ module.exports = function buatRPP(c) {
       /* ---------- C. PENGALAMAN BELAJAR ---------- */
       // Seni Musik: bagian C menyambung bagian B, karena sisa bagian B sering hanya beberapa baris di halaman baru.
       out.push(new D.Paragraph({ pageBreakBefore: !MSK, keepNext: true, children: [T('C. PENGALAMAN BELAJAR', { bold: true, size: 24 })], spacing: { before: MSK ? 200 : 0, after: 100 } }));
-      out.push(P('Pembelajaran berlangsung dalam ' + u.pertemuan.length + ' pertemuan. ' + u.pertemuan.map((p, k) => 'Pertemuan ' + (k + 1) + ': ' + (/^[A-Z][A-Z]/.test(p.fokus) ? p.fokus : p.fokus.charAt(0).toLowerCase() + p.fokus.slice(1))).join(' ') + ' Setiap pertemuan bergerak dari memahami, mengaplikasi, sampai merefleksi.'));
+      const pembukaC = 'Pembelajaran berlangsung dalam ' + u.pertemuan.length + ' pertemuan. ' + u.pertemuan.map((p, k) => 'Pertemuan ' + (k + 1) + ': ' + (/^[A-Z][A-Z]/.test(p.fokus) ? p.fokus : p.fokus.charAt(0).toLowerCase() + p.fokus.slice(1))).join(' ') + ' Setiap pertemuan bergerak dari memahami, mengaplikasi, sampai merefleksi.';
+      out.push(P(pembukaC, { sedang: true, after: 60 }));
       if (gabung) { const b0 = hari.find(b => b && b.tpGabung); out.push(P([T('Catatan: ', { bold: true }), T('pertemuan ini dipadu dengan TP ' + (b0.tp.no === u.tp ? b0.tpGabung.no : b0.tp.no) + ' pada hari yang sama. ' + (b0.materi.padu ? 'TP ' + b0.tp.no + ' dibelajarkan pada JP ke-1, lalu TP ' + b0.tpGabung.no + ' pada JP ke-2' + (I.jabatanGuru && b0.jp > 2 ? ' dan ke-3.' : ' dengan bahan yang sama.') : 'TP teori ' + b0.tp.no + ' dibelajarkan pada JP ke-1, lalu TP praktik ' + b0.tpGabung.no + ' pada JP ke-2 dan ke-3.'))], { after: 80 })); }
       let nomorLangkah = 0;
       u.pertemuan.forEach((p, k) => {
@@ -752,8 +815,13 @@ module.exports = function buatRPP(c) {
           jumlah = langkah.reduce((a, l) => a + l.m, 0);
         }
         if (jumlah !== menitPertemuan) throw new Error('Menit tidak pas: RPP ' + nomorRPP + ' pertemuan ' + (k + 1) + ' ' + jumlah + ' ≠ ' + menitPertemuan);
-        out.push((k ? subjudulBaru : subjudul)('C.' + (k + 1) + ' Pertemuan ' + (k + 1) + ' (' + jp[k] + ' JP — ' + menitPertemuan + ' menit)' + (hari[k] ? ' · ' + hariTgl(hari[k].tanggal) : '')));
-        out.push(tebal('Fokus: ', p.fokus));
+        // Jarak baris dirapatkan sedikit (±9%) HANYA bila itu menghapus halaman yang berisi sisa beberapa baris (25 Des 2026).
+        const tulisPertemuan = padat => { let t = k ? 353 : 353 + 60 + tinggiP(pembukaC, 0, 336, 0) + 453;
+        const baris = (x, geser) => tinggiP(x, geser, padat ? 302 : 336, padat ? 30 : 60);
+        const judulC = 'C.' + (k + 1) + ' Pertemuan ' + (k + 1) + ' (' + jp[k] + ' JP — ' + menitPertemuan + ' menit)' + (hari[k] ? ' · ' + hariTgl(hari[k].tanggal) : '');
+        if (k) out.push(subjudulBaru(judulC), tebal('Fokus: ', p.fokus, { sedang: true, padat }));
+        else out.push(P([T(judulC, { bold: true, size: 22 }), new D.TextRun({ break: 1, text: '' }), T('Fokus: ', { bold: true }), T(p.fokus)].flat(), { sedang: true, padat, before: 140, utuh: true }));
+        t += tinggiP('Fokus: ' + p.fokus, 0, padat ? 302 : 336, padat ? 30 : 60);
         let kelompokSebelum = null;
         langkah.forEach(l => {
           // Matematika 4–6: langkah terakhir pindah utuh bersama jumlah waktu, tidak menyisakan satu dua baris.
@@ -763,20 +831,27 @@ module.exports = function buatRPP(c) {
             const pr = [...new Set(langkah.slice(langkah.indexOf(l)).filter((x, i, a) => a.slice(0, i + 1).every(y => y.t === l.t)).flatMap(x => x.pr))];
             out.push(new D.Paragraph({ keepNext: true, shading: { fill: 'E7EEF7', type: D.ShadingType.CLEAR, color: 'auto' }, spacing: { before: 120, after: 60 },
               children: [T('Pengalaman Belajar: ' + l.t, { bold: true, size: 21 }), T('  ·  Prinsip Pembelajaran: ' + pr.join(', '), { size: 20, italics: true })] }));
-            kelompokSebelum = l.t;
+            t += 180 + 253 * barisTeks('Pengalaman Belajar: ' + l.t + '  ·  Prinsip Pembelajaran: ' + pr.join(', '), LEBAR_ISI, true); kelompokSebelum = l.t;
           }
           nomorLangkah++;
-          out.push(P([T('Langkah ' + nomorLangkah + ' · ' + l.m + ' menit', { bold: true }), T(l.jp3 ? '  (JP ke-3)' : '', { italics: true, size: 20 })], { keepNext: true, after: 30 }));
-          out.push(P(isi(l.k), { keepNext: true, after: 30 }));
+          // Judul langkah dan kalimatnya satu paragraf (ganti baris), supaya judul tidak pernah tertinggal di dasar halaman.
+          out.push(P([T('Langkah ' + nomorLangkah + ' · ' + l.m + ' menit', { bold: true }), T(l.jp3 ? '  (JP ke-3)' : '', { italics: true, size: 20 }), new D.TextRun({ break: 1, text: '' }), T(tunjuk(isi(l.k)))].flat(), { keepNext: true, after: 30, sedang: rpt, padat, utuh: true }));
+          t += baris('x', 0) + baris(tunjuk(isi(l.k)), 0) - (padat ? 30 : 60);
           const kpL = (m.kpLangkah || {})[u.topik + '|' + (k + 1) + '|' + l._i];
-          if (kpL) out.push(P([T('Keterampilan proses: ', { bold: true, size: 20 }), T(kpL.join(', '), { size: 20 })], { indent: { left: 720 }, keepNext: true, after: 30 }));
-          l.r.forEach((x, i) => out.push(P(huruf[i] + ') ' + isi(x), { indent: { left: 360 }, after: 20, sedang: rpt, keepNext: utuhC })));
-          if (l.q && l.q.length) out.push(P([T('Pertanyaan pemantik: ', { italics: true }), T(l.q.map(q => '"' + isi(q) + '"').join(' '))], { indent: { left: 720 }, after: 20, sedang: rpt, keepNext: I.karya || utuhC }));
-          if (l.alat && l.alat !== '-') out.push(P([T('Perangkat: ', { italics: true }), T(l.alat)], { indent: { left: 720 }, after: 20, sedang: rpt, size: 20, keepNext: (I.karya && (l.akhir || (l.soal && l.soal.length))) ? true : utuhC }));
-          if (l.akhir) out.push(P(PRK ? kr('Pelaksanaan Penilaian Karya', 'Pelaksanaan Penilaian Unjuk Kerja') + ' Akhir TP (lihat D.3 dan Lampiran 4), aspek 1–' + soal.length + '.' : 'Pelaksanaan Asesmen Formatif Akhir TP (lihat D.3), nomor 1–' + soal.length + '.', { indent: { left: 720 }, size: 20, italics: true, keepNext: utuhC }));
-          else if (l.soal && l.soal.length) out.push(P((PRK ? kr('Membekali murid untuk aspek penilaian karya nomor ', 'Membekali murid untuk aspek penilaian praktik nomor ') : 'Membekali murid untuk soal asesmen nomor ') + l.soal.join(', ') + '.', { indent: { left: 720 }, size: 20, italics: true, keepNext: (rpt && l.akhir !== undefined) || (rpt && l === langkah[langkah.length - 1]) || undefined, sedang: rpt }));
+          if (kpL) out.push(P([T('Keterampilan proses: ', { bold: true, size: 20 }), T(kpL.join(', '), { size: 20 })], { indent: { left: 720 }, keepNext: true, after: 30, sedang: rpt, padat })), t += baris('Keterampilan proses: ' + kpL.join(', '), 720);
+          l.r.forEach((x, i) => out.push(P(huruf[i] + ') ' + tunjuk(isi(x)), { indent: { left: 360 }, after: 20, sedang: rpt, padat, keepNext: utuhC })));
+          l.r.forEach((x, i) => { t += baris(tunjuk(isi(x)), 720); });
+          if (l.q && l.q.length) out.push(P([T('Pertanyaan pemantik: ', { italics: true }), T(l.q.map(q => '"' + isi(q) + '"').join(' '))], { indent: { left: 720 }, after: 20, sedang: rpt, padat, keepNext: I.karya || utuhC })), t += baris('Pertanyaan pemantik: ' + l.q.map(q => '"' + isi(q) + '"').join(' '), 720);
+          if (l.alat && l.alat !== '-') out.push(P([T('Perangkat: ', { italics: true }), T(tunjuk(isi(l.alat)))], { indent: { left: 720 }, after: 20, sedang: rpt, padat, size: 20, keepNext: (I.karya && (l.akhir || (l.soal && l.soal.length))) ? true : utuhC })), t += baris('Perangkat: ' + l.alat, 720);
+          if (l.akhir) out.push(P(PRK ? kr('Pelaksanaan Penilaian Karya', 'Pelaksanaan Penilaian Unjuk Kerja') + ' Akhir TP (lihat D.3 dan Lampiran 4), aspek 1–' + soal.length + '.' : 'Pelaksanaan Asesmen Formatif Akhir TP (lihat D.3), nomor 1–' + soal.length + '.', { indent: { left: 720 }, size: 20, italics: true, keepNext: utuhC, sedang: rpt, padat }));
+          else if (l.soal && l.soal.length) out.push(P((PRK ? kr('Membekali murid untuk aspek penilaian karya nomor ', 'Membekali murid untuk aspek penilaian praktik nomor ') : 'Membekali murid untuk soal asesmen nomor ') + l.soal.join(', ') + '.', { indent: { left: 720 }, size: 20, italics: true, keepNext: (rpt && l.akhir !== undefined) || (rpt && l === langkah[langkah.length - 1]) || undefined, sedang: rpt, padat }));
+          if (l.akhir || (l.soal && l.soal.length)) t += baris('x', 720);
         });
-        out.push(P('Jumlah waktu Pertemuan ' + (k + 1) + ': ' + jumlah + ' menit dari ' + menitPertemuan + ' menit.', { bold: true, size: 20, after: 120 }));
+        out.push(P('Jumlah waktu Pertemuan ' + (k + 1) + ': ' + jumlah + ' menit dari ' + menitPertemuan + ' menit.', { bold: true, size: 20, after: 120, sedang: true, padat })); t += baris('x', 0);
+        return t; };
+        const awalP = out.length, awalL = nomorLangkah, tinggiBiasa = tulisPertemuan(undefined), hal = t => Math.ceil(t / TINGGI.isi);
+        if (k || !MSK) { out.length = awalP; nomorLangkah = awalL; const tinggiPadat = tulisPertemuan(true);
+          if (hal(tinggiPadat * 1.01) >= hal(tinggiBiasa)) { out.length = awalP; nomorLangkah = awalL; tulisPertemuan(undefined); } }
       });
       if (tugas) {
         out.push(P('Tugas antarpertemuan:', { bold: true, after: 40 }));
@@ -785,17 +860,17 @@ module.exports = function buatRPP(c) {
 
       /* ---------- D. ASESMEN ---------- */
       const aa = u.asesmenAwal;
-      out.push(H('D. ASESMEN PEMBELAJARAN'));
-      out.push(subjudul('D.1 Asesmen Awal (Diagnostik)'));
-      out.push(info([['Waktu', 'Awal Pertemuan 1, Langkah 1'], ['Teknik', aa.teknik]]));
-      out.push(P('Instrumen:', { bold: true, after: 30 }));
-      aa.instrumen.forEach((x, i) => out.push(P((i + 1) + '. ' + x, { indent: { left: 360 }, after: 20 })));
+      // Judul D dan D.1 satu paragraf dengan baris pertamanya, supaya tidak tertinggal di dasar halaman (alasannya sama dengan B.2).
+      out.push(P([T('D. ASESMEN PEMBELAJARAN', { bold: true, size: 24 }), T('D.1 Asesmen Awal (Diagnostik)', { bold: true, size: 22, break: 1 }), T('Waktu: ', { bold: true, break: 1 }), T('Awal Pertemuan 1, Langkah 1')], { before: 200, after: 30, rapat: true, keepNext: true, utuh: true }));
+      out.push(tebal('Teknik: ', aa.teknik, { after: 40, rapat: true, keepNext: true }));
+      out.push(P([T('Instrumen:', { bold: true }), new D.TextRun({ break: 1, text: '' }), T('1. ' + aa.instrumen[0])].flat(), { indent: { left: 360, hanging: 360 }, before: 60, after: 40, rapat: true, utuh: true }));
+      aa.instrumen.slice(1).forEach((x, i) => out.push(P((i + 2) + '. ' + x, { indent: { left: 360 }, after: 40, rapat: true, utuh: true })));
       out.push(tabel(['Kategori', 'Kriteria', 'Tindak lanjut'], [
         ['Sudah Mampu', aa.sudah, 'Diberi pertanyaan tantangan dan peran tutor sebaya.'],
         ['Sebagian Mampu', aa.sebagian, 'Mengikuti kegiatan biasa dengan pengecekan guru pada langkah mengaplikasi.'],
         ['Belum Mampu', aa.belum, 'Didampingi guru lebih dahulu dan diberi kartu bantuan.']], [20, 45, 35], undefined, !!m.sumatifKarya || rapi));
-      out.push(tebal('Pemanfaatan hasil: ', 'hasil asesmen awal dipakai untuk menyusun pengelompokan dan menentukan murid yang didampingi lebih dahulu.', { before: 80 }));
-      out.push(tebal('Dasar pengelompokan murid: ', KEL.dasar));
+      out.push(tebal('Pemanfaatan hasil: ', 'hasil asesmen awal dipakai untuk menyusun pengelompokan dan menentukan murid yang didampingi lebih dahulu.', { before: 80, rapat: true, after: 60 }));
+      out.push(tebal('Dasar pengelompokan murid: ', KEL.dasar, { rapat: true }));
       out.push(subjudul('D.2 Asesmen Formatif'));
       out.push(tabel(['Teknik', 'Instrumen', 'Umpan balik'], [
         ['Pengamatan kegiatan', 'Lembar Pengamatan Dimensi Profil Lulusan (Lampiran 6)', 'Pujian spesifik dan pertanyaan arahan saat murid bekerja.'],
@@ -809,12 +884,12 @@ module.exports = function buatRPP(c) {
         .concat(praktikA(m, u) ? [['Unjuk kerja ' + kecilJudul(praktikA(m, u).nama), 'Rubrik dan Lembar Penilaian ' + praktikA(m, u).nama + ' (Lampiran 6a)', 'Pujian spesifik dan satu saran; murid boleh mengulang satu kali.']] : []), [25, 40, 35]));
       // Indikator yang hanya dinilai lewat unjuk kerja (membaca, hafalan) tidak punya nomor soal: tunjuk rubriknya.
       const nomorInd = i => soal.map((s, j) => s.ind === i + 1 ? j + 1 : 0).filter(Boolean).join(', ');
-      out.push(P('Semua indikator (1–' + u.indikator.length + ') diukur oleh ' + (PRK ? kr('aspek penilaian karya', 'aspek penilaian praktik') : 'soal') + (u.indikator.every((_, i) => nomorInd(i)) ? '' : praktikA(m, u) ? ' atau unjuk kerja' : ' atau pengamatan kegiatan') + ': ' + u.indikator.map((x, i) => 'indikator ' + (i + 1) + ' → ' + (nomorInd(i) ? (PRK ? 'aspek ' : 'nomor ') + nomorInd(i) : praktikA(m, u) ? 'unjuk kerja (Lampiran 6a)' : 'pengamatan kegiatan atau lembar kerja (Lampiran 3)')).join('; ') + '.', { size: 20, before: 80 }));
+      out.push(P('Semua indikator (1–' + u.indikator.length + ') diukur oleh ' + (PRK ? kr('aspek penilaian karya', 'aspek penilaian praktik') : 'soal') + (u.indikator.every((_, i) => nomorInd(i)) ? '' : praktikA(m, u) ? ' atau unjuk kerja' : ' atau pengamatan kegiatan') + ': ' + u.indikator.map((x, i) => 'indikator ' + (i + 1) + ' → ' + (nomorInd(i) ? (PRK ? 'aspek ' : 'nomor ') + nomorInd(i) : praktikA(m, u) ? 'unjuk kerja (Lampiran 6a)' : 'pengamatan kegiatan atau lembar kerja (Lampiran 3)')).join('; ') + '.', { size: 20, before: 80, rapat: true }));
       out.push(subjudul('D.3 Asesmen Formatif Akhir TP'));
       out.push(tabel(['Teknik', PRK ? 'Bentuk Penilaian' : 'Bentuk Soal', PRK ? 'Jumlah Aspek' : 'Jumlah Nomor', 'Skor Maksimal', 'Rumus Nilai', 'Kriteria Ketuntasan'], [[
         PRK ? kr('Unjuk kerja dan hasil karya', 'Tes unjuk kerja (praktik)') : 'Tes tertulis', PRK ? soal.length + kr(' aspek', ' aspek gerak') + ', setiap aspek skor 1–4 (rubrik)' : [f.pg.length + ' pilihan ganda'].concat(f.pgk.length ? [f.pgk.length + ' PG kompleks'] : [], f.kategori.length ? [f.kategori.length + ' PG kompleks kategori'] : [], [f.isian.length + ' isian singkat', f.uraian.length + ' uraian'].filter(x => !BIN || !/^0 /.test(x))).join(', '), String(soal.length), String(maks),
         'Nilai = skor ÷ ' + maks + ' × 100', 'Nilai minimal ' + kktp + ' sesuai KKTP TP ' + u.tp + ' (skor minimal ' + minimal + ' dari ' + maks + ')']], MSK ? [17, 21, 11, 14, 17, 20] : [13, 21, 12, 15, 19, 20]));
-      out.push(P((PRK ? kr('Tugas berkarya', 'Tugas gerak') + ', rubrik, dan lembar penilaian ada di Lampiran 4; pedoman penskoran di Lampiran 5.' : 'Soal, kunci jawaban, dan pedoman penskoran ada di Lampiran 4 dan 5.') + ' Sumatif akhir materi "' + m.judul + '" dilaksanakan sesuai Program Evaluasi.', { size: 20, before: 80 }));
+      out.push(P((PRK ? kr('Tugas berkarya', 'Tugas gerak') + ', rubrik, dan lembar penilaian ada di Lampiran 4; pedoman penskoran di Lampiran 5.' : 'Soal ada di Lampiran 4; kisi-kisi, kunci jawaban, dan pedoman penskoran di Lampiran 5.') + ' Sumatif akhir materi "' + m.judul + '" dilaksanakan sesuai Program Evaluasi.', { size: 20, before: 80, rapat: true }));
       out.push(subjudul('D.4 Kriteria Ketercapaian Tujuan Pembelajaran'));
       out.push(tabel(['Kriteria', 'Memenuhi', 'Belum Memenuhi'], [
         ['Asesmen formatif (proses)', 'Murid mengerjakan LKPD dengan benar dan menunjukkan level Cakap pada dimensi profil lulusan.', 'LKPD belum lengkap atau masih keliru; dimensi profil masih level Berkembang.'],
@@ -829,8 +904,8 @@ module.exports = function buatRPP(c) {
         ['1', 'Rujukan Capaian Pembelajaran', 'Guru', 'Saat menyiapkan pembelajaran'],
         ['2', 'Bahan Ajar untuk Guru', 'Guru', 'Bahan menjelaskan di kelas; tidak dibagikan kepada murid'],
         ['3', I.lapangan ? 'Lembar Kerja Murid (LKPD): lembar periksa gerak' : 'Lembar Kerja Murid (LKPD)', 'Murid', I.lapangan ? 'Diisi sesudah berlatih, pada langkah mengaplikasi setiap pertemuan' : 'Dikerjakan saat langkah mengaplikasi setiap pertemuan'],
-        PRK ? ['4', kr('Rubrik dan Lembar Penilaian Karya', 'Rubrik dan Lembar Penilaian Praktik'), 'Guru', kr('Akhir TP, saat murid berkarya dan sesudah karya dikumpulkan', 'Akhir TP, saat murid mempraktikkan tugas gerak')] : ['4', 'Kisi-kisi dan Soal Asesmen Formatif', 'Guru (kisi-kisi), murid (soal)', 'Akhir TP'],
-        ['5', PRK ? kr('Pedoman Penskoran Karya', 'Pedoman Penskoran Praktik') : 'Kunci Jawaban dan Pedoman Penskoran', 'Guru', 'Saat menilai'],
+        PRK ? ['4', kr('Rubrik dan Lembar Penilaian Karya', 'Rubrik dan Lembar Penilaian Praktik'), 'Guru', kr('Akhir TP, saat murid berkarya dan sesudah karya dikumpulkan', 'Akhir TP, saat murid mempraktikkan tugas gerak')] : ['4', 'Soal Asesmen Formatif Akhir TP', 'Murid', 'Akhir TP'],
+        ['5', PRK ? kr('Pedoman Penskoran Karya', 'Pedoman Penskoran Praktik') : 'Kisi-kisi, Kunci Jawaban, dan Pedoman Penskoran', 'Guru', PRK ? 'Saat menilai' : 'Saat asesmen dan saat menilai'],
         ['6', 'Lembar Pengamatan Profil Lulusan', 'Guru', 'Selama kegiatan berlangsung'],
         ...(berbicara(u) ? [['6a', 'Rubrik dan Lembar Penilaian Berbicara', 'Guru', 'Saat murid berbicara di depan teman atau kelompok']] : []),
         ...(praktikA(m, u) ? [['6a', 'Rubrik dan Lembar Penilaian ' + praktikA(m, u).nama, 'Guru', 'Saat murid ' + kecilJudul(praktikA(m, u).nama) + ', bergiliran']] : []),
@@ -848,8 +923,8 @@ module.exports = function buatRPP(c) {
       // 24 Des 2026 (pemilik: rapikan halaman yang hampir kosong): m.bahanRapat dan p.rapat merapatkan jarak hanya pada bagian yang sisanya beberapa baris.
       const bahanPadat = (m.bahanRapat || []).includes(String(u.bahan || u.tp));
       (m.bahanAjar[u.bahan || u.tp] || []).forEach(x => { if (typeof x === 'string') { out.push(P(x, bahanPadat ? { size: 21, rapat: true, after: 60 } : { size: 21, sedang: true, after: 60 })); return; }
-        if (x.judul) out.push(P(x.judul, { bold: true, size: 21, before: 60, after: 30, keepNext: true }));
-        out.push(tabel(x.kolom, x.baris.map(r => r.map((y, j) => /^\{\{gbr:/.test(y) ? selA(m, y, (x.lebar || [])[j] || 100 / r.length) : y)), x.lebar, undefined, x.utuh)); out.push(sela(320)); });
+        if (x.judul) out.push(P(x.judul, { bold: true, size: 21, before: 60, after: 30, keepNext: true, utuh: true }));
+        out.push(tabel(x.kolom, x.baris.map(r => r.map((y, j) => /^\{\{gbr:/.test(y) ? selA(m, y, (x.lebar || [])[j] || 100 / r.length) : y)), x.lebar, undefined, x.utuh || 'kepala')); out.push(sela(320)); });
       out.push(subjudulBaru('Lampiran 3. Lembar Kerja Murid (LKPD)'));
       u.pertemuan.forEach((p, k) => {
         // Bahasa Indonesia (23 Des 2026): bila ada dua langkah Mengaplikasi, petunjuk LKPD memuat keduanya. Mapel lain tetap langkah pertama.
@@ -857,8 +932,9 @@ module.exports = function buatRPP(c) {
         const lk = BIN && lkSemua.length > 1 ? Object.assign({}, lkSemua[0], { r: [].concat(...lkSemua.map(l => l.r)) }) : lkSemua[0];
         out.push(k ? tebalBaru(p.lkpd, { after: 40 }) : P(p.lkpd, { bold: true, after: 40, keepNext: true }));
         out.push(info([[KEL.jenis === 'individu' || p.sendiri ? 'Nama' : KEL.jenis === 'pasangan' ? 'Nama pasangan' : 'Nama anggota kelompok', '........................................................................'], ['Tujuan', p.fokus]]));
-        out.push(P(binA || (KRY && I.fase === 'A') ? 'Petunjuk (dibacakan guru):' : 'Petunjuk:', { bold: true, after: 20, rapat: p.rapat }));
-        lk.r.filter(x => !/\{bagi\}/.test(x) && !(KKA && /^Guru /.test(x)) && !(BIN && /^(Murid (yang (belum|masih)|tidak menuliskan)|Hasil akhir|Buku ditutup|Guru (mengamati|mencatat|menilai|menjelaskan|mencontohkan|berkeliling|membahas|memeriksa)|Bila ada alat)/.test(x))).map(tanpaKunci).filter(Boolean).forEach((x, i) => out.push(P((i + 1) + '. ' + isi(x), { indent: { left: 360 }, after: p.rapat ? 40 : 20, rapat: p.rapat })));
+        out.push(P(binA || ((KRY || p.petunjukLkpd) && I.fase === 'A') ? 'Petunjuk (dibacakan guru):' : 'Petunjuk:', { bold: true, after: 20, rapat: p.rapat }));
+        // Petunjuk yang ditulis khusus untuk murid (bank/lkpd-muat.js, 25 Des 2026) menggantikan langkah guru.
+        (p.petunjukLkpd ? p.petunjukLkpd : lk.r).filter(x => !/\{bagi\}/.test(x) && !(KKA && /^Guru /.test(x)) && !(BIN && /^(Murid (yang (belum|masih)|tidak menuliskan)|Hasil akhir|Buku ditutup|Guru (mengamati|mencatat|menilai|menjelaskan|mencontohkan|berkeliling|membahas|memeriksa)|Bila ada alat)/.test(x))).map(tanpaKunci).filter(Boolean).forEach((x, i) => out.push(P((i + 1) + '. ' + isi(x), { indent: { left: 360 }, after: p.rapat ? 40 : 20, rapat: p.rapat })));
         // Mapel lapangan (PJOK): lembar periksa gerak p.ceklis (murid memberi tanda ✓ sesudah mencoba), bukan baris tulisan.
         if (p.ceklis) {
           out.push(P('Berilah tanda centang (✓) sesudah kamu mencoba setiap gerakan:', { bold: true, after: 20 }));
@@ -867,7 +943,7 @@ module.exports = function buatRPP(c) {
           out.push(P('Yang akan kulakukan supaya bisa: ..................................................................................', { after: 40 }));
         } else if (p.lembar) {
           // Bahasa Indonesia: lembar isian menurut kegiatan (tabel, baris menulis, garis tegak bersambung).
-          cetakLembar(m, p.lembar, p.rapat);
+          cetakLembar(m, p.lembar, p.rapat, !!p.petunjukLkpd);
         } else {
           out.push(P('Hasil kerja:', { bold: true, after: 20 }));
           // Matematika Fase A: kotak kosong untuk menggambar dan menulis angka, bukan garis kalimat.
@@ -909,18 +985,16 @@ module.exports = function buatRPP(c) {
           out.push(tabel(['No', 'Jawaban yang diharapkan'], m.rangkuman[u.topik].pengayaan.tantangan.map(([, k], i) => [String(i + 1), k]), [8, 92]));
         }
       } else {
-      out.push((BESAR || DWI ? subjudulBaru : subjudul)('Lampiran 4. Kisi-kisi dan Soal Asesmen Formatif Akhir TP'));
-      out.push(tabel(['No', 'Indikator', 'Bentuk', 'Skor'], soal.map((s, i) => [String(i + 1), u.indikator[s.ind - 1], s.bentuk, String(s.skor)]), [8, 60, 20, 12]));
-      if (f0.simakan) out.push(...simakanGuru(f0.simakan));
-      if (f0.panduan) out.push(...panduanGuru(f0));
-      else if (binA && f0.caraBaca) out.push(P([T('Cara membacakan soal: ', { bold: true }), T(f0.caraBaca)], { size: 20 }));
-      out.push(tebalBaru(id.sekolah, { align: D.AlignmentType.CENTER, after: 0 }));
-      out.push(P('SOAL ASESMEN FORMATIF AKHIR TP ' + u.tp + ' · ' + I.namaMapel + ' Kelas\u00A0' + KLS, { bold: true, align: D.AlignmentType.CENTER }));
+      // 25 Des 2026: Lampiran 4 = lembar soal murid saja (difotokopi tanpa bahan guru); kisi-kisi dan bahan yang dibacakan guru pindah ke Lampiran 5.
+      // Kepala lembar dirapatkan setinggi judul lampiran yang ditambahkan, supaya lembar satu halaman tidak menjadi dua.
+      out.push(new D.Paragraph({ pageBreakBefore: true, keepNext: true, children: [T('Lampiran 4. Soal Asesmen Formatif Akhir TP', { bold: true, size: 22 })], spacing: { before: 0, after: 40 } }));
+      out.push(P(id.sekolah, { bold: true, align: D.AlignmentType.CENTER, after: 0, diTabel: true, keepNext: true }));
+      out.push(P('SOAL ASESMEN FORMATIF AKHIR TP ' + u.tp + ' · ' + I.namaMapel + ' Kelas\u00A0' + KLS, { bold: true, align: D.AlignmentType.CENTER, rapat: true, after: 20 }));
       // Satu TP Matematika sering terdiri atas beberapa bagian: nama bagian dicetak agar lembar tidak tertukar (disetujui pemilik 22 Des 2026).
-      if (I.namaMapel === 'Matematika' || BIN) out.push(P('Bagian: ' + u.topik, { bold: true, align: D.AlignmentType.CENTER }));
+      if (I.namaMapel === 'Matematika' || BIN) out.push(P('Bagian: ' + ikat(u.topik), { bold: true, align: D.AlignmentType.CENTER, rapat: true, after: 40 }));
       out.push(mtkC || KKA ? P('Nama: ..................................................     Nomor Absen: ..........     Nilai: ..........', { after: 40, rapat: true }) : info([['Nama', '........................................'], ['Nomor Absen', '..........'], ['Nilai', '..........']]));
       // Matematika Fase A (22 Des 2026): murid belum lancar membaca → petunjuk pendek, soal dibacakan guru.
-      out.push(P((I.namaMapel === 'Matematika' || binA) && I.fase === 'A' ? 'Petunjuk: dengarkan guru membacakan soal, lalu kerjakan sendiri.' + tunjukPanduan(f0, 'Lampiran 4') : f0.simakan ? 'Petunjuk: simaklah teks "' + f0.simakan.judul + '" yang dibacakan guru dua kali, lalu kerjakan soal sendiri.' : 'Petunjuk: bacalah setiap soal dengan teliti, lalu kerjakan sendiri.' + tunjukPanduan(f0, 'Lampiran 4'), { italics: true, rapat: mtkC, after: mtkC ? 40 : undefined, size: 20 }));
+      out.push(P((I.namaMapel === 'Matematika' || binA) && I.fase === 'A' ? 'Petunjuk: dengarkan guru membacakan soal, lalu kerjakan sendiri.' + tunjukPanduan(f0, 'Lampiran 5') : f0.simakan ? 'Petunjuk: simaklah teks "' + f0.simakan.judul + '" yang dibacakan guru dua kali, lalu kerjakan soal sendiri.' : 'Petunjuk: bacalah setiap soal dengan teliti, lalu kerjakan sendiri.' + tunjukPanduan(f0, 'Lampiran 5'), { italics: true, rapat: true, after: 40, size: 20 }));
       if (f0.bacaan) out.push(...bacaanMurid(f0.bacaan));
       let no = 0, bagF = 0;
       const kepF = t => out.push(P(['I', 'II', 'III', 'IV', 'V'][bagF++] + '. ' + t, { bold: true, keepNext: true, rapat: mtkC || KKA, after: mtkC || KKA ? 40 : undefined }));
@@ -936,7 +1010,13 @@ module.exports = function buatRPP(c) {
       f.isian.forEach(q => { no++; out.push(...soalP(m, no, titikIsian(q[0], q[1]), { rapat: mtkA || mtkC })); });
       if (f.uraian.length) kepF(binA ? 'Tulislah jawabanmu!' : DWI ? 'Write your answer! (Uraian: tulislah jawabanmu!)' : 'Uraian: jawablah dengan jelas!');
       f.uraian.forEach(q => { no++; if (q[4]) { out.push(...soalP(m, no, q[0], { rapat: true, keepNext: true }), ...ruangJawab(q[4], 2)); return; } out.push(...soalP(m, no, q[0], { rapat: mtkA || mtkC, keepNext: rapi || mtkA })); out.push(P('..................................................................................................................................', { indent: { left: 360 }, keepNext: rapi, sedang: mtkC })); out.push(P('..................................................................................................................................', { indent: { left: 360 } })); });
-      out.push(subjudulBaru('Lampiran 5. Kunci Jawaban dan Pedoman Penskoran'));
+      out.push(subjudulBaru('Lampiran 5. Kisi-kisi, Kunci Jawaban, dan Pedoman Penskoran'));
+      out.push(P('Kisi-kisi:', { bold: true, after: 40, rapat: true, keepNext: true }));
+      out.push(tabel(['No', 'Indikator', 'Bentuk', 'Skor'], soal.map((s, i) => [String(i + 1), u.indikator[s.ind - 1], s.bentuk, String(s.skor)]), [8, 60, 20, 12]));
+      if (f0.simakan) out.push(...simakanGuru(f0.simakan));
+      if (f0.panduan) out.push(...panduanGuru(f0));
+      else if (binA && f0.caraBaca) out.push(P([T('Cara membacakan soal: ', { bold: true }), T(f0.caraBaca)], { size: 20, rapat: true, before: 80 }));
+      out.push(P('Kunci jawaban:', { bold: true, before: 120, after: 40, rapat: true, keepNext: true }));
       out.push(tabel(['No', 'Kunci / jawaban yang diharapkan', 'Skor'], soal.map((s, i) => [String(i + 1), s.opsi ? s.kunci + '. ' + namaOpsi(s.opsi['ABCD'.indexOf(s.kunci)]) : s.kunci, String(s.skor)]), [8, 77, 15]));
       out.push(P((f.uraian.length ? 'Uraian: skor penuh bila jawaban lengkap dan benar; skor sebagian bila baru sebagian benar; 0 bila kosong atau salah. ' : '') + 'Skor maksimal ' + maks + '. Nilai = skor ÷ ' + maks + ' × 100.', { size: 20, before: 80 }));
       if (hitungUlang(m, u)) {
@@ -951,37 +1031,47 @@ module.exports = function buatRPP(c) {
       out.push(subjudulBaru('Lampiran 6. Lembar Pengamatan Dimensi Profil Lulusan'));
       // Deskripsi panjang (perkiraan baris per subdimensi): daftar murid sedikit lebih rapat supaya 28 murid tetap satu halaman di Word.
       const padat = m.dpl.reduce((a, d) => a + Math.max(...[d.berkembang, d.cakap, d.mahir].map(x => Math.ceil(String(x || '').length / 26))), 0) >= 13;
-      out.push(tabel(['Subdimensi', 'Berkembang', 'Cakap', 'Mahir'], m.dpl.map(d => [d.dimensi + ': ' + d.sub, d.berkembang, d.cakap, d.mahir].map(x => P(x, { size: 18, after: 0, diTabel: true }))).map(b => b.map(x => [x])), padat ? [16, 28, 28, 28] : [19, 27, 27, 27]));
+      const rubrik6 = m.dpl.map(d => [d.dimensi + ': ' + d.sub, d.berkembang, d.cakap, d.mahir]), lebar6 = padat ? [16, 28, 28, 28] : [19, 27, 27, 27];
+      out.push(tabel(['Subdimensi', 'Berkembang', 'Cakap', 'Mahir'], rubrik6.map(b => b.map(x => [P(x, { size: 18, after: 0, diTabel: true })])), lebar6));
       const sandi = m.dpl.map((d, i) => 'S' + (i + 1) + ' = ' + d.sub).join('; ') + '. B = Berkembang, C = Cakap, M = Mahir.';
-      if (padat) out.push(P('Target level: Cakap. Diamati saat langkah mengaplikasi dan merefleksi. Beri tanda ✓ pada level yang tampak. ' + sandi, { size: 18, rapat: true, before: 40, after: 40 }));
-      else out.push(P('Target level: Cakap. Diamati saat langkah mengaplikasi dan merefleksi. Beri tanda ✓ pada level yang tampak.', { size: 20, rapat: true, before: 60, after: 20 }), P(sandi, { size: 20, rapat: true, after: 60 }));
-      const kolomAmat = ['No', 'Nama Murid'].concat(m.dpl.flatMap((d, i) => ['S' + (i + 1) + ' B', 'S' + (i + 1) + ' C', 'S' + (i + 1) + ' M']));
-      out.push(tabel(kolomAmat, Array.from({ length: n }, (_, i) => [String(i + 1), ''].concat(m.dpl.flatMap(() => ['', '', ''])).map(x => padat ? [P(x, { size: 20, after: 0, diTabel: true, align: /\d/.test(x) ? D.AlignmentType.CENTER : undefined })] : x)), [6, 40].concat(m.dpl.flatMap(() => [9, 9, 9]))));
+      const target = 'Target level: Cakap. Diamati saat langkah mengaplikasi dan merefleksi. Beri tanda ✓ pada level yang tampak.';
+      if (padat) out.push(P(target + ' ' + sandi, { size: 18, rapat: true, before: 40, after: 40 }));
+      else out.push(P(target, { size: 20, rapat: true, before: 60, after: 20 }), P(sandi, { size: 20, rapat: true, after: 60 }));
+      const kolomAmat = ['No', 'Nama Murid'].concat(m.dpl.flatMap((d, i) => ['S' + (i + 1) + ' B', 'S' + (i + 1) + ' C', 'S' + (i + 1) + ' M'])), lebarAmat = [6, 40].concat(m.dpl.flatMap(() => [9, 9, 9]));
+      // Kelas besar (25 Des 2026): bila daftar murid tidak muat di bawah rubrik tetapi muat utuh di satu halaman, daftar mulai di halaman baru
+      // (bukan menyisakan 1–9 murid). Lebih dari satu halaman penuh (±49–60 murid): tetap mengalir, sisanya belasan murid.
+      const muatBawah = muatLampiran6(rubrik6, lebar6, padat ? [target + ' ' + sandi] : [target, sandi], kolomAmat, lebarAmat, padat);
+      const atas6 = 333 + 304 * barisTeks(sandi, LEBAR_ISI) + 60, pindah = n > muatBawah && n <= muatMurid(atas6, kolomAmat, lebarAmat, true);
+      if (pindah) out.push(tebalBaru('Daftar Pengamatan Murid'), P(sandi, { size: 20, rapat: true, after: 60, keepNext: true }));
+      out.push(tabel(kolomAmat, barisMurid(3 * m.dpl.length, pindah ? n > muatMurid(atas6, kolomAmat, lebarAmat) : padat), lebarAmat));
       if (berbicara(u)) out.push(...rubrikBicara(u, kktp));
       if (praktikA(m, u)) out.push(...rubrikA(praktikA(m, u), u, kktp));
       out.push(subjudul('Lampiran 7. Refleksi Pendidik'));
       ['Bagian kegiatan mana yang paling membantu murid memahami materi?', 'Murid mana yang belum mencapai tujuan, dan apa penyebabnya?', 'Apakah waktu setiap langkah cukup? Bagian mana yang perlu diubah?', 'Apa yang akan saya lakukan berbeda pada pertemuan berikutnya?']
         .forEach((x, i) => { out.push(P((i + 1) + '. ' + x, { after: 20, keepNext: true })); out.push(P('..................................................................................................................................')); });
       out.push(subjudul('Lampiran 8. Media dan Alat'));
-      u.media.forEach(x => out.push(BL(x)));
+      u.media.forEach(x => out.push(BL(PRK ? x : tunjukLampiran(x))));
       out.push(subjudul('Lampiran 9. Glosarium'));
       tabel.lega = true; out.push(tabel(['Istilah', 'Arti'], m.glosarium, [25, 75])); tabel.lega = false;
-      out.push(subjudul('Lampiran 10. Daftar Pustaka'));
+      out.push(subjudul('Lampiran 10. Daftar Pustaka')); const ekorPustaka = [];
       (m.pustaka || I.pustaka || ['Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi. Buku Siswa ' + (I.judulBuku || 'Ilmu Pengetahuan Alam dan Sosial') + ' untuk SD Kelas ' + KLS + '. Jakarta: Pusat Perbukuan.']).concat([
         I.pustakaCp || (I.sumberCp || 'Keputusan Kepala BSKAP Nomor 046/H/KR/2025') + ' tentang Capaian Pembelajaran.',
         'Keputusan Kepala BSKAP Nomor 058/H/KR/2025 tentang Dimensi, Subdimensi, dan Deskripsi Profil Lulusan.',
-        'Panduan Pembelajaran dan Asesmen Edisi Revisi 2025.']).forEach((x, i, a) => out.push(BL(x, { keepNext: i >= a.length - 6 }))); // daftar panjang: cukup 6 butir terakhir yang ikut pindah (bila semua diikat, lebih dari satu halaman dan ikatannya diabaikan)
+        'Panduan Pembelajaran dan Asesmen Edisi Revisi 2025.']).forEach((x, i, a) => (i >= a.length - 2 ? ekorPustaka : out).push(BL(x, { keepNext: i >= a.length - 6 }))); // daftar panjang: cukup 6 butir terakhir yang ikut pindah (bila semua diikat, lebih dari satu halaman dan ikatannya diabaikan)
 
       /* ---------- TANDA TANGAN ---------- */
       // Daftar Pustaka ikut pindah bersama tanda tangan supaya tanda tangan tidak sendirian di halaman (pemilik 21 Des 2026).
-      out.push(P('', { keepNext: true }));
+      // Dua butir terakhir dan tanda tangan berada dalam satu baris tabel tanpa garis yang tidak boleh terbelah: ikatan "ikut paragraf berikutnya" saja kadang diabaikan pencetak PDF (25 Des 2026).
       const L = c.lebar(), setengah = Math.round(L / 2);
       const blok = (atas, nama, nomor) => [P(atas[0], { align: D.AlignmentType.CENTER, diTabel: true, after: 0 }), P(atas[1], { align: D.AlignmentType.CENTER, diTabel: true, after: 900 }),
         P([T(nama, { bold: true, underline: {} })], { align: D.AlignmentType.CENTER, diTabel: true, after: 0 })].concat(nomor ? [P(label + '. ' + nomor, { align: D.AlignmentType.CENTER, diTabel: true })] : []);
-      out.push(new D.Table({ width: { size: L, type: D.WidthType.DXA }, borders: D.TableBorders.NONE, layout: D.TableLayoutType.FIXED, columnWidths: [setengah, setengah],
+      const ttd = new D.Table({ width: { size: L, type: D.WidthType.DXA }, borders: D.TableBorders.NONE, layout: D.TableLayoutType.FIXED, columnWidths: [setengah, setengah],
         rows: [new D.TableRow({ cantSplit: true, children: [
           new D.TableCell({ width: { size: setengah, type: D.WidthType.DXA }, children: blok(['Mengetahui,', 'Kepala Sekolah'], id.kepala, id.nipKepala) }),
-          new D.TableCell({ width: { size: setengah, type: D.WidthType.DXA }, children: blok([id.tempat + ', ' + tanggalTtd, id.jabatanGuru], id.guru, id.nip) })] })] }));
+          new D.TableCell({ width: { size: setengah, type: D.WidthType.DXA }, children: blok([id.tempat + ', ' + tanggalTtd, id.jabatanGuru], id.guru, id.nip) })] })] });
+      const nol = { top: 0, bottom: 0, left: 0, right: 0, marginUnitType: D.WidthType.DXA };
+      out.push(new D.Table({ width: { size: L, type: D.WidthType.DXA }, borders: D.TableBorders.NONE, layout: D.TableLayoutType.FIXED, columnWidths: [L], margins: nol,
+        rows: [new D.TableRow({ cantSplit: true, children: [new D.TableCell({ width: { size: L, type: D.WidthType.DXA }, margins: nol, children: ekorPustaka.concat([P(''), ttd, new D.Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [] })]) })] })] }));
 
       /* ---------- LAMPIRAN 11: RANGKUMAN MATERI (paling akhir, sesudah tanda tangan) ---------- */
       rangkumanMurid(m, u).forEach(x => out.push(x));
@@ -990,9 +1080,8 @@ module.exports = function buatRPP(c) {
 
     /* ---------- SOAL SUMATIF AKHIR MATERI ---------- */
     const s = m.sumatif, ul = B.find(b => b.jenis === 'Ulangan' && b.materi === mBank);
-    if (c.pisah) { out.push({ __potong: { jenis: 'sumatif', no: m.no, judul: m.judul, semester: I.semester } });
-      out.push(P([T(id.sekolah, { bold: true })], { align: D.AlignmentType.CENTER, after: 0 })); }
-    else out.push(tebalBaru(id.sekolah, { align: D.AlignmentType.CENTER, after: 0 }));
+    if (c.pisah) out.push({ __potong: { jenis: 'sumatif', no: m.no, judul: m.judul, materi: m.no, judulMateri: m.judul, tanggal: [ul ? hariTgl(ul.tanggal) : '-'] } });
+    out.push(tebalBaru(id.sekolah, { align: D.AlignmentType.CENTER, after: 0 }));
     out.push(H(kr('TUGAS BERKARYA SUMATIF AKHIR MATERI ', 'SOAL SUMATIF AKHIR MATERI ') + m.no + ': ' + m.judul.toUpperCase().replace(/\(BAGIAN /, '(BAGIAN\u00a0'), 0));
     out.push(info([['Mata Pelajaran / Kelas', I.namaMapel + ' / ' + KLS], ['Hari, tanggal', ul ? hariTgl(ul.tanggal) : '................'], ['Nama', '........................................'], ['Nomor Absen', '..........'], ['Nilai', '..........']]));
     if (KRY) {   // m.sumatifKarya = { alat, langkah: [..], lembar: [{judul}|{kolom,baris,lebar}|{gambar}|{kotak,namaKotak}|{garis}|{baru}], tugas, aspek: [[nama, 4, 3, 2, 1], ..] }
@@ -1018,6 +1107,8 @@ module.exports = function buatRPP(c) {
     kepala('pgk', dwi('Tick all the correct answers!', 'Pilihan ganda kompleks: berilah tanda centang (✓) pada SEMUA jawaban yang benar! Jawaban benar lebih dari satu.'));
     butir.filter(b => b.bentuk === 'pgk').forEach(b => { out.push(...soalP(m, b.no, b.teks, { after: 20, keepNext: true, rapat: KKA }));
       b.opsi.forEach((o, j) => out.push(P('☐  ' + 'ABC'[j] + '. ' + o, { size: BESAR, rapat: KKA, indent: { left: GESER }, after: j < b.opsi.length - 1 ? 0 : 80, keepNext: j < b.opsi.length - 1 }))); });
+    // Bahasa Jawa kelas 1–2: bagian II dan III bersama di halaman kedua, bukan masing-masing satu halaman pendek (25 Des 2026).
+    if (binA && butir.some(b => b.bentuk === 'kategori') && butir.some(b => b.bentuk === 'jodoh')) out.push(new D.Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 0 }, children: [T('Nama: ........................................', { size: 20 })] }));
     kepala('kategori', DWI ? 'Read and tick the correct column! (Pilihan ganda kompleks kategori: bacalah, lalu berilah tanda centang (✓) pada kolom yang tepat!)' : 'Pilihan ganda kompleks kategori: bacalah teks, lalu berilah tanda centang (✓) pada kolom yang tepat untuk setiap pernyataan!');
     butir.filter(b => b.bentuk === 'kategori').forEach(b => {
       out.push(...soalP(m, b.no, b.teks, { after: 40, keepNext: true, rapat: KKA }));
@@ -1025,7 +1116,7 @@ module.exports = function buatRPP(c) {
       out.push(tabel(['No', 'Pernyataan', b.label[0], b.label[1]], b.pernyataan.map((x, j) => [String(j + 1), BESAR || String(x[0]).includes('{{gbr:') ? selA(m, x[0], 63) : x[0], '☐', '☐']), [7, 63, 15, 15], null, true));
       out.push(sela(480));
     });
-    if (binA && butir.some(b => b.bentuk === 'jodoh')) out.push(new D.Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 0 }, children: [T('Nama: ........................................', { size: 20 })] }));
+    if (binA && !butir.some(b => b.bentuk === 'kategori') && butir.some(b => b.bentuk === 'jodoh')) out.push(new D.Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 0 }, children: [T('Nama: ........................................', { size: 20 })] }));
     kepala('jodoh', binA ? 'Menjodohkan: tulislah huruf jawaban yang cocok di dalam kurung!' : 'Menjodohkan: pasangkan pernyataan di kiri dengan jawaban yang tepat di kanan! Tulislah huruf jawabannya di dalam kurung.');
     { const jb = butir.filter(b => b.bentuk === 'jodoh');
       if (jb.length) { const kanan = jb.slice().sort((a, b) => a.kunci.localeCompare(b.kunci));
@@ -1049,17 +1140,19 @@ module.exports = function buatRPP(c) {
       : b.bentuk === 'jodoh' ? b.kunci + '. ' + b.jawab : b.kunci;
     out.push(tabel(['No', 'Bentuk', 'Kunci / jawaban yang diharapkan', 'Skor'],
       butir.map(b => [String(b.no), { pg: 'PG', pgk: 'PG kompleks', kategori: 'Kategori', jodoh: 'Menjodohkan', isian: 'Isian', uraian: 'Uraian' }[b.bentuk], kunciTeks(b), String(b.skor)]), [6, 16, 66, 12]));
-    if (butir.some(b => b.bentuk === 'pgk' || b.bentuk === 'kategori'))
-      out.push(P('Penskoran: PG kompleks skor 2 bila semua jawaban benar dipilih tanpa pilihan salah, skor 1 bila sebagian jawaban benar dipilih tanpa pilihan salah, selain itu 0. Kategori: skor 1 untuk setiap pernyataan yang tepat.', { size: 22 }));
+    // Hanya menyebut bentuk soal yang ada di lembar itu (25 Des 2026).
+    const caraSkor = [['pgk', 'PG kompleks skor 2 bila semua jawaban benar dipilih tanpa pilihan salah, skor 1 bila sebagian jawaban benar dipilih tanpa pilihan salah, selain itu 0.'],
+      ['kategori', 'Kategori skor 1 untuk setiap pernyataan yang tepat.']].filter(([k]) => butir.some(b => b.bentuk === k)).map(x => x[1]);
+    if (caraSkor.length) out.push(P('Penskoran: ' + caraSkor.join(' ').replace(/^K/, 'k'), { size: 22, before: 80, rapat: true, after: 60 }));
     const asalRapor = s.tp ? [s.tp] : [...new Set(m.unit.map(x => x.tp))], kktpS = Math.round(asalRapor.reduce((a, no) => a + kktpTp(no), 0) / asalRapor.length);
-    out.push(P('Skor maksimal ' + maksS + '. Nilai = skor ÷ ' + maksS + ' × 100. Kriteria ketuntasan: nilai minimal ' + kktpS + ' sesuai KKTP TP e-Rapor (skor minimal ' + Math.ceil(kktpS / 100 * maksS) + ').', { bold: true }));
+    out.push(P('Skor maksimal ' + maksS + '. Nilai = skor ÷ ' + maksS + ' × 100. Kriteria ketuntasan: nilai minimal ' + kktpS + ' sesuai KKTP TP e-Rapor (skor minimal ' + Math.ceil(kktpS / 100 * maksS) + ').', { bold: true, rapat: true, before: caraSkor.length ? 0 : 80, after: 80 }));
     // Bahasa Indonesia per bab: satu lembar sumatif menilai beberapa TP; nilai setiap TP dihitung dari nomor soalnya sendiri.
     if (s.petaTp) {
-      out.push(P('Nilai setiap TP (untuk diisikan ke e-Rapor):', { bold: true, keepNext: true, after: 40 }));
+      out.push(P('Nilai setiap TP (untuk diisikan ke e-Rapor):', { bold: true, keepNext: true, after: 40, rapat: true }));
       out.push(tabel(['TP', 'TP e-Rapor yang dinilai', 'Nomor soal', 'Skor maksimal', 'Skor minimal tuntas'], Object.keys(s.petaTp).map(no => {
         const mx = s.petaTp[no].reduce((a, x) => a + butir[x - 1].skor, 0), un = m.unit.find(x => x.tp === no);
         return [no, (un && un.tpRapor) || '', s.petaTp[no].join(', '), String(mx), String(Math.ceil(kktpTp(no) / 100 * mx)) + ' (KKTP ' + kktpTp(no) + ')'];
-      }), DWI || KKA ? [9, 45, 16, 13, 17] : [6, 48, 16, 13, 17], null, true));
+      }), DWI || KKA ? [9, 45, 16, 13, 17] : [6, 48, 16, 13, 17], null, 'sambung')); // kalimat "Nilai TP = …" tidak sendirian di halaman baru
       out.push(P('Nilai TP = skor pada nomor soal TP itu ÷ skor maksimal TP × 100. ' + (DWI || KKA ? 'Bila beberapa TP bergabung dalam satu TP e-Rapor, nilainya dirata-rata.' : (m.catatanNilai || 'Nilai TP yang dipelajari lagi di bab lain diolah bersama nilai bab itu.')) + (BIN && m.praktik ? ' Untuk TP ' + Object.keys(m.praktik).join(', ') + ', nilai tertulis ini dirata-rata dengan nilai praktik (Lampiran 6a).' : ''), { size: 20, before: 30, after: 0, rapat: true }));
     }
     if (m.tka) latihanTka(m);
@@ -1081,6 +1174,9 @@ module.exports.RUBRIK_BICARA = RUBRIK_BICARA;
 module.exports.ringkasBentuk = ringkasBentuk;
 module.exports.tanpaKunci = tanpaKunci;
 module.exports.kecilJudul = kecilJudul;
+module.exports.muatLampiran6 = muatLampiran6;
+module.exports.tunjukLampiran = tunjukLampiran;
+module.exports.ikat = ikat;
 
 });
 def("kartu", function (module) {
@@ -1237,7 +1333,7 @@ const P = (t, o = {}) => {
   if (KETIK) {
     sp.line = o.diTabel ? 240 : 360; sp.lineRule = D.LineRuleType.AUTO;
     if (!o.diTabel) {
-      sp.after = o.rapat ? after : Math.max(after, o.sedang ? 60 : 120); if (o.rapat) sp.line = 288; if (o.sedang) sp.line = 336;
+      sp.after = o.rapat ? after : Math.max(after, o.sedang ? 60 : 120); if (o.rapat) sp.line = 288; if (o.sedang) sp.line = 336; if (o.padat) { sp.line = 302; sp.after = Math.min(after, 30); }
       if (typeof t === 'string' && BUTIR.test(t)) indent = { left: Math.max((indent && indent.left) || 0, 360) + 360, hanging: 360 };
     }
   }
@@ -1251,7 +1347,7 @@ const sel = (t, o = {}) => new D.TableCell({
   children: (Array.isArray(t) ? t : String(t).split('\n')).map(x => x instanceof D.Paragraph ? x : P(x, { bold: o.bold, size: o.size || 20, after: 20, align: o.align, keepNext: o.lanjut, diTabel: true })),
   shading: o.isi ? { fill: o.isi, type: D.ShadingType.CLEAR, color: 'auto' } : undefined,
   width: o.w ? { size: o.w, type: D.WidthType.DXA } : undefined, verticalAlign: o.atas ? D.VerticalAlign.TOP : D.VerticalAlign.CENTER,
-  margins: o.rapat ? { left: 15, right: 15, top: 0, bottom: 0 } : o.renggang ? { left: 108, right: 108, top: 30, bottom: 30 } : undefined
+  margins: o.lembar ? { left: 108, right: 108, top: 40, bottom: 40 } : o.rapat ? { left: 15, right: 15, top: 0, bottom: 0 } : o.renggang ? { left: 108, right: 108, top: 30, bottom: 30 } : undefined
 });
 // utuh = true: semua baris menempel (tabel kecil Benar/Salah tidak terpotong halaman); 'sambung' = menempel juga ke paragraf sesudahnya. 'akhir' = hanya baris terakhir menempel ke paragraf sesudahnya.
 const tabel = (kolom, isi, lebar, warna, utuh) => {
@@ -1264,7 +1360,7 @@ const tabel = (kolom, isi, lebar, warna, utuh) => {
     width: { size: LEBAR, type: D.WidthType.DXA }, columnWidths: w, layout: D.TableLayoutType.FIXED,
     // Semua judul kolom kosong (tabel gambar) = tanpa baris judul.
     rows: (kolom.some(k => String(k).trim()) ? [new D.TableRow({ tableHeader: true, children: kolom.map((k, i) => sel(k, { bold: true, renggang, isi: 'E7EEF7', w: w[i], align: D.AlignmentType.CENTER, lanjut: utuh && utuh !== 'akhir' ? true : undefined })) })] : [])
-      .concat(isi.map((r, ri) => new D.TableRow({ cantSplit: true, children: r.map((c, i) => sel(c, { w: w[i], renggang, atas: tabel.atas, align: tengah[i] || (/^[☐✓]$/.test(String(c).trim()) ? D.AlignmentType.CENTER : undefined), lanjut: (utuh === 'kepala' ? false : utuh === 'akhir' ? ri === isi.length - 1 : utuh && (utuh === 'sambung' || ri < isi.length - 1)) || undefined, isi: warna ? warna(ri) : undefined })) })))
+      .concat(isi.map((r, ri) => new D.TableRow({ cantSplit: true, height: tabel.lembar && tabel.lembar[ri] ? { value: tabel.lembar[ri], rule: D.HeightRule.ATLEAST } : undefined, children: r.map((c, i) => sel(c, { w: w[i], renggang, lembar: !!tabel.lembar && !(tabel.lembar.tetap || []).includes(ri), atas: tabel.atas, align: tengah[i] || (/^[☐✓]$/.test(String(c).trim()) ? D.AlignmentType.CENTER : undefined), lanjut: (utuh === 'kepala' ? false : utuh === 'akhir' ? ri === isi.length - 1 : utuh && (utuh === 'sambung' || ri < isi.length - 1)) || undefined, isi: warna ? warna(ri) : undefined })) })))
   });
 };
 // Identitas (pemilik 21 Des 2026): titik dua di kolom sendiri, jadi isian yang turun ke baris berikutnya mulai sejajar teks di atasnya
@@ -1292,17 +1388,38 @@ const kop = (judul, semester, tambahan) => [H(judul, 0), P([T('TAHUN PELAJARAN '
 // Catatan kaki: nama dokumen, nomor halaman (pemilik 20 Des 2026: "ATP, Halaman 1").
 const kakiIsi = require('./kaki').isi; // kiri: guru dan sekolah pemesan (pemilik 25 Des 2026)
 let KAKI = '';
-const halaman = (anak, mendatar, kaki = KAKI) => ({
-  properties: { page: { pageNumbers: { start: 1 }, size: mendatar ? { orientation: D.PageOrientation.LANDSCAPE, width: 11906, height: 16838 } : { width: 11906, height: 16838 }, margin: { top: 1000, bottom: 1000, left: 1100, right: 1000 } } },
+const halaman = (anak, mendatar, kaki = KAKI, mulai = 1) => ({
+  properties: { page: { pageNumbers: { start: mulai }, size: mendatar ? { orientation: D.PageOrientation.LANDSCAPE, width: 11906, height: 16838 } : { width: 11906, height: 16838 }, margin: { top: 1000, bottom: 1000, left: 1100, right: 1000 } } },
   footers: { default: new D.Footer({ children: [P(kakiIsi(D, id, kaki, mendatar ? 14738 : 9806), { tab: mendatar ? 14738 : 9806 })] }) },
   children: anak
 });
+// Daftar isi berkas per materi (pemilik 25 Des 2026). Nomor halaman dihitung pembuka berkas (PAGEREF) dan judulnya bisa diketuk.
+// Halaman bernomor sejak sampul (sampul = 1), jadi nomor di daftar isi sama dengan nomor yang diketik saat mencetak PDF.
+const paragrafUjung = (x, akhir) => { if (x instanceof D.Paragraph) return x; const a = ((x && x.root) || []).slice(); if (akhir) a.reverse(); for (const y of a) { const h = paragrafUjung(y, akhir); if (h) return h; } return null; };
+let nomorTanda = 0;
+const tandai = (x, akhir, nama) => { const n = ++nomorTanda; paragrafUjung(x, akhir).root.push(new D.BookmarkStart(nama, n), new D.BookmarkEnd(n)); };
+const daftarIsi = (m, smt) => {
+  // Bidang berisi angka tersimpan (0 = belum diisi): PDF dihitung ulang LibreOffice, Word menampilkan angka yang ditulis alat/isi-daftar-isi.py.
+  const hal = nm => new D.SimpleField('PAGEREF ' + nm, '0'), taut = (nm, t, o) => new D.InternalHyperlink({ anchor: nm, children: [T(t, o)] });
+  const baris = m.bagian.map((b, i) => {
+    const nm = 'bagian_' + smt + '_' + m.no + '_' + (i + 1), rpp = b.jenis === 'rpp'; tandai(b.anak[0], false, nm + 'a'); tandai(b.anak[b.anak.length - 1], true, nm + 'z');
+    const p = (isi, o) => P(isi, Object.assign({ diTabel: true, after: 20 }, o));
+    return [[p([taut(nm + 'a', rpp ? 'RPP ' + String(b.no).padStart(2, '0') : 'Sumatif', {})])],
+      [p([taut(nm + 'a', rpp ? b.judul : (I.karya ? 'Tugas' : 'Soal') + ' Sumatif Akhir Materi, ' + (I.karya ? 'Rubrik' : 'Kunci Jawaban') + ', dan Pedoman Penskoran', { bold: true })])].concat(rpp ? [p('TP ' + b.tp)] : []),
+      b.tanggal.map(t => p(t)), [p([hal(nm + 'a'), T('–'), hal(nm + 'z')], { align: D.AlignmentType.CENTER })]];
+  });
+  const dulu = tabel.longgar; tabel.longgar = true;
+  const t = tabel(['Bagian', 'Judul', 'Hari, Tanggal', 'Halaman'], baris, [12, 47, 26, 15]); tabel.longgar = dulu;
+  return [H('DAFTAR ISI', 0), P([T('Materi ' + m.no + ': ' + m.judul, { bold: true })], { align: D.AlignmentType.CENTER, after: 200 }), t];
+};
 // Sampul berhias (pemilik 22 Des 2026): hanya bila pesanan membawa PS.sampul = { tema, gambar(jenis) } (disiapkan alat Node).
 const buatSampul = require('./sampul').buat(D);
+// Seni (I.karya): sampulnya "dan Tugas Sumatif", sama dengan nama berkas dan isinya (25 Des 2026).
+const JENIS_RPP = I.karya ? 'rpptugas' : 'rppsumatif';
 const kepalaSampul = (jenis, smt, rinci) => {
   const g = PS.sampul && PS.sampul.gambar && PS.sampul.gambar(jenis);
   if (!g) return [];
-  return [buatSampul({ tema: PS.sampul.tema, gambar: g, rinci: rinci || '', mapel: I.namaMapel, kelasSmt: 'Kelas ' + ROM[I.kelas] + '  \u2022  Semester ' + smt,
+  return [buatSampul({ tema: PS.sampul.tema, gambar: g, turun: jenis === JENIS_RPP, rinci: rinci || '', mapel: I.namaMapel, kelasSmt: 'Kelas ' + ROM[I.kelas] + '  \u2022  Semester ' + smt,
     ta: id.ta, guru: id.guru, nipLabel: LBL, nip: id.nip, sekolah: id.sekolah })];
 };
 const simpan = async (nama, sections, sp) => {
@@ -1586,22 +1703,22 @@ const nama = n => n + ' ' + I.mapel + ' Kelas ' + ROM[I.kelas];
     KETIK = false;
     nomorRPP += R.jumlah;
     KAKI = 'RPP';
-    if (!PS.pisah) { hasil.push(await simpan(nama('4 RPP dan ' + (I.karya ? 'Tugas' : 'Soal') + ' Sumatif Semester ' + smt), [halaman(R.anak)], ['rppsumatif', smt])); continue; }
-    // Satu berkas per RPP dan per soal sumatif (pemilik 21 Des 2026). Nama berkas memuat folder: '4 RPP/…', '5 Soal Sumatif/…'.
-    const dua = x => String(x).padStart(2, '0'), aman = t => String(t).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 70);
-    let kini = null, isiKini = [];
-    const tutup = async () => {
-      if (!kini) return;
-      const nm = kini.jenis === 'rpp' ? '4 RPP/RPP ' + dua(kini.no) + ' Smt ' + smt + ' TP ' + kini.tp + ' ' + aman(kini.judul)
-        : '5 ' + (I.karya ? 'Tugas' : 'Soal') + ' Sumatif/Sumatif Smt ' + smt + ' Materi ' + kini.no + ' ' + aman(kini.judul);
-      KAKI = kini.jenis === 'rpp' ? 'RPP' : (I.karya ? 'Tugas' : 'Soal') + ' Sumatif';
-      hasil.push(await simpan(nm, [halaman(isiKini)], kini.jenis === 'rpp' ? ['rpp', smt, 'RPP ' + dua(kini.no) + '  \u2022  TP ' + kini.tp + '  \u2022  ' + kini.judul]
-        : ['sumatif', smt, 'Materi ' + kini.no + '  \u2022  ' + kini.judul]));
-    };
-    for (const x of R.anak) {
-      if (x && x.__potong) { await tutup(); kini = x.__potong; isiKini = []; } else isiKini.push(x);
+    if (!PS.pisah) { hasil.push(await simpan(nama('4 RPP dan ' + (I.karya ? 'Tugas' : 'Soal') + ' Sumatif Semester ' + smt), [halaman(R.anak)], [JENIS_RPP, smt])); continue; }
+    // Satu berkas per materi: sampul, daftar isi, semua RPP berurutan, lalu sumatif (pemilik 25 Des 2026, menggantikan satu berkas per RPP).
+    // Garis miring menjadi tanda hubung; nama panjang dipotong di batas kata dan tidak berakhir dengan kata sambung (25 Des 2026).
+    const potong = t => t.length <= 70 ? t : t.slice(0, 71).replace(/\s+\S*$/, '').replace(/(?:[\s,;.–-]+(?:dan|atau|di|ke|dari|dengan|serta|yang|untuk|pada|dalam|sebagai|sampai))*[\s,;.–-]*$/, '');
+    const aman = t => potong(String(t).replace(/\s*[\\/]\s*/g, '-').replace(/[:*?"<>|]/g, '').replace(/\s+/g, ' ').trim()), per = [];
+    R.anak.forEach(x => {
+      if (!(x && x.__potong)) { per[per.length - 1].bagian.slice(-1)[0].anak.push(x); return; }
+      const t = x.__potong; if (!per.length || per[per.length - 1].no !== t.materi) per.push({ no: t.materi, judul: t.judulMateri, bagian: [] });
+      per[per.length - 1].bagian.push(Object.assign({ anak: [] }, t));
+    });
+    const sebutan = 'RPP dan ' + (I.karya ? 'Tugas' : 'Soal') + ' Sumatif';
+    for (const m of per) {
+      KAKI = sebutan + ' Materi ' + m.no;
+      const isi = daftarIsi(m, smt).concat(...m.bagian.map(b => b.anak));
+      hasil.push(await simpan('4 ' + sebutan + '/RPP Smt ' + smt + ' Materi ' + m.no + ' ' + aman(m.judul), [halaman(isi, false, KAKI, kepalaSampul(JENIS_RPP, smt).length ? 2 : 1)], [JENIS_RPP, smt, 'Materi ' + m.no + '  \u2022  ' + m.judul]));
     }
-    await tutup();
   }
 
   /* ===== 5. JURNAL ===== */
@@ -1661,13 +1778,14 @@ const nama = n => n + ' ' + I.mapel + ' Kelas ' + ROM[I.kelas];
   });
   const sas = [[1, smt1Materi], [2, I.materi]].filter(([smt]) => dibeli(smt)).map(([smt, mats]) => [String(smt), 'Sesuai jadwal sekolah, sesudah ' + K.jendela[smt].selesai,
     mats.map(m => m.judul).join('; '), I.karya ? (I.karya === 'musik' ? 'Pentas musik kelas' : 'Pameran karya kelas') + ' atau portofolio satu semester; jadwal mengikuti ketentuan sekolah.' : 'Jadwal, bentuk, dan jumlah soal mengikuti ketentuan sekolah.']);
+  const bentukAda = new Set([[1, smt1Materi], [2, I.materi]].filter(([smt]) => dibeli(smt)).flatMap(([, mats]) => mats.flatMap(m => Object.entries(m.sumatif || kosong).filter(([, x]) => Array.isArray(x) && x.length).map(([k]) => k))));
   const ketentuan = [
     'Sumatif akhir materi dilaksanakan sesudah semua TP dalam materi itu selesai dipelajari.',
     'Nilai = skor ÷ skor maksimal × 100.',
     ...(I.praktik ? ['Setiap materi dinilai dua kali: tes tertulis untuk TP teori (3.x) dan tes unjuk kerja dengan rubrik skor 1–4 untuk TP praktik (4.x). Kedua nilai diolah sendiri di e-Rapor.'] : []),
     I.karya ? 'Murid dengan nilai di bawah KKTP mengikuti remedial (' + (I.karya === 'musik' ? 'berlatih lagi' : 'memperbaiki atau melengkapi karya') + ' pada aspek yang belum tuntas, lalu dinilai ulang) pada waktu di kolom Tindak lanjut; murid yang mencapai KKTP mengikuti pengayaan.' : 'Murid dengan nilai di bawah KKTP mengikuti remedial (pembelajaran ulang pada TP yang belum tuntas, lalu tes ulang) pada waktu di kolom Tindak lanjut; murid yang mencapai KKTP mengikuti pengayaan.',
-    I.karya ? 'Penskoran: setiap aspek rubrik diberi skor 1 sampai 4. ' + (I.karya === 'musik' ? 'Lembar' : 'Karya dan lembar') + ' pengamatan disimpan dalam map portofolio murid.' : I.fase === 'A' ? 'Penskoran: PG 1; menjodohkan 1 per pasangan yang tepat; isian 1; uraian sesuai pedoman penskoran.'
-      : 'Penskoran: PG 1; PG kompleks 2 bila semua jawaban benar, 1 bila sebagian benar tanpa pilihan salah, selain itu 0; kategori 1 per pernyataan; isian 1; uraian sesuai pedoman penskoran.',
+    I.karya ? 'Penskoran: setiap aspek rubrik diberi skor 1 sampai 4. ' + (I.karya === 'musik' ? 'Lembar' : 'Karya dan lembar') + ' pengamatan disimpan dalam map portofolio murid.'  : 'Penskoran: ' + [['pg', 'PG 1'], ['pgk', 'PG kompleks 2 bila semua jawaban benar, 1 bila sebagian benar tanpa pilihan salah, selain itu 0'], ['kategori', 'kategori 1 per pernyataan'],
+      ['jodoh', 'menjodohkan 1 per pasangan yang tepat'], ['isian', 'isian 1'], ['uraian', 'uraian sesuai pedoman penskoran']].filter(([k]) => bentukAda.has(k)).map(x => x[1]).join('; ') + '.', // hanya bentuk yang ada (25 Des 2026)
     bankRPP.some(r => dibeli(smtBank(r))) ? (I.karya ? 'Tugas ' + (I.karya === 'musik' ? 'bermusik' : 'berkarya') + ', rubrik, dan lembar penilaian tersedia di berkas 4 RPP dan Tugas Sumatif untuk materi yang RPP-nya ada dalam paket.' : 'Kisi-kisi, soal, kunci, dan pedoman penskoran tersedia di berkas 4 RPP dan Soal Sumatif untuk materi yang RPP-nya ada dalam paket; soal materi lain disusun mengikuti bentuk soal di tabel A.')
       : 'Soal disusun mengikuti bentuk soal di tabel A.'];
   KAKI = 'Program Evaluasi'; tabel.longgar = true;
@@ -1679,7 +1797,7 @@ const nama = n => n + ' ' + I.mapel + ' Kelas ' + ROM[I.kelas];
     tabel(['Smt', 'Waktu', 'Cakupan materi', 'Keterangan'], sas, [5, 30, 40, 25]),
     H('C. Ketentuan', 2),
     ...ketentuan.map((x, i) => P((i + 1) + '. ' + x, { indent: { left: 360, hanging: 360 }, after: 40, size: 20, keepNext: true })),
-    P('', { keepNext: true }), ttd(tanggalTtd)
+    P('', { keepNext: true }), ttd(dibeli(1) ? tanggalTahunan : tanggalTtd) // memuat semester 1: sama dengan ATP dan Prota (25 Des 2026)
   ], true)]));
   tabel.longgar = false;
 
@@ -1763,7 +1881,7 @@ function folderMapel(b) { return (b.isi.mapel || b.isi.namaMapel || b.judul) + '
 function keMasukan(p, it, b, K, A) {
   const bersih = s => String(s || '').trim();
   return {
-    semester: semesterPesanan(p), pisah: !!p.pisah, sampul: p.sampul || null, hariSekolah: Number(p.hariSekolah), tanggalTtd: K.tanggalTtd, jurnalKelas: !!p.jadwalKelas, jadwal: jadwalPaket(p, it, b, A).map(j => ({ hari: Number(j.hari), jp: Number(j.jp), jamKe: bersih(j.jamKe), waktu: bersih(j.waktu) })),
+    semester: semesterPesanan(p), pisah: !!p.pisah, excel: !!p.excel, sampul: p.sampul || null, hariSekolah: Number(p.hariSekolah), tanggalTtd: K.tanggalTtd, jurnalKelas: !!p.jadwalKelas, jadwal: jadwalPaket(p, it, b, A).map(j => ({ hari: Number(j.hari), jp: Number(j.jp), jamKe: bersih(j.jamKe), waktu: bersih(j.waktu) })),
     murid: { jumlah: Number(p.jumlahMurid) },
     identitas: { sekolah: bersih(p.sekolah).toUpperCase(), npsn: bersih(p.npsn), status: p.status === 'swasta' ? 'swasta' : 'negeri', ta: '2026/2027', tempat: bersih(p.kota),
       jabatanGuru: b.isi.jabatanGuru || 'Guru Kelas ' + ROMAWI[b.isi.kelas], labelGuru: b.isi.jabatanGuru ? 'Guru' : 'Guru Kelas', menit: 35, guru: bersih(p.guru), nip: bersih(p.nipGuru).replace(/\s/g, ''), kepala: bersih(p.kepala), nipKepala: bersih(p.nipKepala).replace(/\s/g, '') }
@@ -1803,8 +1921,8 @@ module.exports = function (buatMapel, periksaJadwal, A, jurnalKelas, olah) {
         if (!identitas || !b.isi.jabatanGuru) identitas = PS.identitas;
         const h = await buatMapel(PS, b.isi, b.rpp, K);
         if (b.isi.olah) { if (!(olah || {})[b.isi.olah]) throw new Error(b.judul + ': pengolah Word "' + b.isi.olah + '" tidak ada di pencetak ini.'); h.berkas = await olah[b.isi.olah](h.berkas, b, semesterPesanan(p)); }
-        // Pesanan yang disiapkan Admin (pemilik 21 Des 2026): satu folder per mapel, nomor 6 Jurnal dan 7 Program Evaluasi.
-        h.berkas.forEach(f => semua.push({ nama: p.pisah ? folderMapel(b) + '/' + f.nama.replace(/^6 Program Evaluasi/, '7 Program Evaluasi').replace(/^7 Lembar Kartu/, '8 Lembar Kartu') : f.nama, base64: f.base64 }));
+        // Pesanan yang disiapkan Admin (pemilik 21 Des 2026): satu folder per mapel.
+        h.berkas.forEach(f => semua.push({ nama: p.pisah ? folderMapel(b) + '/' + f.nama : f.nama, base64: f.base64 }));
         ringkas.push(Object.assign({ mapel: b.judul }, h.ringkas));
         if (b.struktur) terisi[b.struktur === 'jawa' ? A.slotJawa(p.jadwalKelas) : b.struktur] = h.jurnal;
       }
@@ -1826,7 +1944,7 @@ module.exports = function (buatMapel, periksaJadwal, A, jurnalKelas, olah) {
         // Jadwal dan Jurnal kelas ikut di setiap folder mapel, supaya setiap ZIP mapel lengkap.
         const kelasan = semua.filter(f => !f.nama.includes('/')), mapelan = semua.filter(f => f.nama.includes('/'));
         const folder = [...new Set(mapelan.map(f => f.nama.split('/')[0]))], hasil = mapelan.slice();
-        folder.forEach(fd => kelasan.forEach(f => hasil.push({ nama: fd + '/' + f.nama.replace(/^5 Jurnal/, '6 Jurnal'), base64: f.base64 })));
+        folder.forEach(fd => kelasan.forEach(f => hasil.push({ nama: fd + '/' + f.nama, base64: f.base64 })));
         hasil.sort((a, b) => a.nama.localeCompare(b.nama, 'id', { numeric: true }));
         return { berkas: hasil, ringkas };
       }

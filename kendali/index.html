@@ -1664,7 +1664,7 @@
     var h = '<div class="t-kls" data-psc="' + esc(p.id) + '"><div class="t-jenis">' + esc(p.id) + ' <span class="t-st" style="background:' + (PSC_WARNA[st] || '#f1f5f9') + '">' + esc(PSC_LABEL[st] || st) + '</span></div>' +
       '<div class="kecil">' + esc(p.waktu) + ' · ' + esc(p.sekolah) + (p.kota ? ', ' + esc(p.kota) : '') + '</div>' +
       '<div>' + esc(p.guru) + ' · WA ' + esc(p.wa || '–') + '</div>' +
-      '<div><b>' + esc(mapel) + '</b> · semester ' + esc((p.semester || []).join(' dan ')) + (p.bentuk ? ' · ' + (p.bentuk === 'pdf' ? 'PDF' : 'Word') : '') + ' · <b>' + esc(rpPsc(p.total)) + '</b></div>' +
+      '<div><b>' + esc(mapel) + '</b> · semester ' + esc((p.semester || []).join(' dan ')) + (p.bentuk ? ' · ' + (p.bentuk === 'pdf' ? 'PDF' : 'Word') : '') + (p.excel ? ' + Excel Pengolah Nilai' : '') + ' · <b>' + esc(rpPsc(p.total)) + '</b></div>' +
       (p.catatan ? '<div class="kecil">Catatan guru: ' + esc(p.catatan) + '</div>' : '') +
       (aktif ? '<div class="kecil">Lunas ' + esc(p.diaktifkan || '–') + ' · ' + (p.dikirim ? 'WA siap ' + esc(p.dikirim) + ' · ' : '') + (p.diunduh ? '⬇️ diunduh ' + esc(p.diunduh) : 'belum diunduh') + '</div>' : '') +
       (st === 'Perlu Dicek' ? '<div class="kecil" style="color:#b91c1c">Paket belum lulus pemeriksaan' + ((p.masalah || []).length ? ': ' + esc(p.masalah.join(' ')) : '.') + ' Tekan "Ada kendala?" di bawah.</div>' : '') +
@@ -1708,7 +1708,8 @@
   function tampilAturPsc(paksa) {
     var a = PSC_ATUR; $('psc-kartu-atur').classList.toggle('sembunyi', !a); if (!a) return;
     var b = $('psc-saklar');
-    $('psc-atur-ringkas').innerHTML = (a.pesananDibuka ? '🟢 <b>Pemesanan DIBUKA</b>' : '🔴 <b>Pemesanan DITUTUP</b>') + '<br>' + a.paketDibuka.length + ' dari ' + PSC_PAKET.length + ' paket dibuka · PDF ' + esc(rpPsc(a.hargaPdf)) + ' · Word ' + esc(rpPsc(a.hargaWord)) + (a.wordDibuka ? '' : ' (segera hadir)');
+    $('psc-atur-ringkas').innerHTML = (a.pesananDibuka ? '🟢 <b>Pemesanan DIBUKA</b>' : '🔴 <b>Pemesanan DITUTUP</b>') + '<br>' + a.paketDibuka.length + ' dari ' + PSC_PAKET.length + ' paket dibuka · PDF ' + esc(rpPsc(a.hargaPdfKini || a.hargaPdf)) + ' · Word ' + esc(rpPsc(a.hargaWord)) + (a.wordDibuka ? '' : ' (segera hadir)') +
+      ('hargaExcel' in a ? ' · Excel ' + (a.excelDibuka ? esc(rpPsc(a.hargaExcelKini)) : '(belum ditawarkan)') + '<br>' + promoPsc(a) : '');
     b.textContent = a.pesananDibuka ? '⛔ Tutup semua pemesanan' : '🟢 Buka pemesanan'; b.className = 'btn ' + (a.pesananDibuka ? 'merah' : 'hijau');
     if (!paksa && $('psc-atur-buka').open && $('psc-atur').innerHTML) return; // sedang diisi: jangan ditimpa saat daftar dimuat ulang
     var grup = {}, urut = [];
@@ -1719,7 +1720,19 @@
         return '<label><input type="checkbox" value="' + esc(m.kode) + '"' + (a.paketDibuka.indexOf(m.kode) >= 0 ? ' checked' : '') + '> ' + esc(m.kelas) + '</label>'; }).join('') + '</div></div>'; }).join('') +
       '<label for="psc-h-pdf">Harga PDF per mapel per semester (Rp)</label><input id="psc-h-pdf" inputmode="numeric" value="' + esc(a.hargaPdf || '') + '">' +
       '<label for="psc-h-word">Harga Word per mapel per semester (Rp)</label><input id="psc-h-word" inputmode="numeric" value="' + esc(a.hargaWord || '') + '">' + ya('psc-word', a.wordDibuka, 'Word boleh dipesan') +
+      (!('hargaExcel' in a) ? '' : '<label for="psc-h-excel">Harga Excel Pengolah Nilai per semester (Rp)</label><input id="psc-h-excel" inputmode="numeric" value="' + esc(a.hargaExcel || '') + '">' + ya('psc-excel', a.excelDibuka, 'Tawarkan Excel di formulir') +
+        '<p class="kecil"><b>Harga promo.</b> Isi harga normal dan hari terakhir promo. Selama promo, harga normal tampil dicoret. Sesudah tanggal itu, harga normal berlaku sendiri. Kosongkan tanggalnya bila tidak ada promo.</p>' +
+        '<label for="psc-n-pdf">Harga normal PDF (Rp)</label><input id="psc-n-pdf" inputmode="numeric" value="' + esc(a.hargaNormal || '') + '">' +
+        '<label for="psc-n-excel">Harga normal Excel (Rp)</label><input id="psc-n-excel" inputmode="numeric" value="' + esc(a.hargaExcelNormal || '') + '">' +
+        '<label for="psc-promo">Hari terakhir promo</label><input id="psc-promo" type="date" value="' + esc(a.promoSampai || '') + '">') +
       '<label for="psc-umum">Pengumuman di atas formulir (kosongkan bila tidak perlu)</label><input id="psc-umum" maxlength="300" value="' + esc(a.pengumuman) + '" placeholder="Contoh: Pesanan hari Minggu disiapkan hari Senin.">';
+  }
+  function tglPsc(t) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+  function promoPsc(a) {
+    var ada = a.hargaNormal > a.hargaPdf || a.hargaExcelNormal > a.hargaExcel;
+    if (!a.promoSampai) return ada ? 'Promo belum tampil: hari terakhirnya belum diisi' : 'Tidak ada promo';
+    var kini = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    return kini > a.promoSampai ? 'Promo berakhir ' + tglPsc(a.promoSampai) + ', harga normal berlaku' : 'Promo sampai ' + tglPsc(a.promoSampai);
   }
   function simpanAturPsc(b, x, ok) {
     sibuk(b, true);
@@ -1746,6 +1759,13 @@
     if (uang('psc-h-word') !== a.hargaWord) { x.hargaWord = uang('psc-h-word'); u.push('harga Word ' + rpPsc(x.hargaWord)); }
     else if (x.hargaPdf && a.hargaWord) x.hargaWord = a.hargaWord; // yang tampil itulah yang disimpan, tidak ikut berubah diam-diam
     if ($('psc-word').checked !== a.wordDibuka) { x.wordDibuka = $('psc-word').checked; u.push(x.wordDibuka ? 'Word DIBUKA' : 'Word ditutup'); }
+    if ($('psc-h-excel')) {
+      [['psc-h-excel', 'hargaExcel', 'harga Excel '], ['psc-n-pdf', 'hargaNormal', 'harga normal PDF '], ['psc-n-excel', 'hargaExcelNormal', 'harga normal Excel ']].forEach(function (h) {
+        if (uang(h[0]) !== a[h[1]]) { x[h[1]] = uang(h[0]); u.push(h[2] + (x[h[1]] ? rpPsc(x[h[1]]) : 'dikosongkan')); }
+      });
+      if ($('psc-excel').checked !== a.excelDibuka) { x.excelDibuka = $('psc-excel').checked; u.push(x.excelDibuka ? 'Excel DITAWARKAN di formulir' : 'Excel tidak ditawarkan'); }
+      if ($('psc-promo').value !== a.promoSampai) { x.promoSampai = $('psc-promo').value; u.push(x.promoSampai ? 'promo sampai ' + tglPsc(x.promoSampai) : 'tanggal promo dikosongkan'); }
+    }
     if ($('psc-umum').value.trim() !== a.pengumuman) { x.pengumuman = $('psc-umum').value.trim(); u.push(x.pengumuman ? 'pengumuman: ' + x.pengumuman : 'pengumuman dihapus'); }
     if (!u.length) { msg('psc-atur-msg', { ok: false, pesan: 'Tidak ada yang diubah.' }); return; }
     if (confirm('Simpan perubahan ini?\n\n• ' + u.join('\n• ') + '\n\nPesanan lama tidak berubah harganya.')) simpanAturPsc(this, x, 'Tersimpan. Formulir guru langsung mengikuti.');
@@ -1763,7 +1783,7 @@
       ['perbaiki', 'Data sedang diperbaiki', 'Terima kasih sudah memberi tahu. Data pada pesanan' + k + ' sudah kami betulkan dan paketnya sedang disusun ulang, paling lambat 1x24 jam. Kami kabari bila sudah siap diunduh.', ['Lunas', 'Perlu Dicek']],
       ['ingat', 'Paket belum diunduh', 'Paket perangkat ajar' + k + ' sudah siap diunduh di ' + PSC_UNDUH + ' dengan kode pesanan dan PIN yang kami kirim sebelumnya. Bila ada kesulitan, balas pesan ini, kami bantu.', ['Terkirim']],
       ['cara', 'Cara mengunduh dan membuka di HP', 'Cara mengunduh paket' + k + ':\n1. Buka ' + PSC_UNDUH + ' di Chrome.\n2. Ketik kode pesanan dan PIN, lalu tekan unduh pada setiap mapel. Tunggu sampai selesai.\n3. Buka aplikasi Files (Berkas) di HP, masuk ke folder Download, ketuk berkas ZIP, lalu pilih Ekstrak.\n4. Buka folder hasilnya. Semua dokumen ada di dalamnya.\n\nBila ada laptop, mengunduh lewat laptop lebih mudah untuk mencetak.', ['Siap Diunduh', 'Terkirim']],
-      ['ulang', 'Jadwal, kelas, atau mapel salah', 'Jadwal, kelas, dan mapel menentukan seluruh isi paket, jadi perlu diisi ulang. Mohon kirim pesanan baru di https://bolonulis.github.io/rpp-siap-cetak/ lalu kabari kami kode barunya. Tidak perlu membayar lagi untuk jumlah paket yang sama. Pesanan lama' + k + ' akan kami batalkan.', ['Lunas', 'Perlu Dicek', 'Siap Diunduh', 'Terkirim']],
+      ['ulang', 'Jadwal, kelas, atau mapel salah', 'Jadwal, kelas, dan mapel menentukan seluruh isi paket, jadi perlu diisi ulang. Mohon kirim pesanan baru di https://bolonulis.github.io/rpp-siap-cetak/ lalu kabari kami kode barunya. Tidak perlu membayar lagi untuk jumlah paket yang sama.' + (p.excel ? ' Pada pilihan file Excel, pilih lagi "Ya, tambahkan".' : '') + ' Pesanan lama' + k + ' akan kami batalkan.', ['Lunas', 'Perlu Dicek', 'Siap Diunduh', 'Terkirim']],
       ['pakai', 'Berkas diduga dibagikan', 'Kami menerima kabar ada berkas paket' + k + ' yang beredar. Mungkin tidak disengaja, jadi kami ingin bertanya dulu. Paket ini untuk dipakai sendiri dan memuat nama Bapak/Ibu di setiap halaman. Mohon berkas dan PIN tidak dibagikan. Bila rekan guru membutuhkan, silakan memesan dengan namanya sendiri.', ['Terkirim']],
       ['batal', 'Pesanan dibatalkan, uang dikembalikan', 'Pesanan' + k + ' sudah kami batalkan. Uang ' + rp + ' akan kami kembalikan. Mohon kirim nomor rekening atau dompet digital beserta nama pemiliknya. Mohon maaf atas ketidaknyamanannya.', ['Batal']]
     ];
@@ -1780,6 +1800,7 @@
     if (jadi) h += t('pinBaru', '🔑 PIN hilang, terkunci, atau tersebar');
     if (jadi || st === 'Perlu Dicek') h += t('susunUlang', '🔁 Berkas rusak atau isi keliru: susun ulang');
     if (p.bentuk === 'pdf' && PSC_ATUR.wordDibuka && (jadi || st === 'Lunas')) h += t('keWord', '⬆️ Beralih dari PDF ke Word');
+    if (!p.excel && PSC_ATUR.excelDibuka && (jadi || st === 'Lunas' || st === 'Perlu Dicek')) h += t('tambahExcel', '➕ Tambah Excel Pengolah Nilai');
     if (st !== 'Batal' && st !== 'Menunggu Pembayaran') h += t('batalkan', '❌ Batalkan dan tutup unduhan', 'merah');
     if (st === 'Batal') h += t('pulihkan', '♻️ Salah membatalkan: pulihkan');
     h += t('formCatatan', '📝 Catatan untuk diri sendiri') + '<div class="psc-form" data-psc-catat></div>';
@@ -1818,7 +1839,8 @@
     if (op === 'perintah') { salin((p.statusPesanan === 'Perlu Dicek' ? 'Periksa dan perbaiki' : 'Siapkan sekarang') + ' pesanan Paket Siap Cetak ' + id, b); tulis({ ok: true }, 'Perintah tersalin. Buka chat "Dokumen RPP Lengkap Siap Cetak" di aplikasi Claude, tempel, lalu kirim.'); return true; }
     if (op === 'belumBayar') { if (confirm('Kembalikan ' + id + ' menjadi Menunggu pembayaran?')) jalan(op, {}, segar('Kembali menunggu pembayaran.', 'Menunggu Pembayaran')); return true; }
     if (op === 'susunUlang') { if (confirm('Susun ulang paket ' + id + '? Guru belum bisa mengunduh sampai paket barunya jadi.')) jalan(op, {}, segar('', 'Lunas')); return true; }
-    if (op === 'keWord') { if (confirm('Alihkan ' + id + ' ke Word?\n\nPastikan tambahan ' + rpPsc((PSC_ATUR.hargaWord) * p.paket.length * p.semester.length - p.total) + ' sudah dibayar.')) jalan(op, {}, segar('', 'Lunas')); return true; }
+    if (op === 'keWord') { if (confirm('Alihkan ' + id + ' ke Word?\n\nPastikan tambahan ' + rpPsc((PSC_ATUR.hargaWord) * p.paket.length * p.semester.length - (p.total - (p.excel || 0))) + ' sudah dibayar.')) jalan(op, {}, segar('', 'Lunas')); return true; }
+    if (op === 'tambahExcel') { if (confirm('Tambahkan Excel Pengolah Nilai ke ' + id + '?\n\nPastikan ' + rpPsc(PSC_ATUR.hargaExcelKini * p.semester.length) + ' sudah dibayar. Paket disusun ulang, guru belum bisa mengunduh sampai selesai.')) jalan(op, {}, segar('', 'Lunas')); return true; }
     if (op === 'pulihkan') { if (confirm('Pulihkan pesanan ' + id + '?')) jalan(op, {}, segar('Pesanan dipulihkan.', 'Semua')); return true; }
     if (op === 'batalkan') {
       var alasan = prompt('Batalkan ' + id + '? Unduhan guru langsung tertutup.\nUang dikembalikan sendiri lewat bank atau dompet digital.\n\nTulis alasannya:', ''); if (alasan === null) return true;
@@ -1869,6 +1891,9 @@
     ['Guru tidak bisa mengunduh atau membuka berkas di HP', 'Kirim pesan "Cara mengunduh dan membuka di HP". Minta guru memakai Chrome dan sinyal yang baik. Bila masih gagal, sarankan lewat laptop.'],
     ['Berkas rusak, halaman kosong, atau isi keliru', 'Minta foto halamannya. Kirim foto itu ke chat Claude supaya sumber salahnya dibetulkan dulu, baru tekan ' + K + ' dan "Susun ulang". Bila yang salah isi materinya, tutup kelas itu dulu di bagian Buka dan tutup pemesanan.'],
     ['Guru meminta berkas yang bisa diubah (Word)', 'Bila Word sudah dibuka: minta guru membayar selisihnya, lalu tekan ' + K + ' dan "Beralih dari PDF ke Word". Bila belum dibuka, sampaikan bahwa Word segera hadir.'],
+    ['Pembeli lama ingin menambah Excel Pengolah Nilai', 'Minta guru membayar harga Excel untuk setiap semester yang dipesan. Sesudah uangnya masuk, tekan ' + K + ', lalu "Tambah Excel Pengolah Nilai". Paket disusun ulang bersama Excel-nya. Tombol ini tampil bila Excel sedang ditawarkan.'],
+    ['Excel tidak bisa dibuka atau tombolnya tidak jalan', 'Minta guru membukanya di laptop dengan Microsoft Excel, bukan di HP, dan mengeluarkannya dari ZIP dulu. Bila muncul pita kuning di atas, tekan "Enable Editing" (Aktifkan Pengeditan). Bila tetap gagal, minta foto layarnya dan kirim ke chat Claude.'],
+    ['Memasang atau mengakhiri harga promo', 'Buka "Atur mapel, harga, dan pengumuman". Isi harga normal dan hari terakhir promo, lalu Simpan. Lewat tanggal itu harga normal berlaku sendiri. Untuk memperpanjang, ganti tanggalnya.'],
     ['Guru minta uang kembali', 'Tekan ' + K + ', lalu "Batalkan dan tutup unduhan". Buka lagi pesanannya di kelompok Batal, kirim pesan "uang dikembalikan", lalu kembalikan uangnya sendiri lewat bank atau dompet digital.'],
     ['Salah membatalkan pesanan', 'Pilih kelompok Batal, tekan ' + K + ', lalu "Pulihkan". Paket yang sudah jadi bisa diunduh lagi dengan PIN yang sama.'],
     ['Berkas dibagikan atau dijual orang lain', 'Lihat nama guru dan sekolah di bagian bawah halamannya, lalu cari nama itu di kotak saring. Kirim berkasnya ke chat Claude bila namanya terpotong; kode pesanannya bisa dibaca. Tanyakan baik-baik dulu dengan pesan "Berkas diduga dibagikan", karena nama di berkas belum membuktikan siapa yang menyebarkan. Ganti PIN-nya.'],
