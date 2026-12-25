@@ -1915,7 +1915,8 @@ const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanN
 const VERSI_PELENGKAP = 6;
 const AKSI_PELENGKAP = /^(siswaRombel|simpanSiswa|waliRombel|simpanEkskul|rekapRombel|logoSekolah|simpanLogo)$/;
 /* 8 = PIN Guru (23 Des 2026): loket berkode lama tidak memeriksa PIN. Memilih/melepas peran, ganti PIN, dan pengaturan PIN hanya ke loket versi 8. */
-const VERSI_PIN = 8;
+const VERSI_PIN = 9;   // 9 = Tanpa PIN per guru (25 Des 2026): loket lama tidak mengenal daftar Tanpa PIN
+// 8 = PIN Guru (23 Des 2026)
 const AKSI_PIN = /^(peranInfo|pilihPeran|lepasPeran|gantiPin|aturPinGuru)$/;
 const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline|hapusSubdimensiKok)$/;
 const LOKET = {

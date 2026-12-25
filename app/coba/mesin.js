@@ -1302,7 +1302,7 @@ function loket_() {
  * dibutuhkan halaman; loket yang tertinggal otomatis dilewati (semua permintaan lewat loket utama).
  * Naikkan angka ini, dan VERSI_KODE_MIN di app/index.html, bila halaman membutuhkan aksi/perilaku server yang baru.
  */
-var VERSI_KODE = 8; // 8 = PIN Guru (23 Des 2026): pilihPeran memeriksa PIN, lepasPeran minta kata sandi sekolah bila menyala; 2 = peran guru (Peran.gs, 2 Des 2026); 3 = TP khusus rombel (7 Des 2026): aksi TP/nilai/rapor (AKSI_TP_ROMBEL di halaman); 4 = guru kelas melihat nilai guru mapel (7 Des 2026); 5 = guru agama per agama (10 Des 2026); 6 = Pelengkap Rapor: isian identitas baru, logo sampul, tidak ikut ekskul (17 Des 2026); 7 = KKTP per TP (17 Des 2026)
+var VERSI_KODE = 9; // 9 = Tanpa PIN per guru (25 Des 2026): loket berkode lama menghapus daftar Tanpa PIN saat menyimpan PIN; 8 = PIN Guru (23 Des 2026): pilihPeran memeriksa PIN, lepasPeran minta kata sandi sekolah bila menyala; 2 = peran guru (Peran.gs, 2 Des 2026); 3 = TP khusus rombel (7 Des 2026): aksi TP/nilai/rapor (AKSI_TP_ROMBEL di halaman); 4 = guru kelas melihat nilai guru mapel (7 Des 2026); 5 = guru agama per agama (10 Des 2026); 6 = Pelengkap Rapor: isian identitas baru, logo sampul, tidak ikut ekskul (17 Des 2026); 7 = KKTP per TP (17 Des 2026)
 
 /** Kesalahan yang pesannya aman dan berguna untuk ditampilkan apa adanya kepada pengguna. */
 function galatPengguna_(pesan) {
