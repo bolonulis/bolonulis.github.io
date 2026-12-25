@@ -191,7 +191,7 @@ a{color:var(--ungu)}
       <h2>🎉 Kelasmu punya cara belajar baru!</h2>
       <ul>
         <li>Gurumu akan <b>membuka latihan satu per satu</b>, dari yang mudah sampai setara TKA.</li>
-        <li><b>V1 Pemahaman</b> boleh diulang. Latihan lain (V2, V3, dan tes akhir) <b>hanya sekali</b>, jadi kerjakan dengan teliti.</li>
+        <li>Latihan <b>V1 sampai V4 boleh diulang</b>. Baca pembahasannya dulu, lalu coba lagi. Tes akhir <b>hanya sekali</b>.</li>
         <li>Setelah selesai latihan, <b>baca pembahasannya</b> supaya kamu benar-benar paham alasannya.</li>
       </ul>
       <p style="margin:8px 0 0;font-weight:800">Semangat! Sedikit demi sedikit, lama-lama jadi bukit. 💪</p>
@@ -201,8 +201,8 @@ a{color:var(--ungu)}
       <summary><span class="lp-judul">🪜 Tangga belajarmu<span class="lp-ringkas">V1 → V2 → V3 → V4: dari mudah sampai setara TKA</span></span><span class="lp-tombol" aria-hidden="true"></span></summary>
       <div class="lp-isi"><div class="tangga">
         <div class="v1"><b>🌱 V1 Pemahaman</b>Kenali konsepnya. Ada petunjuk, boleh diulang.</div>
-        <div class="v2"><b>🧩 V2 Model TKA</b>Berlatih bentuk soal TKA. Sekali kesempatan.</div>
-        <div class="v3"><b>🎯 V3 Prediksi TKA</b>Tantangan setara TKA. Sekali kesempatan.</div>
+        <div class="v2"><b>🧩 V2 Model TKA</b>Berlatih bentuk soal TKA. Boleh diulang.</div>
+        <div class="v3"><b>🎯 V3 Prediksi TKA</b>Tantangan setara TKA. Boleh diulang.</div>
         <div class="v4"><b>🚀 V4 Lanjutan</b>Untuk juara, khusus Kelas Premium.</div>
       </div></div>
     </details>
@@ -235,7 +235,7 @@ a{color:var(--ungu)}
 <div class="dialog-latar" id="dlg" hidden><div class="dialog"><h3 id="dlg-judul"></h3><p id="dlg-isi" style="margin:0 0 14px;font-size:14.5px"></p><div style="display:flex;gap:8px;flex-wrap:wrap" id="dlg-aksi"></div></div></div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=31"></script>
+<script src="tka.js?v=32"></script>
 <script src="bank/jalur.js?v=5"></script>
 <script src="bank/materi.js?v=8"></script>
 <script src="lipat.js?v=1"></script>
@@ -364,7 +364,7 @@ function status(id) {
   if (!PETA.rilis.includes(id)) return { k: 'kunci', it, m };
   if (m && m.lanjut) return { k: 'lanjut', it, m };
   if (m && m.habis) return { k: 'habis', it, m };
-  if (m && m.s === 'selesai') return { k: it.sekali ? 'selesai' : 'ulang', it, m };
+  if (m && (m.s === 'selesai' || (!it.sekali && m.j > 0))) return { k: it.sekali ? 'selesai' : 'ulang', it, m };   // pengulangan yang ditinggalkan tetap menampilkan nilai terbaiknya
   return { k: 'siap', it, m };
 }
 Lipat.pulihkan();

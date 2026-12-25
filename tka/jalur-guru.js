@@ -37,9 +37,9 @@ const JG = (() => {
     const it = J.info(id), now = Date.now() + ((DATA && DATA.sekarang) ? DATA.sekarang - (DATA._diterima || Date.now()) : 0);
     if (d.s === 'mulai' && now > d.m + it.durasi * 60000 && it.sekali) return { k: 'habis', d };
     if (d.s === 'mulai' && !d.j) return { k: 'jalan', d };
-    if (d.s === 'izin') return { k: 'izin', d };
+    if (d.s === 'izin' && (it.sekali || !d.j)) return { k: 'izin', d };
     // n = NILAI ASLI (pengerjaan pertama) untuk semua versi dan tes akhir: capaian siswa yang sebenarnya,
-    // sebelum membaca pembahasan atau mengulang. sb = nilai setelah belajar/ulang (terbaik V1, atau nilai ulang setelah izin).
+    // sebelum membaca pembahasan atau mengulang. sb = nilai setelah belajar/ulang (terbaik V1–V4, atau nilai ulang tes akhir setelah izin).
     if (d.j) { const a = d.p !== undefined && d.p !== null ? d.p : d.t; return { k: 'nilai', d, n: a, sb: it.sekali ? d.t : d.b }; }
     return { k: 'jalan', d };
   }
@@ -158,7 +158,7 @@ const JG = (() => {
       '<h2>🆕 Kelas Intensif TKA kini lebih terarah!</h2>' +
       '<p class="sub" style="margin:0 0 10px">' + 'Ringkasan cara kerja Jalur Belajar Bertahap.' + ' Yang baru:</p>' +
       '<ul class="baru-isi"><li><b>Soal baru berjenjang</b> per indikator: 🌱 V1 Pemahaman → 🧩 V2 Model TKA → 🎯 V3 Prediksi TKA (→ 🚀 V4 Prediksi Lanjutan untuk Kelas Premium).</li>' +
-      '<li><b>Sekali kesempatan</b> untuk V2, V3, dan tes akhir, agar nilai menunjukkan pemahaman siswa yang sebenarnya, bukan hasil menebak. V1 boleh diulang.</li>' +
+      '<li><b>V1–V4 boleh diulang</b>. Nilai pertama tetap tersimpan sebagai <b>nilai asli</b>, agar pemahaman siswa yang sebenarnya tetap terlihat. Tes akhir sekali kesempatan.</li>' +
       '<li>Siswa langsung membaca <b>pembahasan</b> setelah menyelesaikan latihan V1–V3.</li>' +
       '<li><b>Tabel analisis</b> per indikator menunjukkan materi yang perlu pendalaman.</li>' +
       '<li><b>Tes akhir</b> Paket 1 dan 2 edisi kelas (soal baru). Nilai lama tetap tersimpan di tab Riwayat, dan nilai paket lama menjadi <b>Nilai Awal</b> untuk melihat perkembangan.</li></ul>' +
@@ -235,11 +235,11 @@ const JG = (() => {
     };
     const jumlahDibuka = m => [...CENTANG].filter(id => J.info(id) && J.info(id).m === m).length;
     el.innerHTML = '<div class="kepala-kelas"><div><h2 style="margin:0">📋 Atur Rilis Soal</h2><p class="sub" style="margin:2px 0 0">Centang latihan yang boleh dikerjakan siswa, lalu ketuk <b>💾 Simpan</b>. Yang tidak dicentang tetap terkunci 🔒 di Peta Belajar siswa.</p></div></div>' +
-      '<div class="panduan-kecil"><b>Aturannya:</b><ul><li><b>🌱 V1 Pemahaman</b>: ada petunjuk, boleh diulang. <b>🧩 V2 Model TKA</b>, <b>🎯 V3 Prediksi TKA</b>, dan <b>🚀 V4 Prediksi Lanjutan</b> (10 soal, 30 menit, Kelas Premium): sekali kesempatan.</li><li>Begitu dicentang dan disimpan, latihan langsung terlihat oleh <b>semua siswa</b> di kelas ini.</li><li>Menghapus centang menutup latihan bagi siswa yang belum mengerjakan. Nilai yang sudah masuk tetap tersimpan.</li><li>Tidak perlu membuka semua sekaligus. Mulailah dengan <b>2–4 indikator</b> yang sedang dipelajari.</li></ul></div>' +
+      '<div class="panduan-kecil"><b>Aturannya:</b><ul><li><b>🌱 V1 Pemahaman</b> (ada petunjuk), <b>🧩 V2 Model TKA</b>, <b>🎯 V3 Prediksi TKA</b>, dan <b>🚀 V4 Prediksi Lanjutan</b> (10 soal, 30 menit, Kelas Premium): boleh diulang siswa. Laporan tetap memakai <b>nilai pertama</b>.</li><li>Begitu dicentang dan disimpan, latihan langsung terlihat oleh <b>semua siswa</b> di kelas ini.</li><li>Menghapus centang menutup latihan bagi siswa yang belum mengerjakan. Nilai yang sudah masuk tetap tersimpan.</li><li>Tidak perlu membuka semua sekaligus. Mulailah dengan <b>2–4 indikator</b> yang sedang dipelajari.</li></ul></div>' +
       '<details class="strategi" id="rl-strategi"><summary>💡 Saran cara mengajar dengan V1, V2, dan V3</summary>' +
-      '<div class="str-isi"><div><b>1. Bertahap per minggu</b><ol><li>Senin: jelaskan materi, lalu rilis <b>V1</b>. Siswa mengerjakan di rumah dan boleh mengulang.</li><li>Rabu: cek tab <b>📊 Analisis</b>. Bahas soal V1 yang banyak salah.</li><li>Kamis: rilis <b>V2</b> sebagai tugas (sekali kesempatan).</li><li>Akhir pekan: rilis <b>V3</b> bagi kelas yang V2-nya sudah baik.</li></ol></div>' +
+      '<div class="str-isi"><div><b>1. Bertahap per minggu</b><ol><li>Senin: jelaskan materi, lalu rilis <b>V1</b>. Siswa mengerjakan di rumah dan boleh mengulang.</li><li>Rabu: cek tab <b>📊 Analisis</b>. Bahas soal V1 yang banyak salah.</li><li>Kamis: rilis <b>V2</b> sebagai tugas.</li><li>Akhir pekan: rilis <b>V3</b> bagi kelas yang V2-nya sudah baik.</li></ol></div>' +
       '<div><b>2. Belajar bersama di kelas</b><ol><li>Tampilkan V1 di layar atau proyektor, kerjakan bersama sambil membuka <b>💡 petunjuk</b>.</li><li>Minta siswa mengerjakan V2 sendiri di kelas (15 menit), seperti kuis.</li><li>Bahas pembahasannya bersama setelah semua selesai.</li></ol></div>' +
-      '<div><b>3. Remedial dari analisis</b><ol><li>Lihat indikator bertanda 🔴 di tab Analisis.</li><li>Ajarkan ulang dengan contoh lain, lalu minta siswa mengulang <b>V1</b> sampai nilainya minimal ' + ambangTKA() + '.</li><li>Untuk siswa yang terkendala teknis, gunakan <b>🔁 Izinkan ulang</b>.</li></ol></div>' +
+      '<div><b>3. Remedial dari analisis</b><ol><li>Lihat indikator bertanda 🔴 di tab Analisis.</li><li>Ajarkan ulang dengan contoh lain, lalu minta siswa mengulang <b>V1</b> sampai nilainya minimal ' + ambangTKA() + '.</li><li>Siswa boleh mengulang V1–V4 sendiri. Untuk tes akhir yang terkendala teknis, gunakan <b>🔁 Izinkan ulang</b>.</li></ol></div>' +
       '<div><b>4. Menuju tes akhir</b><ol><li>Setelah satu elemen (mis. Bilangan) selesai sampai V2/V3, lanjutkan elemen berikutnya.</li><li>Setelah semua indikator dilatih, rilis <b>Tes akhir Paket 1</b>.</li><li>Bandingkan <b>Nilai Awal → Tes Akhir</b> di tab Analisis.</li></ol></div></div></details>' +
       '<div class="tab-mini">' + Object.keys(JALUR_TKA.mapel).map(m => '<button type="button" data-m="' + m + '" class="' + (m === MRILIS ? 'aktif' : '') + '">' + esc(JALUR_TKA.mapel[m].nama) + ' <small>(' + jumlahDibuka(m) + ' dibuka)</small></button>').join('') + '</div>' +
       '<div class="rl-alat"><button class="btn ghost kecil" type="button" data-semua="1">Centang semua V1</button><button class="btn ghost kecil" type="button" data-semua="2">Centang semua V2</button><button class="btn ghost kecil" type="button" data-semua="3">Centang semua V3</button>' + (premium ? '<button class="btn ghost kecil" type="button" data-semua="4">Centang semua V4</button>' : '') + '<button class="btn ghost kecil" type="button" data-kosong>Kosongkan ' + esc(d.nama) + '</button></div>' +
@@ -273,7 +273,7 @@ const JG = (() => {
     if (typeof gambarLangkah === 'function') gambarLangkah();
     const t = new URL('belajar.html?kelas=' + KELAS.kode, location.href).href;
     const pesan = 'Anak-anak ' + KELAS.kelas + ', ada latihan baru di *Peta Belajar* Kelas Intensif TKA 🎉\n\n' + baru.slice(0, 12).map(id => '• ' + namaItem(id)).join('\n') + (baru.length > 12 ? '\n• … dan ' + (baru.length - 12) + ' latihan lain' : '') +
-      '\n\n👉 ' + t + '\n\nPilih namamu, lalu kerjakan dari yang paling atas. V2 dan V3 hanya sekali kesempatan, jadi kerjakan dengan teliti dan baca pembahasannya setelah selesai. Semangat! 💪\n— ' + KELAS.guru;
+      '\n\n👉 ' + t + '\n\nPilih namamu, lalu kerjakan dari yang paling atas. Kerjakan dengan teliti, baca pembahasannya, lalu ulangi bila nilaimu belum memuaskan. Semangat! 💪\n— ' + KELAS.guru;
     dialogInfo('✅ Tersimpan', 'Latihan yang dicentang <b>langsung terlihat</b> di Peta Belajar siswa' + (baru.length ? ' (' + baru.length + ' latihan baru dibuka)' : '') + '.' + (baru.length ? '<br><br><b>Langkah berikutnya:</b> kabari siswa lewat WhatsApp.' : ''),
       baru.length ? [['📲 Kabari siswa lewat WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(pesan)]] : []);
   }
@@ -639,10 +639,10 @@ const JG = (() => {
     const status = baris.map(b => { const vs = Object.keys(b.per).map(Number); return b.per[Math.max(...vs)].a; });
     const A = ambangTKA(), B = bawahTKA(), jm = status.filter(r => r < B).length, jk = status.filter(r => r >= B && r < A).length, jh = status.filter(r => r >= A).length;
     const ringkas = (ra === null ? 'Belum ada nilai' : 'Rata-rata asli ' + angka(Math.round(ra)) + ' · ✅ ' + jh + ' · ⚠️ ' + jk + ' · 🔴 ' + jm + ' indikator');
-    const isi = '<p class="sub" style="margin:0 0 8px"><b>Nilai asli</b> = nilai <b>pengerjaan pertama</b> setiap siswa, sebelum membaca pembahasan atau mengulang. Inilah capaian siswa yang sebenarnya. Kolom "Setelah belajar" menunjukkan nilai terbaik V1 setelah siswa membaca pembahasan dan mengulang.</p>' +
+    const isi = '<p class="sub" style="margin:0 0 8px"><b>Nilai asli</b> = nilai <b>pengerjaan pertama</b> setiap siswa, sebelum membaca pembahasan atau mengulang. Inilah capaian siswa yang sebenarnya. Angka <b>Setelah belajar</b> memakai nilai terbaik setelah siswa membaca pembahasan dan mengulang.</p>' +
       (ra === null ? '<div class="kosong" style="padding:14px"><b>Belum ada nilai</b>Capaian asli muncul setelah siswa mengerjakan latihan.</div>' :
       '<div class="angka" style="margin:0 0 10px"><div><small>Rata-rata nilai asli kelas</small><b class="' + warna(ra) + '">' + angka(Math.round(ra)) + '</b></div>' +
-        (rb !== null && Math.round(rb) !== Math.round(ra) ? '<div><small>Setelah belajar (V1 terbaik)</small><b>' + angka(Math.round(rb)) + '</b></div>' : '') +
+        (rb !== null && Math.round(rb) !== Math.round(ra) ? '<div><small>Setelah belajar (nilai terbaik)</small><b>' + angka(Math.round(rb)) + '</b></div>' : '') +
         '<div><small>Indikator dikuasai (≥ ' + A + ')</small><b>' + jh + '</b></div><div><small>Hampir (' + B + '–' + (A - 1) + ')</small><b>' + jk + '</b></div><div><small>Perlu bimbingan (&lt; ' + B + ')</small><b>' + jm + '</b></div></div>' +
       '<div class="hm-wadah"><table class="hm"><thead><tr><th class="hm-nama">Indikator</th>' + versiAda.map(v => '<th class="hm-v v' + v + '">' + V[v].kode + '<small>asli</small></th>').join('') + (versiAda.includes(1) ? '<th>V1 setelah<br>belajar</th>' : '') + '<th>Siswa</th></tr></thead><tbody>' +
         baris.map(b => '<tr><td class="hm-nama" title="' + esc(judulInd(m, b.no)) + '">' + b.no + '. ' + esc(judulInd(m, b.no)) + '</td>' + versiAda.map(v => sel(b.per[v] ? b.per[v].a : null)).join('') +

@@ -220,7 +220,7 @@ const RK = (() => {
     const km = I().petaKemajuan(), siswa = I().namaSiswa(), per = new Map(siswa.map(s => [s, angkaSiswa(m, s, km)]));
     const kol = kolomAngka(m, [...per.values()]), gab = hitung(m, 'semua').per, a = A();
     const baris = JALUR_TKA.mapel[m].indikator.filter(d => siswa.some(s => per.get(s)[d.no])).map(d => {
-      const sel = {}; kol.forEach(k => { const v = siswa.map(s => (per.get(s)[d.no] || {})[k.id]).filter(Boolean); sel[k.id] = v.length ? { n: rataDari(v.map(x => x.n)), j: v.length, sb: k.id === 'v1' ? rataDari(v.map(x => x.sb || x.n)) : null } : null; });
+      const sel = {}; kol.forEach(k => { const v = siswa.map(s => (per.get(s)[d.no] || {})[k.id]).filter(Boolean); sel[k.id] = v.length ? { n: rataDari(v.map(x => x.n)), j: v.length, sb: /^v[1-4]$/.test(k.id) ? rataDari(v.map(x => x.sb || x.n)) : null } : null; });
       const g = siswa.filter(s => gab.get(s)[d.no]).map(s => gab.get(s)[d.no].n);
       return { no: d.no, judul: d.judul, sel, gab: rataDari(g), bawah: g.filter(n => n < a).length, dinilai: g.length };
     });
