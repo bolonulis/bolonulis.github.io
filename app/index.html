@@ -979,6 +979,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
         <button type="button" class="btn ghost small ai-tombol" title="Kunci AI Gemini untuk Program Kokurikuler dan Bantu tulis (2 slot)">🔑 Kunci AI<span class="ai-tanda"></span></button>
         <button type="button" class="btn ghost small buka-profil">👤 Narahubung</button>
         <button type="button" class="btn ghost small" id="buka-panduan-awal">❓ Cara memakai</button>
+        <button type="button" class="btn ghost small hidden" id="buka-pin-guru" title="Atur PIN Guru: nyalakan/matikan, tanpa PIN per guru, atur ulang PIN">🔐 PIN Guru</button>
         <button type="button" class="btn ghost small" id="buka-testi">⭐ Testimoni</button>
         <a class="btn ghost small" href="https://whatsapp.com/channel/0029VbEAwBWBKfi7fUl1z731" target="_blank" rel="noopener">📢 Saluran WA</a>
         <a class="btn ghost small" href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">👥 Grup WA</a>
@@ -1771,7 +1772,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
 <script src="wilayah.js"></script>
 <script src="offline.js?v=11"></script>
-<script src="coba.js?v=7"></script>
+<script src="coba.js?v=8"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -1914,7 +1915,8 @@ const AKSI_TP_ROMBEL = /^(tpKelas|simpanTp|tpBawaan|tpEkspor|nilaiRombel|simpanN
 const VERSI_PELENGKAP = 6;
 const AKSI_PELENGKAP = /^(siswaRombel|simpanSiswa|waliRombel|simpanEkskul|rekapRombel|logoSekolah|simpanLogo)$/;
 /* 8 = PIN Guru (23 Des 2026): loket berkode lama tidak memeriksa PIN. Memilih/melepas peran, ganti PIN, dan pengaturan PIN hanya ke loket versi 8. */
-const VERSI_PIN = 8;
+const VERSI_PIN = 9;   // 9 = Tanpa PIN per guru (25 Des 2026): loket lama tidak mengenal daftar Tanpa PIN
+// 8 = PIN Guru (23 Des 2026)
 const AKSI_PIN = /^(peranInfo|pilihPeran|lepasPeran|gantiPin|aturPinGuru)$/;
 const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline|hapusSubdimensiKok)$/;
 const LOKET = {
@@ -2542,7 +2544,7 @@ function renderPeran(){
   $('#pr-mulai').disabled = PILIH === null;
   $('#pr-mulai').textContent = PILIH === null ? 'Pilih nama dulu' : 'Masuk Meja Guru sebagai ' + orang[PILIH].nama;
   // PIN Guru (23 Des 2026): kotak PIN tampil bila sekolah menyalakan PIN Guru dan nama sudah dipilih
-  const pakaiPin = !!(PERAN_INFO && PERAN_INFO.pinAktif) && PILIH !== null;
+  const pakaiPin = !!(PERAN_INFO && PERAN_INFO.pinAktif) && PILIH !== null && !orang[PILIH].tanpaPin;   // guru Tanpa PIN: cukup memilih nama
   $('#pr-pin-box').classList.toggle('hidden', !pakaiPin);
   if (pakaiPin) {
     $('#pr-pin-nama').textContent = orang[PILIH].nama;
@@ -2555,7 +2557,7 @@ $('#pr-isi').addEventListener('click', e => {
 });
 $('#pr-mulai').addEventListener('click', e => sibuk(e.target, async () => {
   const o = PERAN_INFO.orang[PILIH]; if (!o) return;
-  const pakaiPin = !!PERAN_INFO.pinAktif, pin = pakaiPin ? $('#pr-pin').value : undefined;
+  const pakaiPin = !!PERAN_INFO.pinAktif && !o.tanpaPin, pin = pakaiPin ? $('#pr-pin').value : undefined;
   if (pakaiPin && !pin) { $('#pr-pin').focus(); return pesan('#pr-msg', 'Ketik PIN Anda dulu.', false); }
   const ingatAlat = pakaiPin && $('#pr-pin-ingat').checked;
   const res = await api({ aksi:'pilihPeran', peran: { k: o.k, g: o.g }, pin, ingat: ingatAlat || undefined });
@@ -7236,7 +7238,7 @@ mulai();
 <script src="presensi-bugangin.js?v=1"></script>
 <script src="hitung-nilai.js?v=1"></script>
 <script src="urungkan.js?v=4"></script>
-<script src="versi.js?v=77.00"></script>
+<script src="versi.js?v=78.00"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>
@@ -7244,7 +7246,7 @@ mulai();
 <script src="lk-wali.js?v=6"></script>
 <script src="jalur-guru.js?v=2"></script>
 <script src="ke-erapor.js?v=1"></script>
-<script src="pin-guru.js?v=1"></script>
+<script src="pin-guru.js?v=2"></script>
 <script src="cara-pakai.js?v=8"></script>
 <script src="kok-erapor.js?v=2"></script>
 <script src="kok-deskripsi.js?v=1"></script>
