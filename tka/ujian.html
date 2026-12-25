@@ -480,7 +480,7 @@ body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
 </div>
 
 <script src="konfigurasi.js?v=4"></script>
-<script src="tka.js?v=31"></script>
+<script src="tka.js?v=32"></script>
 <script src="piagam.js?v=1"></script>
 <script src="word-soal.js?v=6"></script>
 <script src="bank/latihan.js?v=3"></script>
@@ -688,7 +688,7 @@ function halamanJalur() {
     ? ['Siapkan kertas coretan dan pastikan baterai serta internet cukup.', 'Baca setiap soal dan teks dengan teliti sebelum menjawab.', 'Tandai <b>Ragu-ragu</b> bila belum yakin, lalu periksa lagi lewat <b>Daftar Soal</b>.', 'Waktu terus berjalan walaupun halaman ditutup. Jawaban tersimpan otomatis.', 'Setelah selesai kamu melihat nilai. Pembahasan akan disampaikan gurumu di kelas.']
     : IT.versi === 1
       ? ['Baca soal pelan-pelan. Bila bingung, ketuk <b>💡 Butuh petunjuk?</b>.', 'Kerjakan sendiri dulu, jangan langsung melihat jawaban teman.', 'Setelah selesai, <b>baca pembahasan</b> setiap soal.', 'Belum 80? Tidak apa-apa. Pelajari pembahasannya, lalu ulangi latihan ini.']
-      : ['Siapkan kertas coretan. Kerjakan dengan tenang dan teliti.', 'Kesempatannya <b>hanya sekali</b>. Periksa jawabanmu sebelum menekan Selesai.', 'Bila internet putus, buka lagi halaman ini dari HP yang sama untuk melanjutkan.', 'Setelah selesai, <b>baca pembahasan</b> agar kamu tahu alasan setiap jawaban.'];
+      : ['Siapkan kertas coretan. Kerjakan dengan tenang dan teliti.', 'Kerjakan sendiri dulu. <b>Nilai pertamamu</b> menunjukkan kemampuanmu yang sebenarnya.', 'Bila internet putus, buka lagi halaman ini dari HP yang sama untuk melanjutkan.', 'Setelah selesai, <b>baca pembahasan</b>, lalu ulangi bila masih ada yang salah.'];
   $('ja-petunjuk').innerHTML = tips.map(t => '<li>' + t + '</li>').join('');
   const m = (JK.milik || {})[ITEM], st = $('ja-status'), btn = $('ja-mulai');
   st.hidden = true; btn.hidden = false; btn.disabled = false; btn.textContent = 'Mulai ▶';
@@ -701,8 +701,11 @@ function halamanJalur() {
     st.hidden = false; st.className = 'status-j ok'; st.innerHTML = '✅ <b>Kamu sudah mengerjakan latihan ini</b> dengan nilai <b>' + TKA.angka(m.t) + '</b>. Kesempatannya hanya sekali, jadi nilaimu sudah tersimpan di dasbor guru.' + (r ? ' <a href="?kelas=' + KELASJ + '&item=' + ITEM + '&lihat=' + r.id + '">Lihat pembahasan ›</a>' : '');
     btn.hidden = true;
   } else if (m && m.lanjut) { btn.textContent = 'Lanjutkan ▶'; $('ja-lanjut').hidden = false; $('ja-lanjut-teks').innerHTML = '<b>Pengerjaanmu belum selesai.</b> Ketuk <b>Lanjutkan</b>. Waktu terus berjalan sejak kamu mulai.'; }
-  else if (m && m.s === 'izin') { st.hidden = false; st.className = 'status-j info'; st.innerHTML = '🔁 Gurumu memberimu <b>satu kesempatan lagi</b>. Kerjakan dengan teliti, ya.'; }
-  else if (m && m.s === 'selesai' && !IT.sekali) { st.hidden = false; st.className = 'status-j ok'; st.innerHTML = '✅ Nilai terbaikmu <b>' + TKA.angka(m.b) + '</b> (' + m.j + '× mencoba). Kamu boleh mengulang untuk memperkuat pemahaman.'; btn.textContent = '↻ Ulangi latihan'; }
+  else if (m && m.s === 'izin' && IT.sekali) { st.hidden = false; st.className = 'status-j info'; st.innerHTML = '🔁 Gurumu memberimu <b>satu kesempatan lagi</b>. Kerjakan dengan teliti, ya.'; }
+  else if (m && m.j > 0 && !IT.sekali) {
+    const r = TKA.riwayat.semua().find(x => x.item === ITEM && x.kelas === KELASJ && typeof x.nilai === 'number');
+    st.hidden = false; st.className = 'status-j ok'; st.innerHTML = '✅ Nilai terbaikmu <b>' + TKA.angka(m.b) + '</b> (' + m.j + '× mencoba). Kamu boleh mengulang untuk memperkuat pemahaman.' + (r ? ' <a href="?kelas=' + KELASJ + '&item=' + ITEM + '&lihat=' + r.id + '">Lihat pembahasan ›</a>' : '');
+    btn.textContent = '↻ Ulangi latihan'; }
   if (!m && sesi) TKA.simpan.hapus(KUNCI_SESI);
   if (COBA && btn.hidden === false) {
     st.hidden = false; st.className = 'status-j info';
@@ -1185,7 +1188,7 @@ function latihanBerikut(it) {
   const J = TKA.jalur, ada = new Set(JALUR_TKA.ada), milik = JK.milik || {};
   const siap = (JK.rilisKelas || JK.rilis || []).filter(id => {
     const x = J.info(id), m = milik[id];
-    return x && id !== it.id && ada.has(id) && !(x.premium && !JK.kelas.premium) && !(m && (m.habis || (m.s === 'selesai' && !m.lanjut)));
+    return x && id !== it.id && ada.has(id) && !(x.premium && !JK.kelas.premium) && !(m && (m.habis || (!m.lanjut && (m.s === 'selesai' || (!x.sekali && m.j > 0)))));
   }).map(id => J.info(id));
   const nilai = x => [x.jenis === 'jb' && it.jenis === 'jb' && x.m === it.m && x.no === it.no && x.versi > it.versi ? 0 : 1, x.jenis === 'kls' ? 1 : 0, x.m === it.m ? 0 : 1, x.no || 0, x.versi || 0];
   return siap.sort((a, b) => { const p = nilai(a), q = nilai(b); for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) return p[i] - q[i]; return 0; })[0] || null;
@@ -1195,7 +1198,7 @@ function judulItem(x) {
   const d = JALUR_TKA.mapel[x.m].indikator.find(y => y.no === x.no);
   return TKA.jalur.VERSI[x.versi].kode + ' · ' + (d ? d.judul : 'Indikator ' + x.no);
 }
-/** Tombol dan bilah navigasi hasil latihan kelas. V1 boleh diulang; V2–V4 dan tes akhir sekali kesempatan (aturan server). */
+/** Tombol dan bilah navigasi hasil latihan kelas. V1–V4 boleh diulang; tes akhir sekali kesempatan (aturan server). */
 function navJalur(r, ada, adaBahas) {
   const it = TKA.jalur.info(r.item), coba = !!r.coba, n = r.nilai;
   const ke = id => '?kelas=' + encodeURIComponent(r.kelas) + '&item=' + encodeURIComponent(id) + (coba ? '&coba=1' : '');
@@ -1204,21 +1207,22 @@ function navJalur(r, ada, adaBahas) {
   const lanjut = ada ? latihanBerikut(it) : null;
   const bolehUlang = ada && (!it.sekali || coba), utamaUlang = bolehUlang && !it.sekali && (n < 80 || !lanjut);
   const rilis = JK ? JK.rilisKelas || JK.rilis || [] : [];
-  const v1 = ada && it.jenis === 'jb' && it.versi > 1 ? TKA.jalur.id(it.m, it.no, 1) : '', adaV1 = v1 && rilis.includes(v1);
+  const v1 = ada && it.jenis === 'jb' && it.versi > 1 && n < 60 ? TKA.jalur.id(it.m, it.no, 1) : '', adaV1 = v1 && rilis.includes(v1);
   pasang('h-ulang', bolehUlang ? ke(r.item) : '', coba ? '↻ Coba lagi' : '↻ Ulangi latihan', utamaUlang);
   pasang('h-lanjut', lanjut ? ke(lanjut.id) : '', lanjut ? '<span>Latihan berikutnya ›<small>' + TKA.esc(judulItem(lanjut)) + '</small></span>' : '', !!lanjut && !utamaUlang);
-  pasang('h-v1', adaV1 ? ke(v1) : '', '🌱 Ulangi latihan V1', false);
+  pasang('h-v1', adaV1 ? ke(v1) : '', '🌱 Mulai lagi dari V1', false);
   pasang('h-baca', adaBahas ? '#k-tinjau' : '', '', false);
   const materi = it.jenis === 'jb' ? 'materi.html?no=' + it.no + (it.m === 'bi' ? '&mapel=bi' : '') + '&kelas=' + encodeURIComponent(r.kelas) : '';
   pasang('h-materi', materi, '', false);
   pasang('h-daftar', peta, '🗺️ Kembali ke Peta Belajar', !lanjut && !utamaUlang);
   $('h-aksi').prepend(utamaUlang || !lanjut ? $('h-ulang') : $('h-lanjut'));
   const nama = it.jenis === 'jb' ? TKA.jalur.VERSI[it.versi].kode : 'Tes akhir';
-  $('h-ket-ulang').hidden = !(ada && it.sekali);
-  $('h-ket-ulang').innerHTML = coba ? '👀 Tombol <b>Coba lagi</b> hanya ada di mode guru. Siswa tidak melihatnya, karena ' + nama + ' hanya <b>sekali kesempatan</b>.'
-    : nama + ' hanya <b>sekali kesempatan</b>, jadi tidak bisa diulang.' + (adaV1 ? ' Untuk berlatih lagi, ulangi <b>V1</b> materi ini.' : '') + ' Ada kendala saat mengerjakan? Sampaikan ke gurumu.';
+  $('h-ket-ulang').hidden = !ada;
+  $('h-ket-ulang').innerHTML = !it.sekali ? (coba ? 'Siswa juga boleh mengulang latihan ini. Nilai pertamanya tetap tercatat sebagai nilai asli.' : 'Latihan ini boleh diulang. Gurumu tetap melihat <b>nilai pertamamu</b> dan <b>nilai terbaikmu</b>.')
+    : coba ? '👀 Tombol <b>Coba lagi</b> hanya ada di mode guru. Siswa tidak melihatnya, karena ' + nama + ' hanya <b>sekali kesempatan</b>.'
+    : nama + ' hanya <b>sekali kesempatan</b>, jadi tidak bisa diulang. Ada kendala saat mengerjakan? Sampaikan ke gurumu.';
   navHasil([['🗺️', 'Peta Belajar', peta]].concat(adaBahas ? [['📝', 'Pembahasan', '#k-tinjau']] : [],
-    bolehUlang ? [['↻', coba ? 'Coba lagi' : 'Ulangi', ke(r.item), utamaUlang]] : adaV1 ? [['🌱', 'Ulangi V1', ke(v1)]] : materi ? [['📖', 'Materi', materi]] : [],
+    bolehUlang ? [['↻', coba ? 'Coba lagi' : 'Ulangi', ke(r.item), utamaUlang]] : materi ? [['📖', 'Materi', materi]] : [],
     lanjut ? [['▶', 'Lanjut', ke(lanjut.id), !utamaUlang]] : []));
 }
 function isiHasilJalur(r, res) {
@@ -1250,7 +1254,7 @@ function isiHasilJalur(r, res) {
   const langkah = [];
   if (ada) langkah.push('Nilaimu sudah <b>terkirim ke dasbor gurumu</b>. Tidak perlu mengirim tangkapan layar.');
   if (ada && it.jenis === 'jb') langkah.push('Baca <b>pembahasan</b> di bawah, terutama soal yang belum benar. Pahami <b>alasannya</b>, bukan hanya jawabannya.');
-  if (ada && it.jenis === 'jb' && !it.sekali) langkah.push(n >= 80 ? 'Hebat! Kamu siap untuk <b>V2 Model TKA</b> begitu gurumu membukanya.' : 'Setelah memahami pembahasan, <b>ulangi latihan ini</b> sampai nilaimu minimal 80.');
+  if (ada && it.jenis === 'jb' && !it.sekali) langkah.push(n >= 80 ? it.versi < 4 ? 'Hebat! Kamu siap untuk <b>V' + (it.versi + 1) + ' ' + TKA.jalur.VERSI[it.versi + 1].nama + '</b> begitu gurumu membukanya.' : 'Hebat! Kamu sudah menguasai latihan tertinggi untuk materi ini.' : 'Setelah memahami pembahasan, <b>ulangi latihan ini</b> sampai nilaimu minimal 80.');
   if (ada && it.jenis === 'jb' && it.sekali) langkah.push('Catat bagian yang masih membingungkan dan <b>tanyakan ke gurumu</b>.');
   if (ada && it.jenis === 'kls') langkah.push('Gurumu dapat melihat soal mana yang perlu dipelajari lagi dan akan membahasnya di kelas.');
   if (ada) langkah.push('Kembali ke <b>Peta Belajar</b> untuk melihat latihan berikutnya.');
