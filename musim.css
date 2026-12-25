@@ -35,8 +35,9 @@ html.musim .hero>.musim-lampu{position:absolute;z-index:1;left:0;right:0;top:0;h
 .musim-lampu i:nth-child(3){background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22144%22 height=%2240%22 viewBox=%220 0 144 40%22%3E%3Cdefs%3E%3CradialGradient id=%22g1%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff5a5f%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff5a5f%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22g3%22%3E%3Cstop offset=%220%22 stop-color=%22%237cc0ff%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%237cc0ff%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2254.7%22 cy=%2225.700000000000003%22 r=%2213%22 fill=%22url(%23g1)%22/%3E%3Cellipse cx=%2254.7%22 cy=%2225.700000000000003%22 rx=%224.3%22 ry=%225.6%22 fill=%22%23ff5a5f%22/%3E%3Cellipse cx=%2253.400000000000006%22 cy=%2223.700000000000003%22 rx=%221.3%22 ry=%221.9%22 fill=%22%23fff%22 fill-opacity=%22.85%22/%3E%3Ccircle cx=%22123.8%22 cy=%2218.799999999999997%22 r=%2213%22 fill=%22url(%23g3)%22/%3E%3Cellipse cx=%22123.8%22 cy=%2218.799999999999997%22 rx=%224.3%22 ry=%225.6%22 fill=%22%237cc0ff%22/%3E%3Cellipse cx=%22122.5%22 cy=%2216.799999999999997%22 rx=%221.3%22 ry=%221.9%22 fill=%22%23fff%22 fill-opacity=%22.85%22/%3E%3C/svg%3E");opacity:.9}
 @media(max-width:700px){html.musim .hero>.musim-lampu{height:29px}.musim-lampu i{background-size:104px 29px}}
 
-/* ---------- bola-bola cair menjadi bola hias: tutup emas yang tetap tegak ---------- */
-html.musim .hero .gumpal i::before{content:"";position:absolute;inset:-20%;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 140 140%22%3E%3Cdefs%3E%3ClinearGradient id=%22e%22 x1=%220%22 x2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b8860b%22/%3E%3Cstop offset=%22.35%22 stop-color=%22%23ffe9a0%22/%3E%3Cstop offset=%22.7%22 stop-color=%22%23e2b33c%22/%3E%3Cstop offset=%221%22 stop-color=%22%239a6f08%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2270%22 cy=%229.5%22 r=%225%22 fill=%22none%22 stroke=%22%23f2cf6b%22 stroke-width=%222.4%22/%3E%3Cpath d=%22M59 24v-7.5q0-3 3-3h16q3 0 3 3V24q-11 3.5-22 0z%22 fill=%22url(%23e)%22/%3E%3C/svg%3E") 50% 50%/100% 100% no-repeat}
+/* ---------- bola-bola cair disembunyikan selama musim ini supaya bintang besar jadi pusat perhatian (pemilik 25 Des 2026) ---------- */
+html.musim .hero .gumpal{display:none}
+html.musim .hero>small{text-shadow:0 1px 3px #12314f,0 0 10px #12314f}
 
 /* ---------- bintang kecil di dekat logo cangkir ---------- */
 html.musim .brand{position:relative}
@@ -46,19 +47,51 @@ html.musim .brand{position:relative}
 .musim-bintang i:nth-child(2){width:7px;height:7px;left:45px;top:7px}
 .musim-bintang i:nth-child(3){width:6px;height:6px;left:-5px;top:3px}
 
+/* ---------- bintang besar yang menembakkan cahaya (di belakang tulisan dan tombol) ---------- */
+html.musim .hero>.musim-nova{--r:74px;--jauh:640px;position:absolute;z-index:1;right:180px;top:186px;width:0;height:0;pointer-events:none}
+.musim-nova>*{position:absolute;left:0;top:0;display:block}
+.musim-nova svg{width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);overflow:visible}
+.musim-nova .halo{width:calc(var(--r)*6);height:calc(var(--r)*6);margin:calc(var(--r)*-3) 0 0 calc(var(--r)*-3);border-radius:50%;background:radial-gradient(circle,rgba(255,240,170,.75),rgba(255,210,31,.26) 34%,transparent 68%)}
+.musim-nova .sinar{width:calc(var(--r)*9);height:calc(var(--r)*9);margin:calc(var(--r)*-4.5) 0 0 calc(var(--r)*-4.5);border-radius:50%;opacity:.5;
+  background:repeating-conic-gradient(rgba(255,232,140,.6) 0 3deg,transparent 7deg 26deg,rgba(255,232,140,.6) 30deg);
+  -webkit-mask:radial-gradient(circle,#000 12%,transparent 66%);mask:radial-gradient(circle,#000 12%,transparent 66%)}
+.musim-nova .sinar.dua{opacity:.3;background:repeating-conic-gradient(rgba(255,255,255,.6) 0 1.5deg,transparent 4deg 41deg,rgba(255,255,255,.6) 45deg)}
+.musim-nova .kilat{width:calc(var(--r)*11);height:calc(var(--r)*11);margin:calc(var(--r)*-5.5) 0 0 calc(var(--r)*-5.5);opacity:.35;
+  background:radial-gradient(50% 1.1% at 50% 50%,#fff,rgba(255,236,150,.7) 40%,transparent),radial-gradient(1.1% 50% at 50% 50%,#fff,rgba(255,236,150,.7) 40%,transparent)}
+.musim-nova .kilat.miring{rotate:45deg;scale:.6;opacity:.25}
+.musim-nova .cincin{width:calc(var(--r)*8);height:calc(var(--r)*8);margin:calc(var(--r)*-4) 0 0 calc(var(--r)*-4);border-radius:50%;opacity:0;background:radial-gradient(circle,transparent 56%,rgba(255,236,150,.5) 66%,transparent 71%)}
+.musim-nova .butir{width:0;height:0;rotate:var(--a);opacity:0}
+.musim-nova .butir i{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;scale:var(--u);
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 0Q13.4 10.6 24 12 13.4 13.4 12 24 10.6 13.4 0 12 10.6 10.6 12 0z%22 fill=%22%23ffe98a%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.6%22 fill=%22%23fff%22/%3E%3C/svg%3E") 50% 50%/contain no-repeat}
+.musim-nova .butir.ekor i{width:74px;height:3px;margin:-1.5px 0 0 -74px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffe07a 70%,#fff)}
+@media(max-width:700px){html.musim .hero>.musim-nova{--r:32px;--jauh:340px;right:52px;top:88px}
+  .musim-nova .butir i{width:12px;height:12px;margin:-6px 0 0 -6px}.musim-nova .butir.ekor i{width:46px;height:2.5px;margin:-1px 0 0 -46px}}
+
 /* ---------- gerakan: hanya transform dan opacity, dan hanya bila tidak diminta dikurangi ---------- */
 @media (prefers-reduced-motion:no-preference){
   .musim-ucapan{animation:musimMasuk .6s cubic-bezier(.2,.8,.2,1) both}
   .musim-lampu i:nth-child(2){animation:musimKedip 2.6s ease-in-out infinite alternate}
   .musim-lampu i:nth-child(3){animation:musimKedip 2.6s ease-in-out -2.6s infinite alternate-reverse}
-  html.musim .hero .gumpal i::before{animation:musimTegak 40s linear infinite;animation-delay:var(--musim-t,0s)}
+  /* satu putaran 4,5 detik: berbinar, mengumpul, lalu menembak (satu kilatan per putaran, aman bagi mata peka cahaya) */
+  .musim-nova svg{animation:novaBintang 4.5s ease-in-out infinite}
+  .musim-nova .halo{animation:novaHalo 4.5s ease-in-out infinite}
+  .musim-nova .sinar{animation:novaPutar 36s linear infinite}
+  .musim-nova .sinar.dua{animation-duration:52s;animation-direction:reverse}
+  .musim-nova .kilat{animation:novaKilat 4.5s ease-out infinite}
+  .musim-nova .cincin{animation:novaCincin 4.5s ease-out infinite}
+  .musim-nova .butir{animation:novaTampak 4.5s linear infinite}
+  .musim-nova .butir i{animation:novaTembak 4.5s cubic-bezier(.12,.7,.3,1) infinite}
   .musim-bintang i{animation:musimKelip 2.8s ease-in-out infinite}
   .musim-bintang i:nth-child(2){animation-delay:-1s}
   .musim-bintang i:nth-child(3){animation-delay:-1.9s}
 }
-/* tanpa gerakan, bola-bola bertumpuk di satu titik: cukup satu tutup supaya terbaca sebagai satu bola hias */
-@media (prefers-reduced-motion:reduce){html.musim .hero .gumpal i:not(:first-child)::before{display:none}}
 @keyframes musimMasuk{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes musimKedip{from{opacity:.12}to{opacity:1}}
-@keyframes musimTegak{to{transform:rotate(-360deg)}}
 @keyframes musimKelip{0%,100%{opacity:.35;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1) rotate(20deg)}}
+@keyframes novaPutar{to{transform:rotate(360deg)}}
+@keyframes novaBintang{0%,100%{transform:scale(.86)}4%{transform:scale(1.22)}16%{transform:scale(1)}34%{transform:scale(1.07) rotate(4deg)}52%{transform:scale(.98) rotate(-3deg)}70%{transform:scale(1.06) rotate(3deg)}}
+@keyframes novaHalo{0%,100%{transform:scale(.7);opacity:.55}4%{transform:scale(1.35);opacity:1}22%{transform:scale(1);opacity:.75}45%{transform:scale(1.1);opacity:.95}68%{transform:scale(.95);opacity:.7}}
+@keyframes novaKilat{0%{transform:scale(.3);opacity:.2}4%{transform:scale(1.3);opacity:1}24%{transform:scale(.7);opacity:.35}46%{transform:scale(.85);opacity:.6}66%{transform:scale(.6);opacity:.3}100%{transform:scale(.3);opacity:.2}}
+@keyframes novaCincin{0%,1%{transform:scale(.15);opacity:0}5%{opacity:.8}30%,100%{transform:scale(2.1);opacity:0}}
+@keyframes novaTampak{0%,1%{opacity:0}4%{opacity:1}26%{opacity:.9}52%,100%{opacity:0}}
+@keyframes novaTembak{0%{transform:translateX(12px)}56%,100%{transform:translateX(calc(var(--jauh)*var(--j)))}}

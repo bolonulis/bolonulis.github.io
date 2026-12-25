@@ -17,11 +17,23 @@
   const lampu = buat('div', 'musim-lampu', '<i></i><i></i><i></i>'); lampu.setAttribute('aria-hidden', 'true');
   hero.prepend(lampu);
 
-  // tutup bola hias tetap tegak: disamakan dengan putaran gumpalan yang sudah berjalan
-  try {
-    const g = hero.querySelector('.gumpal'), a = g && g.getAnimations && g.getAnimations().find(x => x.animationName === 'putar');
-    if (a && a.currentTime > 0) g.style.setProperty('--musim-t', '-' + Math.round(a.currentTime % 40000) + 'ms');
-  } catch (e) {}
+  // bintang besar: berbinar, lalu menembakkan kilatan dan butir cahaya ke segala arah
+  const bintang = buat('div', 'musim-nova', '<i class="halo"></i><i class="sinar"></i><i class="sinar dua"></i><i class="kilat"></i><i class="kilat miring"></i><i class="cincin"></i>' +
+    '<svg viewBox="-50 -50 100 100" focusable="false"><defs><linearGradient id="nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".55" stop-color="#ffd84a"/><stop offset="1" stop-color="#f4a51c"/></linearGradient></defs>' +
+    '<path d="M0-46L11.500-15.800 43.700-14.200 18.600 6 27 37.200 0 19.600-27 37.200-18.600 6-43.700-14.200-11.500-15.800z" fill="url(#nv)" stroke="#fff3b0" stroke-width="3" stroke-linejoin="round"/>' +
+    '<path d="M0-46V0L-11.500-15.800zM43.700-14.200L0 0 11.500-15.800zM27 37.200L0 0 18.600 6zM-27 37.200L0 0V19.600zM-43.700-14.200L0 0-18.600 6z" fill="#e8920c" opacity=".38"/></svg>');
+  bintang.setAttribute('aria-hidden', 'true');
+  const JUMLAH = 22, acak = (a, b) => a + Math.random() * (b - a);
+  const arahkan = (el, n) => {   // sudut dibagi rata supaya cahaya menyebar ke semua arah, lalu digeser sedikit agar tidak kaku
+    el.style.setProperty('--a', (n * 360 / JUMLAH + acak(-7, 7)).toFixed(1) + 'deg');
+    el.style.setProperty('--j', acak(.45, 1).toFixed(2));
+    el.style.setProperty('--u', acak(.6, 1.25).toFixed(2));
+  };
+  for (let n = 0; n < JUMLAH; n++) {
+    const b = buat('b', n % 3 ? 'butir' : 'butir ekor', '<i></i>'); arahkan(b, n);
+    b.addEventListener('animationiteration', () => arahkan(b, n)); bintang.appendChild(b);
+  }
+  hero.prepend(bintang);
 
   // bintang kecil di dekat logo (berkas logo tidak diubah)
   const merek = document.querySelector('.brand');
