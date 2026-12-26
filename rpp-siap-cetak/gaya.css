@@ -84,3 +84,6 @@ s.coret { color: #6b7280; }
 .promo { display: inline-block; margin-left: 8px; background: #fef3c7; color: #92400e; border-radius: 6px; padding: 1px 8px; font-size: 15px; font-weight: 700; }
 ul.ceklis { list-style: none; margin: 8px 0 12px; padding: 0; } ul.ceklis li { padding: 3px 0 3px 28px; position: relative; } ul.ceklis li::before { content: "✓"; position: absolute; left: 4px; color: #047857; font-weight: 800; }
 .contohExcel { display: block; width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: 8px; }
+.diskon { color: #166534; background: #dcfce7; border-radius: 8px; padding: 6px 10px; margin: 6px 0 !important; }
+table.nota th, table.nota td { font-size: 15px; } table.nota td.angka { font-size: 16px; font-weight: 700; text-align: right; white-space: nowrap; }
+table.nota tr.akhir th, table.nota tr.akhir td { border-top: 2px solid #1e3a8a; color: #1e3a8a; font-size: 17px; font-weight: 800; }
