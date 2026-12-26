@@ -266,7 +266,7 @@
 
 <section data-p="psc" class="sembunyi">
   <div class="kartu"><h2>📦 Paket Perangkat Siap Cetak <button class="btn kecil abu" id="psc-muat">🔄 Muat ulang</button></h2>
-    <p class="kecil">Pesanan guru dari formulir Paket Siap Cetak. (1) Cek bukti bayar di WA Admin, tekan <b>✅ Tandai Lunas</b>, lalu <b>📲 Kirim WA</b> "pesanan diterima, disiapkan paling lambat 1x24 jam". (2) Claude menyiapkan paket. (3) Bila status <b>✅ Siap diunduh</b>, tekan <b>📲 Kirim WA: siap diunduh</b> berisi kode, PIN, dan alamat unduh.</p>
+    <p class="kecil">Pesanan guru dari formulir Paket Siap Cetak. (1) Cek bukti bayar di WA Admin, tekan <b>✅ Tandai Lunas</b>, lalu <b>📲 Kirim WA</b> "pesanan diterima, disiapkan paling lambat 2x24 jam". (2) Claude menyiapkan paket. (3) Bila status <b>✅ Siap diunduh</b>, tekan <b>📲 Kirim WA: siap diunduh</b> berisi kode, PIN, dan alamat unduh.</p>
     <div class="angka" id="psc-angka"></div><div class="msg" id="psc-msg"></div></div>
   <div class="kartu"><h2>☝️ Yang perlu dikerjakan sekarang</h2><div id="psc-kerja"><p class="kecil">Memuat…</p></div></div>
   <div class="kartu sembunyi" id="psc-kartu-atur"><h2>🏪 Buka dan tutup pemesanan</h2>
@@ -1614,7 +1614,7 @@
   /* ---------- Paket Perangkat Siap Cetak (server sendiri, PIN Kendali sama dari spreadsheet Pusat) ---------- */
   function psc(op, x) { return kirim(API.psc, Object.assign({ aksi: 'admin', pin: pin, op: op }, x || {})).catch(galat); }
   var PSC = [], PSC_JUDUL = {}, pscPilah = 'Menunggu Pembayaran';
-  // Alur 21 Des 2026: Lunas = sedang disiapkan Claude (paling lambat 1x24 jam); Siap Diunduh = tombol WA siap menyala.
+  // Alur 21 Des 2026: Lunas = sedang disiapkan Claude (paling lambat 2x24 jam); Siap Diunduh = tombol WA siap menyala.
   var PSC_WARNA = { 'Menunggu Pembayaran': '#fef3c7', 'Lunas': '#e0f2fe', 'Perlu Dicek': '#fee2e2', 'Siap Diunduh': '#bbf7d0', 'Terkirim': '#dbeafe', 'Batal': '#f1f5f9' };
   var PSC_LABEL = { 'Menunggu Pembayaran': 'Menunggu pembayaran', 'Lunas': '⏳ Sedang disiapkan', 'Perlu Dicek': '⚠️ Perlu dicek', 'Siap Diunduh': '✅ Siap diunduh', 'Terkirim': '📨 WA siap terkirim', 'Batal': 'Batal' };
   var PSC_PILAH = { 'Menunggu Pembayaran': 'Menunggu', 'Lunas': 'Disiapkan', 'Siap Diunduh': 'Siap diunduh', 'Terkirim': 'Terkirim', 'Batal': 'Batal', 'Semua': 'Semua' };
@@ -1691,11 +1691,11 @@
     var lihat = function (pilah) { return '<button class="btn kecil" data-psc-lihat="' + pilah + '">Lihat pesanannya</button>'; };
     var salinC = function (t) { return '<button class="btn kecil" data-psc-salin="' + esc(t) + '">📋 Salin perintah untuk Claude</button>'; };
     var siap = st('Siap Diunduh'), cek = st('Perlu Dicek'), lunas = st('Lunas'), tunggu = st('Menunggu Pembayaran');
-    var telat = lunas.filter(function (p) { return jamLewat(p.diaktifkan) >= 20; }), lama = tunggu.filter(function (p) { return jamLewat(p.waktu) >= 72; });
+    var telat = lunas.filter(function (p) { return jamLewat(p.diaktifkan) >= 24; }), lama = tunggu.filter(function (p) { return jamLewat(p.waktu) >= 72; });
     var belum = st('Terkirim').filter(function (p) { return !p.diunduh && jamLewat(p.dikirim) >= 72; });
     if (siap.length) kotak(0, '<b>' + siap.length + ' paket sudah jadi.</b> Kirim WA "siap diunduh" ke guru.', lihat('Siap Diunduh'));
     if (cek.length) kotak(0, '<b>' + cek.length + ' paket belum lulus pemeriksaan.</b> Minta Claude memperbaiki.', salinC('Periksa dan perbaiki pesanan Paket Siap Cetak yang Perlu Dicek: ' + cek.map(function (p) { return p.id; }).join(', ')) + lihat('Lunas'));
-    if (telat.length) kotak(0, '<b>' + telat.length + ' pesanan lunas sudah lebih dari 20 jam</b> dan paketnya belum jadi. Janji ke guru 1x24 jam.', salinC('Siapkan sekarang pesanan Paket Siap Cetak yang sudah lunas: ' + telat.map(function (p) { return p.id; }).join(', ')) + lihat('Lunas'));
+    if (telat.length) kotak(0, '<b>' + telat.length + ' pesanan lunas sudah lebih dari 24 jam</b> dan paketnya belum jadi. Janji ke guru 2x24 jam.', salinC('Siapkan sekarang pesanan Paket Siap Cetak yang sudah lunas: ' + telat.map(function (p) { return p.id; }).join(', ')) + lihat('Lunas'));
     if (tunggu.length > lama.length) kotak(0, '<b>' + (tunggu.length - lama.length) + ' pesanan menunggu pembayaran.</b> Cek bukti bayar di WA Admin, lalu tekan Tandai Lunas.', lihat('Menunggu Pembayaran'));
     if (lama.length) kotak(0, '<b>' + lama.length + ' pesanan belum dibayar lebih dari 3 hari.</b> Ingatkan sekali lewat WA, atau batalkan.', lihat('Menunggu Pembayaran'));
     if (belum.length) kotak(1, '<b>' + belum.length + ' paket belum diunduh lebih dari 3 hari.</b> Tanyakan apakah guru mengalami kesulitan.', lihat('Terkirim'));
@@ -1780,7 +1780,7 @@
       ['cari', 'Pembayaran belum terlihat masuk', 'Terima kasih sudah mengirim bukti untuk pesanan' + k + '. Pembayarannya belum terlihat di catatan kami. Mohon kirim foto bukti yang memuat tanggal, jam, jumlah, dan nama penerima, supaya bisa kami cocokkan.', ['Menunggu Pembayaran']],
       ['lebih', 'Pembayaran lebih', 'Pembayaran pesanan' + k + ' sudah kami terima dan jumlahnya lebih dari ' + rp + '. Kelebihannya akan kami kembalikan. Mohon kirim nomor rekening atau dompet digital beserta nama pemiliknya.', ['Menunggu Pembayaran', 'Lunas', 'Siap Diunduh', 'Terkirim']],
       ['maaf', 'Minta maaf, paket terlambat', 'Mohon maaf, paket pesanan' + k + ' belum selesai disiapkan. Kami sedang menyelesaikannya dan akan mengabari begitu siap diunduh. Terima kasih atas kesabarannya.', ['Lunas', 'Perlu Dicek']],
-      ['perbaiki', 'Data sedang diperbaiki', 'Terima kasih sudah memberi tahu. Data pada pesanan' + k + ' sudah kami betulkan dan paketnya sedang disusun ulang, paling lambat 1x24 jam. Kami kabari bila sudah siap diunduh.', ['Lunas', 'Perlu Dicek']],
+      ['perbaiki', 'Data sedang diperbaiki', 'Terima kasih sudah memberi tahu. Data pada pesanan' + k + ' sudah kami betulkan dan paketnya sedang disusun ulang, paling lambat 2x24 jam. Kami kabari bila sudah siap diunduh.', ['Lunas', 'Perlu Dicek']],
       ['ingat', 'Paket belum diunduh', 'Paket perangkat ajar' + k + ' sudah siap diunduh di ' + PSC_UNDUH + ' dengan kode pesanan dan PIN yang kami kirim sebelumnya. Bila ada kesulitan, balas pesan ini, kami bantu.', ['Terkirim']],
       ['cara', 'Cara mengunduh dan membuka di HP', 'Cara mengunduh paket' + k + ':\n1. Buka ' + PSC_UNDUH + ' di Chrome.\n2. Ketik kode pesanan dan PIN, lalu tekan unduh pada setiap mapel. Tunggu sampai selesai.\n3. Buka aplikasi Files (Berkas) di HP, masuk ke folder Download, ketuk berkas ZIP, lalu pilih Ekstrak.\n4. Buka folder hasilnya. Semua dokumen ada di dalamnya.\n\nBila ada laptop, mengunduh lewat laptop lebih mudah untuk mencetak.', ['Siap Diunduh', 'Terkirim']],
       ['ulang', 'Jadwal, kelas, atau mapel salah', 'Jadwal, kelas, dan mapel menentukan seluruh isi paket, jadi perlu diisi ulang. Mohon kirim pesanan baru di https://bolonulis.github.io/rpp-siap-cetak/ lalu kabari kami kode barunya. Tidak perlu membayar lagi untuk jumlah paket yang sama.' + (p.excel ? ' Pada pilihan file Excel, pilih lagi "Ya, tambahkan".' : '') + ' Pesanan lama' + k + ' akan kami batalkan.', ['Lunas', 'Perlu Dicek', 'Siap Diunduh', 'Terkirim']],
@@ -1885,7 +1885,7 @@
     ['Nama, gelar, atau NIP salah', 'Tekan ' + K + ', lalu "Salah nama, gelar, NIP, atau nomor WA". Betulkan dan simpan. Paket disusun ulang sendiri. Gratis satu kali; untuk yang kedua, Kendali bertanya dulu.'],
     ['Jadwal, kelas, atau mapel salah', 'Kirim pesan "Jadwal, kelas, atau mapel salah". Guru memesan ulang tanpa membayar lagi. Tandai Lunas pesanan baru, lalu batalkan pesanan lama supaya jumlah uang tidak terhitung dua kali.'],
     ['Nomor WA guru salah atau berganti', 'Betulkan lewat tombol yang sama dengan salah nama. Paket tidak disusun ulang. Sesudah itu kirim lagi WA "siap diunduh".'],
-    ['Lunas, tetapi paket belum jadi', 'Tekan ' + K + ', lalu "Paket lama belum jadi". Perintah tersalin. Buka chat Dokumen RPP Lengkap Siap Cetak di aplikasi Claude, tempel, kirim. Bila lewat 24 jam, kirim pesan "Minta maaf, paket terlambat".'],
+    ['Lunas, tetapi paket belum jadi', 'Tekan ' + K + ', lalu "Paket lama belum jadi". Perintah tersalin. Buka chat Dokumen RPP Lengkap Siap Cetak di aplikasi Claude, tempel, kirim. Bila lewat 48 jam, kirim pesan "Minta maaf, paket terlambat".'],
     ['Status "Perlu dicek"', 'Artinya paket ditahan karena pemeriksaan menemukan masalah, jadi berkas yang salah tidak sampai ke guru. Tekan ' + K + ', lalu "Minta Claude memperbaiki paket ini", tempel di chat Claude.'],
     ['PIN hilang, salah 5 kali, atau tersebar', 'PIN hilang: tekan "Kirim ulang WA siap diunduh". Terkunci atau tersebar: tekan ' + K + ', lalu "PIN hilang, terkunci, atau tersebar". PIN lama mati dan PIN baru siap dikirim.'],
     ['Guru tidak bisa mengunduh atau membuka berkas di HP', 'Kirim pesan "Cara mengunduh dan membuka di HP". Minta guru memakai Chrome dan sinyal yang baik. Bila masih gagal, sarankan lewat laptop.'],
@@ -1923,13 +1923,13 @@
     if (kendalaPsc(op, b, k, id, tulis)) return;
     if (op === 'aktifkan') {
       var p = PSC.filter(function (x) { return x.id === id; })[0] || {};
-      if (p.statusPesanan === 'Menunggu Pembayaran' && !confirm('Tandai Lunas pesanan ' + id + ' (' + rpPsc(p.total) + ')?\n\nPastikan bukti bayar sudah dicek di WA Admin. Sesudah ini Claude menyiapkan paketnya (paling lambat 1x24 jam).')) return;
+      if (p.statusPesanan === 'Menunggu Pembayaran' && !confirm('Tandai Lunas pesanan ' + id + ' (' + rpPsc(p.total) + ')?\n\nPastikan bukti bayar sudah dicek di WA Admin. Sesudah ini Claude menyiapkan paketnya (paling lambat 2x24 jam).')) return;
       sibuk(b, true);
       psc('aktifkan', { id: id }).then(function (r) {
         sibuk(b, false);
-        tulis(r, 'Lunas. Tekan tombol hijau untuk mengabari guru bahwa paket sedang disiapkan (paling lambat 1x24 jam).');
+        tulis(r, 'Lunas. Tekan tombol hijau untuk mengabari guru bahwa paket sedang disiapkan (paling lambat 2x24 jam).');
         if (!r.ok) return;
-        tampilWaPsc(k, r, '📲 Kirim WA: pesanan diterima, disiapkan 1x24 jam');
+        tampilWaPsc(k, r, '📲 Kirim WA: pesanan diterima, disiapkan 2x24 jam');
         if (p.statusPesanan === 'Menunggu Pembayaran') dnd('catatLuar', { aplikasi: 'Paket Siap Cetak', tindakan: 'aktifkan', rincian: id + ' ' + rpPsc(p.total) });
         p.statusPesanan = p.statusPesanan === 'Menunggu Pembayaran' ? 'Lunas' : p.statusPesanan;
         var st = k.querySelector('.t-st'); st.textContent = PSC_LABEL[p.statusPesanan]; st.style.background = PSC_WARNA[p.statusPesanan];
