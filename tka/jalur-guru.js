@@ -886,7 +886,7 @@ const JG = (() => {
   }
   function ajakPremium() {
     dialogInfo('⭐ Kunci & pembahasan khusus Kelas Premium',
-      'Cetak <b>kunci jawaban dan pembahasan lengkap</b> setiap soal (latihan V1–V3, tes akhir, dan Paket 3) untuk membahas soal bersama siswa di kelas.<br><br>' +
+      'Cetak <b>kunci jawaban dan pembahasan lengkap</b> setiap soal (latihan V1–V4 dan tes akhir) untuk membahas soal bersama siswa di kelas.<br><br>' +
       '🎁 <b>Coba gratis 14 hari</b>, cukup satu klik, atau berlangganan <b>Rp50.000 per kelas per tahun ajaran</b>. Kelas Premium juga membuka ujian serentak, paket eksklusif (Paket 3 dan Try Out Bersama 1) beserta piagam siswa, peta kemampuan, rapor orang tua, dan laporan kepala sekolah.<br><br>' +
       '<b>Langkah berikutnya:</b> ketuk <b>⭐ Lihat Kelas Premium</b>, lalu pilih <b>🎁 Coba Premium gratis 14 hari</b> atau <b>⭐ Aktifkan Premium</b>.', []);
     const d = $('dlg-jg'), b = document.createElement('button');
@@ -913,13 +913,18 @@ const JG = (() => {
       }).join('') + '</tbody></table></div>' +
       '<h3 style="margin:18px 0 6px">🏁 Paket soal 30 butir</h3><div class="rl-paket">' +
       JALUR_TKA.paket.filter(p => p.ada).map(p => '<div><b>' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Edisi kelas (soal hanya di Kelas Intensif) · 30 soal · 75 menit</small>' + tombol([p.id], false, '📄 Soal + lembar jawaban') + tombol([p.id], true, '🔑 Kunci') + '</div>').join('') +
-      (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => '<div><b>⭐ ' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Eksklusif ujian serentak · Kelas Premium</small>' + (premium ? tombol([p.id], false, '📄 Soal + lembar jawaban') + tombol([p.id], true, '🔑 Kunci') : '<span class="rl-segera">⭐ Kelas Premium</span>') + '</div>').join('') +
+      (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => '<div><b>⭐ ' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Eksklusif ujian serentak · Kelas Premium</small>' + (!premium ? '<span class="rl-segera">⭐ Kelas Premium</span>' : soalTerbuka(p.id) ? tombol([p.id], false, '📄 Soal + lembar jawaban') + tombol([p.id], true, '🔑 Kunci') : '<button type="button" class="btn-mini kunci-tutup" data-kunci-uji>🔒 Terbuka setelah siswa ujian</button>') + '</div>').join('') +
       PAKET_TKA.map(p => '<div><b>' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Paket umum (juga terbuka di halaman Try Out TKA)</small><a class="btn-mini" href="pdf/' + p.id + '.pdf?v=3" target="_blank" rel="noopener">📄 Unduh PDF</a></div>').join('') + '</div>' +
-      (premium ? '<p class="catatan" style="margin:10px 0 0">⭐ Kelas Premium aktif: semua kunci &amp; pembahasan dapat dicetak.</p>' : '<div class="ajak-premium"><b>🔒 Kunci &amp; pembahasan khusus Kelas Premium.</b> Lembar soal tetap gratis. Ingin mencetak kunci untuk membahas soal di kelas? <button type="button" class="btn emas kecil" id="ct-premium">🎁 Coba gratis 14 hari / ⭐ Aktifkan Premium</button></div>');
+      (premium ? '<p class="catatan" style="margin:10px 0 0">⭐ Kelas Premium aktif: kunci &amp; pembahasan latihan dan tes akhir dapat dicetak. Paket ⭐ eksklusif terbuka setelah ada siswa yang mengumpulkan ujiannya.</p>' : '<div class="ajak-premium"><b>🔒 Kunci &amp; pembahasan khusus Kelas Premium.</b> Lembar soal tetap gratis. Ingin mencetak kunci untuk membahas soal di kelas? <button type="button" class="btn emas kecil" id="ct-premium">🎁 Coba gratis 14 hari / ⭐ Aktifkan Premium</button></div>');
     el.querySelector('.tab-mini').onclick = e => { const b = e.target.closest('button'); if (!b) return; MCETAK = b.dataset.m; gambarCetak(); };
     el.querySelectorAll('[data-cetak]').forEach(b => b.onclick = () => cetak(b.dataset.cetak.split(','), !!b.dataset.kunci));
     el.querySelectorAll('[data-word]').forEach(b => b.onclick = () => pilihWord(b, b.dataset.word.split(',')));
     const rw = el.querySelector('[data-pbr-riwayat]'); if (rw) rw.onclick = () => cekPembaruan(true);
+    el.querySelectorAll('[data-kunci-uji]').forEach(b => b.onclick = () => {
+      dialogInfo('🔒 Paket ini belum dibuka', kalimatTerkunci() + '<br><br>Jadwalkan paketnya di tab <b>🕘 Ujian Serentak</b>. Setelah siswa mengumpulkan, muat ulang halaman ini. Soal dan kuncinya lalu bisa dicetak di sini.', []);
+      const d = $('dlg-jg'), t = document.createElement('button'); t.className = 'btn'; t.type = 'button'; t.textContent = '🕘 Jadwalkan ujian';
+      t.onclick = () => { d.close(); bukaTab('ujian', true); }; d.querySelector('div').prepend(t);
+    });
     const ap = $('ct-premium'); if (ap) ap.onclick = ajakPremium;
   }
 
