@@ -87,3 +87,5 @@ ul.ceklis { list-style: none; margin: 8px 0 12px; padding: 0; } ul.ceklis li { p
 .diskon { color: #166534; background: #dcfce7; border-radius: 8px; padding: 6px 10px; margin: 6px 0 !important; }
 table.nota th, table.nota td { font-size: 15px; } table.nota td.angka { font-size: 16px; font-weight: 700; text-align: right; white-space: nowrap; }
 table.nota tr.akhir th, table.nota tr.akhir td { border-top: 2px solid #1e3a8a; color: #1e3a8a; font-size: 17px; font-weight: 800; }
+.terisi { border: 2px solid #16a34a; background: #f0fdf4; } .terisi p { margin: 0 0 10px; } .terisi strong { color: #166534; font-size: 19px; }
+.terisi img { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto 10px; border-radius: 12px; }
