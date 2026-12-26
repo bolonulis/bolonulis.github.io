@@ -378,12 +378,21 @@
     return fetch(url, o).then(function (r) { return r.json(); }).finally(function () { if (t) clearTimeout(t); });
   }
   function galat(e) { return { ok: false, pesan: e && e.name === 'AbortError' ? 'Server tidak menjawab (batas waktu). Coba lagi.' : 'Sambungan gagal. Periksa internet lalu coba lagi.' }; }
-  function dnd(op, x) { return kirim(API.dnd, Object.assign({ aksi: 'kendali', pin: pin, op: op }, x || {})).catch(galat).then(cekPin); }
+  /* Pelanggan Bolo Nulis dipanggil "Kak" (pemilik 26 Des 2026). namaKak: nama tanpa sapaan ganda;
+     kak: pesan yang disusun server lain (akun sekolah, Berkas Offline, RPP FLASH, Si Raja) ikut memakai "Kak". */
+  function namaKak(n) { return String(n == null ? '' : n).trim().replace(/^(?:(?:Bapak\/Ibu|Bapak|Ibu|Pak|Bu|Kakak|Kak)\.?\s+)+(?=\S)/i, ''); }
+  function kak(t) {
+    return String(t == null ? '' : t).replace(/^Yth\. Operator /, 'Halo, Kak Operator ')
+      .replace(/^Yth\. Bapak\/Ibu ([^\n]*),(?=\n)/, function (_, n) { return 'Halo, Kak ' + namaKak(n) + ','; }).replace(/Bapak\/Ibu/g, 'Kakak');
+  }
+  function pesanKak(r) { if (r && r.pesanWa) r.pesanWa = kak(r.pesanWa); if (r && r.balasan) r.balasan = kak(r.balasan);
+    if (r && Array.isArray(r.sekolah)) r.sekolah.forEach(function (s) { if (s && s.balasan) s.balasan = kak(s.balasan); }); return r; }
+  function dnd(op, x) { return kirim(API.dnd, Object.assign({ aksi: 'kendali', pin: pin, op: op }, x || {})).catch(galat).then(cekPin).then(pesanKak); }
   // PIN RPP disimpan di spreadsheet lisensi; bila berbeda dengan Pusat, cukup beri tahu di tab RPP (tidak dikeluarkan).
   function rpp(op, x) { return kirim(API.rpp, Object.assign({ aksi: 'kendali', pin: pin, op: op }, x || {})).catch(galat).then(function (r) {
     if (r && (r.pinSalah || r.terkunci)) r.pesan = (r.terkunci ? r.pesan : 'PIN di spreadsheet "Database Lisensi RPP" (tab Kendali, sel B1) belum sama dengan PIN Kendali di Pusat.') + ' Samakan keduanya, lalu muat ulang.';
-    return r; }); }
-  function sr(aksi, x) { return kirim(API.siraja, Object.assign({ aksi: aksi, pin: pinSr }, x || {})).catch(galat); }
+    return pesanKak(r); }); }
+  function sr(aksi, x) { return kirim(API.siraja, Object.assign({ aksi: aksi, pin: pinSr }, x || {})).catch(galat).then(pesanKak); }
   function cekPin(r) { if (r && (r.pinSalah || r.terkunci) && pin) { keluar(r.pesan); } return r; }
   function msg(id, r, ok) { var el = $(id); el.className = 'msg ' + (r.ok ? 'ok' : 'err'); el.textContent = r.ok ? (ok || r.pesan || 'Berhasil.') : (r.pesan || 'Gagal.'); }
   function sibuk(b, ya) { if (b) { b.disabled = ya; if (ya) { b.dataset.t = b.textContent; b.textContent = '⏳ ' + b.dataset.t; } else if (b.dataset.t) b.textContent = b.dataset.t; } }
@@ -496,7 +505,7 @@
   /* Tawaran hapus akun (13 Des 2026): hanya di daftar Lama tidak membuka, untuk yang belum pernah masuk atau lebih dari 14 hari. */
   function bolehTawar(s) { if (!s._jarang || s.status !== 'Aktif') return false; var h = lamaHari(s); return h < 0 || h > 14; }
   function pesanTawarHapus(s) {
-    return 'Yth. Operator ' + s.nama + ',\n\n' + (s.masukTerakhir ? 'Kami lihat akun Daftar Nilai Digital sekolah Bapak/Ibu belum dibuka sejak ' + s.masukTerakhir.slice(0, 10) + '.' : 'Kami lihat akun Daftar Nilai Digital sekolah Bapak/Ibu sudah aktif, tetapi belum pernah dibuka.') +
+    return 'Halo, Kak Operator ' + s.nama + ',\n\n' + (s.masukTerakhir ? 'Kami lihat akun Daftar Nilai Digital sekolah Kakak belum dibuka sejak ' + s.masukTerakhir.slice(0, 10) + '.' : 'Kami lihat akun Daftar Nilai Digital sekolah Kakak sudah aktif, tetapi belum pernah dibuka.') +
       '\n\nApakah aplikasinya masih akan dipakai?\n' +
       '• Bila masih, silakan masuk di https://bolonulis.github.io/app/ dengan email ' + s.email + '. Ada kendala? Balas pesan ini, kami bantu.\n' +
       '• Bila tidak jadi dipakai, balas *HAPUS*. Akun beserta data siswa di dalamnya kami hapus agar tidak tersimpan percuma. Kelak ingin memakai lagi? Cukup hubungi kami, akun bisa dibuka kembali.\n\n' +
@@ -505,14 +514,14 @@
   /* Pesan WA siap kirim sesuai keadaan sekolah (gaya Admin). */
   var TTD = '\n\nTerima kasih 🙏☺️\nAdmin\nBolo Nulis';
   function pesanSekolah(s) {
-    if (s._jarang) return 'Yth. Operator ' + s.nama + ',\n\n' + (s.masukTerakhir ? 'Kami lihat akun Daftar Nilai Digital sekolah Bapak/Ibu belum dibuka sejak ' + s.masukTerakhir.slice(0, 10) + '.' : 'Kami lihat akun Daftar Nilai Digital sekolah Bapak/Ibu sudah aktif, tetapi belum pernah dibuka.') +
+    if (s._jarang) return 'Halo, Kak Operator ' + s.nama + ',\n\n' + (s.masukTerakhir ? 'Kami lihat akun Daftar Nilai Digital sekolah Kakak belum dibuka sejak ' + s.masukTerakhir.slice(0, 10) + '.' : 'Kami lihat akun Daftar Nilai Digital sekolah Kakak sudah aktif, tetapi belum pernah dibuka.') +
       ' Apakah ada kendala yang bisa kami bantu? Aplikasi tetap gratis.\n\nSilakan masuk di https://bolonulis.github.io/app/ dengan email ' + s.email + '. Buku Panduan (PDF) ada di Beranda aplikasi.' + TTD;
-    var buka = 'Yth. Operator ' + s.nama + ',\n\nApakah ada yang bisa kami bantu dalam pemanfaatan Daftar Nilai Digital dari Bolo Nulis?';
+    var buka = 'Halo, Kak Operator ' + s.nama + ',\n\nApakah ada yang bisa kami bantu dalam pemanfaatan Daftar Nilai Digital dari Bolo Nulis?';
     if (s.status === 'Menunggu verifikasi') return buka + '\n\nUntuk aktivasi, tautannya sudah kami kirim ke email ' + s.email + '. Mohon cek kotak masuk atau folder SPAM.' +
       (s.kedaluwarsa ? ' Bila tautan sudah kedaluwarsa, balas pesan ini, nanti kami kirim ulang.' : '') + TTD;
     if (s.status === 'Aktif') return buka + '\n\nAkun sekolah sudah aktif. Silakan masuk di https://bolonulis.github.io/app/ dengan email ' + s.email +
       '.\nBuku Panduan (PDF) ada di Beranda aplikasi.' + TTD;
-    return 'Yth. Operator ' + s.nama + ',\n\nAkun Daftar Nilai Digital sekolah Bapak/Ibu sedang tidak aktif. Bila ingin memakainya kembali, silakan balas pesan ini.' + TTD;
+    return 'Halo, Kak Operator ' + s.nama + ',\n\nAkun Daftar Nilai Digital sekolah Kakak sedang tidak aktif. Bila ingin memakainya kembali, silakan balas pesan ini.' + TTD;
   }
   function tampilWa(kotak, teks, nomor) {
     kotak.querySelector('[data-wa]').innerHTML = '<label>Pesan siap dikirim</label><textarea readonly>' + esc(teks) + '</textarea>' +
@@ -550,7 +559,7 @@
       if (r.ok && op === 'hapusSekolah') {
         [].forEach.call(k.querySelectorAll('button'), function (el) { el.disabled = true; }); k.querySelector('[data-formhapus]').classList.add('sembunyi');
         if (dndData) dndData.baru = dndData.baru.filter(function (y) { return y.npsn !== npsn; });
-        if (wa.trim()) tampilWa(k, 'Yth. Operator ' + nama + ',\n\nSesuai permintaan, akun Daftar Nilai Digital sekolah Bapak/Ibu sudah kami hapus. Bila suatu saat ingin memakai kembali, silakan hubungi Admin lewat WhatsApp ini.' + TTD, wa.trim());
+        if (wa.trim()) tampilWa(k, 'Halo, Kak Operator ' + nama + ',\n\nSesuai permintaan, akun Daftar Nilai Digital sekolah Kakak sudah kami hapus. Bila suatu saat ingin memakai kembali, silakan hubungi Admin lewat WhatsApp ini.' + TTD, wa.trim());
       }
     });
   });
@@ -671,7 +680,7 @@
       if (!r.ok) return;
       b.disabled = true;
       hData.forEach(function (x) { if (x.npsn === npsn && !x.dibuka) { x.dibuka = 'baru saja'; x.catatanBuka = k.querySelector('[data-hcatat]').value; } });
-      if (wa) tampilWa(k, 'Yth. Operator ' + nama + ',\n\nPengajuan Bapak/Ibu sudah kami terima. NPSN ' + npsn + ' sudah dibuka kembali. Silakan mendaftar lagi di https://bolonulis.github.io/app/ (menu Daftar akun baru).' + TTD, wa);
+      if (wa) tampilWa(k, 'Halo, Kak Operator ' + nama + ',\n\nPengajuan Kakak sudah kami terima. NPSN ' + npsn + ' sudah dibuka kembali. Silakan mendaftar lagi di https://bolonulis.github.io/app/ (menu Daftar akun baru).' + TTD, wa);
     });
   };
   /* Daftar panjang dilipat (10 Des 2026): Pendaftar sekolah & Lama tidak membuka tertutup bawaan. */
@@ -766,14 +775,14 @@
     });
   };
   // Pesan unduh ulang Berkas Offline 70.10 (11 Des 2026); tanda "sudah" hanya di perangkat ini.
-  var PESAN_ULANG = "Assalamu'alaikum Bapak/Ibu *[Nama]* 🙏\nKami dari Admin Daftar Nilai Digital.\n\nBerkas Offline Bapak/Ibu perlu diganti dengan yang baru (*Versi 70.10*). Tampilannya lebih sederhana: di atas cukup satu tombol, ⬆️ Unggah. Isian Bapak/Ibu tetap aman.\n\nLangkahnya:\n1. Buka Berkas Offline yang lama, sambungkan internet, lalu tekan *⬆️ Unggah* sampai selesai.\n2. Di aplikasi, masuk *Meja Guru*, lalu pilih *💾 Berkas Offline*.\n3. Unduh berkas baru dengan kode yang sama. *Gratis*, tidak bayar lagi.\n\nSetelah itu, pakai berkas yang baru saja. Berkas lama dan berkas bernama \"Cadangan-…\" boleh dihapus kalau isiannya sudah diunggah.\n\nKalau ada kendala, balas pesan ini saja. Terima kasih 🙏";
+  var PESAN_ULANG = "Assalamu'alaikum, Kak *[Nama]* 🙏\nKami dari Admin Daftar Nilai Digital.\n\nBerkas Offline Kakak perlu diganti dengan yang baru (*Versi 70.10*). Tampilannya lebih sederhana: di atas cukup satu tombol, ⬆️ Unggah. Isian Kakak tetap aman.\n\nLangkahnya:\n1. Buka Berkas Offline yang lama, sambungkan internet, lalu tekan *⬆️ Unggah* sampai selesai.\n2. Di aplikasi, masuk *Meja Guru*, lalu pilih *💾 Berkas Offline*.\n3. Unduh berkas baru dengan kode yang sama. *Gratis*, tidak bayar lagi.\n\nSetelah itu, pakai berkas yang baru saja. Berkas lama dan berkas bernama \"Cadangan-…\" boleh dihapus kalau isiannya sudah diunggah.\n\nKalau ada kendala, balas pesan ini saja. Terima kasih 🙏";
   var KUNCI_ULANG = 'kendali-ofl-ulang-70.10', ULANG = {};
   try { ULANG = JSON.parse(localStorage.getItem(KUNCI_ULANG) || '{}'); } catch (e) { ULANG = {}; }
   function namaUlang(k) { return String((k.npsn && k.guru) || k.nama || '').trim(); }
   function tombolUlang(k) {
     if (k.status !== 'Aktif' || !waNomor(k.wa)) return '';
     if (ULANG[k.kode]) return ' <span class="lencana l-h" data-oulang-sudah>✓ Pesan unduh ulang terkirim ' + esc(ULANG[k.kode]) + '</span> <button class="btn kecil abu" data-oulang="batal">↩︎ Batal</button>';
-    return ' <a class="btn kecil hijau" target="_blank" rel="noopener" data-oulang-wa href="' + esc(waLink(k.wa, PESAN_ULANG.replace('[Nama]', namaUlang(k) || 'Bapak/Ibu'))) + '">💬 WA unduh ulang</a> <button class="btn kecil abu" data-oulang="sudah">✓ Sudah</button>';
+    return ' <a class="btn kecil hijau" target="_blank" rel="noopener" data-oulang-wa href="' + esc(waLink(k.wa, PESAN_ULANG.replace('[Nama]', namaKak(namaUlang(k)) || 'Guru'))) + '">💬 WA unduh ulang</a> <button class="btn kecil abu" data-oulang="sudah">✓ Sudah</button>';
   }
   var DATA_OFL = null;
   function muatOffline() { return dnd('offlineDaftar').then(function (r) { DATA_OFL = r; tampilOffline(); }); }
@@ -946,9 +955,9 @@
   /* ---------- layanan (meja pelayanan CEO) ---------- */
   var VIDEO = 'https://youtu.be/q50XPFJR72k', SALURAN = 'https://whatsapp.com/channel/0029VbEAwBWBKfi7fUl1z731';
   function pesanKode(k, alasan) {
-    var buka = 'Yth. Bapak/Ibu ' + (k.nama || 'Guru') + ',\n\n';
+    var buka = 'Halo, Kak ' + (namaKak(k.nama) || 'Guru') + ',\n\n';
     var t = {
-      baru: 'Terima kasih sudah berlangganan RPP FLASH dari Bolo Nulis.\n\nKode Bapak/Ibu: *' + k.kode + '*\nBerlaku' + (k.sampai ? ' sampai ' + k.sampai : ' setahun') + ', tanpa batas jumlah RPP, dan boleh dipakai bersama rekan guru.\n\nBuka https://bolonulis.github.io/rpp-flash/ lalu masukkan kode. Bila ada kendala, silakan balas pesan ini.',
+      baru: 'Terima kasih sudah berlangganan RPP FLASH dari Bolo Nulis.\n\nKode Kakak: *' + k.kode + '*\nBerlaku' + (k.sampai ? ' sampai ' + k.sampai : ' setahun') + ', tanpa batas jumlah RPP, dan boleh dipakai bersama rekan guru.\n\nBuka https://bolonulis.github.io/rpp-flash/ lalu masukkan kode. Bila ada kendala, silakan balas pesan ini.',
       segera: 'Terima kasih sudah memakai RPP FLASH dari Bolo Nulis.\n\nKode *' + k.kode + '* berlaku sampai ' + k.sampai + '. Bila berkenan melanjutkan tahun berikutnya, dukungannya seikhlasnya. Cukup balas pesan ini, nanti kami siapkan.',
       lewat: 'Terima kasih sudah memakai RPP FLASH dari Bolo Nulis selama setahun.\n\nMasa berlaku kode *' + k.kode + '* sudah berakhir pada ' + k.sampai + '. Bila ingin melanjutkan, dukungan tahun berikutnya seikhlasnya. Balas pesan ini, nanti kami kirim kode baru.',
       coba: 'Terima kasih sudah mencoba RPP FLASH dari Bolo Nulis.\n\nKode coba *' + k.kode + '* sudah dipakai ' + k.pakai + ' dari ' + k.maks + ' paket. Apakah ada yang bisa kami bantu?',
@@ -958,11 +967,11 @@
     return buka + t + TTD;
   }
   function pesanAktifBaru(s) {
-    return 'Yth. Operator ' + s.nama + ',\n\nTerima kasih sudah mengaktifkan Daftar Nilai Digital dari Bolo Nulis. Selamat memakai!\n\n📘 Buku Panduan (PDF) ada di Beranda aplikasi.\n▶️ Video cara pakai: ' + VIDEO +
+    return 'Halo, Kak Operator ' + s.nama + ',\n\nTerima kasih sudah mengaktifkan Daftar Nilai Digital dari Bolo Nulis. Selamat memakai!\n\n📘 Buku Panduan (PDF) ada di Beranda aplikasi.\n▶️ Video cara pakai: ' + VIDEO +
       '\n📣 Kabar terbaru: ' + SALURAN + '\n\nBila ada kendala, silakan balas pesan ini.' + TTD;
   }
   function pesanUnduh(x, jenis) {
-    return 'Yth. Bapak/Ibu ' + x.nama + ',\n\nTerima kasih sudah mengunduh ' + jenis + ' dari Bolo Nulis. Semoga bermanfaat untuk pembelajaran di ' + (x.sekolah || 'sekolah') +
+    return 'Halo, Kak ' + namaKak(x.nama) + ',\n\nTerima kasih sudah mengunduh ' + jenis + ' dari Bolo Nulis. Semoga bermanfaat untuk pembelajaran di ' + (x.sekolah || 'sekolah') +
       '.\n\nAplikasi lain yang gratis untuk guru SD ada di https://bolonulis.github.io/\n📣 Kabar terbaru: ' + SALURAN + TTD;
   }
   var LAYANAN = null, SUDAH = {};
@@ -1044,7 +1053,7 @@
   function tka(aksi, x) { return kirim(API.tka, Object.assign({ aksi: aksi, kunci: kunciTka, perangkat: 'kendali' }, x || {}), 60000).catch(galat); }
   var tglT = function (w) { return w ? new Date(w).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'; };
   var laluT = function (w) { if (!w) return 'belum pernah'; var d = Math.floor((Date.now() - w) / HARI); return d <= 0 ? 'hari ini' : d === 1 ? 'kemarin' : d + ' hari lalu'; };
-  var sapaT = function (k) { return 'Assalamu’alaikum/Salam sejahtera, ' + k.guru + ' 🙏\n\n'; };
+  var sapaT = function (k) { return 'Assalamu’alaikum/Salam sejahtera, Kak ' + namaKak(k.guru) + ' 🙏\n\n'; };
   var tutupT = '\n\nAdmin\nBolo Nulis';
   function statusT(k) {
     var now = Date.now();
@@ -1058,13 +1067,13 @@
     kelas.forEach(function (k) {
       var sisa = (k.sampai - now) / HARI;
       if (k.sampai > now && k.masaCoba && sisa <= 4) d.push({ k: k, jenis: '🔴 Masa coba berakhir ' + (sisa < 1 ? 'hari ini' : Math.ceil(sisa) + ' hari lagi'), urut: sisa,
-        pesan: sapaT(k) + 'Masa coba gratis Kelas Premium ' + k.kelas + ' (' + k.sekolah + ') berakhir ' + tglT(k.sampai) + '. ' + (k.aktif7 ? k.aktif7 + ' siswa aktif berlatih minggu ini. ' : '') + 'Agar V4, kunci & pembahasan, rapor orang tua, dan ujian serentak tetap terbuka, Bapak/Ibu dapat melanjutkan Premium dengan dukungan Rp50.000 per tahun ajaran.\n\nBalas pesan ini bila ingin melanjutkan. Terima kasih.' });
+        pesan: sapaT(k) + 'Masa coba gratis Kelas Premium ' + k.kelas + ' (' + k.sekolah + ') berakhir ' + tglT(k.sampai) + '. ' + (k.aktif7 ? k.aktif7 + ' siswa aktif berlatih minggu ini. ' : '') + 'Agar V4, kunci & pembahasan, rapor orang tua, dan ujian serentak tetap terbuka, Kakak dapat melanjutkan Premium dengan dukungan Rp50.000 per tahun ajaran.\n\nBalas pesan ini bila ingin melanjutkan. Terima kasih.' });
       else if (k.sampai && k.sampai <= now && k.masaCoba && now - k.sampai <= 21 * HARI) d.push({ k: k, jenis: '⌛ Masa coba sudah berakhir ' + laluT(k.sampai), urut: 10 + (now - k.sampai) / HARI,
         pesan: sapaT(k) + 'Terima kasih sudah mencoba Kelas Premium di ' + k.kelas + ' (' + k.sekolah + '). Masa cobanya sudah berakhir. Bila bermanfaat, Premium dapat dilanjutkan dengan dukungan Rp50.000 per tahun ajaran: V4 Prediksi Lanjutan, kunci & pembahasan, rapor orang tua, dan ujian serentak.\n\nBalas pesan ini bila ingin melanjutkan.' });
       else if (k.sampai > now && !k.masaCoba && sisa <= 30) d.push({ k: k, jenis: '🔵 Premium berakhir ' + Math.ceil(sisa) + ' hari lagi', urut: 30 + sisa,
         pesan: sapaT(k) + 'Kelas Premium ' + k.kelas + ' (' + k.sekolah + ') berlaku sampai ' + tglT(k.sampai) + '. Terima kasih atas dukungannya. Bila ingin memperpanjang untuk tahun ajaran berikutnya, balas pesan ini.' });
       else if (!(k.sampai > now) && !k.coba && k.aktif7 >= 5) d.push({ k: k, jenis: '🟢 Kelas gratis aktif (' + k.aktif7 + ' siswa), belum mencoba Premium', urut: 60 - k.aktif7,
-        pesan: sapaT(k) + 'Senang melihat ' + k.aktif7 + ' siswa ' + k.kelas + ' aktif berlatih minggu ini 👏\n\nBapak/Ibu dapat mencoba Kelas Premium gratis 14 hari: V4 Prediksi Lanjutan, kunci & pembahasan setiap soal, rapor orang tua, dan ujian serentak. Caranya: buka dasbor, lalu ketuk "🎁 Coba Premium gratis 14 hari".\n👉 ' + DASBOR_TKA });
+        pesan: sapaT(k) + 'Senang melihat ' + k.aktif7 + ' siswa ' + k.kelas + ' aktif berlatih minggu ini 👏\n\nKakak dapat mencoba Kelas Premium gratis 14 hari: V4 Prediksi Lanjutan, kunci & pembahasan setiap soal, rapor orang tua, dan ujian serentak. Caranya: buka dasbor, lalu ketuk "🎁 Coba Premium gratis 14 hari".\n👉 ' + DASBOR_TKA });
       else if (!k.rilis && now - k.dibuat <= 14 * HARI && now - k.dibuat >= HARI) d.push({ k: k, jenis: '🆕 Kelas baru, belum merilis latihan', urut: 80,
         pesan: sapaT(k) + 'Terima kasih sudah membuat kelas ' + k.kelas + ' di Kelas Intensif TKA. Langkah awalnya:\n1. Buka tab 📋 Atur Rilis\n2. Centang V1 untuk 2–4 indikator\n3. Ketuk Simpan, lalu bagikan tautan ke WA siswa\n\n👉 ' + DASBOR_TKA + '\nBila ada kendala, balas pesan ini.' });
     });
@@ -1129,7 +1138,7 @@
     tka('adminPremium', { kode: kode }).then(function (r) {
       sibuk(tombolnya, false); msg('t-acc-msg', r, r.ok ? '✅ ' + k.kelas + ' (' + k.sekolah + ') kini Premium sampai ' + tglT(r.sampai) + '.' : '');
       if (!r.ok) return;
-      var pesan = 'Terima kasih atas dukungannya, ' + r.guru + ' 🙏\n\nKelas Intensif TKA ' + r.kelas + ' (' + r.sekolah + ') kini *Premium* sampai ' + tglT(r.sampai) + '.\nV4 Prediksi Lanjutan, kunci & pembahasan setiap soal, rapor orang tua, laporan kepala sekolah, dan ujian serentak kini terbuka.\n\nBuka dasbor: ' + DASBOR_TKA + tutupT;
+      var pesan = 'Terima kasih atas dukungannya, Kak ' + namaKak(r.guru) + ' 🙏\n\nKelas Intensif TKA ' + r.kelas + ' (' + r.sekolah + ') kini *Premium* sampai ' + tglT(r.sampai) + '.\nV4 Prediksi Lanjutan, kunci & pembahasan setiap soal, rapor orang tua, laporan kepala sekolah, dan ujian serentak kini terbuka.\n\nBuka dasbor: ' + DASBOR_TKA + tutupT;
       $('t-balas').innerHTML = '<label>Pesan balasan untuk guru</label><textarea readonly style="min-height:170px">' + esc(pesan) + '</textarea>' +
         (waNomor(k.wa) ? '<a class="btn hijau" target="_blank" rel="noopener" href="' + esc(waLink(k.wa, pesan)) + '">💬 Kirim ke WA guru</a>' : '<span class="kecil">Nomor WA guru tidak diisi; salin pesan lalu kirim manual. </span>') +
         '<button class="btn" data-tsalin="' + esc(pesan) + '">📋 Salin pesan</button>';
@@ -1139,7 +1148,7 @@
   }
   /* Kode siswa Rp20.000 (aksi adminBuatKode & adminKodeSiswa) */
   function pesanSiswa(nama, kode, ulang) {
-    return (ulang ? 'Assalamu’alaikum/Salam sejahtera 🙏\n\nBerikut kode akses Pembahasan Try Out TKA untuk ' + nama + '.' : 'Terima kasih atas dukungannya, ' + nama + ' 🙏') +
+    return (ulang ? 'Assalamu’alaikum/Salam sejahtera, Kak 🙏\n\nBerikut kode akses Pembahasan Try Out TKA untuk ' + nama + '.' : 'Terima kasih atas dukungannya, Kak 🙏\n\nBerikut kode akses Pembahasan Try Out TKA untuk ' + nama + '.') +
       '\n\nKode akses: *' + kode + '*\n\nCara mengaktifkan (cukup sekali di setiap HP/laptop):\n👉 Ketuk tautan ini: https://bolonulis.github.io/tka/?kode=' + kode +
       '\nKode langsung terpasang dan muncul tulisan ✅ Akses Pembahasan aktif.\n\nSetelah itu kerjakan soal seperti biasa. Begitu selesai, kunci jawaban dan pembahasan langsung tampil.' +
       '\n\nBila tautan tidak bisa diketuk: buka bolonulis.github.io/tka, ketuk tombol 🔑 Masukkan kode, ketik kodenya, lalu Aktifkan.' + tutupT;
@@ -1594,7 +1603,7 @@
         sibuk(b, false); tulis(r, 'Disetujui. Pemilik kini ' + (r.baru || email) + '.');
         if (!r.ok) return;
         kunci(); rkCatat('serah terima (ACC)', npsn + ': ' + (r.lama || '-') + ' → ' + r.baru);
-        rkBalas(k, 'Serah terima RKT Berbasis Data sudah disetujui.\nNPSN: ' + npsn + '\nSekarang ' + r.baru + ' menjadi pemilik.\n\nSilakan buka bolonulis.github.io/rkt, masuk dengan email tersebut, lalu buka halaman Sekolah saya. Bila sekolahnya belum muncul, muat ulang halaman.');
+        rkBalas(k, 'Halo, Kak.\n\nSerah terima RKT Berbasis Data sudah disetujui.\nNPSN: ' + npsn + '\nSekarang ' + r.baru + ' menjadi pemilik.\n\nSilakan buka bolonulis.github.io/rkt, masuk dengan email tersebut, lalu buka halaman Sekolah saya. Bila sekolahnya belum muncul, muat ulang halaman.');
       });
     } else if (op === 'tolak') {
       var alasan = prompt('Tolak pengajuan ' + email + ' untuk NPSN ' + npsn + '?\n\nAlasan (terlihat oleh pemohon di aplikasi), boleh dikosongkan:', 'Bukti SK belum diterima Admin.');
@@ -1604,7 +1613,7 @@
         sibuk(b, false); tulis(r, 'Ditolak.');
         if (!r.ok) return;
         kunci(); rkCatat('serah terima (tolak)', npsn + ': ' + email);
-        rkBalas(k, 'Pengajuan serah terima RKT Berbasis Data untuk NPSN ' + npsn + ' belum bisa disetujui.' + (alasan.trim() ? '\nAlasan: ' + alasan.trim() : '') + '\n\nBila ada pertanyaan, silakan balas pesan ini.');
+        rkBalas(k, 'Halo, Kak.\n\nPengajuan serah terima RKT Berbasis Data untuk NPSN ' + npsn + ' belum bisa disetujui.' + (alasan.trim() ? '\nAlasan: ' + alasan.trim() : '') + '\n\nBila ada pertanyaan, silakan balas pesan ini.');
       });
     }
   });
@@ -1684,7 +1693,7 @@
     if (st === 'Terkirim') h += '<button class="btn kecil" data-pscop="waSiap">📲 Kirim ulang WA siap diunduh</button>';
     if (st === 'Menunggu Pembayaran') h += '<button class="btn kecil merah" data-pscop="batal">Batal</button>';
     if (PSC_ATUR) h += '<button class="btn kecil abu" data-pscop="kendala">⚙️ Ada kendala?</button>';
-    if (p.wa) h += '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(p.wa, 'Assalamualaikum, Bapak/Ibu ' + p.guru + '. Kami dari Admin Bolo Nulis tentang pesanan paket perangkat ajar ' + p.id + '.')) + '">💬 Sapa WA</a>';
+    if (p.wa) h += '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(p.wa, 'Assalamualaikum, Kak ' + namaKak(p.guru).replace(/\.$/, '') + '. Kami dari Admin Bolo Nulis tentang pesanan paket perangkat ajar ' + p.id + '.')) + '">💬 Sapa WA</a>';
     return h + '</div><div data-psc-kendala></div><div class="msg" data-psc-msg></div><div data-psc-wa></div></div>';
   }
 
@@ -1801,7 +1810,7 @@
 
   /* Pesan WA siap kirim */
   function pesanPsc(p) {
-    var buka = 'Assalamualaikum, Bapak/Ibu ' + p.guru + '.\n\n', tutup = '\n\nSalam,\nAdmin Bolo Nulis', k = ' (kode ' + p.id + ')', rp = rpPsc(p.total);
+    var buka = 'Assalamualaikum, Kak ' + namaKak(p.guru).replace(/\.$/, '') + '.\n\n', tutup = '\n\nSalam,\nAdmin Bolo Nulis', k = ' (kode ' + p.id + ')', rp = rpPsc(p.total);
     var L = [
       ['tagih', 'Bukti bayar belum diterima', 'Pesanan paket perangkat ajar' + k + ' sudah kami terima. Jumlahnya ' + rp + ', dibayar lewat QRIS Bolo Nulis. Bila sudah membayar, mohon kirim foto buktinya ke nomor ini. Bila tidak jadi memesan, tidak apa-apa, cukup beri kabar.', ['Menunggu Pembayaran']],
       ['kurang', 'Pembayaran kurang', 'Terima kasih, pembayaran pesanan' + k + ' sudah kami terima, tetapi jumlahnya belum sesuai. Jumlah pesanan ' + rp + '. Mohon kekurangannya dibayar lewat QRIS yang sama, lalu kirim buktinya ke nomor ini.', ['Menunggu Pembayaran']],
@@ -1812,7 +1821,7 @@
       ['ingat', 'Paket belum diunduh', 'Paket perangkat ajar' + k + ' sudah siap diunduh di ' + PSC_UNDUH + ' dengan kode pesanan dan PIN yang kami kirim sebelumnya. Bila ada kesulitan, balas pesan ini, kami bantu.', ['Terkirim']],
       ['cara', 'Cara mengunduh dan membuka di HP', 'Cara mengunduh paket' + k + ':\n1. Buka ' + PSC_UNDUH + ' di Chrome.\n2. Ketik kode pesanan dan PIN, lalu tekan unduh pada setiap mapel. Tunggu sampai selesai.\n3. Buka aplikasi Files (Berkas) di HP, masuk ke folder Download, ketuk berkas ZIP, lalu pilih Ekstrak.\n4. Buka folder hasilnya. Semua dokumen ada di dalamnya.\n\nBila ada laptop, mengunduh lewat laptop lebih mudah untuk mencetak.', ['Siap Diunduh', 'Terkirim']],
       ['ulang', 'Jadwal, kelas, atau mapel salah', 'Jadwal, kelas, dan mapel menentukan seluruh isi paket, jadi perlu diisi ulang. Mohon kirim pesanan baru di https://bolonulis.github.io/rpp-siap-cetak/ lalu kabari kami kode barunya. Tidak perlu membayar lagi untuk jumlah paket yang sama.' + (p.excel ? ' Pada pilihan file Excel, pilih lagi "Ya, tambahkan".' : '') + ' Pesanan lama' + k + ' akan kami batalkan.', ['Lunas', 'Perlu Dicek', 'Siap Diunduh', 'Terkirim']],
-      ['pakai', 'Berkas diduga dibagikan', 'Kami menerima kabar ada berkas paket' + k + ' yang beredar. Mungkin tidak disengaja, jadi kami ingin bertanya dulu. Paket ini untuk dipakai sendiri dan memuat nama Bapak/Ibu di setiap halaman. Mohon berkas dan PIN tidak dibagikan. Bila rekan guru membutuhkan, silakan memesan dengan namanya sendiri.', ['Terkirim']],
+      ['pakai', 'Berkas diduga dibagikan', 'Kami menerima kabar ada berkas paket' + k + ' yang beredar. Mungkin tidak disengaja, jadi kami ingin bertanya dulu. Paket ini untuk dipakai sendiri dan memuat nama Kakak di setiap halaman. Mohon berkas dan PIN tidak dibagikan. Bila rekan guru membutuhkan, silakan memesan dengan namanya sendiri.', ['Terkirim']],
       ['batal', 'Pesanan dibatalkan, uang dikembalikan', 'Pesanan' + k + ' sudah kami batalkan. Uang ' + rp + ' akan kami kembalikan. Mohon kirim nomor rekening atau dompet digital beserta nama pemiliknya. Mohon maaf atas ketidaknyamanannya.', ['Batal']]
     ];
     return L.filter(function (x) { return x[3].indexOf(p.statusPesanan) >= 0; }).map(function (x) { return [x[0], x[1], buka + x[2] + tutup]; });
