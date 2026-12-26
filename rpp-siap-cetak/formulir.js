@@ -112,22 +112,25 @@ var Formulir = (function () {
       if (!agama && !kelas) { daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pilih kelas dulu.' })); hitungHarga(); return; }
       if (agama && !f.agama.value) { daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pilih agama yang diajarkan dulu.' })); hitungHarga(); return; }
       // Guru agama: hanya paket agamanya. Guru kelas: tanpa paket agama, ditambah Bahasa Jawa (Muatan Lokal).
-      var ada = {}; (katalog.mapel || []).filter(function (m) { return agama ? m.struktur === 'agama' && m.agama === f.agama.value : Number(m.kelas) === kelas && m.struktur !== 'agama'; }).forEach(function (m) { ada[agama ? 'agama' + m.kelas : m.struktur] = m; });
+      var ada = {}; (katalog.mapel || []).filter(function (m) { return agama ? m.struktur === 'agama' && m.agama === f.agama.value : Number(m.kelas) === kelas && m.struktur !== 'agama'; }).forEach(function (m) { ada[agama ? 'agama' + m.kelas : m.struktur === 'seni' ? m.kode.split('-')[0] : m.struktur] = m; });
       daftarPaket.appendChild(el('p', { class: 'bantu', teks: agama ? 'Satu paket = 6 dokumen untuk satu kelas, satu semester. Centang kelas yang Bapak/Ibu ajar.' : 'Satu paket = 6 dokumen untuk satu mata pelajaran, satu semester.' }));
       if (agama) { cekSemua = el('input', { type: 'checkbox', id: 'semuaKelas' }); daftarPaket.appendChild(el('label', { class: 'pilih' }, [cekSemua, ' ', el('strong', { teks: 'Semua kelas' })])); }
       var baris1 = agama ? [1, 2, 3, 4, 5, 6].map(function (k) { return { kode: 'agama' + k, tutup: 'agama', nama: 'Kelas ' + ROMAWI[k] }; })
-        : A.daftarMapel(kelas, kelas >= 5).filter(function (m) { return m.kode !== 'agama'; }).concat([{ kode: 'jawa', nama: 'Bahasa Jawa (Muatan Lokal Jawa Tengah)' }]);
+        : A.daftarMapel(kelas, kelas >= 5).filter(function (m) { return m.kode !== 'agama'; }).concat([{ kode: 'jawa', nama: 'Bahasa Jawa (Muatan Lokal Jawa Tengah)' }])
+          // Seni dan Budaya punya dua paket; sekolah mengajarkan satu jenis seni, jadi guru memilih salah satu (26 Des 2026).
+          .reduce(function (h, m) { return h.concat(m.kode !== 'seni' ? [m] : [{ kode: 'srupa', tutup: 'seni', nama: m.nama + ': Seni Rupa' }, { kode: 'smusik', tutup: 'seni', nama: m.nama + ': Seni Musik', salahSatu: true }]); }, []);
       baris1.forEach(function (m) {
         var a0 = ada[m.kode], k = a0 && (a0.buka === undefined ? DITUTUP.indexOf(m.tutup || m.kode) < 0 : a0.buka) ? a0 : null, siap = k ? (k.semester || []) : [], kurang = smt.filter(function (x) { return siap.indexOf(x) < 0; });
         if (k && siap.length) {
           var c = el('input', { type: 'checkbox', class: 'pilihPaket', value: k.kode });
-          c.checked = !!lama[k.kode]; c.onchange = function () { if (agama) tandaiSemua(); hitungHarga(); };
+          c.checked = !!lama[k.kode]; c.onchange = function () { if (agama) tandaiSemua(); if (c.checked && k.struktur === 'seni') lepasSeniLain(k.kode); hitungHarga(); };
           var ket = siap.length < 2 ? ' — tersedia semester ' + siap.join(' dan ') : '';
           if (smt.length && kurang.length) { c.disabled = true; c.checked = false; }
           paketCek[k.kode] = { cek: c, struktur: k.struktur, judul: k.judul, kelas: Number(k.kelas) };
           daftarPaket.appendChild(el('label', { class: 'pilih' + (c.disabled ? ' mati' : '') }, [c, ' ' + m.nama + ket,
             c.disabled ? el('span', { class: 'segera', teks: 'semester ' + kurang.join(' dan ') + ' segera hadir' }) : null]));
         } else daftarPaket.appendChild(el('label', { class: 'pilih mati' }, [el('input', { type: 'checkbox', disabled: '' }), ' ' + m.nama + ' ', el('span', { class: 'segera', teks: 'segera hadir' })]));
+        if (m.salahSatu) daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Seni Rupa atau Seni Musik: pilih salah satu, sesuai yang diajarkan di sekolah.' }));
       });
       if (agama) {
         var bisa = Object.keys(paketCek).filter(function (k) { return !paketCek[k].cek.disabled; });
@@ -141,6 +144,7 @@ var Formulir = (function () {
       hitungHarga();
     }
     var cekSemua;
+    function lepasSeniLain(kode) { Object.keys(paketCek).forEach(function (k) { if (k !== kode && paketCek[k].struktur === 'seni') paketCek[k].cek.checked = false; }); }
     function tandaiSemua() { var b = Object.keys(paketCek).filter(function (k) { return !paketCek[k].cek.disabled; }); cekSemua.checked = !!b.length && paketDipilih().length === b.length; }
     var satuan = function () { return jenisGuru() === 'agama' ? ' kelas × ' : ' mapel × '; };
     function hitungHarga() {
@@ -247,6 +251,8 @@ var Formulir = (function () {
       if (!agama) {
       /* Pilihan yang menentukan isi kotak */
       f.seni = el('select', { name: 'seni' }, pilihan(A.SENI.map(function (s) { return [s, s]; }), 'Pilih jenis seni'));
+      // Paket seni yang sudah dipilih di Langkah 1 langsung mengisi jenis seninya.
+      paketDipilih().forEach(function (k) { if (paketCek[k].struktur === 'seni') f.seni.value = /^srupa-/.test(k) ? 'Seni Rupa' : 'Seni Musik'; });
       var bagSeni = [baris('Seni dan Budaya: jenis seni yang diajarkan *', f.seni)];
       if (kelas >= 5) {
         f.kka = el('select', { name: 'kka' }, pilihan([['ya', 'Diadakan (2 JP seminggu)'], ['tidak', 'Tidak diadakan']], 'Pilih'));
