@@ -423,7 +423,7 @@ var Formulir = (function () {
       ringkasan.appendChild(t);
       ringkasan.appendChild(el('p', { class: 'bantu', teks: 'Isi paket: Jadwal Pelajaran, ATP, dan Prota untuk satu tahun; Promes, RPP dan Soal Sumatif, Jurnal Mengajar Harian, dan Program Evaluasi untuk semester yang dipilih. Semua berkas ' + bentukDipilih().nama + (p.excel ? ', ditambah file Excel Pengolah Nilai untuk setiap semester' : '') + '.' }));
       ringkasan.appendChild(el('p', { class: 'pemberitahuan', teks: 'Mohon periksa lagi nama, gelar, dan NIP. Bila ternyata ada salah tulis, kami perbaiki gratis satu kali.' }));
-      labelSetuju.textContent = harga ? 'Saya setuju membayar ' + rp(total) + ' lewat QRIS dan mengirim bukti bayar ke WA Admin.' : 'Saya setuju membayar sesuai harga dari Admin.';
+      labelSetuju.textContent = harga ? 'Saya setuju membayar ' + rp(total) + ' ditambah tanda pesanan (Rp1 sampai Rp999, supaya pesanan tidak tertukar) lewat QRIS dan mengirim bukti bayar ke WA Admin.' : 'Saya setuju membayar sesuai harga dari Admin.';
       f.setuju.checked = f.setujuPakai.checked = false;
       if (opsi.saatSetuju) opsi.saatSetuju(false);
     }

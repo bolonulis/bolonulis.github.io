@@ -1876,7 +1876,7 @@
     if (op === 'perintah') { salin((p.statusPesanan === 'Perlu Dicek' ? 'Periksa dan perbaiki' : 'Siapkan sekarang') + ' pesanan Paket Siap Cetak ' + id, b); tulis({ ok: true }, 'Perintah tersalin. Buka chat "Dokumen RPP Lengkap Siap Cetak" di aplikasi Claude, tempel, lalu kirim.'); return true; }
     if (op === 'belumBayar') { if (confirm('Kembalikan ' + id + ' menjadi Menunggu pembayaran?')) jalan(op, {}, segar('Kembali menunggu pembayaran.', 'Menunggu Pembayaran')); return true; }
     if (op === 'susunUlang') { if (confirm('Susun ulang paket ' + id + '? Guru belum bisa mengunduh sampai paket barunya jadi.')) jalan(op, {}, segar('', 'Lunas')); return true; }
-    if (op === 'keWord') { if (confirm('Alihkan ' + id + ' ke Word?\n\nPastikan tambahan ' + rpPsc((PSC_ATUR.hargaWord) * p.paket.length * p.semester.length - (p.total - (p.excel || 0))) + ' sudah dibayar.')) jalan(op, {}, segar('', 'Lunas')); return true; }
+    if (op === 'keWord') { if (confirm('Alihkan ' + id + ' ke Word?\n\nPastikan tambahan ' + rpPsc((PSC_ATUR.hargaWord) * p.paket.length * p.semester.length - Math.floor((p.total - (p.excel || 0)) / 1000) * 1000) + ' sudah dibayar.')) jalan(op, {}, segar('', 'Lunas')); return true; }
     if (op === 'tambahExcel') { if (confirm('Tambahkan Excel Pengolah Nilai ke ' + id + '?\n\nPastikan ' + rpPsc(PSC_ATUR.hargaExcelKini * p.semester.length) + ' sudah dibayar. Paket disusun ulang, guru belum bisa mengunduh sampai selesai.')) jalan(op, {}, segar('', 'Lunas')); return true; }
     if (op === 'pulihkan') { if (confirm('Pulihkan pesanan ' + id + '?')) jalan(op, {}, segar('Pesanan dipulihkan.', 'Semua')); return true; }
     if (op === 'batalkan') {
@@ -1960,7 +1960,7 @@
     if (kendalaPsc(op, b, k, id, tulis)) return;
     if (op === 'aktifkan') {
       var p = PSC.filter(function (x) { return x.id === id; })[0] || {};
-      if (p.statusPesanan === 'Menunggu Pembayaran' && !confirm('Tandai Lunas pesanan ' + id + ' (' + rpPsc(p.total) + ')?\n\nPastikan bukti bayar sudah dicek di WA Admin. Sesudah ini Claude menyiapkan paketnya (paling lambat 2x24 jam).')) return;
+      if (p.statusPesanan === 'Menunggu Pembayaran' && !confirm('Tandai Lunas pesanan ' + id + ' (' + rpPsc(p.total) + ')?\n\nPastikan bukti bayar sudah dicek di WA Admin dan jumlahnya tepat ' + rpPsc(p.total) + '. Tiga angka terakhir = tanda pesanan. Sesudah ini Claude menyiapkan paketnya (paling lambat 2x24 jam).')) return;
       sibuk(b, true);
       psc('aktifkan', { id: id }).then(function (r) {
         sibuk(b, false);
