@@ -1681,7 +1681,7 @@
     var h = '<div class="t-kls" data-psc="' + esc(p.id) + '"><div class="t-jenis">' + esc(p.id) + ' <span class="t-st" style="background:' + (PSC_WARNA[st] || '#f1f5f9') + '">' + esc(PSC_LABEL[st] || st) + '</span></div>' +
       '<div class="kecil">' + esc(p.waktu) + ' · ' + esc(p.sekolah) + (p.kota ? ', ' + esc(p.kota) : '') + '</div>' +
       '<div>' + esc(p.guru) + ' · WA ' + esc(p.wa || '–') + '</div>' +
-      '<div><b>' + esc(mapel) + '</b> · semester ' + esc((p.semester || []).join(' dan ')) + (p.bentuk ? ' · ' + (p.bentuk === 'pdf' ? 'PDF' : 'Word') : '') + (p.excel ? ' + Excel Pengolah Nilai' : '') + ' · <b>' + esc(rpPsc(p.total)) + '</b></div>' +
+      '<div><b>' + esc(mapel) + '</b> · semester ' + esc((p.semester || []).join(' dan ')) + (p.bentuk ? ' · ' + (p.bentuk === 'pdf' ? 'PDF' : 'Word') : '') + (p.excel ? ' + Excel Pengolah Nilai' : '') + ' · <b>' + esc(rpPsc(p.total)) + '</b>' + (p.diskon ? ' <span class="kecil">(sudah dipotong diskon paket lengkap ' + esc(rpPsc(p.diskon)) + ')</span>' : '') + '</div>' +
       (p.catatan ? '<div class="kecil">Catatan guru: ' + esc(p.catatan) + '</div>' : '') +
       (aktif ? '<div class="kecil">Lunas ' + esc(p.diaktifkan || '–') + ' · ' + (p.dikirim ? 'WA siap ' + esc(p.dikirim) + ' · ' : '') + (p.diunduh ? '⬇️ diunduh ' + esc(p.diunduh) : 'belum diunduh') + '</div>' : '') +
       (st === 'Perlu Dicek' ? '<div class="kecil" style="color:#b91c1c">Paket belum lulus pemeriksaan' + ((p.masalah || []).length ? ': ' + esc(p.masalah.join(' ')) : '.') + ' Tekan "Ada kendala?" di bawah.</div>' : '') +
@@ -1876,7 +1876,7 @@
     if (op === 'perintah') { salin((p.statusPesanan === 'Perlu Dicek' ? 'Periksa dan perbaiki' : 'Siapkan sekarang') + ' pesanan Paket Siap Cetak ' + id, b); tulis({ ok: true }, 'Perintah tersalin. Buka chat "Dokumen RPP Lengkap Siap Cetak" di aplikasi Claude, tempel, lalu kirim.'); return true; }
     if (op === 'belumBayar') { if (confirm('Kembalikan ' + id + ' menjadi Menunggu pembayaran?')) jalan(op, {}, segar('Kembali menunggu pembayaran.', 'Menunggu Pembayaran')); return true; }
     if (op === 'susunUlang') { if (confirm('Susun ulang paket ' + id + '? Guru belum bisa mengunduh sampai paket barunya jadi.')) jalan(op, {}, segar('', 'Lunas')); return true; }
-    if (op === 'keWord') { if (confirm('Alihkan ' + id + ' ke Word?\n\nPastikan tambahan ' + rpPsc((PSC_ATUR.hargaWord) * p.paket.length * p.semester.length - Math.floor((p.total - (p.excel || 0)) / 1000) * 1000) + ' sudah dibayar.')) jalan(op, {}, segar('', 'Lunas')); return true; }
+    if (op === 'keWord') { if (confirm('Alihkan ' + id + ' ke Word?\n\nPastikan tambahan ' + rpPsc((PSC_ATUR.hargaWord) * p.paket.length * p.semester.length - (p.diskon || 0) - Math.floor((p.total - (p.excel || 0)) / 1000) * 1000) + ' sudah dibayar.')) jalan(op, {}, segar('', 'Lunas')); return true; }
     if (op === 'tambahExcel') { if (confirm('Tambahkan Excel Pengolah Nilai ke ' + id + '?\n\nPastikan ' + rpPsc(PSC_ATUR.hargaExcelKini * p.semester.length) + ' sudah dibayar. Paket disusun ulang, guru belum bisa mengunduh sampai selesai.')) jalan(op, {}, segar('', 'Lunas')); return true; }
     if (op === 'pulihkan') { if (confirm('Pulihkan pesanan ' + id + '?')) jalan(op, {}, segar('Pesanan dipulihkan.', 'Semua')); return true; }
     if (op === 'batalkan') {
