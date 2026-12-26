@@ -96,7 +96,7 @@ def("jadwal-kelas", function (module) {
 // }
 'use strict';
 module.exports = function (S) {
-  var AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Khonghucu'];
+  var AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha'];
   var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var SENI = ['Seni Musik', 'Seni Rupa', 'Seni Teater', 'Seni Tari'];
   var MAKS_MULOK = 2, MAKS_JP_KOK = 10, JAM = 10, MAKS_TAMBAHAN = 5, MAKS_JP_TAMBAHAN = 10;
