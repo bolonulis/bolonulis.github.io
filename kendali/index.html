@@ -275,6 +275,14 @@
     <details id="psc-atur-buka"><summary>Atur mapel, harga, dan pengumuman</summary><div id="psc-atur"></div>
       <button class="btn hijau" id="psc-atur-simpan">💾 Simpan</button></details>
     <div class="msg" id="psc-atur-msg"></div></div>
+  <div class="kartu sembunyi" id="psc-kartu-garansi"><h2>💬 Pesan WA saat paket sudah jadi</h2>
+    <p class="kecil">Kalimat garansi ini ikut terkirim setiap kali tombol <b>📲 Kirim WA: siap diunduh</b> ditekan. Kode pesanan, PIN, dan cara mengunduh terisi sendiri.</p>
+    <details id="psc-garansi-buka"><summary>Lihat dan ubah kalimat garansi</summary>
+      <label for="psc-garansi">Kalimat garansi</label><textarea id="psc-garansi" rows="7" maxlength="600" style="width:100%"></textarea>
+      <button class="btn hijau" id="psc-garansi-simpan">💾 Simpan kalimat garansi</button>
+      <button class="btn abu" id="psc-garansi-awal">↩️ Kembalikan ke kalimat awal</button>
+      <p class="kecil"><b>Contoh pesan yang diterima guru:</b></p><div id="psc-garansi-contoh" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#dcfce7;border-radius:12px;padding:12px"></div></details>
+    <div class="msg" id="psc-garansi-msg"></div></div>
   <div class="kartu"><h2>🧾 Pesanan</h2>
     <div class="pilah" id="psc-pilah"></div>
     <input id="psc-saring" placeholder="Saring: kode, sekolah, guru, nomor WA" autocomplete="off">
@@ -1706,7 +1714,7 @@
 
   /* Buka/tutup mapel, harga, pengumuman */
   function tampilAturPsc(paksa) {
-    var a = PSC_ATUR; $('psc-kartu-atur').classList.toggle('sembunyi', !a); if (!a) return;
+    tampilGaransi(); var a = PSC_ATUR; $('psc-kartu-atur').classList.toggle('sembunyi', !a); if (!a) return;
     var b = $('psc-saklar');
     $('psc-atur-ringkas').innerHTML = (a.pesananDibuka ? '🟢 <b>Pemesanan DIBUKA</b>' : '🔴 <b>Pemesanan DITUTUP</b>') + '<br>' + a.paketDibuka.length + ' dari ' + PSC_PAKET.length + ' paket dibuka · PDF ' + esc(rpPsc(a.hargaPdfKini || a.hargaPdf)) + ' · Word ' + esc(rpPsc(a.hargaWord)) + (a.wordDibuka ? '' : ' (segera hadir)') +
       ('hargaExcel' in a ? ' · Excel ' + (a.excelDibuka ? esc(rpPsc(a.hargaExcelKini)) : '(belum ditawarkan)') + '<br>' + promoPsc(a) : '');
@@ -1727,6 +1735,26 @@
         '<label for="psc-promo">Hari terakhir promo</label><input id="psc-promo" type="date" value="' + esc(a.promoSampai || '') + '">') +
       '<label for="psc-umum">Pengumuman di atas formulir (kosongkan bila tidak perlu)</label><input id="psc-umum" maxlength="300" value="' + esc(a.pengumuman) + '" placeholder="Contoh: Pesanan hari Minggu disiapkan hari Senin.">';
   }
+  /* Kalimat garansi di pesan "siap diunduh" */
+  function tampilGaransi(paksa) {
+    var a = PSC_ATUR, ada = !!a && 'garansi' in a; $('psc-kartu-garansi').classList.toggle('sembunyi', !ada); if (!ada) return;
+    if (paksa || !$('psc-garansi-buka').open || !$('psc-garansi').value) $('psc-garansi').value = a.garansi; // sedang diisi: jangan ditimpa
+    contohGaransi();
+  }
+  function contohGaransi() {
+    var a = PSC_ATUR, t = $('psc-garansi').value.trim() || a.garansiBawaan;
+    $('psc-garansi-contoh').innerHTML = esc(a.contohSiap.split(a.tandaGaransi).join(t)).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
+  }
+  function simpanGaransi(b, teks) {
+    sibuk(b, true);
+    psc('setelan', { setelan: { garansi: teks } }).then(function (r) {
+      sibuk(b, false); msg('psc-garansi-msg', r, 'Tersimpan. Dipakai mulai pesan berikutnya.'); if (!r.ok) return;
+      PSC_ATUR = r.atur; tampilGaransi(true); dnd('catatLuar', { aplikasi: 'Paket Siap Cetak', tindakan: 'setelan', rincian: 'garansi' });
+    });
+  }
+  $('psc-garansi').oninput = contohGaransi;
+  $('psc-garansi-simpan').onclick = function () { simpanGaransi(this, $('psc-garansi').value); };
+  $('psc-garansi-awal').onclick = function () { if (confirm('Kembalikan ke kalimat garansi awal? Kalimat yang sekarang diganti.')) simpanGaransi(this, ''); };
   function tglPsc(t) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
   function promoPsc(a) {
     var ada = a.hargaNormal > a.hargaPdf || a.hargaExcelNormal > a.hargaExcel;
