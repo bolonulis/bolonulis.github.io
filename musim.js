@@ -35,6 +35,19 @@
   }
   hero.prepend(bintang);
 
+  // salju turun di seluruh layar (di depan isi halaman, tidak menghalangi tombol); tidak dipasang bila perangkat meminta "kurangi gerakan"
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const salju = buat('div', 'musim-salju'); salju.setAttribute('aria-hidden', 'true');
+    const n = innerWidth < 700 ? 34 : 70;
+    for (let k = 0; k < n; k++) {
+      const s = buat('b', k % 4 ? '' : 'kristal', '<i></i>'), besar = k % 4 ? acak(4, 9) : acak(12, 20), lama = acak(9, 13) * (k % 4 ? 14 / (besar + 7) : 1);
+      s.style.cssText = `left:${((k + acak(0, 1)) * 100 / n).toFixed(1)}%;width:${besar.toFixed(1)}px;height:${besar.toFixed(1)}px;opacity:${acak(.6, .95).toFixed(2)};animation-duration:${lama.toFixed(1)}s;animation-delay:-${acak(0, lama).toFixed(1)}s`;
+      s.firstChild.style.cssText = `--g:${acak(10, 34).toFixed(0)}px;animation-duration:${acak(2.6, 5).toFixed(1)}s;animation-delay:-${acak(0, 5).toFixed(1)}s`;
+      salju.appendChild(s);
+    }
+    document.body.appendChild(salju);
+  }
+
   // bintang kecil di dekat logo (berkas logo tidak diubah)
   const merek = document.querySelector('.brand');
   if (merek && merek.querySelector('img')) { const b = buat('span', 'musim-bintang', '<i></i><i></i><i></i>'); b.setAttribute('aria-hidden', 'true'); merek.appendChild(b); }
