@@ -94,7 +94,7 @@ h2{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--blue);margin:0 0 6px;letter-sp
 footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 @media(max-width:600px){.hero{padding:30px 22px}.dev{grid-template-columns:1fr;text-align:center}.dev .ava{margin:auto}.dev .aksi{justify-content:center}}
 </style>
-<style>.saluran-wa{margin-bottom:10px!important}</style>
+<link rel="stylesheet" href="kartu/kartu.css?v=1">
 </head>
 <body>
 <div class="topline"></div>
@@ -107,146 +107,163 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
   <header class="hero">
     <small>APLIKASI UNTUK GURU SD · KURIKULUM MERDEKA</small>
     <h1>Dibuat oleh guru, untuk meringankan pekerjaan guru.</h1>
-    <p>Kumpulan aplikasi untuk administrasi pembelajaran SD: dari menyusun RPP sampai mencetak rapor. Tanpa instal, cukup dibuka dari laptop atau HP.</p>
-    <div class="aksi"><a class="btn" href="#karya">Lihat aplikasi</a><a class="btn ghost" href="tka/guru.html">👩‍🏫 Kelas Intensif TKA</a><a class="btn ghost" href="app/">📒 Daftar Nilai Digital</a><a class="btn ghost" href="rpp-flash/app/" target="_blank" rel="noopener">⚡ RPP Flash</a><a class="btn ghost" href="rpp-siap-cetak/">🖨️ Perangkat Ajar Siap Cetak</a><a class="btn ghost" href="poster/">🖼️ Poster IPAS</a><a class="btn ghost" href="tka/">✏️ Try Out TKA</a><a class="btn ghost" href="si-raja/">👑 Si Raja</a><a class="btn ghost" href="rkt/">🧭 RKT Berbasis Data</a><a class="btn ghost" href="ebook/">📚 E-book gratis</a><a class="btn ghost" href="#pengembang">💬 Hubungi Admin</a></div>
-    <a class="grup-wa saluran-wa" href="https://whatsapp.com/channel/0029VbEAwBWBKfi7fUl1z731" target="_blank" rel="noopener"><span class="ikon">📢</span><span><b>Ikuti Saluran WhatsApp Admin</b>Pengumuman resmi yang tidak tenggelam: pembaruan aplikasi, panduan, dan karya baru. Nomor Anda tidak terlihat pengikut lain.</span><span class="ajak">Ikuti →</span></a>
-    <a class="grup-wa" href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener"><span class="ikon">👥</span><span><b>Gabung Grup WhatsApp Guru</b>Kabar terbaru Daftar Nilai Digital, RPP Flash, e-book, dan masa promo, langsung ke WhatsApp Anda.</span><span class="ajak">Gabung →</span></a>
+    <p>Dari menyusun RPP sampai mencetak rapor. Tanpa instal, cukup dibuka dari HP atau laptop.</p>
+    <div class="aksi pilih"><a class="btn" href="#nilai"><i aria-hidden="true">📒</i>Nilai dan rapor</a><a class="btn" href="#mengajar"><i aria-hidden="true">⚡</i>RPP dan bahan ajar</a><a class="btn" href="#tka"><i aria-hidden="true">🎯</i>TKA dan literasi</a><a class="btn" href="#sekolah"><i aria-hidden="true">🏫</i>Kepala sekolah</a></div>
   </header>
-  <a class="sorot-baru" href="rpp-siap-cetak/" data-tampil-sampai="2027-01-31"><img src="rpp-siap-cetak/logo.svg" alt=""><span><b>BARU untuk Guru: Paket Perangkat Ajar Siap Cetak</b>Kelas 1–6, untuk guru kelas dan guru agama: RPP, soal sumatif, Prota &amp; Promes, dan jurnal mengajar lengkap dengan identitas sekolah dan jadwal kelas Anda. PDF siap cetak, Rp25.000 per mapel per semester.</span><span class="ajak">Pesan sekarang →</span></a>
-  <a class="sorot-baru" href="rkt/" data-tampil-sampai="2027-01-31"><img src="rkt/logo.svg" alt=""><span><b>BARU untuk Kepala Sekolah: RKT Berbasis Data</b>Susun draf RKT, RKJM 4 tahun, dan Lembar RKJP/ARKAS langsung dari unduhan Rapor Pendidikan sekolah. Gratis, bisa dikerjakan bersama tim.</span><span class="ajak">Coba sekarang →</span></a>
-  <a class="sorot-baru" href="tka/guru.html" data-tampil-sampai="2026-11-11"><img src="tka/guru.svg" alt=""><span><b>BARU untuk Guru: Kelas Intensif TKA</b>Pantau latihan TKA seluruh siswa dari dasbor guru: nilai, siswa yang belum mengerjakan, dan indikator yang perlu diperkuat. Buat kelas gratis, langsung dapat Kode Kelas &amp; PIN.</span><span class="ajak">Coba sekarang →</span></a>
 
   <section id="karya">
-    <h2>Aplikasi</h2>
-    <p class="sub">Pilih aplikasi yang Bapak/Ibu butuhkan.</p>
-    <div class="karya lajur">
-      <article class="app baris sorot" style="--warna:#1D3B78" data-sorot-sampai="2027-01-31">
-        <span class="pita" data-tampil-sampai="2027-01-31">BARU · GRATIS</span>
-        <details class="uraian">
-          <summary>
-            <div class="kepala"><img src="rkt/logo.svg" alt=""><div><div class="jenis">UNTUK KEPALA SEKOLAH &amp; TIM · PERENCANAAN BERBASIS DATA</div><h3>RKT Berbasis Data</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Gratis untuk semua sekolah</span></div><p>Dari unduhan <b>Rapor Pendidikan</b> (Excel PBD) ke draf <b>RKT</b>, <b>RKJM 4 tahun</b>, <b>Lembar RKJP/ARKAS</b>, dan berkas penyerta. Lima langkah, dikerjakan bersama tim.</p><p class="pemakai" id="st-rkt" hidden style="--aksen:#1D3B78"></p><p class="pemakai" id="st-rkt-sebaran" hidden style="--aksen:#1D3B78"><a href="rkt/sebaran.html">🗺️ Lihat sebaran daerah →</a></p></div>
-            <div class="aksi"><a class="btn" style="background:#1D3B78" href="rkt/">Buka aplikasi</a><span class="ur-tombol" aria-hidden="true"></span></div>
-          </summary>
-          <div class="ur-isi">
-          <p class="hanya-hp">Dari unduhan <b>Rapor Pendidikan</b> (Excel PBD) ke draf <b>RKT</b>, <b>RKJM 4 tahun</b>, <b>Lembar RKJP/ARKAS</b>, dan berkas penyerta. Lima langkah, dikerjakan bersama tim.</p>
-          <div class="aksi-lain"><a class="btn ghost" href="rkt/contoh/RKT-Contoh.pdf?v=3" target="_blank" rel="noopener">Lihat contoh hasil</a></div>
-          <ul><li>Identifikasi, refleksi, dan benahi sesuai Permendikdasmen 26/2025</li><li>Unduh RKT (Word), RKJM, Lembar RKJP/ARKAS (Excel), SK, undangan, daftar hadir, notulen, berita acara</li><li>☁️ Dua pilihan: pakai sekali tanpa akun, atau buat akun agar tahun depan tinggal buka dan perbarui</li><li>Berkas Excel Rapor dibaca di perangkat Anda, tidak diunggah</li></ul>
-          </div>
-        </details>
-      </article>
-      <article class="app baris sorot" style="--warna:#0f766e" data-sorot-sampai="2026-11-11">
-        <span class="pita" data-tampil-sampai="2026-11-11">BARU · GRATIS</span>
-        <details class="uraian">
-          <summary>
-            <div class="kepala"><img src="tka/guru.svg" alt=""><div><div class="jenis">UNTUK GURU · DASBOR PEMANTAUAN</div><h3>Kelas Intensif TKA</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Buat kelas gratis, langsung dapat Kode&nbsp;Kelas&nbsp;&amp;&nbsp;PIN</span></div><p>Belajar TKA bertahap yang <b>dikendalikan guru</b>: rilis latihan per indikator, siswa belajar terarah lewat <b>Peta Belajar</b>, hasilnya masuk ke <b>dasbor analisis guru</b>.</p><p class="pemakai" id="st-kelas" hidden style="--aksen:#0f766e"></p></div>
-            <div class="aksi"><a class="btn" style="background:#0f766e" href="tka/guru.html">Buka Kelas Intensif</a><span class="ur-tombol" aria-hidden="true"></span></div>
-          </summary>
-          <div class="ur-isi">
-          <p class="hanya-hp">Belajar TKA bertahap yang <b>dikendalikan guru</b>: rilis latihan per indikator, siswa belajar terarah lewat <b>Peta Belajar</b>, hasilnya masuk ke <b>dasbor analisis guru</b>.</p>
-          <div class="aksi-lain"><a class="btn ghost" href="tka/guru.html#banding">Gratis &amp; Premium</a></div>
-          <div><span class="lencana" style="background:#fff6cc;color:#7a5200">⭐ Premium: coba gratis 14 hari</span></div>
-          <ul><li>Soal baru berjenjang: V1 Pemahaman → V2 Model TKA → V3 Prediksi TKA</li><li>Guru merilis &amp; menutup soal; latihan boleh diulang, tes akhir sekali kesempatan</li><li>Tabel analisis per indikator: siapa sudah menguasai, materi yang perlu pendalaman</li><li>Tes akhir edisi kelas dan perkembangan Nilai Awal → Tes Akhir</li></ul>
-        
-          </div>
-        </details>
-      </article>
-      <article class="app baris" style="--warna:var(--red)">
-        <details class="uraian">
-          <summary>
-            <div class="kepala"><img src="logo.svg" alt=""><div><div class="jenis">OLAH NILAI & CETAK RAPOR SD · KELAS 1–6</div><h3>Daftar Nilai Digital</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Gratis untuk semua SD</span></div><p>Guru cukup mengisi angka. Nilai rapor, deskripsi capaian, kokurikuler, dan leger dihitung otomatis.</p><p class="pemakai" id="st-rapor" hidden></p></div>
-            <div class="aksi"><a class="btn merah" href="app/">Buka aplikasi</a><span class="ur-tombol" aria-hidden="true"></span></div>
-          </summary>
-          <div class="ur-isi">
-          <p class="hanya-hp">Guru cukup mengisi angka. Nilai rapor, deskripsi capaian, kokurikuler, dan leger dihitung otomatis.</p>
+    <h2>Mau mengerjakan apa hari ini?</h2>
+    <p class="sub">Pilih gambar sesuai kebutuhan Bapak/Ibu, lalu ketuk tombolnya.</p>
+    <div class="kelompok satu" id="nilai" style="--warna:#d71920">
+      <h3><span class="ikon" aria-hidden="true">📒</span><span>Mengolah nilai dan rapor<small>Untuk guru dan operator sekolah</small></span></h3>
+      <div class="kg-rak">
+        <article class="kg kg-lebar" style="--warna:#c4161d">
+          <a class="kg-gambar" href="app/" tabindex="-1" aria-hidden="true"><img src="kartu/nilai.webp?v=1" alt="" width="900" height="600" decoding="async"></a>
+          <div class="kg-isi">
+            <div class="kg-label"><span class="untuk">Guru kelas 1–6</span><span class="harga gratis">Gratis</span></div>
+            <h4>Daftar Nilai Digital</h4>
+            <p class="kg-kalimat">Ketik angkanya saja. Nilai rapor, deskripsi, dan leger dihitung otomatis, lalu tinggal cetak.</p>
+            <p class="pemakai" id="st-rapor" hidden></p>
+            <a class="btn kg-buka" href="app/">Buka Daftar Nilai</a>
+            <details class="kg-lagi"><summary>Selengkapnya</summary><div>
+          <p>Guru cukup mengisi angka. Nilai rapor, deskripsi capaian, kokurikuler, dan leger dihitung otomatis.</p>
           <div class="aksi-lain"><a class="btn ghost" href="rapor/">Pelajari</a></div>
           <p class="pid kok">✨ <b>Gratis menyusun Program Kokurikuler</b> bersama AI Gemini: rancangan, pertemuan, observasi, rubrik, refleksi tertulis, sampai Word &amp; Google Docs. <span style="white-space:nowrap">Masa promo: 10 program per sekolah.</span></p>
           <ul><li>725 tujuan pembelajaran bawaan siap pakai</li><li>Cetak rapor A4 &amp; Excel siap e-Rapor</li><li>Transkrip nilai &amp; SKL kelas 6</li></ul>
           <p style="font-size:12px;color:var(--muted);margin:6px 0 10px">Bukan aplikasi resmi Kementerian dan bukan pengganti e-Rapor, melainkan aplikasi pra-e-Rapor.</p>
-        
+            </div></details>
           </div>
-        </details>
-      </article>
-      <article class="app baris" style="--warna:var(--hijau)">
-        <details class="uraian">
-          <summary>
-            <div class="kepala"><img src="rpp-flash/logo.svg" alt=""><div><div class="jenis">RPP · PEMBELAJARAN MENDALAM</div><h3>RPP Flash</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Dengan bantuan AI Gemini</span></div><p>RPP utuh dalam hitungan menit: cepat, aplikatif, dan kontekstual. Hasil tetap ditinjau guru.</p><p class="pemakai" id="st-rpp" hidden style="--aksen:var(--hijau)"></p></div>
-            <div class="aksi"><a class="btn hijau" href="rpp-flash/app/" target="_blank" rel="noopener">Buka aplikasi</a><span class="ur-tombol" aria-hidden="true"></span></div>
-          </summary>
-          <div class="ur-isi">
-          <p class="hanya-hp">RPP utuh dalam hitungan menit: cepat, aplikatif, dan kontekstual. Hasil tetap ditinjau guru.</p>
+        </article>
+      </div>
+    </div>
+    <div class="kelompok " id="mengajar" style="--warna:#1b7f3e">
+      <h3><span class="ikon" aria-hidden="true">⚡</span><span>Menyiapkan pelajaran<small>RPP, perangkat ajar, dan media kelas</small></span></h3>
+      <div class="kg-rak">
+        <article class="kg" style="--warna:#1b7f3e">
+          <a class="kg-gambar" href="rpp-flash/app/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="kartu/rpp.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async"></a>
+          <div class="kg-isi">
+            <div class="kg-label"><span class="untuk">Guru</span><span class="harga gratis">Coba gratis 5 RPP</span></div>
+            <h4>RPP Flash</h4>
+            <p class="kg-kalimat">Pilih kelas dan materi, RPP lengkap tersusun dalam hitungan menit dengan bantuan AI.</p>
+            <p class="pemakai" id="st-rpp" hidden style="--aksen:var(--hijau)"></p>
+            <a class="btn kg-buka" href="rpp-flash/app/" target="_blank" rel="noopener">Buat RPP</a>
+            <details class="kg-lagi"><summary>Selengkapnya</summary><div>
+          <p>RPP utuh dalam hitungan menit: cepat, aplikatif, dan kontekstual. Hasil tetap ditinjau guru.</p>
           <div class="aksi-lain"><a class="btn ghost" href="rpp-flash/">Pelajari</a></div>
           <p class="pid">🖥️ <b>Lengkap dengan Media Pembelajaran Interaktif</b> untuk Papan Interaktif Digital (PID) di kelas</p>
-          <ul><li><i>Backward design</i>: soal dulu, baru langkah</li><li>Asesmen bermodel TKA &amp; LKPD mandiri</li><li>Rubrik profil lulusan Kepka BSKAP 058/2025</li></ul>
-        
+          <ul><li>Coba gratis 5 RPP, lalu Rp49.000 untuk setahun; tahun berikutnya seikhlasnya</li><li><i>Backward design</i>: soal dulu, baru langkah</li><li>Asesmen bermodel TKA &amp; LKPD mandiri</li><li>Rubrik profil lulusan Kepka BSKAP 058/2025</li></ul>
+            </div></details>
           </div>
-        </details>
-      </article>
-      <article class="app baris" style="--warna:#0e7490">
-        <details class="uraian">
-          <summary>
-            <div class="kepala"><img src="rpp-siap-cetak/logo.svg" alt=""><div><div class="jenis" style="color:#0e7490">PERANGKAT AJAR · KELAS 1–6</div><h3>Paket Perangkat Ajar Siap Cetak</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Baru · Rp25.000 per mapel per semester</span></div><p>Jadwal, ATP, Prota &amp; Promes, RPP, soal sumatif, jurnal mengajar, dan program evaluasi, sudah berisi nama sekolah, guru, dan jadwal kelas Anda. Tinggal cetak.</p></div>
-            <div class="aksi"><a class="btn" style="background:#0e7490" href="rpp-siap-cetak/">Pesan paket</a><span class="ur-tombol" aria-hidden="true"></span></div>
-          </summary>
-          <div class="ur-isi">
-          <p class="hanya-hp">Jadwal, ATP, Prota &amp; Promes, RPP, soal sumatif, jurnal mengajar, dan program evaluasi, sudah berisi nama sekolah, guru, dan jadwal kelas Anda. Tinggal cetak.</p>
+        </article>
+        <article class="kg" style="--warna:#0e7490">
+          <a class="kg-gambar" href="rpp-siap-cetak/" tabindex="-1" aria-hidden="true"><img src="kartu/cetak.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async"></a>
+          <div class="kg-isi">
+            <div class="kg-label"><span class="untuk">Guru kelas dan guru agama</span><span class="harga">Rp25.000 per mapel, satu semester</span></div>
+            <h4>Perangkat Ajar Siap Cetak</h4>
+            <p class="kg-kalimat">Tidak sempat menyusun? RPP, soal, Prota, Promes, dan jurnal disiapkan sesuai jadwal kelas Anda.</p>
+            
+            <a class="btn kg-buka" href="rpp-siap-cetak/">Pesan paket</a>
+            <details class="kg-lagi"><summary>Selengkapnya</summary><div>
+          <p>Jadwal, ATP, Prota &amp; Promes, RPP, soal sumatif, jurnal mengajar, dan program evaluasi, sudah berisi nama sekolah, guru, dan jadwal kelas Anda. Tinggal cetak.</p>
           <div class="aksi-lain"><a class="btn ghost" href="rpp-siap-cetak/unduh.html">Unduh pesanan saya</a></div>
           <ul><li>Mengikuti jadwal kelas Anda (pertemuan 2 atau 3 JP)</li><li>Untuk guru kelas dan guru agama; pilihan mapel tampil di formulir pesanan</li><li>Siap diunduh paling lambat 2x24 jam setelah pembayaran</li><li>Berkas PDF siap cetak (Word menyusul)</li></ul>
+            </div></details>
           </div>
-        </details>
-      </article>
-      <article class="app baris" style="--warna:#d97706">
-        <details class="uraian">
-          <summary>
-            <div class="kepala"><img src="poster/k5/3-5-kecil.jpg" alt="" style="width:52px;height:52px;object-fit:cover;object-position:top;border-radius:10px"><div><div class="jenis" style="color:#b45309">POSTER INFOGRAFIS · IPAS KELAS 3–6</div><h3>Poster IPAS</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Baru · 117 poster</span></div><p>Rangkuman materi IPAS dalam poster berwarna, siap tayang di kelas tanpa menghabiskan kuota membuat gambar.</p><p class="pemakai" id="st-poster" hidden style="--aksen:#b45309"></p></div>
-            <div class="aksi"><a class="btn" style="background:#d97706" href="poster/">Lihat poster</a><span class="ur-tombol" aria-hidden="true"></span></div>
-          </summary>
-          <div class="ur-isi">
-          <p class="hanya-hp">Rangkuman materi IPAS dalam poster berwarna, siap tayang di kelas tanpa menghabiskan kuota membuat gambar.</p>
+        </article>
+        <article class="kg" style="--warna:#c2620a">
+          <a class="kg-gambar" href="poster/" tabindex="-1" aria-hidden="true"><img src="kartu/poster.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async"></a>
+          <div class="kg-isi">
+            <div class="kg-label"><span class="untuk">Kelas 3–6</span><span class="harga gratis">Gratis diunduh</span></div>
+            <h4>Poster IPAS</h4>
+            <p class="kg-kalimat">117 poster berwarna berisi rangkuman materi IPAS, siap ditayangkan di kelas.</p>
+            <p class="pemakai" id="st-poster" hidden style="--aksen:#b45309"></p>
+            <a class="btn kg-buka" href="poster/">Lihat poster</a>
+            <details class="kg-lagi"><summary>Selengkapnya</summary><div>
+          <p>Rangkuman materi IPAS dalam poster berwarna, siap tayang di kelas tanpa menghabiskan kuota membuat gambar.</p>
           <ul><li>Gratis diunduh (bertanda air)</li><li>Bebas tanda air resolusi penuh Rp15.000/kelas</li><li>Paket lengkap kelas 3–6 Rp50.000</li></ul>
-        
+            </div></details>
           </div>
-        </details>
-      </article>
-      <article class="app baris" style="--warna:#1f6fb2">
-        <details class="uraian">
-          <summary>
-            <div class="kepala"><img src="tka/logo.svg" alt=""><div><div class="jenis">LATIHAN SISWA · TKA SD</div><h3>Try Out TKA</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Baru · Matematika &amp; Bahasa Indonesia</span></div><p>Siswa berlatih TKA berbasis komputer: 30 soal, 75 menit, tiga bentuk soal, mengikuti indikator TKA SD.</p><p class="pemakai" id="st-tka" hidden style="--aksen:#1f6fb2"></p></div>
-            <div class="aksi"><a class="btn" style="background:#1f6fb2" href="tka/">Mulai latihan</a><span class="ur-tombol" aria-hidden="true"></span></div>
-          </summary>
-          <div class="ur-isi">
-          <p class="hanya-hp">Siswa berlatih TKA berbasis komputer: 30 soal, 75 menit, tiga bentuk soal, mengikuti indikator TKA SD.</p>
+        </article>
+      </div>
+    </div>
+    <div class="kelompok " id="tka" style="--warna:#1f6fb2">
+      <h3><span class="ikon" aria-hidden="true">🎯</span><span>Persiapan TKA dan literasi<small>Latihan siswa yang bisa dipantau guru</small></span></h3>
+      <div class="kg-rak">
+        <article class="kg" style="--warna:#0f766e">
+          <a class="kg-gambar" href="tka/guru.html" tabindex="-1" aria-hidden="true"><img src="kartu/tka-kelas.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async"></a><span class="pita" data-tampil-sampai="2026-11-11">BARU · GRATIS</span>
+          <div class="kg-isi">
+            <div class="kg-label"><span class="untuk">Guru dan satu kelas</span><span class="harga gratis">Kelas gratis</span></div>
+            <h4>Kelas Intensif TKA</h4>
+            <p class="kg-kalimat">Siswa berlatih bertahap. Bapak/Ibu melihat siapa yang belum paham dan materi mana yang perlu diulang.</p>
+            <p class="pemakai" id="st-kelas" hidden style="--aksen:#0f766e"></p>
+            <a class="btn kg-buka" href="tka/guru.html">Buat kelas</a>
+            <details class="kg-lagi"><summary>Selengkapnya</summary><div>
+          <p>Belajar TKA bertahap yang <b>dikendalikan guru</b>: rilis latihan per indikator, siswa belajar terarah lewat <b>Peta Belajar</b>, hasilnya masuk ke <b>dasbor analisis guru</b>.</p>
+          <div class="aksi-lain"><a class="btn ghost" href="tka/guru.html#banding">Gratis &amp; Premium</a></div>
+          <div><span class="lencana" style="background:#fff6cc;color:#7a5200">⭐ Premium: coba gratis 14 hari</span></div>
+          <ul><li>Soal baru berjenjang: V1 Pemahaman → V2 Model TKA → V3 Prediksi TKA</li><li>Guru merilis &amp; menutup soal; latihan boleh diulang, tes akhir sekali kesempatan</li><li>Tabel analisis per indikator: siapa sudah menguasai, materi yang perlu pendalaman</li><li>Tes akhir edisi kelas dan perkembangan Nilai Awal → Tes Akhir</li></ul>
+            </div></details>
+          </div>
+        </article>
+        <article class="kg" style="--warna:#1f6fb2">
+          <a class="kg-gambar" href="tka/" tabindex="-1" aria-hidden="true"><img src="kartu/tryout.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async"></a>
+          <div class="kg-isi">
+            <div class="kg-label"><span class="untuk">Siswa</span><span class="harga gratis">Gratis berlatih</span></div>
+            <h4>Try Out TKA</h4>
+            <p class="kg-kalimat">Siswa mengerjakan 30 soal dalam 75 menit di HP atau laptop, seperti hari ujian, lalu melihat nilainya.</p>
+            <p class="pemakai" id="st-tka" hidden style="--aksen:#1f6fb2"></p>
+            <a class="btn kg-buka" href="tka/">Mulai latihan</a>
+            <details class="kg-lagi"><summary>Selengkapnya</summary><div>
+          <p>Siswa berlatih TKA berbasis komputer: 30 soal, 75 menit, tiga bentuk soal, mengikuti indikator TKA SD.</p>
           <ul><li>Gratis: nilai akhir</li><li>Kunci, pembahasan &amp; analisis per elemen: dukungan Rp20.000 per siswa</li><li>Pembahasan dapat diunduh tanpa batas</li></ul>
-        
+            </div></details>
           </div>
-        </details>
-      </article>
-      <article class="app baris" style="--warna:#7c3aed">
-        <span class="pita">BARU · GRATIS</span>
-        <details class="uraian">
-          <summary>
-            <div class="kepala"><img src="si-raja/logo.svg" alt=""><div><div class="jenis" style="color:#6d28d9">GAME LITERASI · KELAS 1–6 · LAYAR KELAS &amp; HP</div><h3>Si Raja: Simak, Rangkum, Jawab</h3></div></div>
-            <div class="ringkas"><div><span class="lencana">Gratis 4 minggu bacaan</span></div><p>Murid menyimak bacaan, mencatat hal penting, lalu menjawab soal. Jawaban selalu ditunjukkan di bacaan, sehingga murid terbiasa mencari jawaban di teks.</p></div>
-            <div class="aksi"><a class="btn" style="background:#7c3aed" href="si-raja/">Mainkan</a><span class="ur-tombol" aria-hidden="true"></span></div>
-          </summary>
-          <div class="ur-isi">
-          <p class="hanya-hp">Murid menyimak bacaan, mencatat hal penting, lalu menjawab soal. Jawaban selalu ditunjukkan di bacaan, sehingga murid terbiasa mencari jawaban di teks.</p>
+        </article>
+        <article class="kg" style="--warna:#7c3aed">
+          <a class="kg-gambar" href="si-raja/" tabindex="-1" aria-hidden="true"><img src="kartu/siraja.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async"></a><span class="pita">BARU · GRATIS</span>
+          <div class="kg-isi">
+            <div class="kg-label"><span class="untuk">Siswa kelas 1–6</span><span class="harga gratis">Gratis 4 minggu</span></div>
+            <h4>Si Raja</h4>
+            <p class="kg-kalimat">Permainan membaca: simak cerita, rangkum isinya, lalu jawab soalnya. Seru di layar kelas dan HP.</p>
+            
+            <a class="btn kg-buka" href="si-raja/">Mainkan</a>
+            <details class="kg-lagi"><summary>Selengkapnya</summary><div>
+          <p>Murid menyimak bacaan, mencatat hal penting, lalu menjawab soal. Jawaban selalu ditunjukkan di bacaan, sehingga murid terbiasa mencari jawaban di teks.</p>
           <ul><li>Fase A, B, C: bacaan makin panjang sesuai kelas</li><li>Siapa, Apa, Di mana, Kapan, Mengapa, Bagaimana</li><li>Cocok untuk Papan Interaktif Digital (PID) dan HP</li></ul>
           <div><span class="lencana" style="background:#fff6cc;color:#7a5200">⭐ Premium segera hadir: 18 minggu, nilai otomatis, rekap guru · dukungan Rp60.000 sekali per sekolah</span></div>
+            </div></details>
           </div>
-        </details>
-      </article>
-      <div class="app segera kecil">
-        <div style="font-size:30px">✨</div>
-        <b>Karya berikutnya</b>
-        <span style="font-size:14px">Sedang disiapkan. Punya usulan aplikasi yang dibutuhkan guru?<br><a href="https://wa.me/6281196939694?text=Halo%20Admin%2C%20saya%20punya%20usulan%20aplikasi%20untuk%20guru%3A%20" target="_blank" rel="noopener">Kirim usulan lewat WhatsApp</a></span>
+        </article>
       </div>
+    </div>
+    <div class="kelompok satu" id="sekolah" style="--warna:#1D3B78">
+      <h3><span class="ikon" aria-hidden="true">🏫</span><span>Untuk kepala sekolah<small>Perencanaan sekolah berbasis data</small></span></h3>
+      <div class="kg-rak">
+        <article class="kg kg-lebar" style="--warna:#1D3B78">
+          <a class="kg-gambar" href="rkt/" tabindex="-1" aria-hidden="true"><img src="kartu/rkt.webp?v=1" alt="" width="900" height="600" loading="lazy" decoding="async"></a><span class="pita" data-tampil-sampai="2027-01-31">BARU · GRATIS</span>
+          <div class="kg-isi">
+            <div class="kg-label"><span class="untuk">Kepala sekolah dan tim</span><span class="harga gratis">Gratis</span></div>
+            <h4>RKT Berbasis Data</h4>
+            <p class="kg-kalimat">Masukkan unduhan Rapor Pendidikan, draf Rencana Kerja Tahunan langsung tersusun.</p>
+            <p class="pemakai" id="st-rkt" hidden style="--aksen:#1D3B78"></p><p class="pemakai" id="st-rkt-sebaran" hidden style="--aksen:#1D3B78"><a href="rkt/sebaran.html">🗺️ Lihat sebaran daerah →</a></p>
+            <a class="btn kg-buka" href="rkt/">Susun RKT</a>
+            <details class="kg-lagi"><summary>Selengkapnya</summary><div>
+          <p>Dari unduhan <b>Rapor Pendidikan</b> (Excel PBD) ke draf <b>RKT</b>, <b>RKJM 4 tahun</b>, <b>Lembar RKJP/ARKAS</b>, dan berkas penyerta. Lima langkah, dikerjakan bersama tim.</p>
+          <div class="aksi-lain"><a class="btn ghost" href="rkt/contoh/RKT-Contoh.pdf?v=3" target="_blank" rel="noopener">Lihat contoh hasil</a></div>
+          <ul><li>Identifikasi, refleksi, dan benahi sesuai Permendikdasmen 26/2025</li><li>Unduh RKT (Word), RKJM, Lembar RKJP/ARKAS (Excel), SK, undangan, daftar hadir, notulen, berita acara</li><li>☁️ Dua pilihan: pakai sekali tanpa akun, atau buat akun agar tahun depan tinggal buka dan perbarui</li><li>Berkas Excel Rapor dibaca di perangkat Anda, tidak diunggah</li></ul>
+            </div></details>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="wa-dua">
+    <a class="grup-wa saluran-wa" href="https://whatsapp.com/channel/0029VbEAwBWBKfi7fUl1z731" target="_blank" rel="noopener"><span class="ikon">📢</span><span><b>Ikuti Saluran WhatsApp Admin</b>Pengumuman resmi yang tidak tenggelam: pembaruan aplikasi, panduan, dan karya baru. Nomor Anda tidak terlihat pengikut lain.</span><span class="ajak">Ikuti →</span></a>
+    <a class="grup-wa" href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener"><span class="ikon">👥</span><span><b>Gabung Grup WhatsApp Guru</b>Kabar terbaru Daftar Nilai Digital, RPP Flash, e-book, dan masa promo, langsung ke WhatsApp Anda.</span><span class="ajak">Gabung →</span></a>
+    </div>
+    <div class="app segera kecil">
+      <div style="font-size:30px">✨</div>
+      <b>Karya berikutnya</b>
+      <span style="font-size:14px">Sedang disiapkan. Punya usulan aplikasi yang dibutuhkan guru?<br><a href="https://wa.me/6281196939694?text=Halo%20Admin%2C%20saya%20punya%20usulan%20aplikasi%20untuk%20guru%3A%20" target="_blank" rel="noopener">Kirim usulan lewat WhatsApp</a></span>
     </div>
   </section>
 
