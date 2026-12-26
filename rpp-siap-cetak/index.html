@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pesan Perangkat Ajar Siap Cetak</title>
-<link rel="stylesheet" href="gaya.css?v=7">
+<link rel="stylesheet" href="gaya.css?v=8">
 </head>
 <body>
 <main>
@@ -28,8 +28,8 @@
 </main>
 <footer>Pertanyaan: Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a> · <a href="unduh.html">Sudah punya PIN? Unduh paket</a></footer>
 <script src="konfigurasi.js?v=1"></script>
-<script src="aturan.js?v=4"></script>
-<script src="formulir.js?v=16"></script>
+<script src="aturan.js?v=5"></script>
+<script src="formulir.js?v=17"></script>
 <script>
 var WA_ADMIN = '6281196939694', QRIS = 'https://bolonulis.github.io/dukung/qris-bolonulis-kode.png?v=3';
 var form, hasil = document.getElementById('hasil'), tombol = document.getElementById('kirim');
@@ -46,13 +46,26 @@ panggilServer({ aksi: 'katalog' }).then(function (k) {
   document.getElementById('wadah').innerHTML = '';
   tulis('buruk', [p('Formulir belum bisa dibuka. Silakan coba lagi beberapa saat atau hubungi Admin.')]);
 });
+/** Nota: hitungan akhir belanja, semua angka dari server (pemilik 26 Des 2026). */
+function nota(r, data) {
+  var t = document.createElement('table'); t.className = 'ringkas nota'; t.id = 'nota';
+  var n = r.jumlahPaket, s = r.semester.length, baris = [['Perangkat ajar', n + (data.jenisGuru === 'agama' ? ' kelas' : ' mapel') + ' × ' + s + ' semester × ' + rp(r.harga), rp(n * s * r.harga)]];
+  if (r.excel) baris.push(['Excel Pengolah Nilai', s + ' semester × ' + rp(r.excel / s), rp(r.excel)]);
+  if (r.diskon) baris.push(['Diskon paket lengkap', s + ' semester', '−' + rp(r.diskon)]);
+  if (r.tanda) baris.push(['Tanda pesanan', 'supaya tidak tertukar', rp(r.tanda)]);
+  baris.push(['Jumlah dibayar', '', rp(r.total)]);
+  baris.forEach(function (b, i) { var tr = document.createElement('tr'); if (i === baris.length - 1) tr.className = 'akhir';
+    b.forEach(function (x, j) { var c = document.createElement(j ? 'td' : 'th'); c.textContent = x; if (j === 2) c.className = 'angka'; tr.appendChild(c); }); t.appendChild(tr); });
+  var k = document.createElement('div'); var h = document.createElement('p'); h.innerHTML = '<strong>🧾 Nota</strong>'; k.appendChild(h); k.appendChild(t); return k;
+}
 /** Layar pembayaran: kode pesanan, jumlah, QRIS, dan tombol kirim bukti bayar ke WA Admin (pesan sudah terisi). */
 function layarBayar(r, data) {
-  var teksWA = 'Assalamualaikum Admin, saya sudah membayar Paket Perangkat Ajar Siap Cetak.\nKode pesanan: ' + r.id + '\nJumlah: ' + (r.total ? rp(r.total) : '-') + '\nNama guru: ' + data.guru + '\nSekolah: ' + data.sekolah + '\n\nFoto bukti bayar saya kirim sesudah pesan ini.';
+  var teksWA = 'Assalamualaikum Admin, saya sudah membayar Paket Perangkat Ajar Siap Cetak.\nKode pesanan: ' + r.id + '\nJumlah: ' + (r.total ? rp(r.total) + (r.diskon ? ' (sudah dipotong diskon paket lengkap ' + rp(r.diskon) + ')' : '') : '-') + '\nNama guru: ' + data.guru + '\nSekolah: ' + data.sekolah + '\n\nFoto bukti bayar saya kirim sesudah pesan ini.';
   var gambar = document.createElement('img'); gambar.src = QRIS; gambar.alt = 'QRIS Bolo Nulis'; gambar.className = 'qris';
   var wa = document.createElement('a'); wa.className = 'tombolWA'; wa.id = 'kirimBukti'; wa.target = '_blank'; wa.rel = 'noopener';
   wa.href = 'https://wa.me/' + WA_ADMIN + '?text=' + encodeURIComponent(teksWA); wa.textContent = '📲 Kirim bukti bayar ke WA Admin';
   tulis('baik', [p('Terima kasih, pesanan sudah kami terima.'), p('Kode pesanan (simpan atau tangkap layar):'), p(r.id, 'kode'),
+    r.total && r.harga ? nota(r, data) : document.createTextNode(''),
     p(r.total ? 'Bayar tepat: ' + rp(r.total) : 'Admin akan menghubungi Bapak/Ibu untuk jumlah pembayaran.', 'jumlahBayar'),
     r.tanda ? p('Tiga angka terakhir (' + String(r.total).slice(-3) + ') adalah tanda pesanan Bapak/Ibu. Mohon jangan dibulatkan, supaya pembayarannya tidak tertukar dengan pesanan lain.', 'tandaBayar') : document.createTextNode(''),
     p('1. Pindai QRIS di bawah ini dengan aplikasi bank atau dompet digital, lalu ketik jumlah ' + (r.total ? 'tepat ' + rp(r.total) : 'dari Admin') + '.'),

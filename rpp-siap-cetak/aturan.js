@@ -306,7 +306,19 @@ module.exports = function (S) {
     return out;
   }
 
-  return { AGAMA: AGAMA, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
+  /** Diskon paket lengkap (pemilik 26 Des 2026): Rp25.000 per semester. Lengkap = guru kelas memesan semua mapelnya tanpa PJOK dan agama
+   *  (Seni Rupa atau Seni Musik, cukup satu; Bahasa Jawa hanya bila ada di jadwal sekolahnya; Koding dan KA hanya pilihan sekolah, jadi tidak diwajibkan); guru agama = keenam kelas. */
+  const DISKON_LENGKAP = 25000;
+  /** Nama mapel (atau kelas) yang masih kurang supaya pesanan disebut lengkap. [] = lengkap. kode = ['pp-2', ...]. jk = jadwal kelas; tanpa jk (jadwal belum diisi) Bahasa Jawa dianggap diajarkan. */
+  function kurangLengkap(jenisGuru, kelas, kode, jk) {
+    const ada = {}; (kode || []).forEach(function (k) { const x = String(k).split('-'); ada[x[0]] = true; ada['kelas' + x[1]] = true; });
+    if (jenisGuru === 'agama') return [1, 2, 3, 4, 5, 6].filter(function (k) { return !ada['kelas' + k]; }).map(function (k) { return 'Kelas ' + ROMAWI[k]; });
+    const wajib = [['Pendidikan Pancasila', 'pp'], ['Bahasa Indonesia', 'bin'], ['Matematika', 'mtk']]
+      .concat(Number(kelas) >= 3 ? [['IPAS', 'ipas'], ['Bahasa Inggris', 'bing']] : [], [['Seni Rupa atau Seni Musik', 'srupa', 'smusik']], !jk || slotJawa(jk) ? [['Bahasa Jawa (bila diajarkan di sekolah)', 'jawa']] : []);
+    return wajib.filter(function (w) { return !w.slice(1).some(function (a) { return ada[a]; }); }).map(function (w) { return w[0]; });
+  }
+  function diskonLengkap(jenisGuru, kelas, kode, jumlahSemester, jk) { return kurangLengkap(jenisGuru, kelas, kode, jk).length ? 0 : DISKON_LENGKAP * jumlahSemester; }
+  return { DISKON_LENGKAP: DISKON_LENGKAP, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
     daftarMapel: daftarMapel, isianKisi: isianKisi, pertemuanKisi: pertemuanKisi, periksa: periksa, jadwalMapel: jadwalMapel, masalahPola: masalahPola, slotJawa: slotJawa, rekapHari: rekapHari };
 };
 
