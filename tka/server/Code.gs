@@ -22,6 +22,7 @@ var PENGATURAN = {
   KELAS_PER_KODE: 1,          // satu kode akses Pembahasan LAMA (Rp50.000) dapat mengaktifkan Kelas Premium untuk berapa kelas
   TANDA_KODE_SISWA: 'Kode siswa Rp20.000',   // isi kolom Catatan kode baru: khusus siswa pribadi, tidak mengaktifkan Kelas Premium
   JALUR_AKTIF: true,          // Jalur Belajar Bertahap: true = soal lama tidak lagi tercatat ke dasbor kelas (semua soal kelas lewat rilis guru)
+  MIN_SISWA_BUKA_SOAL: 1,     // soal & kunci paket try out eksklusif baru terbuka untuk guru setelah sekian siswa di kelasnya mengumpulkan ujian paket itu
   JEDA_KUMPUL_MENIT: 15       // tenggang pengumpulan setelah waktu mengerjakan habis (koneksi lambat)
 };
 
@@ -167,6 +168,7 @@ function nilai_(req) {
   var jawaban = (req.jawaban && typeof req.jawaban === 'object') ? req.jawaban : {};
   if (infoItem_(req.paket) && !req.ujian) return nilaiItem_(req, bank, jawaban);
   if (bankEksklusif_(req.paket) && !req.ujian && !req.lihatUlang) return { ok: false, pesan: 'Paket ini hanya dapat dikerjakan lewat ujian serentak.' };
+  if (req.lihatUlang && !infoItem_(req.paket) && bankEksklusif_(req.paket) && !sudahUjian_(req)) return { ok: false, terkunci: true, pesan: 'Pembahasan paket ini terbuka setelah kamu mengumpulkan ujian serentaknya.' };
   // Jalur Belajar aktif: soal umum (Paket 1–2 lama dan latihan lama) tidak lagi masuk dasbor kelas, kecuali lewat ujian serentak.
   if (PENGATURAN.JALUR_AKTIF && !req.ujian && req.peserta && req.peserta.kodeKelas) req.peserta.kodeKelas = '';
   var h = hitung_(bank, jawaban);
@@ -555,7 +557,7 @@ function cobaDipakai_(v) { return !!v && waktu_(v) >= waktu_(PENGATURAN.COBA_ULA
 function premiumAktif_(k) { return !!(k && k.premiumSampai && k.premiumSampai > Date.now()); }
 
 function infoPremium_(k) {
-  return { aktif: premiumAktif_(k), sampai: k.premiumSampai || 0, cobaDipakai: !!k.cobaDipakai, masaCoba: !!k.masaCoba, hariCoba: PENGATURAN.HARI_COBA_PREMIUM };
+  return { aktif: premiumAktif_(k), sampai: k.premiumSampai || 0, cobaDipakai: !!k.cobaDipakai, masaCoba: !!k.masaCoba, hariCoba: PENGATURAN.HARI_COBA_PREMIUM, minSiswaBuka: PENGATURAN.MIN_SISWA_BUKA_SOAL };
 }
 
 /** Siswa di Kelas Premium boleh mengerjakan semua latihan. Bila guru mengisi daftar siswa, nama harus ada di daftar. */
@@ -649,6 +651,8 @@ function pembahasanGuru_(req) {
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
   // Kunci & pembahasan di dasbor guru (termasuk cetak kunci latihan Jalur Belajar) khusus Kelas Premium.
   if (!premiumAktif_(k)) return { ok: false, pesan: 'Kunci & pembahasan untuk guru tersedia di Kelas Premium.' };
+  var tutup = soalMasihTerkunci_(k, req.paket);
+  if (tutup) return tutup;
   var bank = kunciTka_()[req.paket];
   if (!bank) return { ok: false, pesan: 'Paket soal tidak dikenal.' };
   var rinci = {};
@@ -811,11 +815,48 @@ function bankEksklusif_(paket) {
   return (bank && bank[paket]) || null;
 }
 
+/** Pengaman soal eksklusif (keputusan pemilik 26 Des 2026): walau Kelas Premium aktif, soal, kunci, dan pembahasan paket
+ *  try out eksklusif baru terbuka untuk guru setelah ada siswa kelasnya yang mengumpulkan ujian serentak paket itu.
+ *  Kiriman bernilai 0 (jawaban kosong) tidak dihitung. Latihan V1–V4 dan tes akhir edisi kelas tidak terpengaruh.
+ *  Mengembalikan null bila sudah terbuka. */
+function soalMasihTerkunci_(k, paket) {
+  paket = String(paket || '');
+  if (infoItem_(paket) || !bankEksklusif_(paket)) return null;
+  var c = CacheService.getScriptCache(), kunci = 'buka_' + k.kode + '_' + paket;
+  if (c.get(kunci)) return null;
+  var perlu = PENGATURAN.MIN_SISWA_BUKA_SOAL;
+  if (siswaSelesaiUjian_(k.kode, paket) >= perlu) { c.put(kunci, '1', 21600); return null; }
+  return { ok: false, belumDikerjakan: true, pesan: 'Soal dan kunci paket ini terbuka setelah ' + (perlu > 1 ? 'paling sedikit ' + perlu + ' siswa' : 'ada siswa') + ' di kelas Bapak/Ibu yang mengumpulkan ujian serentaknya.' };
+}
+
+/** Banyak siswa (nama berbeda) yang sudah mengumpulkan ujian serentak satu paket di kelas ini dengan nilai di atas 0. */
+function siswaSelesaiUjian_(kode, paket) {
+  var id = {}, nama = {}, ada = false;
+  lembar_(LEMBAR_UJIAN, KEPALA_UJIAN).getDataRange().getValues().slice(1).forEach(function (b) {
+    if (rapikanKode_(b[1]) === kode && String(b[2]) === paket) { id[String(b[0])] = 1; ada = true; }
+  });
+  if (!ada) return 0;
+  lembar_(LEMBAR_PESERTA, KEPALA_PESERTA).getDataRange().getValues().slice(1).forEach(function (b) {
+    if (id[String(b[0])] && b[3] && Number(b[4]) > 0) nama[rapiNama_(b[1])] = 1;
+  });
+  return Object.keys(nama).length;
+}
+
+/** Siswa ini sudah mengumpulkan ujian yang disebut (untuk membuka ulang hasil paket eksklusif). */
+function sudahUjian_(req) {
+  var u = dataUjian_(req.ujian);
+  if (!u || u.paket !== req.paket) return false;
+  var p = cariPeserta_(u.id, req.peserta && req.peserta.nama);
+  return !!(p.baris && p.data[3]);
+}
+
 /** Soal paket eksklusif untuk dasbor guru Kelas Premium (analisis dan dokumen kunci). */
 function bankGuru_(req) {
   var k = dataKelas_(req.kode);
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
   if (!infoItem_(req.paket) && !premiumAktif_(k)) return { ok: false, pesan: 'Fitur ini tersedia untuk Kelas Premium.' };
+  var tutup = soalMasihTerkunci_(k, req.paket);
+  if (tutup) return tutup;
   var bx = bankEksklusif_(req.paket);
   return bx ? { ok: true, bank: bx } : { ok: false, pesan: 'Paket tidak ditemukan.' };
 }
