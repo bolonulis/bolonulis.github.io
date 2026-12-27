@@ -127,6 +127,8 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 @media(max-width:780px){#guru>div{grid-template-columns:1fr!important}.hero{grid-template-columns:1fr;padding:30px 22px}.layar{display:none}.banding,.akses{grid-template-columns:1fr}}
 @media(max-width:560px){.riwayat .sk{display:none}}
 </style>
+<link rel="stylesheet" href="pembuka.css?v=1">
+<link rel="stylesheet" href="tryout.css?v=1">
 </head>
 <body>
 <div class="topline"></div>
@@ -136,114 +138,96 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
     <a class="btn ghost" href="https://wa.me/6281196939694" target="_blank" rel="noopener">WhatsApp Admin</a>
   </nav>
 
-  <header class="hero">
-    <div>
-      <small>LATIHAN TES KEMAMPUAN AKADEMIK · SD</small>
-      <h1>Berlatih TKA seperti hari ujian sesungguhnya.</h1>
-      <p>30 soal, 75 menit, berbasis komputer dengan tiga bentuk soal TKA: pilihan ganda, pilihan ganda kompleks, dan benar/salah. Soal disusun mengikuti kisi-kisi dan indikator TKA SD tahun lalu.</p>
-      <div class="aksi"><a class="btn" href="#paket">Mulai latihan gratis</a><a class="btn ghost" href="#masuk-kode">🔑 Masukkan kode</a><a class="btn ghost" href="#akses">Kode akses Pembahasan</a><a class="btn ghost" href="guru.html">👩‍🏫 Kelas Intensif TKA</a></div>
-      <p class="statistik" id="statistik"></p>
+  <header class="pb-hero">
+    <div class="pb-kata">
+      <span class="pb-hitung" id="to-hitung" hidden></span>
+      <h1>Berlatih TKA seperti hari ujian sesungguhnya</h1>
+      <p>Kerjakan 30 soal dalam 75 menit di HP atau laptop. Nilaimu langsung keluar, lengkap dengan saran latihan berikutnya.</p>
+      <div class="pb-aksi aksi"><a class="btn" href="#paket">Mulai latihan gratis</a><a class="btn ghost" href="#masuk-kode">🔑 Masukkan kode</a></div>
+      <p class="to-guru">Bapak/Ibu guru? <a href="guru.html">Buka Kelas Intensif TKA ›</a></p>
     </div>
-    <div class="layar" aria-hidden="true">
-      <div class="bar">Soal nomor 7 <span>01:12:48</span></div>
-      <div class="q">Pilihlah dua pecahan yang menyatakan bagian yang diarsir!</div>
-      <div class="o on"><b>A</b>9/12</div><div class="o"><b>B</b>3/9</div><div class="o on"><b>C</b>3/4</div><div class="o"><b>D</b>1/4</div>
-      <div class="nv"><i>‹ Sebelumnya</i><i class="r">☐ Ragu-ragu</i><i class="n">Berikutnya ›</i></div>
-    </div>
+    <div class="pb-gambar"><img src="../kartu/tryout.webp" alt="Siswa SD mengerjakan soal TKA di komputer" width="900" height="600"></div>
   </header>
+  <p class="statistik" id="statistik"></p>
 
-  <div class="segera-info" role="note" data-tampil-sampai="2026-11-11"><span class="ikon">🆕</span><span><b>Baru! Paket 2 Matematika dan Bahasa Indonesia sudah tersedia.</b>Soal lebih menantang dan bergambar, mengikuti pola TKA terbaru. Paket berikutnya segera menyusul.</span><a class="ajak" href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">Gabung grup WA →</a></div>
-
-  <section id="mulai" style="margin-top:22px">
-    <h2>Mulai dari sini</h2>
-    <p class="sub">Pilih sesuai peran Anda. Semua langkah bisa dilakukan dari HP.</p>
-    <div class="mulai-sini">
-      <div><h3>🧒 Siswa</h3><ol>
-        <li>Pilih <b>paket soal</b> di bawah, lalu ketuk <b>Kerjakan</b>.</li>
-        <li>Isi nama, sekolah, kelas, dan lokasi sekolah.</li>
-        <li>Kerjakan 30 soal dalam 75 menit. Ketuk <b>Ragu-ragu</b> bila belum yakin.</li>
-        <li>Lihat nilai, lalu kerjakan <b>latihan yang disarankan</b>.</li>
-      </ol><a class="btn" href="#paket">Pilih paket soal ›</a>
-      <p style="margin:10px 0 0;font-size:13.5px">🗺️ Punya <b>tautan kelas</b> atau <b>kode kelas</b> dari guru? Buka <a href="belajar.html">Peta Belajar</a>.</p></div>
-      <div><h3>👪 Orang tua</h3><ol>
-        <li>Dampingi anak mengerjakan paket soal di HP atau laptop.</li>
-        <li>Ingin anak berlatih di kertas? Ketuk <b>⬇️ Soal PDF</b> untuk mengunduh dan mencetak.</li>
-        <li>Ingin melihat kunci dan pembahasan? Dapatkan <b>kode akses</b> lewat WhatsApp Admin.</li>
-        <li>Pantau kemajuan anak di <b>Riwayat</b> dan grafik perkembangan.</li>
-      </ol><a class="btn ghost" href="#akses">Tentang kode akses ›</a></div>
-      <div><h3>👩‍🏫 Guru</h3><ol>
-        <li>Buka <b>Kelas Intensif TKA</b>, buat kelas gratis (1–2 menit), langsung dapat Kode Kelas &amp; PIN.</li>
-        <li>Tempel daftar nama siswa, lalu <b>rilis latihan</b> bertahap: V1 Pemahaman → V2 Model TKA → V3 Prediksi TKA.</li>
-        <li>Bagikan tautan <b>Peta Belajar</b> ke grup WA. Siswa mengerjakan latihan yang Anda buka.</li>
-        <li>Pantau <b>tabel analisis</b> per indikator; ikuti kotak <b>🧭 Langkah berikutnya</b> di dasbor.</li>
-      </ol><a class="btn" href="guru.html" style="background:#1f6fb2">Buka Kelas Intensif ›</a></div>
-    </div>
-  </section>
-
-  <section id="guru" style="margin-top:22px">
-    <div style="display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;background:linear-gradient(135deg,#eef6ff,#fff);border:2px solid #bcd7f5;border-radius:22px;padding:22px">
-      <div><h2 style="margin:0 0 6px"><img src="guru.svg" alt="" style="width:34px;height:34px;vertical-align:-9px;margin-right:6px">Untuk Guru: Kelas Intensif TKA <span style="font-size:13px;background:#dc2626;color:#fff;border-radius:99px;padding:2px 9px;vertical-align:middle" data-tampil-sampai="2026-11-11">BARU · GRATIS</span></h2>
-      <p class="sub" style="margin:0">Belajar bertahap yang <b>dikendalikan guru</b>: Anda merilis latihan per indikator, dari 🌱 V1 Pemahaman → 🧩 V2 Model TKA → 🎯 V3 Prediksi TKA, sampai tes akhir. Soalnya baru dan hanya ada di kelas, semua latihan boleh diulang, dan <b>tabel analisis</b> menunjukkan indikator yang perlu pendalaman. Buat kelas gratis, langsung dapat Kode Kelas &amp; PIN. <b>Kelas Premium</b> menambah V4, ujian serentak, kunci &amp; pembahasan tes akhir, rapor orang tua, dan laporan kepala sekolah.</p></div>
-      <a class="btn" href="guru.html" style="background:#1f6fb2">Buka Kelas Intensif ›</a>
-      <p id="st-kelas" hidden style="grid-column:1/-1;margin:0;font-size:14px;font-weight:700;color:#1f4f7a"></p>
-    </div>
+  <section id="riwayat" hidden>
+    <h2>Riwayatmu</h2>
+    <p class="sub">Hasil yang tersimpan di perangkat ini. Ketuk <b>Lihat</b> untuk membuka hasil dan pembahasan.</p>
+    <div id="grafik-saya" hidden style="background:#fff;border:1px solid #dfe5ec;border-radius:16px;padding:12px 14px;margin-bottom:12px"><b style="font-size:15px">📈 Grafik perkembanganku</b><div id="grafik-saya-isi"></div></div>
+    <div style="overflow-x:auto"><table class="riwayat"><thead><tr><th>Paket</th><th class="sk">Peserta</th><th>Tanggal</th><th>Nilai</th><th></th></tr></thead><tbody id="isi-riwayat"></tbody></table></div>
+    <button class="btn ghost" type="button" id="riwayat-semua" hidden style="margin-top:10px"></button>
   </section>
 
   <section id="paket">
-    <h2>Paket soal</h2>
-    <p class="sub">Pilih mata pelajaran. Setiap paket dapat dikerjakan berulang kali.</p>
+    <h2>Pilih paket soal</h2>
+    <p class="sub">Setiap paket berisi 30 soal, 75 menit, dan boleh diulang.</p>
+    <div class="to-mapel" role="group" aria-label="Pilih mata pelajaran"><button type="button" data-mapel="mat" aria-pressed="false"><img src="bank/gambar/mt-mat-29.webp" alt="" width="900" height="600"><span>Matematika</span></button><button type="button" data-mapel="bi" aria-pressed="false"><img src="bank/gambar/mt-bi-04.webp" alt="" width="900" height="600"><span>Bahasa Indonesia</span></button></div>
     <div class="paket" id="daftar-paket"></div>
+    <p class="to-khusus">⭐ Paket 3, Try Out Bersama, dan Try Out Pengayaan dikerjakan lewat <a href="guru.html">ujian serentak Kelas Intensif TKA</a> bersama gurumu. Kabar paket baru ada di <a href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">grup WhatsApp</a>.</p>
+  </section>
+
+  <section id="mulai">
+    <h2>Cara berlatih</h2>
+    <p class="sub">Empat langkah, semuanya bisa dari HP.</p>
+    <div class="pb-nomor" id="to-nomor"><button type="button"><i>📚</i>Pilih</button><button type="button"><i>✏️</i>Kerjakan</button><button type="button"><i>🏅</i>Nilai</button><button type="button"><i>📝</i>Latihan</button></div>
+    <ol class="pb-langkah">
+      <li><div class="pb-foto"><img src="pembuka/to-paket.webp" alt="" width="600" height="746" loading="lazy"></div><div class="pb-isi"><h3><i>1</i>Pilih paket</h3><p>Ketuk <b>Kerjakan</b>, lalu isi nama, sekolah, kelas, dan lokasi sekolah.</p></div></li>
+      <li><div class="pb-foto"><img src="pembuka/to-soal.webp" alt="" width="600" height="769" loading="lazy"></div><div class="pb-isi"><h3><i>2</i>Kerjakan</h3><p>Perhatikan sisa waktu. Ketuk <b>Ragu-ragu</b> bila belum yakin, lalu periksa lagi.</p></div></li>
+      <li><div class="pb-foto"><img src="pembuka/to-nilai.webp" alt="" width="600" height="769" loading="lazy"></div><div class="pb-isi"><h3><i>3</i>Lihat nilai</h3><p>Nilai langsung muncul dan tersimpan di <b>Riwayatmu</b>.</p></div></li>
+      <li><div class="pb-foto"><img src="pembuka/to-saran.webp" alt="" width="600" height="804" loading="lazy"></div><div class="pb-isi"><h3><i>4</i>Perkuat lagi</h3><p>Kerjakan <b>Latihan untukmu</b>, dipilih dari soal yang belum tepat.</p></div></li>
+    </ol>
+    <p class="to-khusus">🗺️ Punya <b>tautan kelas</b> atau <b>kode kelas</b> dari guru? Buka <a href="belajar.html">Peta Belajar</a>.</p>
+  </section>
+
+  <section id="bentuk">
+    <h2>Kenali tiga bentuk soal TKA</h2>
+    <p class="sub">Satu diagram, tiga cara bertanya. Coba jawab di sini, tidak dinilai.</p>
+    <div class="pb-coba" style="margin-top:0">
+      <div class="pb-pilih" id="to-pilih" role="group" aria-label="Bentuk soal"><button type="button" style="--w:#1f6fb2">Pilihan ganda</button><button type="button" style="--w:#1b7f3e">Pilihan ganda kompleks</button><button type="button" style="--w:#b45309">Benar/Salah</button></div>
+      <div class="pb-soal" id="to-soal"></div>
+    </div>
   </section>
 
   <section id="latihan">
-    <h2>Latihan per Indikator <span style="font-size:13px;background:#dc2626;color:#fff;border-radius:99px;padding:2px 9px;vertical-align:middle" data-tampil-sampai="2026-11-11">BARU</span></h2>
-    <p class="sub">Latihan singkat 5 soal (15 menit) untuk setiap indikator TKA. Cocok untuk memperkuat indikator yang masih lemah. Semua latihan <b>gratis</b>. Setelah mengerjakan paket tryout, kamu langsung mendapat <b>saran latihan</b> sesuai soal yang belum dikuasai.</p>
-    <div class="segera-info" style="background:#f5f3ff;border-color:#ddd6fe;margin:0 0 12px"><span class="ikon">🗺️</span><span><b>Ingin belajar bertahap dan dipantau guru?</b> Minta gurumu membuat <a href="guru.html">Kelas Intensif TKA</a>. Di sana gurumu membuka latihan bertahap dari V1 Pemahaman sampai V3 Prediksi TKA (soal baru, khusus kelas), dan kamu belajar terarah lewat <b>Peta Belajar</b>.</span></div>
+    <h2>Latihan per indikator</h2>
+    <p class="sub">Latihan singkat, 5 soal dalam 15 menit, untuk materi yang belum kamu kuasai. Semuanya gratis. Belum paham materinya? Ketuk <b>📖 Materi</b> dulu.</p>
+    <div class="to-mapel kecil" role="group" aria-label="Pilih mata pelajaran"><button type="button" data-mapel="mat" aria-pressed="false"><span>➗ Matematika</span></button><button type="button" data-mapel="bi" aria-pressed="false"><span>📖 Bahasa Indonesia</span></button></div>
     <div id="daftar-latihan"></div>
   </section>
 
   <section id="versi">
     <h2>Gratis atau dengan Pembahasan</h2>
     <p class="sub">Semua soal dapat dikerjakan gratis. Kode akses membuka kunci jawaban dan cara mengerjakannya.</p>
-    <div class="banding">
-      <div class="versi">
-        <h3>Gratis</h3>
-        <div class="harga">Rp0</div>
-        <ul>
-          <li>Semua paket soal dan simulasi waktu 75 menit</li>
-          <li>Tampilan ujian berbasis komputer seperti TKA</li>
-          <li>Nilai akhir (skala 0–100)</li>
-          <li>Unduh soal PDF untuk latihan di kertas</li>
-          <li class="tidak">Kunci jawaban</li>
-          <li class="tidak">Pembahasan cara mengerjakan</li>
-          <li class="tidak">Analisis per elemen &amp; unduhan PDF</li>
-        </ul>
-        <a class="btn ghost" href="#paket">Mulai latihan</a>
-      </div>
-      <div class="versi premium">
-        <h3>Dengan Pembahasan</h3>
-        <div class="harga">Rp20.000 <span>· dukungan sekali per siswa, tanpa batas</span></div>
-        <ul>
-          <li>Semua fitur versi gratis</li>
-          <li>Kunci jawaban setiap soal, lengkap dengan jawabanmu</li>
-          <li>Pembahasan langkah demi langkah</li>
-          <li>Analisis capaian per elemen dan subelemen seperti laporan hasil TKA</li>
-          <li>Unduh pembahasan (Word/PDF/HTML) <b>berulang kali tanpa batas</b></li>
-          <li>Berlaku untuk semua paket, termasuk paket baru dan semua latihan per indikator</li>
-          <li><b>Untuk guru:</b> Kelas Premium (Rp50.000 per kelas per tahun ajaran) diaktifkan terpisah dari dasbor <a href="guru.html">Kelas Intensif TKA</a></li>
-        </ul>
-        <a class="btn wa" href="#akses">Dapatkan kode akses</a>
-      </div>
-    </div>
+    <table class="to-banding"><thead><tr><th>Yang didapat</th><th>Gratis<b>Rp0</b></th><th>Dengan kode<b>Rp20.000</b><small>sekali per siswa</small></th></tr></thead><tbody>
+      <tr><td>Semua paket soal dan latihan per indikator di halaman ini</td><td>✔</td><td>✔</td></tr>
+      <tr><td>Nilai 0–100 dan saran latihan</td><td>✔</td><td>✔</td></tr>
+      <tr><td>Unduh soal untuk latihan di kertas</td><td>✔</td><td>✔</td></tr>
+      <tr><td>Kunci dan pembahasan Contoh Soal TKA 2026</td><td>✔</td><td>✔</td></tr>
+      <tr><td>Kunci dan pembahasan langkah demi langkah untuk semua paket dan latihan, termasuk paket baru</td><td class="tdk">–</td><td>✔</td></tr>
+      <tr><td>Analisis capaian per elemen dan subelemen untuk semua paket</td><td class="tdk">–</td><td>✔</td></tr>
+      <tr><td>Unduh pembahasan (Word, PDF, HTML) berulang kali untuk semua paket</td><td class="tdk">–</td><td>✔</td></tr>
+    </tbody></table>
+    <p style="margin:14px 0 0"><a class="btn wa" href="#akses">Dapatkan kode akses</a></p>
+    <p class="to-khusus"><b>Untuk guru:</b> Kelas Premium (Rp50.000 per kelas per tahun ajaran) diaktifkan terpisah dari dasbor <a href="guru.html">Kelas Intensif TKA</a>.</p>
   </section>
 
   <section id="akses">
     <h2>Kode akses Pembahasan</h2>
-    <p class="sub">Bayar dulu lewat QRIS, lalu kirim bukti bayar ke Admin. Kode dikirim Admin lewat WhatsApp.</p>
-    <a class="pintas-kode" href="#masuk-kode" id="pintas-kode">🔑 Sudah menerima kode dari Admin? <b>Masukkan kode di sini ⬇️</b></a>
+    <p class="sub">Kode dikirim Admin lewat WhatsApp setelah pembayaran.</p>
     <div class="akses">
-      <div>
-        <h3>1. Bayar lewat QRIS, lalu kirim bukti</h3>
+      <div id="masuk-kode">
+        <h3>🔑 Masukkan kode akses</h3>
+        <div id="kode-aktif" class="aktif-box" hidden><b>✅ Akses Pembahasan aktif</b><span id="kode-nama"></span><br><span style="font-size:14px">Silakan kerjakan soal. Begitu selesai, kunci jawaban dan pembahasan langsung tampil.</span><br><a class="btn hijau" href="#paket" style="margin-top:10px">📝 Mulai kerjakan soal</a> <button class="btn ghost" type="button" id="kode-lepas" style="margin-top:10px">Lepas kode dari perangkat ini</button></div>
+        <div id="kode-form">
+          <p>Kode cukup dimasukkan sekali di setiap perangkat. Setelah itu, pembahasan langsung tampil setiap kali selesai mengerjakan, termasuk untuk hasil yang sudah ada di <a href="#riwayat">riwayat</a>.</p>
+          <div class="kode-in"><input id="kode-input" placeholder="TKA-XXXX-XXXX" maxlength="20" autocomplete="off" aria-label="Kode akses"><button class="btn hijau" type="button" id="kode-btn">Aktifkan</button></div>
+          <p class="salah" id="kode-salah"></p>
+          <p style="font-size:13px;color:var(--muted)">Kode boleh ditulis huruf kecil atau tanpa tanda strip. Bila Admin mengirim tautan, cukup ketuk tautannya; kode terpasang sendiri.</p>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-top:10px">Satu kode dapat dipakai di banyak perangkat (hingga 50), misalnya HP siswa, HP orang tua, dan laptop. Mohon tidak membagikan kode kepada orang lain.</p>
+      </div>
+      <details id="cara-kode"><summary>💬 Belum punya kode? Lihat cara mendapatkannya</summary>
+        <h3>Bayar lewat QRIS, lalu kirim bukti</h3>
         <ol class="langkah">
           <li>Pindai QRIS di bawah dengan aplikasi bank atau dompet digital, lalu bayar <b>Rp20.000</b>. Simpan tangkapan layar bukti bayar.</li>
           <li>Isi data di bawah, lalu ketuk <b>💬 Kirim bukti ke Admin</b>. Lampirkan tangkapan layar bukti bayar di WhatsApp.</li>
@@ -260,37 +244,35 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
           <p class="salah penuh"></p>
           <div class="penuh"><button class="btn wa" type="submit">💬 Kirim bukti ke Admin</button></div>
         </form>
-      </div>
-      <div id="masuk-kode">
-        <h3>2. Masukkan kode akses</h3>
-        <div id="kode-aktif" class="aktif-box" hidden><b>✅ Akses Pembahasan aktif</b><span id="kode-nama"></span><br><span style="font-size:14px">Silakan kerjakan soal. Begitu selesai, kunci jawaban dan pembahasan langsung tampil.</span><br><a class="btn hijau" href="#paket" style="margin-top:10px">📝 Mulai kerjakan soal</a> <button class="btn ghost" type="button" id="kode-lepas" style="margin-top:10px">Lepas kode dari perangkat ini</button></div>
-        <div id="kode-form">
-          <p>Kode cukup dimasukkan sekali di setiap perangkat. Setelah itu, pembahasan langsung tampil setiap kali selesai mengerjakan, termasuk untuk hasil yang sudah ada di <a href="#riwayat">riwayat</a>.</p>
-          <div class="kode-in"><input id="kode-input" placeholder="TKA-XXXX-XXXX" maxlength="20" autocomplete="off" aria-label="Kode akses"><button class="btn hijau" type="button" id="kode-btn">Aktifkan</button></div>
-          <p class="salah" id="kode-salah"></p>
-          <p style="font-size:13px;color:var(--muted)">Kode boleh ditulis huruf kecil atau tanpa tanda strip. Bila Admin mengirim tautan, cukup ketuk tautannya; kode terpasang sendiri.</p>
-        </div>
-        <p style="font-size:13px;color:var(--muted);margin-top:10px">Satu kode dapat dipakai di banyak perangkat (hingga 50), misalnya HP siswa, HP orang tua, dan laptop. Mohon tidak membagikan kode kepada orang lain.</p>
-      </div>
+      <a class="pintas-kode" href="#masuk-kode" id="pintas-kode" style="margin:14px 0 8px">🔑 Sudah menerima kode dari Admin? <b>Masukkan kode di sini ›</b></a>
+      </details>
     </div>
   </section>
 
-  <section id="riwayat" hidden>
-    <h2>Riwayat pengerjaan di perangkat ini</h2>
-    <p class="sub">Ketuk <b>Lihat</b> untuk membuka hasil dan pembahasan.</p>
-    <div id="grafik-saya" hidden style="background:#fff;border:1px solid #dfe5ec;border-radius:16px;padding:12px 14px;margin-bottom:12px"><b style="font-size:15px">📈 Grafik perkembanganku</b><div id="grafik-saya-isi"></div></div>
-    <div style="overflow-x:auto"><table class="riwayat"><thead><tr><th>Paket</th><th class="sk">Peserta</th><th>Tanggal</th><th>Nilai</th><th></th></tr></thead><tbody id="isi-riwayat"></tbody></table></div>
+  <section id="guru">
+    <h2>Untuk orang tua dan guru</h2>
+    <p class="sub">Cara mendampingi anak berlatih.</p>
+    <div class="to-dua">
+      <div><img src="bank/gambar/mt-bi-09.webp" alt="Orang tua membaca bersama anak-anaknya" width="900" height="600" loading="lazy"><div class="isi"><h3>👪 Orang tua</h3><ul>
+        <li>Dampingi anak mengerjakan satu paket di HP atau laptop.</li>
+        <li>Ingin berlatih di kertas? Ketuk <b>⬇️ Soal PDF</b> pada paket soal, lalu cetak.</li>
+        <li>Lihat perkembangan anak di <b>Riwayatmu</b>. Bagian itu muncul setelah anak menyelesaikan soal di perangkat yang sama.</li>
+        <li>Kunci dan pembahasan semua paket terbuka dengan <b>kode akses</b>.</li></ul><a class="btn ghost" href="#akses">Tentang kode akses ›</a></div></div>
+      <div><img src="../kartu/tka-kelas.webp" alt="Guru dan siswa belajar bersama" width="900" height="600" loading="lazy"><div class="isi"><h3>👩‍🏫 Guru: Kelas Intensif TKA</h3>
+        <p>Buat kelas gratis (1–2 menit), lalu buka latihan bertahap untuk siswa: V1 Pemahaman, V2 Model TKA, V3 Prediksi TKA, sampai tes akhir. Tabel analisis menunjukkan indikator yang perlu diperdalam.</p>
+        <p id="st-kelas" hidden style="font-weight:700;color:#1f4f7a"></p><a class="btn" href="guru.html" style="background:#1f6fb2">Buka Kelas Intensif ›</a></div></div>
+    </div>
   </section>
 
   <section id="kisi">
-    <h2>Mengikuti kisi-kisi TKA SD</h2>
+    <h2>Tentang soal di sini</h2>
     <p class="sub">Setiap nomor soal dipetakan ke elemen, subelemen, dan indikator yang sama dengan laporan hasil TKA SD, sehingga analisis hasil latihan dapat dibandingkan langsung dengan rapor TKA sekolah.</p>
-    <div class="kisi-kisi" id="kisi-isi"></div>
+    <details class="lt-lipat" style="padding-bottom:4px"><summary>Lihat sebaran soal per elemen</summary><div class="kisi-kisi" id="kisi-isi" style="min-height:40px;padding-bottom:12px"></div></details>
   </section>
 
   <section class="tanya">
     <h2>Pertanyaan umum</h2>
-    <details><summary>Apakah ini soal TKA asli?</summary><p>Bukan. Soal disusun ulang oleh Admin dengan mengikuti kisi-kisi, bentuk soal, dan indikator TKA SD tahun lalu, sehingga tingkat kesulitan dan cara bertanya mirip dengan TKA. Ini bukan aplikasi resmi Kemendikdasmen.</p></details>
+    <details><summary>Apakah ini soal TKA asli?</summary><p>Paket <b>Contoh Soal TKA 2026</b> memuat contoh soal dari Kemendikdasmen (gambar dibuat ulang). Paket lainnya bukan soal asli: disusun oleh Admin dengan mengikuti kisi-kisi, bentuk soal, dan indikator TKA SD tahun lalu, sehingga tingkat kesulitan dan cara bertanya mirip dengan TKA. Ini bukan aplikasi resmi Kemendikdasmen.</p></details>
     <details><summary>Bagaimana nilai dihitung?</summary><p>Pilihan ganda bernilai 1 bila benar. Pilihan ganda kompleks dinilai sebagian: pilihan benar menambah skor, pilihan salah mengurangi. Benar/salah dinilai per pernyataan. Nilai akhir dikonversi ke skala 0–100.</p></details>
     <details><summary>Apakah harus mengerjakan sampai selesai dalam sekali duduk?</summary><p>Sebaiknya ya, agar seperti ujian sungguhan. Bila halaman tertutup, jawaban tetap tersimpan di perangkat dan waktu terus berjalan; buka kembali paket yang sama untuk melanjutkan.</p></details>
     <details><summary>Apakah soalnya bisa dicetak?</summary><p>Bisa, gratis. Ketuk <b>⬇️ Soal PDF</b> pada setiap paket untuk mengunduh soal beserta lembar jawabannya. Cocok untuk latihan di kertas atau dibagikan guru ke kelas. Nilai dan pembahasan tetap diperoleh dengan mengerjakan versi komputer.</p></details>
@@ -328,31 +310,33 @@ const RIWAYAT = TKA.riwayat.semua();
 /* Contoh Soal TKA 2026: unduhan langsung (soal & kunci-pembahasan, PDF & Word) */
 function unduhContoh(p) {
   const n = 'Contoh-Soal-TKA-SD-2026-' + p.contoh, a = (f, t, j) => '<a class="btn pdf" href="pdf/' + n + f + '?v=1" download="' + n + f + '" title="' + j + '">' + t + '</a>';
-  return '</div><div class="aksi" style="margin-top:6px">' + a('-Soal.pdf', '⬇️ Soal PDF', 'Soal untuk dikerjakan di kertas') + a('-Soal.docx', '📝 Soal Word', 'Soal dalam berkas Word') +
-    a('-Kunci-Pembahasan.pdf', '🔑 Kunci PDF', 'Kunci jawaban dan pembahasan') + a('-Kunci-Pembahasan.docx', '🔑 Kunci Word', 'Kunci jawaban dan pembahasan dalam berkas Word');
+  return '<details><summary>⬇️ Unduh soal dan kunci</summary><div class="aksi">' + a('-Soal.pdf', 'Soal PDF', 'Soal untuk dikerjakan di kertas') + a('-Soal.docx', 'Soal Word', 'Soal dalam berkas Word') +
+    a('-Kunci-Pembahasan.pdf', '🔑 Kunci PDF', 'Kunci jawaban dan pembahasan') + a('-Kunci-Pembahasan.docx', '🔑 Kunci Word', 'Kunci jawaban dan pembahasan dalam berkas Word') + '</div></details>';
 }
 $('daftar-paket').innerHTML = PAKET_TKA.map(p => {
   const r = RIWAYAT.find(x => x.paket === p.id && typeof x.nilai === 'number');
-  return '<article class="pk" style="--w:' + p.warna + '">' + (masaBaru(p.baru) ? '<span style="position:absolute;top:14px;right:14px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px">BARU</span>' : '') + '<div class="kepala"><div class="ikon">' + p.ikon + '</div><div><div class="jenis">TKA ' + p.jenjang + ' · ' + p.paket.toUpperCase() + '</div><h3>' + TKA.esc(p.mapel) + '</h3></div></div>' +
-    (p.contoh ? '<ul><li>' + p.soal + ' soal · ' + p.durasi + ' menit</li><li>Soal contoh TKA SD 2026, <b>sumber: Kemendikdasmen</b> (gambar dibuat ulang)</li><li>Nilai, kunci, dan pembahasan <b>gratis</b></li></ul>'
-      : '<ul><li>' + p.soal + ' soal · ' + p.durasi + ' menit</li><li>Pilihan ganda, pilihan ganda kompleks, benar/salah</li><li>Mengikuti indikator TKA ' + p.jenjang + '</li></ul>') +
-    (r ? '<p class="terakhir">Nilai terakhir: ' + TKA.angka(r.nilai) + '</p>' : '') +
+  return '<article class="pk" data-mp-isi="' + (p.mapel === 'Matematika' ? 'mat' : 'bi') + '" style="--w:' + p.warna + '"><div class="kepala"><div class="ikon">' + p.ikon + '</div><div><div class="jenis">' + TKA.esc(p.mapel) + '</div><h3>' + TKA.esc(p.paket) + (masaBaru(p.baru) ? ' <span class="baru">BARU</span>' : '') + '</h3></div></div>' +
+    (p.contoh ? '<p class="ket">' + p.soal + ' soal · ' + p.durasi + ' menit. Sumber: Kemendikdasmen, gambar dibuat ulang.</p><div><span class="gratis">🔑 Kunci dan pembahasan gratis</span></div>'
+      : '<p class="ket">' + p.soal + ' soal · ' + p.durasi + ' menit. Mengikuti indikator TKA ' + p.jenjang + '.</p>') +
+    (r ? '<p class="terakhir">✔ Nilai terakhir: ' + TKA.angka(r.nilai) + '</p>' : '') +
     '<div class="aksi"><a class="btn" href="ujian.html?paket=' + p.id + '">Kerjakan ▶</a>' +
-    (p.contoh ? unduhContoh(p) : '<a class="btn pdf" href="pdf/' + p.id + '.pdf?v=3" download="Soal-Try-Out-TKA-' + p.jenjang + '-' + p.mapel.replace(/\s+/g, '-') + '-' + p.paket.replace(/\s+/g, '') + '.pdf" title="Unduh soal untuk dikerjakan di kertas">⬇️ Soal PDF</a>') + '</div></article>';
-}).join('') + '<div class="pk segera"><div style="font-size:30px">📚</div><b>⭐ Paket 3 eksklusif</b><span style="font-size:14px">Paket 3 Matematika dan Bahasa Indonesia tersedia khusus untuk <a href="guru.html">ujian serentak Kelas Intensif TKA</a>.<br>Gabung <a href="https://chat.whatsapp.com/E7LzX574A1v0rzYnTnzjQQ" target="_blank" rel="noopener">grup WhatsApp</a> untuk kabar terbaru.</span></div>';
+    (p.contoh ? '' : '<a class="btn pdf" href="pdf/' + p.id + '.pdf?v=3" download="Soal-Try-Out-TKA-' + p.jenjang + '-' + p.mapel.replace(/\s+/g, '-') + '-' + p.paket.replace(/\s+/g, '') + '.pdf" title="Unduh soal untuk dikerjakan di kertas">⬇️ Soal PDF</a>') + '</div>' + (p.contoh ? unduhContoh(p) : '') + '</article>';
+}).join('');
 
 /* ---------- latihan per indikator ---------- */
 (() => {
   const grup = new Map();
   const mpMateri = l => l.mapel === 'Matematika' ? 'mat' : l.mapel === 'Bahasa Indonesia' ? 'bi' : '';
   const adaMateri = l => typeof MATERI_TKA !== 'undefined' && !!mpMateri(l) && !!MATERI_TKA.mapel[mpMateri(l)] && !!MATERI_TKA.mapel[mpMateri(l)].isi[(l.nomor || [])[0]];
+  const IKON = { 'Bilangan': '🔢', 'Geometri dan Pengukuran': '📐', 'Data dan Ketidakpastian': '📊', 'Pemahaman Tekstual': '📖', 'Pemahaman Inferensial': '🔍', 'Evaluasi dan Apresiasi': '💬' };
+  const selesai = isi => isi.filter(l => RIWAYAT.some(x => x.paket === l.id && typeof x.nilai === 'number')).length;
   LATIHAN_TKA.forEach(l => { const k = l.mapel + ' · ' + l.elemen; if (!grup.has(k)) grup.set(k, []); grup.get(k).push(l); });
-  $('daftar-latihan').innerHTML = [...grup].map(([g, isi]) => '<h3 class="lt-grup">' + TKA.esc(g) + '</h3><div class="lt-daftar">' + isi.map(l => {
+  $('daftar-latihan').innerHTML = [...grup].map(([g, isi]) => '<details class="lt-lipat" data-nama="' + TKA.esc(g) + '" data-mp-isi="' + mpMateri(isi[0]) + '"><summary><i>' + (IKON[isi[0].elemen] || '📝') + '</i><span>' + TKA.esc(isi[0].elemen) + '<small>' + isi.length + ' latihan' + (selesai(isi) ? ' · ' + selesai(isi) + ' sudah dikerjakan' : '') + '</small></span></summary><div class="lt-daftar">' + isi.map(l => {
     const r = RIWAYAT.find(x => x.paket === l.id && typeof x.nilai === 'number');
     return '<a class="lt" href="ujian.html?paket=' + l.id + '"><span class="nm"><b>' + TKA.esc(l.judul) + '</b><small>' + TKA.esc(l.indikator) + '</small></span>' +
       (r ? '<span class="ok">✔ ' + TKA.angka(r.nilai) + '</span>' : '') + (l.gratis ? '' : '<span class="tg p">⭐ Premium</span>') +
       (adaMateri(l) ? '<span class="tg mt" data-materi="' + l.nomor[0] + '" data-mp="' + mpMateri(l) + '" role="link" title="Ringkasan materi dan contoh soal">📖 Materi</span>' : '') + '</a>';
-  }).join('') + '</div>').join('');
+  }).join('') + '</div></details>').join('');
   // tombol 📖 Materi di dalam kartu latihan: buka halaman materi, bukan latihannya
   $('daftar-latihan').addEventListener('click', e => { const m = e.target.closest('[data-materi]'); if (!m) return; e.preventDefault(); location.href = 'materi.html?no=' + m.dataset.materi + (m.dataset.mp === 'bi' ? '&mapel=bi' : ''); });
 })();
@@ -420,6 +404,8 @@ if ('IntersectionObserver' in window) {
   pantau.observe($('kisi-isi'));
 } else muatKisi();
 </script>
+<script src="kalender.js?v=1"></script>
+<script src="tryout.js?v=1"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,69 @@
+/* Halaman pembuka Try Out TKA (tka/index.html). Dipakai bersama pembuka.css. */
+:root{--biru:#12314f;--biru2:#1f4f7a}
+.wrap>section{scroll-margin-top:12px}
+.pb-gambar{background:#1d5fa8}
+.pb-hero .btn{background:var(--yellow);color:var(--biru)}
+.to-guru{margin:14px 0 0!important;font-size:14px!important}.to-guru a{color:#ffe27a;font-weight:700}
+.statistik{display:none;margin:0 0 18px;padding:11px 16px;border-radius:14px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:14.5px;line-height:1.5;color:var(--biru2)}
+.statistik.ada{display:block}.statistik b{color:#a14b00}
+.wrap>section{margin-top:38px}
+#riwayat{margin-top:22px}
+.riwayat.ringkas tbody tr:nth-child(n+4){display:none}
+/* pilihan mata pelajaran */
+.to-mapel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.to-mapel button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px;border:2px solid var(--line);border-radius:18px;background:#fff;color:var(--biru);font:inherit;font-weight:800;font-size:18px;cursor:pointer}
+.to-mapel img{width:132px;height:88px;object-fit:cover;border-radius:12px;flex:none}
+.to-mapel small{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+.to-mapel button[aria-pressed=true]{border-color:var(--biru);background:var(--biru);color:#fff}.to-mapel button[aria-pressed=true] small{color:#d6e2ee}
+.to-mapel.kecil button{justify-content:center;padding:10px;min-height:48px;font-size:16px;border-radius:14px}
+body[data-mapel=mat] [data-mp-isi=bi],body[data-mapel=bi] [data-mp-isi=mat]{display:none!important}
+.paket{grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+.pk{padding:16px 18px;border-radius:18px;border-top:0;border-left:6px solid var(--w);box-shadow:0 8px 20px rgba(18,49,79,.06)}
+.pk .kepala{margin-bottom:6px}.pk .ikon{width:44px;height:44px;font-size:22px}
+.pk h3{font-size:18px;line-height:1.25}.pk .ket{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.pk .baru{background:#dc2626;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;vertical-align:3px;white-space:nowrap}
+.pk .gratis{display:inline-block;background:#e3f4e7;color:#145c2d;font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.pk .aksi .btn{min-height:46px}
+.pk details{margin-top:10px;font-size:14px}.pk summary{cursor:pointer;font-weight:800;color:var(--w);padding:6px 0}
+.pk details .aksi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px}.pk details .btn{padding:10px 6px;font-size:13.5px}
+.to-khusus{margin:14px 0 0;font-size:14.5px;color:var(--muted)}
+/* latihan per indikator */
+.lt-lipat{background:#fff;border:1px solid var(--line);border-radius:16px;margin:0 0 10px;padding:0 14px}
+.lt-lipat summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;font-weight:800;font-size:16.5px;color:var(--biru)}
+.lt-lipat summary::-webkit-details-marker{display:none}
+.lt-lipat summary::after{content:'▾';margin-left:auto;font-size:20px;transition:transform .2s}.lt-lipat[open] summary::after{transform:rotate(180deg)}
+.lt-lipat summary small{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+.lt-lipat summary i{font-style:normal;font-size:24px}
+.lt-lipat .lt-daftar{padding-bottom:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+/* pernyataan benar/salah */
+.to-bs{display:grid;gap:8px}.to-bs>div{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;font-size:15.5px}
+.to-bs span{flex:1}.to-bs button{border:1.5px solid var(--biru);background:#fff;color:var(--biru);border-radius:10px;padding:7px 11px;font:inherit;font-weight:800;font-size:14px;min-height:42px;cursor:pointer}
+.to-bs button[aria-pressed=true]{background:#1f6fb2;border-color:#1f6fb2;color:#fff}.to-bs button:disabled{cursor:default}
+.to-bs .benar{border-color:#1b7f3e;background:#e8f7ec}.to-bs .salah{margin:0;color:inherit;font-weight:inherit;border-color:#c0392b;background:#fdecea}
+.pb-pilih button,.pb-opsi button,.pb-nomor button{font-family:inherit;cursor:pointer}
+.pb-soal{grid-template-columns:270px 1fr}
+/* gratis / dengan kode */
+.to-banding{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;font-size:15px}
+.to-banding th,.to-banding td{padding:11px 14px;border-bottom:1px solid #f0e8d6;text-align:left}.to-banding tr:last-child td{border-bottom:0}
+.to-banding th{vertical-align:top;color:var(--biru);font-size:15px;line-height:1.35}.to-banding th b{display:block;font-size:19px;color:var(--hijau)}.to-banding th small{font-weight:600;color:var(--muted)}
+.to-banding td+td,.to-banding th+th{text-align:center;width:21%}.to-banding td+td{font-weight:900;color:var(--hijau);font-size:17px}.to-banding td.tdk{color:#9aa6b4}
+.to-banding :is(td,th):last-child{background:#fffbea}
+.akses{align-items:start}.akses>details{border:1px solid var(--line);border-radius:14px;padding:4px 16px 8px;background:#fffdf7}
+.akses>details>summary{cursor:pointer;font-weight:800;color:var(--biru);padding:12px 0;font-size:16px}
+/* orang tua dan guru */
+.to-dua{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.to-dua>div{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.to-dua img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% 12%}
+.to-dua .isi{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.to-dua h3{margin:0 0 6px;font-size:18px;color:var(--biru)}.to-dua ul,.to-dua p{margin:0 0 14px;font-size:14.5px;color:#46566a}.to-dua ul{padding-left:20px}.to-dua .btn{margin-top:auto}
+@media(max-width:940px){.paket{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.to-mapel img{width:84px;height:62px}.to-mapel button{font-size:16px;gap:10px}}
+@media(max-width:620px){
+  nav{padding:10px 0}.wrap{padding:0 14px}
+  .paket,.to-dua{grid-template-columns:minmax(0,1fr)}
+  .to-mapel:not(.kecil) button{flex-direction:column;align-items:stretch;padding:6px 6px 10px;text-align:center;gap:6px}.to-mapel:not(.kecil) img{width:100%;height:auto;aspect-ratio:5/3}
+  .to-mapel.kecil button{font-size:15px;line-height:1.2;text-align:center}
+  .pb-soal{grid-template-columns:1fr}.pb-soal svg{max-width:280px}
+  .to-banding th,.to-banding td{padding:10px 8px;font-size:14px}.to-banding td+td,.to-banding th+th{width:25%}.to-banding th b{font-size:16px}
+  .akses{padding:16px 14px;gap:16px}.akses>details{padding:2px 12px 8px}
+}
