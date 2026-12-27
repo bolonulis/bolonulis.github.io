@@ -72,7 +72,8 @@ var Formulir = (function () {
     function pakaiExcel() { return !!EX && f.excel.ya.checked; }
     var guruKelas = el('input', { type: 'radio', name: 'jenisGuru', value: 'kelas', id: 'guruKelas' });
     var guruAgama = el('input', { type: 'radio', name: 'jenisGuru', value: 'agama', id: 'guruAgama' });
-    var guruMapel = el('input', { type: 'radio', name: 'jenisGuru', value: 'mapel', id: 'guruMapel', disabled: '' });
+    var guruPjok = el('input', { type: 'radio', name: 'jenisGuru', value: 'pjok', id: 'guruPjok' }); // PJOK dan Bahasa Inggris dibuka 27 Des 2026
+    var guruBing = el('input', { type: 'radio', name: 'jenisGuru', value: 'bing', id: 'guruBing' });
     f.kelas = el('select', { name: 'kelas' }, pilihan([1, 2, 3, 4, 5, 6].map(function (k) { return [k, 'Kelas ' + ROMAWI[k]]; }), 'Pilih kelas'));
     var smtCek = { 1: el('input', { type: 'checkbox', class: 'pilihSemester', value: '1' }), 2: el('input', { type: 'checkbox', class: 'pilihSemester', value: '2' }) };
     var daftarPaket = el('div'), simulasi = el('div', { class: 'simulasi', 'aria-live': 'polite' }), masalah0 = el('div'), paketCek = {};
@@ -80,14 +81,18 @@ var Formulir = (function () {
     f.agama = el('select', { name: 'agama' }, pilihan(A.AGAMA.map(function (a) { return [a, 'Pendidikan Agama ' + a]; }), 'Pilih agama yang diajarkan'));
     var barisAgama = baris('Agama yang diajarkan *', f.agama), barisKelas = baris('Kelas yang diajar *', f.kelas), judulPaket = el('legend', { teks: 'Pilih mata pelajaran' });
     barisAgama.hidden = true;
-    /** Kelas yang dipilih: [k]; guru agama boleh beberapa atau semua kelas (pemilik 25 Des 2026). */
-    function kelasDipilih() { return jenisGuru() === 'agama' ? paketDipilih().map(function (k) { return paketCek[k].kelas; }) : Number(f.kelas.value) ? [Number(f.kelas.value)] : []; }
-    function jenisGuru() { return guruAgama.checked ? 'agama' : 'kelas'; }
+    /** Kelas yang dipilih: [k]; guru mapel (agama, PJOK, Bahasa Inggris) boleh beberapa atau semua kelas (pemilik 25 Des 2026). */
+    function kelasDipilih() { return guruMapel() ? paketDipilih().map(function (k) { return paketCek[k].kelas; }) : Number(f.kelas.value) ? [Number(f.kelas.value)] : []; }
+    function jenisGuru() { return guruAgama.checked ? 'agama' : guruPjok.checked ? 'pjok' : guruBing.checked ? 'bing' : 'kelas'; }
+    function guruMapel() { return A.guruMapel(jenisGuru()); }
+    /** Kelas yang punya mapel ini: PJOK dan agama I–VI, Bahasa Inggris III–VI. */
+    function kelasMapel() { return A.GURU_MAPEL[jenisGuru()].kelas; }
     var L0 = el('section', { class: 'langkah', 'data-langkah': '1' }, [
       el('fieldset', {}, [el('legend', { teks: 'Anda guru apa?' }),
         el('label', { class: 'pilih' }, [guruKelas, ' Guru Kelas']),
         el('label', { class: 'pilih' }, [guruAgama, ' Guru Pendidikan Agama']),
-        el('label', { class: 'pilih mati' }, [guruMapel, ' Guru Mata Pelajaran (PJOK, Bahasa Inggris) ', el('span', { class: 'segera', teks: 'segera hadir' })])]),
+        el('label', { class: 'pilih' }, [guruPjok, ' Guru PJOK']),
+        el('label', { class: 'pilih' }, [guruBing, ' Guru Bahasa Inggris'])]),
       el('fieldset', {}, [el('legend', { teks: 'Kelas dan semester' }), barisAgama, barisKelas,
         el('div', { class: 'isian' }, [el('span', { class: 'label', teks: 'Semester * (boleh keduanya)' }),
           el('label', { class: 'centang' }, [smtCek[1], ' Semester 1 (Juli–Desember)']), el('label', { class: 'centang' }, [smtCek[2], ' Semester 2 (Januari–Juni)'])])]),
@@ -100,22 +105,27 @@ var Formulir = (function () {
     /** Buka/tutup diatur dari Pusat Kendali (katalog.mapel[].buka, 25 Des 2026). Daftar ini hanya dipakai bila server lama belum mengirimnya. */
     var DITUTUP = ['ipas', 'pp', 'pjok', 'mtk', 'bin', 'bing', 'kka', 'seni', 'agama', 'jawa'];
     /** Tema sampul (pemilik 22 Des 2026: guru memilih sendiri; semua berlatar terang supaya hemat tinta). */
-    var TEMA_SAMPUL = [['hijau', 'Hijau Daun'], ['biru', 'Biru Ceria'], ['navy', 'Biru Navy'], ['kayu', 'Papan Kayu'], ['polos', 'Tanpa sampul warna']];
+    var TEMA_SAMPUL = [
+      ['Tanpa hiasan', [['polos', 'Tanpa sampul warna']]],
+      ['Bernuansa alam dan klasik', [['kopi', 'Gunung dan Kopi'], ['batik', 'Batik Klasik'], ['telaga', 'Memancing di Telaga'], ['kayu', 'Papan Kayu'], ['navy', 'Biru Navy']]],
+      ['Lembut dan berbunga', [['mawar', 'Mawar Pastel'], ['lavender', 'Kebun Lavender'], ['teh', 'Teh Sore dan Renda'], ['hijau', 'Hijau Daun']]],
+      ['Muda dan ceria', [['retro', 'Retro Ceria'], ['tempel', 'Buku Tempel'], ['piksel', 'Gim Piksel'], ['gradasi', 'Gradasi Kekinian'], ['biru', 'Biru Ceria']]]];
+    function namaTema(k) { var n = ''; TEMA_SAMPUL.forEach(function (g) { g[1].forEach(function (t) { if (t[0] === k) n = t[1]; }); }); return n; }
     f.tema = {};
     /** Semua mapel kelas ditampilkan; yang belum siap abu-abu "segera hadir" (pemilik 20 Des 2026, 4A). */
     function isiPaket() {
       var lama = {}; Object.keys(paketCek).forEach(function (k) { lama[k] = paketCek[k].cek.checked; });
       daftarPaket.innerHTML = ''; paketCek = {};
       var kelas = Number(f.kelas.value), smt = semesterDipilih();
-      var agama = jenisGuru() === 'agama';
-      judulPaket.textContent = agama ? 'Kelas yang diajar (boleh beberapa atau semua)' : 'Pilih mata pelajaran';
-      if (!agama && !kelas) { daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pilih kelas dulu.' })); hitungHarga(); return; }
-      if (agama && !f.agama.value) { daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pilih agama yang diajarkan dulu.' })); hitungHarga(); return; }
-      // Guru agama: hanya paket agamanya. Guru kelas: tanpa paket agama, ditambah Bahasa Jawa (Muatan Lokal).
-      var ada = {}; (katalog.mapel || []).filter(function (m) { return agama ? m.struktur === 'agama' && m.agama === f.agama.value : Number(m.kelas) === kelas && m.struktur !== 'agama'; }).forEach(function (m) { ada[agama ? 'agama' + m.kelas : m.struktur === 'seni' ? m.kode.split('-')[0] : m.struktur] = m; });
-      daftarPaket.appendChild(el('p', { class: 'bantu', teks: agama ? 'Satu paket = 6 dokumen untuk satu kelas, satu semester. Centang kelas yang Bapak/Ibu ajar.' : 'Satu paket = 6 dokumen untuk satu mata pelajaran, satu semester.' }));
-      if (agama) { cekSemua = el('input', { type: 'checkbox', id: 'semuaKelas' }); daftarPaket.appendChild(el('label', { class: 'pilih' }, [cekSemua, ' ', el('strong', { teks: 'Semua kelas' })])); }
-      var baris1 = agama ? [1, 2, 3, 4, 5, 6].map(function (k) { return { kode: 'agama' + k, tutup: 'agama', nama: 'Kelas ' + ROMAWI[k] }; })
+      var jenis = jenisGuru(), mapel = guruMapel();
+      judulPaket.textContent = mapel ? 'Kelas yang diajar (boleh beberapa atau semua)' : 'Pilih mata pelajaran';
+      if (!mapel && !kelas) { daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pilih kelas dulu.' })); hitungHarga(); return; }
+      if (jenis === 'agama' && !f.agama.value) { daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pilih agama yang diajarkan dulu.' })); hitungHarga(); return; }
+      // Guru agama: hanya paket agamanya. Guru PJOK dan Bahasa Inggris: hanya paket mapelnya. Guru kelas: tanpa paket agama, ditambah Bahasa Jawa (Muatan Lokal).
+      var ada = {}; (katalog.mapel || []).filter(function (m) { return mapel ? m.struktur === jenis && (jenis !== 'agama' || m.agama === f.agama.value) : Number(m.kelas) === kelas && m.struktur !== 'agama'; }).forEach(function (m) { ada[mapel ? jenis + m.kelas : m.struktur === 'seni' ? m.kode.split('-')[0] : m.struktur] = m; });
+      daftarPaket.appendChild(el('p', { class: 'bantu', teks: mapel ? 'Satu paket = 6 dokumen untuk satu kelas, satu semester. Centang kelas yang Bapak/Ibu ajar.' : 'Satu paket = 6 dokumen untuk satu mata pelajaran, satu semester.' }));
+      if (mapel) { cekSemua = el('input', { type: 'checkbox', id: 'semuaKelas' }); daftarPaket.appendChild(el('label', { class: 'pilih' }, [cekSemua, ' ', el('strong', { teks: 'Semua kelas' })])); }
+      var baris1 = mapel ? kelasMapel().map(function (k) { return { kode: jenis + k, tutup: jenis, nama: 'Kelas ' + ROMAWI[k] }; })
         : A.daftarMapel(kelas, kelas >= 5).filter(function (m) { return m.kode !== 'agama'; }).concat([{ kode: 'jawa', nama: 'Bahasa Jawa (Muatan Lokal Jawa Tengah)' }])
           // Seni dan Budaya punya dua paket; sekolah mengajarkan satu jenis seni, jadi guru memilih salah satu (26 Des 2026).
           .reduce(function (h, m) { return h.concat(m.kode !== 'seni' ? [m] : [{ kode: 'srupa', tutup: 'seni', nama: m.nama + ': Seni Rupa' }, { kode: 'smusik', tutup: 'seni', nama: m.nama + ': Seni Musik', salahSatu: true }]); }, []);
@@ -123,7 +133,7 @@ var Formulir = (function () {
         var a0 = ada[m.kode], k = a0 && (a0.buka === undefined ? DITUTUP.indexOf(m.tutup || m.kode) < 0 : a0.buka) ? a0 : null, siap = k ? (k.semester || []) : [], kurang = smt.filter(function (x) { return siap.indexOf(x) < 0; });
         if (k && siap.length) {
           var c = el('input', { type: 'checkbox', class: 'pilihPaket', value: k.kode });
-          c.checked = !!lama[k.kode]; c.onchange = function () { if (agama) tandaiSemua(); if (c.checked && k.struktur === 'seni') lepasSeniLain(k.kode); hitungHarga(); };
+          c.checked = !!lama[k.kode]; c.onchange = function () { if (mapel) tandaiSemua(); if (c.checked && k.struktur === 'seni') lepasSeniLain(k.kode); hitungHarga(); };
           var ket = siap.length < 2 ? ' — tersedia semester ' + siap.join(' dan ') : '';
           if (smt.length && kurang.length) { c.disabled = true; c.checked = false; }
           paketCek[k.kode] = { cek: c, struktur: k.struktur, judul: k.judul, kelas: Number(k.kelas) };
@@ -132,26 +142,26 @@ var Formulir = (function () {
         } else daftarPaket.appendChild(el('label', { class: 'pilih mati' }, [el('input', { type: 'checkbox', disabled: '' }), ' ' + m.nama + ' ', el('span', { class: 'segera', teks: 'segera hadir' })]));
         if (m.salahSatu) daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Seni Rupa atau Seni Musik: pilih salah satu, sesuai yang diajarkan di sekolah.' }));
       });
-      if (agama) {
+      if (mapel) {
         var bisa = Object.keys(paketCek).filter(function (k) { return !paketCek[k].cek.disabled; });
         cekSemua.disabled = !bisa.length; if (!bisa.length) cekSemua.parentNode.className = 'pilih mati';
-        // Semua kelas = keenam kelas; bila sebagian belum tersedia, disebutkan supaya guru tidak salah paham.
-        if (bisa.length && bisa.length < 6) cekSemua.parentNode.appendChild(el('span', {}, [' yang sudah tersedia']));
+        // Semua kelas = semua kelas yang punya mapel ini; bila sebagian belum tersedia, disebutkan supaya guru tidak salah paham.
+        if (bisa.length && bisa.length < kelasMapel().length) cekSemua.parentNode.appendChild(el('span', {}, [' yang sudah tersedia']));
         cekSemua.onchange = function () { bisa.forEach(function (k) { paketCek[k].cek.checked = cekSemua.checked; }); hitungHarga(); };
         tandaiSemua();
       }
-      if (!agama) daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pendidikan Agama dipesan guru agama lewat pilihan "Guru Pendidikan Agama" di atas.' }));
+      if (!mapel) daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pendidikan Agama dipesan guru agama lewat pilihan "Guru Pendidikan Agama" di atas.' }));
       hitungHarga();
     }
     var cekSemua;
     function lepasSeniLain(kode) { Object.keys(paketCek).forEach(function (k) { if (k !== kode && paketCek[k].struktur === 'seni') paketCek[k].cek.checked = false; }); }
     function tandaiSemua() { var b = Object.keys(paketCek).filter(function (k) { return !paketCek[k].cek.disabled; }); cekSemua.checked = !!b.length && paketDipilih().length === b.length; }
-    var satuan = function () { return jenisGuru() === 'agama' ? ' kelas × ' : ' mapel × '; };
+    var satuan = function () { return guruMapel() ? ' kelas × ' : ' mapel × '; };
     /** Diskon paket lengkap (pemilik 26 Des 2026): Rp25.000 untuk 1 semester, Rp50.000 untuk 2 semester. */
     function ajakLengkap(n, s, diskon) {
-      var agama = jenisGuru() === 'agama', D = A.DISKON_LENGKAP;
+      var kl = guruMapel() ? kelasMapel() : null, D = A.DISKON_LENGKAP;
       if (diskon) return s === 1 ? 'Bila memesan semester 1 dan 2 sekaligus, diskonnya menjadi ' + rp(2 * D) + '.' : 'Diskon sudah dipotong dari jumlah di atas.';
-      var t = 'Diskon paket lengkap: ' + rp(D) + ' untuk 1 semester, ' + rp(2 * D) + ' untuk 2 semester. Lengkap berarti ' + (agama ? 'semua kelas, I sampai VI.' : 'semua mapel guru kelas, tanpa PJOK dan agama. Seni cukup satu.');
+      var t = 'Diskon paket lengkap: ' + rp(D) + ' untuk 1 semester, ' + rp(2 * D) + ' untuk 2 semester. Lengkap berarti ' + (kl ? 'semua kelas, ' + ROMAWI[kl[0]] + ' sampai ' + ROMAWI[kl[kl.length - 1]] + '.' : 'semua mapel guru kelas, tanpa PJOK dan agama. Seni cukup satu.');
       var kurang = n ? A.kurangLengkap(jenisGuru(), Number(f.kelas.value), paketDipilih()) : [];
       return t + (kurang.length ? ' Yang belum dipilih: ' + kurang.join(', ') + '.' : '');
     }
@@ -160,7 +170,7 @@ var Formulir = (function () {
       simulasi.innerHTML = ''; masalah0.innerHTML = '';
       if (EX) {
         kotakExcel.hidden = !(n && s);
-        ketExcel.textContent = 'Tersedia file Excel Pengolah Nilai, sesuai soal sumatif di RPP kami. Satu file berisi ' + (jenisGuru() === 'agama' ? 'semua kelas yang tersedia' : 'semua mata pelajaran di kelas Bapak/Ibu') + ' untuk satu semester' + (jenisGuru() === 'agama' ? '.' : ', termasuk yang RPP-nya tidak dipesan.');
+        ketExcel.textContent = 'Tersedia file Excel Pengolah Nilai, sesuai soal sumatif di RPP kami. Satu file berisi ' + (guruMapel() ? 'semua kelas yang tersedia' : 'semua mata pelajaran di kelas Bapak/Ibu') + ' untuk satu semester' + (guruMapel() ? '.' : ', termasuk yang RPP-nya tidak dipesan.');
       }
       if (!harga) { simulasi.appendChild(el('p', { teks: 'Harga: silakan hubungi Admin.' })); return; }
       simulasi.appendChild(el('p', {}, [el('strong', { teks: 'Simulasi harga (' + bentukDipilih().nama + '): ' }), n + satuan() + s + ' semester × ' + rp(harga) + ' = ', el('strong', { class: 'total', teks: rp(n * s * harga) })]));
@@ -174,7 +184,7 @@ var Formulir = (function () {
     }
     f.kelas.onchange = function () { isiPaket(); bangunJadwal(); };
     f.agama.onchange = isiPaket;
-    guruKelas.onchange = guruAgama.onchange = function () { barisAgama.hidden = jenisGuru() !== 'agama'; barisKelas.hidden = !barisAgama.hidden; paketCek = {}; isiPaket(); bangunMurid(); bangunJadwal(); };
+    guruKelas.onchange = guruAgama.onchange = guruPjok.onchange = guruBing.onchange = function () { barisAgama.hidden = jenisGuru() !== 'agama'; barisKelas.hidden = guruMapel(); paketCek = {}; isiPaket(); bangunMurid(); bangunJadwal(); };
     smtCek[1].onchange = smtCek[2].onchange = isiPaket;
 
     /* ---------- Langkah 2: jadwal (kisi Senin–Sabtu × jam ke-1..10) ---------- */
@@ -189,6 +199,9 @@ var Formulir = (function () {
     var sel = []; // sel[hari][jam] = <select>
     var wadahMulok, wadahTambah, tCek, tJumlahHari;
 
+    /** JP seminggu mapel guru ini (sama di semua kelasnya): agama dan PJOK 3 JP, Bahasa Inggris 2 JP. */
+    function jpMapel() { var j = jenisGuru(); return S.mapelKelas(kelasMapel()[0]).filter(function (m) { return m.kode === j; })[0].jpMinggu; }
+
     function singkat(x, jk) {
       if (x.singkat) return x.singkat;
       if (x.kode === 'seni') return jk.seni || 'Seni';
@@ -197,9 +210,9 @@ var Formulir = (function () {
     }
 
     function jadwalKelas() {
-      if (jenisGuru() === 'agama') {
-        var ja = { kelas: kelasDipilih(), hanya: 'agama', murid: {}, kisi: {} };
-        ja.kelas.forEach(function (k) { ja.murid[k] = Number(murid[k] || 0); });
+      if (guruMapel()) {
+        var ja = { kelas: kelasDipilih(), hanya: jenisGuru(), murid: {}, kisi: {} };
+        ja.kelas.forEach(function (k) { ja.murid[k] = Number(muridJenis()[k] || 0); });
         sel.forEach(function (kol, h) { if (kol) ja.kisi[h] = kol.map(function (s) { return s.value; }); });
         return ja;
       }
@@ -256,10 +269,10 @@ var Formulir = (function () {
       isiJadwal.innerHTML = ''; masalah1.innerHTML = ''; sel = []; tCek = null;
       f.seni = f.kka = f.jpKok = f.jumlahMulok = f.jumlahTambah = null; wadahMulok = wadahTambah = null; f.warna = {};
       var kelas = Number(f.kelas.value), hari = Number(f.hariSekolah.value);
-      if (jenisGuru() === 'agama' ? !hari : !kelas || !hari) { isiJadwal.appendChild(el('p', { class: 'bantu', teks: jenisGuru() === 'agama' ? 'Pilih hari sekolah dulu. Kotak jadwal mengajar akan muncul di sini.' : 'Pilih hari sekolah dan kelas dulu. Kotak jadwal akan muncul di sini.' })); return; }
+      if (guruMapel() ? !hari : !kelas || !hari) { isiJadwal.appendChild(el('p', { class: 'bantu', teks: guruMapel() ? 'Pilih hari sekolah dulu. Kotak jadwal mengajar akan muncul di sini.' : 'Pilih hari sekolah dan kelas dulu. Kotak jadwal akan muncul di sini.' })); return; }
 
-      var agama = jenisGuru() === 'agama';
-      if (!agama) {
+      var mapel = guruMapel();
+      if (!mapel) {
       /* Pilihan yang menentukan isi kotak */
       f.seni = el('select', { name: 'seni' }, pilihan(A.SENI.map(function (s) { return [s, s]; }), 'Pilih jenis seni'));
       // Paket seni yang sudah dipilih di Langkah 1 langsung mengisi jenis seninya.
@@ -341,8 +354,8 @@ var Formulir = (function () {
       for (h = 1; h <= hari; h++) tJumlahHari.appendChild(el('td', { 'data-hari': String(h), teks: '0 JP' }));
       t.appendChild(tJumlahHari);
       tCek = el('table', { class: 'tcek' });
-      isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: agama ? 'Jadwal mengajar seminggu' : 'Jadwal pelajaran seminggu' }),
-        el('p', { class: 'bantu', teks: agama ? 'Pilih kelas pada setiap jam mengajar Bapak/Ibu. Setiap kelas 3 JP seminggu dan jamnya berurutan. Jam tanpa mengajar dibiarkan kosong (—). Di HP, geser tabel ke samping untuk melihat hari lainnya.' : 'Pilih mata pelajaran di setiap jam, dari jam ke-1 sampai jam terakhir. Jam istirahat tidak dihitung. Kosongkan (—) jam yang tidak dipakai. Pelajaran yang sama dalam satu hari harus berurutan. Di HP, geser tabel ke samping untuk melihat hari lainnya.' }),
+      isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: mapel ? 'Jadwal mengajar seminggu' : 'Jadwal pelajaran seminggu' }),
+        el('p', { class: 'bantu', teks: mapel ? 'Pilih kelas pada setiap jam mengajar Bapak/Ibu. Setiap kelas ' + jpMapel() + ' JP seminggu dan jamnya berurutan. Jam tanpa mengajar dibiarkan kosong (—). Di HP, geser tabel ke samping untuk melihat hari lainnya.' : 'Pilih mata pelajaran di setiap jam, dari jam ke-1 sampai jam terakhir. Jam istirahat tidak dihitung. Kosongkan (—) jam yang tidak dipakai. Pelajaran yang sama dalam satu hari harus berurutan. Di HP, geser tabel ke samping untuk melihat hari lainnya.' }),
         el('div', { class: 'gulir' }, [t])]));
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Cek JP seminggu' }),
         el('p', { class: 'bantu', teks: 'Jumlah jam setiap mata pelajaran harus sama dengan JP maksimal. Bila belum sama, jadwal tidak bisa dilanjutkan.' }), tCek]));
@@ -361,15 +374,16 @@ var Formulir = (function () {
 
     /* ---------- Langkah 3: data sekolah & guru ---------- */
     function inp(nama, atr) { f[nama] = el('input', Object.assign({ name: nama }, atr || {})); return f[nama]; }
-    // Guru agama: jumlah murid diisi per kelas; isian disimpan supaya tidak hilang saat kembali ke langkah sebelumnya.
+    // Guru mapel: jumlah murid diisi per kelas; isian disimpan supaya tidak hilang saat kembali ke langkah sebelumnya, terpisah untuk setiap jenis guru.
     var barisMurid, wadahMurid = el('div'), murid = {};
+    function muridJenis() { var j = jenisGuru(); return murid[j] = murid[j] || {}; }
     function bangunMurid() {
       wadahMurid.innerHTML = '';
-      var agama = jenisGuru() === 'agama'; barisMurid.hidden = agama;
-      if (agama) kelasDipilih().forEach(function (k, i) {
-        var x = el('input', { type: 'number', min: 1, max: 60, class: 'muridKelas', 'data-kelas': String(k) }); x.value = murid[k] || '';
-        x.oninput = function () { murid[k] = x.value; };
-        wadahMurid.appendChild(baris('Jumlah murid yang diajar di Kelas ' + ROMAWI[k] + ' *', x, i ? '' : 'Hanya murid yang mengikuti pelajaran agama ini. Menentukan cara belajar dan jumlah baris nama murid.'));
+      var mapel = guruMapel(), isi = muridJenis(), ket = jenisGuru() === 'agama' ? 'Hanya murid yang mengikuti pelajaran agama ini. ' : ''; barisMurid.hidden = mapel;
+      if (mapel) kelasDipilih().forEach(function (k, i) {
+        var x = el('input', { type: 'number', min: 1, max: 60, class: 'muridKelas', 'data-kelas': String(k) }); x.value = isi[k] || '';
+        x.oninput = function () { isi[k] = x.value; };
+        wadahMurid.appendChild(baris('Jumlah murid yang diajar di Kelas ' + ROMAWI[k] + ' *', x, i ? '' : ket + 'Menentukan cara belajar dan jumlah baris nama murid.'));
       });
     }
     f.status = el('select', { name: 'status' }, pilihan([['negeri', 'Negeri (NIP)'], ['swasta', 'Swasta (NIY, boleh kosong)']]));
@@ -385,11 +399,12 @@ var Formulir = (function () {
       baris('NIP kepala sekolah', inp('nipKepala', { inputmode: 'numeric', maxlength: 21 })),
       wadahMurid, barisMurid = baris('Jumlah murid di kelas *', inp('jumlahMurid', { type: 'number', min: 1, max: 60 }), 'Menentukan cara belajar (sendiri, berpasangan, atau berkelompok) dan jumlah baris nama murid.')]),
       el('fieldset', {}, [el('legend', { teks: 'Tema sampul dokumen' }),
-        el('p', { class: 'bantu', teks: 'Pilih salah satu tema untuk halaman sampul berhias di setiap dokumen, atau pilih "Tanpa sampul warna" bila tidak ingin memakai sampul. Isi dokumen tetap rapi dan hemat tinta.' }),
-        el('div', { class: 'temaSampul' }, TEMA_SAMPUL.map(function (t) {
+        el('p', { class: 'bantu', teks: 'Pilih salah satu tema untuk halaman sampul berhias di setiap dokumen, atau pilih "Tanpa sampul warna" bila tidak ingin memakai sampul. Isi dokumen tetap rapi dan hemat tinta.' })
+      ].concat(TEMA_SAMPUL.map(function (k) { return el('div', { class: 'kelompokTema' }, [el('p', { class: 'judulTema', teks: k[0] }),
+        el('div', { class: 'temaSampul' }, k[1].map(function (t) {
           var r = el('input', { type: 'radio', name: 'temaSampul', value: t[0] }); if (t[0] === 'polos') r.checked = true; /* pemilik 22 Des 2026: Tanpa sampul warna terpilih lebih dulu */ f.tema[t[0]] = r;
-          return el('label', { class: 'kartuTema' }, [el('img', { src: 'tema/' + t[0] + '.jpg', alt: 'Contoh sampul ' + t[1], width: 240, height: 339 }), el('span', {}, [r, ' ' + t[1]])]);
-        }))]),
+          return el('label', { class: 'kartuTema' }, [el('img', { src: 'tema/' + t[0] + '.jpg', alt: 'Contoh sampul ' + t[1], width: 240, height: 339, loading: 'lazy' }), el('span', {}, [r, ' ' + t[1]])]);
+        }))]); }))),
       el('fieldset', {}, [el('legend', { teks: 'Nomor WA' }),
         baris('Nomor WA guru *', inp('wa', { inputmode: 'tel', maxlength: 20, placeholder: 'mis. 0812 3456 7890' }), 'Kabar paket siap dan PIN unduh dikirim Admin ke nomor WA ini.'),
         baris('Catatan untuk Admin', (f.catatan = el('textarea', { name: 'catatan', maxlength: 300, rows: 2 })))]),
@@ -404,7 +419,7 @@ var Formulir = (function () {
         if (!/^\d{18}$/.test(p.nipKepala)) m.push('NIP kepala sekolah harus 18 angka (sekolah negeri).');
       }
       if (p.npsn && !/^\d{8}$/.test(p.npsn)) m.push('NPSN harus 8 angka.');
-      if (p.jenisGuru === 'agama') p.jadwalKelas.kelas.forEach(function (k) { var n = p.jadwalKelas.murid[k]; if (!(Number.isInteger(n) && n >= 1 && n <= 60)) m.push('Jumlah murid Kelas ' + ROMAWI[k] + ' harus 1–60.'); });
+      if (A.guruMapel(p.jenisGuru)) p.jadwalKelas.kelas.forEach(function (k) { var n = p.jadwalKelas.murid[k]; if (!(Number.isInteger(n) && n >= 1 && n <= 60)) m.push('Jumlah murid Kelas ' + ROMAWI[k] + ' harus 1–60.'); });
       else if (!(p.jumlahMurid >= 1 && p.jumlahMurid <= 60)) m.push('Jumlah murid harus 1–60.');
       if (!/^(\+?62|0)8\d{7,12}$/.test(p.wa.replace(/[\s\-().]/g, ''))) m.push('Nomor WA belum benar (contoh 0812 3456 7890).');
       return m;
@@ -425,10 +440,10 @@ var Formulir = (function () {
         diskon = harga ? A.diskonLengkap(p.jenisGuru, p.kelas, p.paket.map(function (x) { return x.kode; }), s, p.jadwalKelas) : 0, total = n * s * harga + excel - diskon;
       ringkasan.innerHTML = '';
       var t = el('table', { class: 'ringkas' });
-      [['Guru', p.guru + (p.jenisGuru === 'agama' ? ' (Guru Pendidikan Agama ' + f.agama.value + ')' : ' (Guru Kelas ' + ROMAWI[p.kelas] + ')')], ['Sekolah', p.sekolah], ['Semester', p.semester.join(' dan ')],
-        p.jenisGuru === 'agama' ? ['Kelas yang diajar', p.jadwalKelas.kelas.map(function (k) { return ROMAWI[k] + ' (' + p.jadwalKelas.murid[k] + ' murid)'; }).join(', ')]
+      [['Guru', p.guru + (p.jenisGuru === 'agama' ? ' (Guru Pendidikan Agama ' + f.agama.value + ')' : A.guruMapel(p.jenisGuru) ? ' (' + A.GURU_MAPEL[p.jenisGuru].jabatan + ')' : ' (Guru Kelas ' + ROMAWI[p.kelas] + ')')], ['Sekolah', p.sekolah], ['Semester', p.semester.join(' dan ')],
+        A.guruMapel(p.jenisGuru) ? ['Kelas yang diajar', p.jadwalKelas.kelas.map(function (k) { return ROMAWI[k] + ' (' + p.jadwalKelas.murid[k] + ' murid)'; }).join(', ')]
           : ['Mata pelajaran', p.paket.map(function (x) { return paketCek[x.kode].judul; }).join(', ')],
-        ['Bentuk berkas', bentukDipilih().nama], ['Tema sampul', TEMA_SAMPUL.filter(function (t) { return t[0] === p.temaSampul; })[0][1]], ['Nomor WA', p.wa],
+        ['Bentuk berkas', bentukDipilih().nama], ['Tema sampul', namaTema(p.temaSampul)], ['Nomor WA', p.wa],
         ['Jumlah', harga ? n + satuan() + s + ' semester × ' + rp(harga) + ' = ' + rp(n * s * harga) : 'hubungi Admin']]
         .concat(EX ? [['Excel Pengolah Nilai', p.excel ? 'Ya, ' + s + ' semester × ' + rp(EX.harga) + ' = ' + rp(excel) : 'Tidak']] : [], diskon ? [['Diskon paket lengkap', '−' + rp(diskon) + ' (' + s + ' semester)']] : [], excel || diskon ? [['Jumlah dibayar', rp(total)]] : [])
         .forEach(function (b) { t.appendChild(el('tr', {}, [el('th', { teks: b[0] }), el('td', { teks: b[1] })])); });
@@ -468,10 +483,10 @@ var Formulir = (function () {
       if (jenisGuru() === 'agama' && !f.agama.value) m.push('Pilih agama yang diajarkan.');
       if (jenisGuru() === 'kelas' && !Number(f.kelas.value)) m.push('Pilih kelas.');
       if (!semesterDipilih().length) m.push('Pilih semester (boleh keduanya).');
-      if (!paketDipilih().length) m.push(jenisGuru() === 'agama' ? 'Centang kelas yang diajar.' : 'Pilih paling sedikit satu mata pelajaran.');
+      if (!paketDipilih().length) m.push(guruMapel() ? 'Centang kelas yang diajar.' : 'Pilih paling sedikit satu mata pelajaran.');
       if (EX && !kotakExcel.hidden && !f.excel.ya.checked && !f.excel.tidak.checked) m.push('Pilih apakah file Excel Pengolah Nilai ditambahkan atau tidak.');
       daftarMasalah(masalah0, m, 'Mohon lengkapi dulu:');
-      if (!m.length) { if (jenisGuru() === 'agama') { if (sel.length) isiPilihanKotak(); else bangunJadwal(); bangunMurid(); } isiMulokJawa(); ke(2); }
+      if (!m.length) { if (guruMapel()) { if (sel.length) isiPilihanKotak(); else bangunJadwal(); bangunMurid(); } isiMulokJawa(); ke(2); }
     };
     lanjut1.onclick = function () {
       var jk = jadwalKelas(), m = A.periksa(jk, Number(f.hariSekolah.value)).filter(function (x) { return !/^Jumlah murid/.test(x); }); // jumlah murid ditanyakan di langkah 3

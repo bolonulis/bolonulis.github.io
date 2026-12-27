@@ -74,7 +74,9 @@ table.ringkas th { width: 34%; color: #4b5563; font-weight: 600; }
 .tandaBayar { background: #fef9c3; border-radius: 10px; padding: 10px 12px; }
 a.tombolWA { display: block; text-align: center; background: #16a34a; color: #fff; font-weight: 800; text-decoration: none; border-radius: 12px; padding: 14px; font-size: 19px; margin: 8px 0 12px; }
 /* Tema sampul (22 Des 2026) */
-.temaSampul { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.temaSampul { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+.temaSampul .kartuTema { font-size: 15px; line-height: 1.25; }
+.judulTema { font-weight: 800; margin: 14px 0 6px; }
 .kartuTema { display: block; border: 2px solid #e5e7eb; border-radius: 10px; padding: 6px; text-align: center; cursor: pointer; font-weight: 700; background: #fff; }
 .kartuTema img { width: 100%; height: auto; border-radius: 6px; display: block; margin-bottom: 4px; }
 .kartuTema:has(input:checked) { border-color: #2563eb; box-shadow: 0 0 0 2px #bfdbfe; }
