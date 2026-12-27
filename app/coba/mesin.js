@@ -1247,6 +1247,7 @@ function jalankanAksiSesi_(sesi, req) {
       case 'tpBawaan': return tpBawaan_(sesi.npsn, req.kelas, req.semester, req.mapel, req.varian);
       case 'tpEkspor': return tpEkspor_(sesi.npsn, req.kelas, req.rombel);
       case 'tpPembaruan': return tpPembaruan_(sesi.npsn);
+      case 'tpAgamaBaru': return tpAgamaBaru_(sesi.npsn, req.simpan === true);
       case 'kirimTestimoni': return kirimTestimoni_(sesi.npsn, req.data);
       case 'nilaiRombel': return nilaiRombel_(sesi.npsn, req);
       case 'simpanNilai': return simpanNilai_(sesi.npsn, req);
@@ -2672,6 +2673,7 @@ BACA_PER_AKSI_.simpanNilai = BACA_PER_AKSI_.nilaiRombel;
 BACA_PER_AKSI_.simpanKok = BACA_PER_AKSI_.simpanDimensiKok = BACA_PER_AKSI_.simpanKegiatanKok = BACA_PER_AKSI_.hapusSubdimensiKok = BACA_PER_AKSI_.kokRombel;
 BACA_PER_AKSI_.simpanEkskul = BACA_PER_AKSI_.simpanPresensi = BACA_PER_AKSI_.simpanKenaikan = BACA_PER_AKSI_.waliRombel;
 BACA_PER_AKSI_.simpanTp = BACA_PER_AKSI_.tpKelas;
+BACA_PER_AKSI_.tpAgamaBaru = ['Pengaturan', 'Rombel', 'Mapel Aktif', 'Tujuan Pembelajaran'];
 BACA_PER_AKSI_.kunciRapor = BACA_PER_AKSI_.bukaKunciRapor = SHEET_INTI_;
 
 /** Dipanggil di awal setiap permintaan: kosongkan isi sheet yang diingat dan tentukan sheet yang dibaca sekaligus. */
@@ -3736,6 +3738,80 @@ function tpBawaan_(npsn, kelas, semester, mapel, varian) {
     .map(function (t) { return { tp: t.tp, materi: t.materi }; });
   if (!tp.length) return { ok: false, pesan: 'TP bawaan untuk mapel, kelas, dan semester ini belum ada.' };
   return { ok: true, tp: tp, pesan: tp.length + ' TP bawaan dimuat. Periksa dan ubah bila perlu, lalu klik Simpan TP.' };
+}
+
+/*
+ * Tawaran TP agama baru (pemilik 27 Des 2026). TP bawaan kini juga memuat empat agama/kepercayaan ini; sekolah yang
+ * mendaftar lebih dulu ditawari menyimpannya sekaligus (halaman: tp-agama-baru.js). Hanya mengisi yang MASIH KOSONG:
+ * TP, kode, dan nilai yang sudah ada tidak pernah diubah. Kelas yang rapornya terkunci dilewati.
+ */
+var AGAMA_TP_BARU_ = ['Hindu', 'Buddha', 'Khonghucu', 'Kepercayaan terhadap Tuhan YME'];
+
+/** Yang masih kosong: { grup: [{ k, sem, mapel, agama, tp: [{ tp, materi }] }], terkunci: ['Kelas 1 semester 1'] }. */
+function tpAgamaKosong_(ss, ta) {
+  var ada = {}, hasil = { grup: [], terkunci: [] };
+  bacaTabel_(ss, 'Tujuan Pembelajaran').forEach(function (r) {
+    if (teks_(r['Tahun Ajaran']) !== ta || !teks_(r['Tujuan Pembelajaran'])) return;
+    ada[[Number(r.Kelas), Number(r.Semester), teks_(r['Kode Mapel']), pecahVarianTp_(r.Varian).varian].join('|')] = true;
+  });
+  for (var k = 1; k <= 6; k++) {
+    var agama = mapelAktifKelas_(ss, ta, k).filter(function (m) { return m.jenis === 'agama'; });
+    if (!agama.length) continue;
+    var per = {};
+    tpSumberKelas_(k).forEach(function (t) {
+      if (AGAMA_TP_BARU_.indexOf(t.varian) < 0 || !agama.some(function (m) { return m.kode === t.mapel; })) return;
+      var kunci = [k, t.semester, t.mapel, t.varian].join('|');
+      if (ada[kunci]) return;
+      (per[kunci] = per[kunci] || { k: k, sem: t.semester, mapel: t.mapel, agama: t.varian, tp: [] }).tp.push({ tp: t.tp, materi: t.materi });
+    });
+    [1, 2].forEach(function (sem) {
+      var g = Object.keys(per).map(function (x) { return per[x]; }).filter(function (x) { return x.sem === sem; });
+      if (!g.length) return;
+      if (rombelKelasTerkunci_(ss, ta, sem, k).length) hasil.terkunci.push('Kelas ' + k + ' semester ' + sem);
+      else hasil.grup = hasil.grup.concat(g);
+    });
+  }
+  return hasil;
+}
+
+function ringkasTpAgama_(grup) {
+  return AGAMA_TP_BARU_.map(function (a) {
+    var g = grup.filter(function (x) { return x.agama === a; });
+    return { agama: a, tp: g.reduce(function (n, x) { return n + x.tp.length; }, 0) };
+  }).filter(function (x) { return x.tp; });
+}
+
+/** simpan = false: hanya memeriksa apa yang bisa ditawarkan. simpan = true: menyimpan semuanya sekaligus. */
+function tpAgamaBaru_(npsn, simpan) {
+  var sumber = pengaturanPusat_().sumberTp;
+  if (!sumber || sumber === npsn) return { ok: true, daftar: [], terkunci: [] };
+  var ss = bukaSekolah_(npsn);
+  if (!simpan) {
+    var lihat = tpAgamaKosong_(ss, aturSekolah_(ss).tahunAjaran);
+    return { ok: true, daftar: ringkasTpAgama_(lihat.grup), terkunci: lihat.terkunci };
+  }
+  return denganKunci_(function () {
+    var ta = aturSekolah_(ss).tahunAjaran, kosong = tpAgamaKosong_(ss, ta), jumlah = 0;
+    var semua = bacaTabel_(ss, 'Tujuan Pembelajaran');
+    kosong.grup.forEach(function (g) {
+      // Kode TP satu mapel dipakai bersama semua agama di kelas dan semester itu: nomor baru melanjutkan yang ada.
+      var kode = semua.filter(function (r) {
+        return teks_(r['Tahun Ajaran']) === ta && Number(r.Semester) === g.sem && Number(r.Kelas) === g.k && teks_(r['Kode Mapel']) === g.mapel;
+      }).map(function (r) { return teks_(r['Kode TP']); });
+      var cek = cekDaftarTp_(g.tp, kode);
+      if (cek.salah.length) throw galatPengguna_('TP ' + g.agama + ' kelas ' + g.k + ' belum bisa disimpan: ' + cek.salah[0]);
+      cek.tp.forEach(function (t) {
+        jumlah++;
+        semua.push({ 'Tahun Ajaran': ta, Semester: g.sem, Kelas: g.k, 'Kode Mapel': g.mapel, Varian: g.agama,
+          'Kode TP': t.kode, 'Lingkup Materi': t.materi, 'Tujuan Pembelajaran': t.tp, KKTP: '' });
+      });
+    });
+    if (jumlah) {
+      tulisTabel_(ss, 'Tujuan Pembelajaran', semua);
+      catatSekolah_(ss, 'simpan TP', 'TP agama baru dari TP bawaan: ' + jumlah + ' TP');
+    }
+    return { ok: true, jumlah: jumlah, daftar: ringkasTpAgama_(kosong.grup), terkunci: kosong.terkunci };
+  });
 }
 
 /**
@@ -6042,7 +6118,7 @@ var AKSI_TANPA_PERAN = ['sesi', 'keluar', 'peranInfo', 'pilihPeran', 'lepasPeran
 /* Aksi Beranda Sekolah (tidak tersedia di Meja Guru). */
 var AKSI_OPERATOR = ['gantiSandi', 'simpanProfil', 'simpanRombel', 'hapusRombel', 'simpanMapel', 'hapusMulok', 'unduhExcel',
   'bukaKunciRapor', 'taBaruPratinjau', 'taBaruJalankan',
-  'simpanGuruMapel', 'simpanLogo', 'aturPinGuru'];
+  'simpanGuruMapel', 'simpanLogo', 'aturPinGuru', 'tpAgamaBaru'];
 /* Aksi wali kelas untuk satu rombel (req.rombel). */
 var AKSI_WALI_ROMBEL = ['siswaRombel', 'simpanSiswa', 'kokRombel', 'simpanKok', 'simpanDimensiKok', 'hapusSubdimensiKok', 'simpanKegiatanKok',
   'waliRombel', 'simpanEkskul', 'simpanPresensi', 'simpanKenaikan', 'kunciRapor', 'rekapRombel'];
