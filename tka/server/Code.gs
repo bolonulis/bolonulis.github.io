@@ -356,6 +356,7 @@ function onEdit(e) {
     if (!e || !e.range) return;
     var sh = e.range.getSheet(), awal = e.range.getRow(), n = Math.min(e.range.getNumRows(), 200);
     var cache = CacheService.getScriptCache();
+    if (sh.getName() === LEMBAR_NILAI) { cache.put(CACHE_REV_NILAI, Date.now() + '-' + Math.random(), 21600); return; }
     if (sh.getName() === LEMBAR_RILIS) {
       sh.getRange(awal, 1, n, 1).getValues().forEach(function (b) { var k = rapikanKode_(b[0]); if (k) cache.remove('rilis_' + k); });
       return;
@@ -516,8 +517,7 @@ function dasbor_(req) {
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
   var baris = [];
   barisNilaiKelas_(k.kode).forEach(function (b) {
-    baris.push({ waktu: b[0] instanceof Date ? b[0].getTime() : String(b[0]), nama: String(b[1]), paket: String(b[4]), nilai: Number(b[5]) || 0,
-      terjawab: String(b[6]), skor: String(b[13] || '').split(',').filter(String).map(Number), ujian: String(b[14] || '') });
+    baris.push({ waktu: b[0], nama: b[1], paket: b[2], nilai: b[3], terjawab: b[4], skor: b[5].split(',').filter(String).map(Number), ujian: b[6] });
   });
   return { ok: true, kelas: { kode: k.kode, guru: k.guru, sekolah: k.sekolah, kelas: k.kelas, dibuat: k.dibuat || 0 }, siswa: k.siswa || [], baris: baris, premium: infoPremium_(k), ujian: daftarUjian_(k.kode),
     rilis: dataRilis_(k.kode), rilisWaktu: rilisWaktu_(k.kode), kemajuan: kemajuanKelas_(k.kode), jalurAktif: PENGATURAN.JALUR_AKTIF, sekarang: Date.now() };
@@ -528,22 +528,73 @@ function dasbor_(req) {
  *  - guru sendiri: "Coba Premium gratis" sekali per kelas (PENGATURAN.HARI_COBA_PREMIUM hari), atau
  *  - Admin: menu "Aktifkan Kelas Premium…" setelah dukungan diterima (berlaku satu tahun ajaran). */
 
-/** Baris lembar Nilai milik satu kelas. Lembar ini puluhan ribu baris, jadi yang dibaca dulu hanya kolom Kode kelas,
- *  lalu hanya potongan baris yang memuat kelas itu (baris yang berdekatan dibaca sekaligus). */
-var JEDA_POTONG_NILAI = 1500;
-function barisNilaiKelas_(kode) {
-  var sh = lembar_(LEMBAR_NILAI, KEPALA_NILAI), akhir = sh.getLastRow(), hasil = [];
-  if (akhir < 2) return hasil;
-  var potong = [];
-  sh.getRange(2, 13, akhir - 1, 1).getValues().forEach(function (b, i) {
-    if (!b[0] || rapikanKode_(b[0]) !== kode) return;
-    var r = i + 2, p = potong[potong.length - 1];
+/* ---------- nilai satu kelas dari lembar Nilai (puluhan ribu baris milik semua sekolah) ----------
+ * Bentuk ringkas satu baris: [waktu, nama, paket, nilai, terjawab, skor, ujian]; kolom lain tidak dibaca.
+ * Hasil baca diingat di cache beserta nomor baris terakhir, sehingga pembukaan berikutnya hanya membaca baris baru.
+ * Lembar Nilai hanya ditambah di bawah. Bila baris dihapus atau diurutkan, tanda baris terakhir tidak cocok lagi dan
+ * semuanya dibaca ulang; bila diedit tangan, onEdit mengganti CACHE_REV_NILAI. Ingatan paling lama 12 jam. */
+var JEDA_POTONG_NILAI = 1500, CACHE_REV_NILAI = 'nk_rev', UMUR_NILAI = 12 * 36e5, POTONG_CACHE = 90000;
+
+function ringkasNilai_(waktu, nama, paket, nilai, terjawab, skor, ujian) {
+  return [waktu instanceof Date ? waktu.getTime() : String(waktu), String(nama), String(paket), Number(nilai) || 0, String(terjawab), String(skor || ''), String(ujian || '')];
+}
+function tandaNilai_(b) { return [b[0] instanceof Date ? b[0].getTime() : String(b[0]), b[4], b[12]].join('|'); }
+
+/** Membaca baris awal..akhir: kolom Kode kelas dulu, lalu hanya potongan yang memuat kelas itu dan hanya kolom yang dipakai. */
+function bacaNilai_(sh, kode, awal, akhir) {
+  var hasil = [], potong = [];
+  if (akhir < awal) return hasil;
+  var milik = sh.getRange(awal, 13, akhir - awal + 1, 1).getValues().map(function (b) { return !!b[0] && rapikanKode_(b[0]) === kode; });
+  milik.forEach(function (ya, i) {
+    if (!ya) return;
+    var r = i + awal, p = potong[potong.length - 1];
     if (p && r - p[1] <= JEDA_POTONG_NILAI) p[1] = r; else potong.push([r, r]);
   });
   potong.forEach(function (p) {
-    sh.getRange(p[0], 1, p[1] - p[0] + 1, KEPALA_NILAI.length).getValues().forEach(function (b) { if (rapikanKode_(b[12]) === kode) hasil.push(b); });
+    var n = p[1] - p[0] + 1, ab = sh.getRange(p[0], 1, n, 2).getValues(), eg = sh.getRange(p[0], 5, n, 3).getValues(), no = sh.getRange(p[0], 14, n, 2).getValues();
+    for (var i = 0; i < n; i++) if (milik[p[0] + i - awal]) hasil.push(ringkasNilai_(ab[i][0], ab[i][1], eg[i][0], eg[i][1], eg[i][2], no[i][0], no[i][1]));
   });
   return hasil;
+}
+
+function ingatanNilai_(c, kode) {
+  try {
+    var m = JSON.parse(c.get('nk_' + kode) || 'null'), isi = '';
+    if (!m || m.rev !== (c.get(CACHE_REV_NILAI) || '') || Date.now() - m.sejak > UMUR_NILAI) return null;
+    for (var i = 0; i < m.n; i++) { var s = c.get('nk_' + kode + '_' + m.id + '_' + i); if (!s) return null; isi += s; }
+    m.baris = JSON.parse(Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(isi), 'application/x-gzip')).getDataAsString());
+    return m.baris.length === m.jumlah ? m : null;
+  } catch (e) { return null; }
+}
+function ingatNilai_(c, kode, m) {
+  try {
+    var isi = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(m.baris))).getBytes()), n = Math.ceil(isi.length / POTONG_CACHE);
+    if (n > 12) return;
+    var id = Math.random().toString(36).slice(2, 10);   // potongan dari dua permintaan bersamaan tidak tercampur
+    for (var i = 0; i < n; i++) c.put('nk_' + kode + '_' + id + '_' + i, isi.slice(i * POTONG_CACHE, (i + 1) * POTONG_CACHE), 21600);
+    c.put('nk_' + kode, JSON.stringify({ id: id, n: n, jumlah: m.baris.length, akhir: m.akhir, tanda: m.tanda, sejak: m.sejak, rev: m.rev }), 21600);
+  } catch (e) { /* tanpa ingatan, dasbor tetap berjalan (membaca dari lembar) */ }
+}
+
+function barisNilaiKelas_(kode) {
+  var sh = lembar_(LEMBAR_NILAI, KEPALA_NILAI), akhir = sh.getLastRow(), c = CacheService.getScriptCache(), lebar = KEPALA_NILAI.length - 1;
+  if (akhir < 2) return [];
+  var m = ingatanNilai_(c, kode), rev = m ? m.rev : c.get(CACHE_REV_NILAI) || '';
+  if (m && m.akhir <= akhir) {
+    // baris terakhir yang sudah dikenal ikut dibaca untuk memastikan susunan lembar belum berubah
+    var pendek = akhir - m.akhir <= JEDA_POTONG_NILAI, v = sh.getRange(m.akhir, 1, pendek ? akhir - m.akhir + 1 : 1, lebar).getValues();
+    if (tandaNilai_(v[0]) === m.tanda) {
+      if (m.akhir === akhir) return m.baris;
+      var baru = pendek ? v.slice(1).filter(function (b) { return b[12] && rapikanKode_(b[12]) === kode; }).map(function (b) { return ringkasNilai_(b[0], b[1], b[4], b[5], b[6], b[13], b[14]); })
+        : bacaNilai_(sh, kode, m.akhir + 1, akhir);
+      m.baris = m.baris.concat(baru); m.akhir = akhir; m.tanda = tandaNilai_(pendek ? v[v.length - 1] : sh.getRange(akhir, 1, 1, lebar).getValues()[0]);
+      ingatNilai_(c, kode, m);
+      return m.baris;
+    }
+  }
+  var tanda = tandaNilai_(sh.getRange(akhir, 1, 1, lebar).getValues()[0]), baris = bacaNilai_(sh, kode, 2, akhir);
+  ingatNilai_(c, kode, { baris: baris, akhir: akhir, tanda: tanda, sejak: Date.now(), rev: rev });
+  return baris;
 }
 
 function waktu_(v) {
