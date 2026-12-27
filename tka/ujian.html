@@ -84,6 +84,7 @@ button{font:inherit;cursor:pointer}
 .lembar.dua{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .panel-stim,.panel-soal{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
 .panel-stim{max-height:calc(100vh - 220px);overflow:auto;position:sticky;top:116px;align-self:start;background:#fffdf7}
+.lembar>section{min-width:0;overflow-x:auto} /* tabel/bagan lebar digeser di dalam kotaknya, halaman tidak ikut melebar di HP kecil */
 .panel-stim h3{margin:0 0 8px;color:var(--biru);font-size:1.05em}
 .panel-stim p{margin:0 0 .7em}
 .panel-soal .teks p:first-child{margin-top:0}
@@ -504,6 +505,7 @@ let JK = null, JNAMA = '';
    Tidak ada mulaiItem/nilai, tidak menyimpan riwayat/bank/kode kelas siswa di perangkat. Perlu kode+PIN di tka-guru-kelas. */
 const COBA = !!IT && par.get('coba') === '1';
 let GURU = null;
+const HARIAN = ITEM === 'harian';   // Latihan Hari Ini: ujian.html?kelas=KODE&item=harian
 function pitaCoba() {
   if ($('pita-coba')) return;
   const el = document.createElement('div'); el.id = 'pita-coba';
@@ -511,7 +513,8 @@ function pitaCoba() {
   el.innerHTML = '👀 <b>MODE COBA GURU</b> · jawaban dinilai, tetapi <b>tidak disimpan</b> dan tidak mengubah nilai siswa.';
   document.body.prepend(el);
 }
-if (IT) { ID = ITEM; document.body.classList.add('jalur'); }
+if (IT) ID = ITEM;
+if (IT || HARIAN) document.body.classList.add('jalur');
 
 function tampil(v) { if (v !== 'v-hasil') navHasil([]); ['v-memuat', 'v-awal', 'v-jawal', 'v-ujian', 'v-hasil'].forEach(x => { $(x).hidden = x !== v; }); window.scrollTo(0, 0); }
 function judulPaket() { return B.mapel + ' · ' + B.paket; }
@@ -571,7 +574,7 @@ function bankAwal() {
 }
 function pakaiBank(b) { TKA.daftarkan(b); TKA.simpan.set('tka-bank-' + b.id, b); B = b; }
 
-siapUjianSerentak().then(siapJalur).then(bankAwal).then(b => {
+if (HARIAN) setTimeout(() => siapHarian().catch(() => kabarHarian('🌧️', 'Soal belum dapat dibuka', 'Muat ulang halaman ini, atau kembali ke Peta Belajar.', ['Muat ulang', () => location.reload()])), 0); else siapUjianSerentak().then(siapJalur).then(bankAwal).then(b => {
   B = b;
   document.title = (IT ? 'Kelas Intensif TKA · ' : 'Try Out TKA ' + b.jenjang + ' ') + judulPaket();
   $('judul-bar').textContent = IT ? judulPaket() : 'TKA ' + b.jenjang + ' · ' + judulPaket();
@@ -861,11 +864,12 @@ function mulaiUjian() {
   posisi = S.posisi || 0;
   $('nama-bar').textContent = S.peserta.nama;
   $('siswa-bar').hidden = false;
-  $('waktu').hidden = false;
+  $('waktu').hidden = !!S.harian;   // Latihan Hari Ini tidak dibatasi waktu
   tampil('v-ujian');
   aturUkuran(TKA.simpan.get('tka-fs', 0));
   tampilSoal();
   clearInterval(detak);
+  if (S.harian) return;
   detak = setInterval(jalankanWaktu, 1000);
   jalankanWaktu();
   Jaga.pasang();
@@ -1058,8 +1062,70 @@ function tanyaSelesai() {
 $('d-yakin').onchange = e => { $('d-kirim').disabled = !e.target.checked; };
 $('dlg-selesai').addEventListener('close', () => { if ($('dlg-selesai').returnValue === 'kirim') kirimJawaban(); });
 
+/* ================= LATIHAN HARI INI =================
+ * 10 soal sehari dari latihan yang sudah pernah dikerjakan siswa (dipilih server: latihanHarian_). Tanpa batas waktu,
+ * sekali sehari, tidak mengubah nilai latihan. Soal, jawaban, dan hasil hari itu disimpan di perangkat. */
+const hariIni = () => Math.floor((Date.now() + 7 * 36e5) / 864e5);
+const kunciHarian = () => 'tka-harian-' + KELASJ + '-' + JNAMA.toLowerCase();
+function kabarHarian(emo, judul, isi, tombol) {
+  $('v-memuat').innerHTML = '<div style="font-size:42px">' + emo + '</div><h1 style="font-size:21px;margin:6px 0">' + judul + '</h1><p style="font-size:16px;max-width:460px;margin:0 auto 14px;line-height:1.5">' + isi + '</p>' +
+    (tombol ? '<button class="btn" type="button" id="hr-aksi">' + tombol[0] + '</button> ' : '') + '<a class="btn ghost" href="' + petaJalur() + '">🗺️ Kembali ke Peta Belajar</a>';
+  tampil('v-memuat'); if (tombol) $('hr-aksi').onclick = tombol[1];
+}
+async function siapHarian() {
+  JNAMA = ((TKA.simpan.get('tka-jalur-nama', {}) || {})[KELASJ]) || '';
+  if (!KELASJ || !JNAMA) { location.replace(petaJalur()); return; }
+  document.title = 'Latihan Hari Ini · Kelas Intensif TKA';
+  $('judul-bar').textContent = 'Latihan Hari Ini'; $('judul-bar').previousElementSibling.textContent = 'KELAS INTENSIF TKA';
+  KUNCI_SESI = kunciHarian();
+  const ada = TKA.simpan.get(KUNCI_SESI);
+  if (ada && ada.harian && ada.bank && (ada.hari === hariIni() || ada.menunggu)) {
+    S = ada; B = S.bank;
+    if (S.hasil) return hasilHarian(S.hasil);
+    if (S.menunggu) return kirimHarian();
+    return mulaiUjian();
+  }
+  $('v-memuat').innerHTML = '<div class="putar"></div>Memilih soal untukmu…'; tampil('v-memuat');
+  const r = await TKA.api({ aksi: 'latihanHarian', kode: KELASJ, nama: JNAMA });
+  if (!r.ok) return kabarHarian('🌧️', 'Soal belum dapat dibuka', TKA.esc(/tidak dikenal/i.test(r.pesan || '') ? 'Latihan Hari Ini sedang disiapkan. Coba lagi nanti, ya.' : r.pesan || 'Coba lagi sebentar lagi.'), ['Coba lagi', siapHarian]);
+  if (r.sudah) return kabarHarian('✅', 'Latihan Hari Ini sudah selesai', 'Nilaimu <b>' + TKA.angka(r.nilai) + '</b>. Besok ada soal baru untukmu.');
+  if (r.kosong) return kabarHarian('🌱', 'Kerjakan satu latihan dulu', 'Latihan Hari Ini diambil dari latihan yang sudah pernah kamu kerjakan. Selesaikan satu latihan di Peta Belajar, lalu buka lagi.');
+  B = r.bank;
+  S = { harian: true, paket: 'harian', hari: r.hari, bank: r.bank, soal: r.soal, jawaban: {}, ragu: {}, posisi: 0, peserta: { nama: JNAMA } };
+  simpanSesi(); mulaiUjian();
+}
+async function kirimHarian() {
+  S.menunggu = true; simpanSesi();
+  $('v-memuat').innerHTML = '<div class="putar"></div>Memeriksa jawabanmu…'; tampil('v-memuat');
+  const r = await TKA.api({ aksi: 'latihanHarian', kode: KELASJ, nama: JNAMA, hari: S.hari, soal: S.soal, jawaban: S.jawaban });
+  if (!r.ok && !r.putus) { TKA.simpan.hapus(KUNCI_SESI); return kabarHarian('🌧️', 'Jawaban belum dapat diperiksa', TKA.esc(r.pesan || ''), ['Muat soal lagi', siapHarian]); }
+  if (!r.ok) return kabarHarian('📶', 'Sambungan terputus', 'Jawabanmu <b>aman tersimpan di HP ini</b>. Ketuk tombol di bawah untuk mengirim lagi.', ['Kirim lagi', kirimHarian]);
+  S.menunggu = false; S.hasil = { nilai: r.nilai, terjawab: r.terjawab, jumlah: r.jumlah, banyak: r.banyak, rinci: r.rinci, waktu: Date.now() };
+  simpanSesi(); hasilHarian(S.hasil);
+}
+function hasilHarian(h) {
+  tampil('v-hasil'); $('siswa-bar').hidden = true;
+  const n = h.nilai, salah = B.soal.filter(q => (h.rinci[q.no] || {}).skor < 1).length;
+  $('h-jenjang').textContent = '📅 LATIHAN HARI INI';
+  $('h-judul').textContent = salah ? (n >= 70 ? 'Bagus sekali!' : 'Terus berlatih, ya!') : 'Semua benar!';
+  $('h-peserta').textContent = JNAMA; $('h-waktu').textContent = 'Dikerjakan ' + new Date(h.waktu).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+  $('h-nilai').textContent = TKA.angka(n); $('h-bulat').style.setProperty('--p', n);
+  $('h-bulat').style.setProperty('--warna', n >= 80 ? '#2f9e7a' : n >= 60 ? '#e8b04b' : '#e0784f');
+  $('h-terjawab').textContent = h.terjawab + ' dari ' + h.jumlah + ' soal dijawab';
+  ['h-tertunda', 'h-kabar', 'h-kunci', 'h-saran', 'h-kelas-info', 'h-aksi-unduh', 'h-pilih-unduh', 'h-analisis', 'h-ket-ulang', 'h-lanjut', 'h-v1', 'h-materi'].forEach(x => { $(x).hidden = true; });
+  $('h-analisis').previousElementSibling.hidden = true; document.body.classList.add('tanpa-cetak');
+  const u = $('h-ulang'); u.href = petaJalur(); u.className = 'btn'; u.textContent = '🗺️ Kembali ke Peta Belajar'; u.hidden = false; $('h-daftar').hidden = true; $('h-baca').hidden = false; $('h-baca').href = '#k-tinjau';
+  $('h-langkah').hidden = false;
+  $('h-langkah-isi').innerHTML = [salah ? 'Baca <b>pembahasan ' + salah + ' soal</b> yang belum tepat. Soal itu akan muncul lagi sampai kamu bisa.' : 'Hebat! Tidak ada soal yang perlu diulang hari ini.',
+    'Besok ada 10 soal baru. Kamu sudah mengerjakan Latihan Hari Ini sebanyak <b>' + h.banyak + ' hari</b>.', 'Nilai ini hanya untuk berlatih dan <b>tidak mengubah</b> nilai latihanmu yang lain.'].map(x => '<li>' + x + '</li>').join('');
+  $('h-premium').hidden = false; isiPremium({ jawaban: S.jawaban }, { rinci: h.rinci });
+  $('h-tingkat').innerHTML = ''; $('h-akses-nama').textContent = 'Pembahasan bisa kamu baca lagi sampai besok di HP ini.';
+  navHasil([['🗺️', 'Peta Belajar', petaJalur(), true], ['📝', 'Pembahasan', '#k-tinjau']]);
+}
+
 /* ================= KIRIM & HASIL ================= */
 async function kirimJawaban() {
+  if (S.harian) return kirimHarian();
   clearInterval(detak);
   Jaga.lepas();
   $('waktu').hidden = true;
