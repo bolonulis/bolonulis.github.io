@@ -1691,6 +1691,7 @@
     if (st === 'Lunas' || st === 'Perlu Dicek') h += '<button class="btn kecil" data-pscop="aktifkan">📲 Kirim ulang WA "sedang disiapkan"</button>';
     if (st === 'Siap Diunduh') h += '<button class="btn kecil hijau" data-pscop="waSiap">📲 Kirim WA: siap diunduh</button>';
     if (st === 'Terkirim') h += '<button class="btn kecil" data-pscop="waSiap">📲 Kirim ulang WA siap diunduh</button>';
+    if (p.jurnalLengkap) h += '<button class="btn kecil' + (p.jurnalLengkap === 'siap' ? ' hijau' : '') + '" data-pscop="waJurnal">' + (p.jurnalLengkap === 'siap' ? '📒 Kirim WA: jurnal lengkap' : '📒 Kirim ulang WA jurnal lengkap') + '</button>';
     if (st === 'Menunggu Pembayaran') h += '<button class="btn kecil merah" data-pscop="batal">Batal</button>';
     if (PSC_ATUR) h += '<button class="btn kecil abu" data-pscop="kendala">⚙️ Ada kendala?</button>';
     if (p.wa) h += '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(p.wa, 'Assalamualaikum, Kak ' + namaKak(p.guru).replace(/\.$/, '') + '. Kami dari Admin Bolo Nulis tentang pesanan paket perangkat ajar ' + p.id + '.')) + '">💬 Sapa WA</a>';
@@ -1711,6 +1712,8 @@
     var telat = lunas.filter(function (p) { return jamLewat(p.diaktifkan) >= 24; }), lama = tunggu.filter(function (p) { return jamLewat(p.waktu) >= 72; });
     var belum = st('Terkirim').filter(function (p) { return !p.diunduh && jamLewat(p.dikirim) >= 72; });
     if (siap.length) kotak(0, '<b>' + siap.length + ' paket sudah jadi.</b> Kirim WA "siap diunduh" ke guru.', lihat('Siap Diunduh'));
+    var jur = PSC.filter(function (p) { return p.jurnalLengkap === 'siap'; });
+    if (jur.length) kotak(0, '<b>' + jur.length + ' jurnal lengkap siap dikabarkan.</b> Tekan 📒 Kirim WA: jurnal lengkap di setiap pesanan.', lihat('Terkirim'));
     if (cek.length) kotak(0, '<b>' + cek.length + ' paket belum lulus pemeriksaan.</b> Minta Claude memperbaiki.', salinC('Periksa dan perbaiki pesanan Paket Siap Cetak yang Perlu Dicek: ' + cek.map(function (p) { return p.id; }).join(', ')) + lihat('Lunas'));
     if (telat.length) kotak(0, '<b>' + telat.length + ' pesanan lunas sudah lebih dari 24 jam</b> dan paketnya belum jadi. Janji ke guru 2x24 jam.', salinC('Siapkan sekarang pesanan Paket Siap Cetak yang sudah lunas: ' + telat.map(function (p) { return p.id; }).join(', ')) + lihat('Lunas'));
     if (tunggu.length > lama.length) kotak(0, '<b>' + (tunggu.length - lama.length) + ' pesanan menunggu pembayaran.</b> Cek bukti bayar di WA Admin, lalu tekan Tandai Lunas.', lihat('Menunggu Pembayaran'));
@@ -1983,6 +1986,16 @@
         var p2 = PSC.filter(function (x) { return x.id === id; })[0] || {}; p2.statusPesanan = 'Terkirim';
         var st = k.querySelector('.t-st'); st.textContent = PSC_LABEL.Terkirim; st.style.background = PSC_WARNA.Terkirim;
         b.classList.remove('hijau'); b.textContent = '📲 Kirim ulang WA siap diunduh'; b.dataset.t = b.textContent;
+      });
+    } else if (op === 'waJurnal') {
+      sibuk(b, true);
+      psc('waJurnal', { id: id }).then(function (r) {
+        sibuk(b, false);
+        tulis(r, 'Pesan jurnal lengkap (berisi tautan khusus jurnal, kode, dan PIN) siap dikirim. Tekan tombol hijau.');
+        if (!r.ok) return;
+        tampilWaPsc(k, r, '📒 Kirim WA ke guru: jurnal lengkap');
+        pscCari(id).jurnalLengkap = 'terkirim'; tampilKerjaPsc();
+        b.classList.remove('hijau'); b.textContent = '📒 Kirim ulang WA jurnal lengkap'; b.dataset.t = b.textContent;
       });
     } else if (op === 'batal') {
       if (!confirm('Batalkan pesanan ' + id + '?')) return;
