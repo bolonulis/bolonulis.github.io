@@ -20,6 +20,7 @@
 <meta name="twitter:image" content="https://bolonulis.github.io/logo/bolonulis-logo.png">
 <meta name="description" content="Kelas Intensif TKA SD: buat kelas, bagikan tautan ke siswa, dan lihat nilai serta analisis per indikator seluruh kelas.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="pembuka.css?v=1">
 <style>
 :root{--biru:#12314f;--biru2:#1f4f7a;--aksen:#1f6fb2;--kuning:#ffd21f;--hijau:#1b7f3e;--merah:#c0392b;--oranye:#d97706;--ink:#16202a;--muted:#5b6b7f;--line:#dfe5ec;--latar:#f3f6fa}
 *{box-sizing:border-box}
@@ -312,22 +313,93 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 
 <!-- ================= MASUK / BUAT KELAS ================= -->
 <div id="v-masuk">
-  <div class="kartu">
-    <h2>Kelas Intensif TKA: belajar bertahap, Anda yang memegang kendali</h2>
-    <p class="sub">Buat kelas gratis, langsung dapat <b>Kode Kelas</b> (untuk siswa) &amp; <b>PIN guru</b> (dibuat otomatis). Anda <b>merilis latihan satu per satu</b> per indikator, dari 🌱 V1 Pemahaman → 🧩 V2 Model TKA → 🎯 V3 Prediksi TKA, sampai tes akhir. Siswa belajar terarah di <b>Peta Belajar</b>, dan Anda melihat indikator mana yang perlu pendalaman.</p>
-    <div class="langkah">
-      <div><b>1</b>Buat kelas di bawah ini. Anda mendapat <b style="display:inline;background:none;color:inherit;width:auto;height:auto">kode kelas</b> dan PIN.</div>
-      <div><b>2</b>Rilis latihan di tab Atur Rilis, lalu bagikan tautan Peta Belajar ke grup WhatsApp.</div>
-      <div><b>3</b>Siswa mengerjakan latihan yang dibuka. Nilai dan analisis per indikator langsung masuk ke dasbor ini.</div>
+  <section class="pb-hero">
+    <div class="pb-kata">
+      <span class="pb-hitung" id="pb-hitung" hidden></span>
+      <h1>Siswa berlatih TKA setahap demi setahap, Bapak/Ibu yang mengatur</h1>
+      <p>Buat kelas, buka latihannya sedikit demi sedikit, lalu lihat materi mana yang masih sulit bagi siswa.</p>
+      <div class="pb-aksi"><a class="btn emas" href="#buat-kelas" data-ke="buat-kelas">＋ Buat kelas gratis</a><a class="btn ghost" href="#masuk-kelas" data-ke="masuk-kelas">Sudah punya kelas</a></div>
+      <p class="pb-kecil">1–2 menit, tanpa mendaftar akun. Tulisan terlalu kecil? Ketuk <b>A+</b> di pojok kanan atas.</p>
     </div>
-    <p id="st-kelas" hidden style="margin:10px 0 0;font-weight:700;color:var(--biru2)"></p>
-    <div class="panduan-kecil">⏱️ <b>Hanya 1–2 menit.</b> Tidak perlu mendaftar akun, email, atau kata sandi. <b>Baru pertama kali?</b> Isi kotak <b>Buat kelas baru</b> di bawah. <b>Sudah pernah membuat kelas?</b> Pakai kotak <b>Sudah punya kelas?</b>. Butuh bantuan lengkap? Buka <a href="#panduan-guru" onclick="document.getElementById('panduan-guru').open=true">panduan untuk guru</a> di bagian paling bawah. Tulisan terlalu kecil? Ketuk <b>A+</b> di pojok kanan atas.</div>
+    <div class="pb-gambar"><img src="../kartu/tka-kelas.webp?v=1" width="900" height="600" alt="Guru dan empat siswa SD menaiki empat pijakan berwarna menuju puncak bukit" fetchpriority="high">
+      <span class="pb-titik" style="left:54.4%;top:91%">V1 Pemahaman</span><span class="pb-titik" style="left:67%;top:67%">V2 Model TKA</span><span class="pb-titik" style="left:73%;top:47.5%">V3 Prediksi TKA</span><span class="pb-titik" style="left:77%;top:33.5%">V4 Lanjutan</span></div>
+  </section>
+  <p class="pb-angka" id="st-kelas" hidden></p>
+
+  <section class="pb-bagian" id="cara">
+    <h2>Empat langkah memakai Kelas Intensif</h2>
+    <p>Semua bisa dikerjakan dari HP. Gambar di bawah adalah tampilan aslinya, dengan nama dan nilai contoh.</p>
+    <div class="pb-nomor" id="pb-nomor"><button type="button"><i>1</i>Buat</button><button type="button"><i>2</i>Buka</button><button type="button"><i>3</i>Kerjakan</button><button type="button"><i>4</i>Hasil</button></div>
+    <ol class="pb-langkah">
+      <li><div class="pb-foto"><img src="pembuka/layar-kode.webp?v=1" width="712" height="644" alt="Kode kelas dan PIN guru yang tampil setelah kelas dibuat" loading="lazy" decoding="async"></div><div class="pb-isi"><h3><i>1</i>Buat kelas</h3><p>Isi nama guru, kelas, dan sekolah. Bapak/Ibu langsung mendapat <b>Kode Kelas</b> dan <b>PIN</b>.</p></div></li>
+      <li><div class="pb-foto"><img src="pembuka/layar-rilis.webp?v=1" width="1000" height="703" alt="Daftar materi dengan kotak centang V1 sampai V4" loading="lazy" decoding="async"></div><div class="pb-isi"><h3><i>2</i>Buka latihan</h3><p>Centang materi yang sedang diajarkan. Yang belum dicentang tetap terkunci bagi siswa.</p></div></li>
+      <li><div class="pb-foto"><img src="pembuka/layar-peta.webp?v=1" width="720" height="952" alt="Latihan yang siap dikerjakan siswa di Peta Belajar" loading="lazy" decoding="async"></div><div class="pb-isi"><h3><i>3</i>Siswa mengerjakan</h3><p>Bagikan tautan <b>Peta Belajar</b> ke grup WhatsApp. Siswa memilih namanya, lalu berlatih.</p></div></li>
+      <li><div class="pb-foto"><img src="pembuka/layar-analisis.webp?v=1" width="640" height="848" alt="Daftar materi yang perlu pendalaman, hampir dikuasai, dan sudah dikuasai" loading="lazy" decoding="async"></div><div class="pb-isi"><h3><i>4</i>Lihat hasilnya</h3><p>Materi yang perlu diajarkan ulang terkumpul di kotak merah, lengkap dengan rata-rata kelas.</p></div></li>
+    </ol>
+  </section>
+
+  <div class="dua">
+    <div class="kartu" id="buat-kelas">
+      <h2>Buat kelas baru</h2>
+      <p class="catatan" style="margin:-4px 0 10px">⏱️ Hanya 1–2 menit. Tidak perlu mendaftar akun, email, atau kata sandi.</p>
+      <form id="f-buat" class="form" novalidate>
+        <label>Nama guru<input name="nama" maxlength="60" placeholder="Contoh: Bu Sari" required data-label="nama guru"><span class="bantu">Tampil kepada siswa saat masuk kelas. Contoh: Bu Sari, Pak Ahmad.</span></label>
+        <label>Nama kelas<input name="kelas" maxlength="30" placeholder="Contoh: Kelas 6A" required data-label="nama kelas"><span class="bantu">Satu kelas untuk satu rombel. Mengajar 6A dan 6B? Buat dua kelas.</span></label>
+        <label class="penuh">Asal sekolah<input name="sekolah" maxlength="80" placeholder="Contoh: SD N 1 Sukamaju" required data-label="asal sekolah"><span class="bantu">Tulis lengkap agar siswa yakin masuk ke kelas yang benar.</span></label>
+        <label class="penuh">Daftar nama siswa <span style="font-weight:400;color:var(--muted)">(disarankan, bisa diisi nanti)</span><textarea name="siswa" rows="5" placeholder="Satu nama per baris, misalnya:&#10;Andi Pratama&#10;Bunga Lestari&#10;Citra Ayu"></textarea><span style="font-weight:400;color:var(--muted);font-size:12.5px">Siswa akan <b>memilih namanya dari daftar</b>, sehingga ejaan nama selalu sama dan nilainya tidak tercecer. Bisa disalin langsung dari Excel atau WhatsApp.</span></label>
+        <label class="penuh">No. WhatsApp <span style="font-weight:400;color:var(--muted)">(opsional, agar Admin dapat membantu bila PIN lupa)</span><input name="wa" type="tel" maxlength="20" placeholder="Contoh: 081234567890"><span class="bantu">Hanya dilihat Admin, tidak ditampilkan kepada siswa.</span></label>
+        <p class="salah penuh" id="buat-salah"></p>
+        <div class="penuh"><button class="btn hijau" type="submit">＋ Buat kelas</button></div>
+      </form>
+    </div>
+    <div class="kartu pb-masuk" id="masuk-kelas">
+      <h2>Sudah punya kelas?</h2>
+      <p class="catatan" style="margin:-4px 0 10px">Buka dari HP atau laptop lain? Masukkan kode kelas dan PIN.</p>
+      <div id="kelas-tersimpan" hidden><p class="sub" style="margin:0">Kelas yang pernah dibuka di perangkat ini:</p><div class="daftar-kelas" id="daftar-kelas"></div><p class="catatan" style="margin:14px 0 6px">Atau masuk dengan kode dan PIN:</p></div>
+      <form id="f-masuk" class="form" novalidate>
+        <label>Kode kelas<input name="kode" maxlength="8" placeholder="Contoh: K7QP2A" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700" autocomplete="off"><span class="bantu">6 huruf/angka. Ada di pesan WhatsApp yang Anda simpan saat membuat kelas.</span></label>
+        <label>PIN guru<input name="pin" inputmode="numeric" maxlength="6" placeholder="6 angka" autocomplete="off"><span class="bantu">Rahasia, jangan dibagikan kepada siswa.</span></label>
+        <p class="salah penuh" id="masuk-salah"></p>
+        <div class="penuh" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Buka dasbor</button><a class="btn ghost" id="m-lupa" href="#" target="_blank" rel="noopener">📲 Lupa PIN? Hubungi Admin</a></div>
+        <p class="catatan penuh" style="margin:0">PIN dibuat otomatis saat kelas dibuat, jadi tidak perlu diatur sendiri. Lupa PIN atau kode kelas? Ketuk <b>Lupa PIN</b>, lengkapi nama dan sekolah di pesan WhatsApp, lalu kirim. Admin akan membalas dengan kode dan PIN kelas Anda.</p>
+      </form>
+    </div>
   </div>
+
+  <section class="pb-bagian" id="tahap">
+    <h2>Setiap materi dilatih dari yang mudah dulu</h2>
+    <p>Siswa memahami dasarnya, lalu mengenal bentuk soal TKA. Semua latihan boleh diulang, dan pembahasannya bisa dibaca setelah selesai.</p>
+    <div class="pb-tahap">
+      <div style="--w:#1b7f3e"><img src="pembuka/tahap-1.webp?v=1" width="560" height="560" alt="" loading="lazy" decoding="async"><div><h3>V1 Pemahaman</h3><p>Soal dasar dengan petunjuk, supaya siswa mengerti konsepnya.</p></div></div>
+      <div style="--w:#1f6fb2"><img src="pembuka/tahap-2.webp?v=1" width="560" height="560" alt="" loading="lazy" decoding="async"><div><h3>V2 Model TKA</h3><p>Soal dengan bentuk dan cara bertanya seperti TKA.</p></div></div>
+      <div style="--w:#c2570c"><img src="pembuka/tahap-3.webp?v=1" width="560" height="560" alt="" loading="lazy" decoding="async"><div><h3>V3 Prediksi TKA</h3><p>Soal setingkat TKA untuk mengukur kesiapan.</p></div></div>
+      <div style="--w:#6d4bb5"><img src="pembuka/tahap-4.webp?v=1" width="560" height="560" alt="" loading="lazy" decoding="async"><div><h3>V4 Prediksi Lanjutan</h3><p>10 soal per indikator untuk siswa yang siap ditantang.</p><span class="pb-pr">⭐ Kelas Premium</span></div></div>
+    </div>
+    <div class="pb-coba">
+      <h3>Coba rasakan bedanya</h3>
+      <p>Satu materi, tiga tingkat. Ini soal contoh; soal di kelas berbeda.</p>
+      <div class="pb-pilih" id="pb-pilih"><button type="button" style="--w:#1b7f3e">V1 Pemahaman</button><button type="button" style="--w:#1f6fb2">V2 Model TKA</button><button type="button" style="--w:#c2570c">V3 Prediksi TKA</button></div>
+      <div class="pb-soal" id="pb-soal"></div>
+    </div>
+  </section>
+
+  <section class="pb-bagian" id="untung">
+    <h2>Yang membantu pekerjaan Bapak/Ibu</h2>
+    <p>Keduanya ada di Kelas Gratis.</p>
+    <div class="pb-untung">
+      <figure><div class="pb-foto"><img src="pembuka/layar-program.webp?v=1" width="1000" height="782" alt="Pembagian latihan untuk satu minggu di Program TKA" loading="lazy" decoding="async"></div><figcaption><b>Materi dibagi per minggu</b>Program TKA membagi materi yang belum dibuka ke minggu yang tersisa. Bapak/Ibu tinggal merilisnya, dan programnya bisa dicetak dengan nama sekolah.</figcaption></figure>
+      <figure><div class="pb-foto"><img src="pembuka/layar-rekap.webp?v=1" width="1000" height="547" alt="Tabel nilai rata-rata kelas per materi" loading="lazy" decoding="async"></div><figcaption><b>Nilai tersusun sendiri</b>Rekap Kelas menampilkan rata-rata setiap materi dan berapa siswa yang belum tuntas. Ketuk materinya untuk melihat nilai setiap siswa.</figcaption></figure>
+    </div>
+  </section>
+
   <div class="kartu" id="banding">
     <h2>Kelas Gratis atau Kelas Premium</h2>
+    <p class="sub">Mulailah dari Kelas Gratis. Kelas yang sama bisa dijadikan Premium kapan saja.</p>
     <div class="banding-k">
       <div>
         <h3>Kelas Gratis</h3><div class="hrg">Rp0</div>
+        <ul class="pb-ringkas"><li>Latihan V1, V2, dan V3</li><li>Tes akhir Paket 1 dan 2</li><li>Analisis per indikator dan Rekap Kelas</li><li>Program TKA per minggu</li><li>Cetak soal untuk kelas tanpa HP</li></ul>
+        <details class="pb-lipat"><summary>Lihat semua isi Kelas Gratis</summary>
         <ul>
           <li>Buat kelas, tautan Peta Belajar untuk siswa, daftar nama</li>
           <li><b>Rilis &amp; tutup soal</b>: Anda menentukan latihan mana yang boleh dikerjakan</li>
@@ -339,9 +411,13 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
           <li>Cetak lembar soal (PDF) untuk kelas tanpa HP</li>
           <li>Izinkan ulang per siswa, unduh Excel (CSV), dan cetak</li>
         </ul>
+        </details>
       </div>
       <div class="pr">
         <h3>⭐ Kelas Premium</h3><div class="hrg">Rp50.000 <small>/ kelas / tahun ajaran</small></div>
+        <ul class="pb-ringkas"><li>Semua isi Kelas Gratis</li><li>Latihan V4 Prediksi Lanjutan</li><li>Kunci dan pembahasan setiap soal di dasbor guru</li><li>Ujian serentak dengan paket try out khusus</li><li>Rapor orang tua dan laporan kepala sekolah</li></ul>
+        <p class="catatan" style="margin:10px 0 0">🎁 <b>Coba gratis 14 hari</b>, cukup satu klik dari dasbor kelas. Fitur yang segera hadir otomatis masuk Kelas Premium.</p>
+        <details class="pb-lipat"><summary>Lihat semua isi Kelas Premium</summary>
         <div class="isi-premium">📦 <b>Lebih dari 2.000 soal</b>: 64 indikator (termasuk 4 ⭐ indikator baru) × latihan V1–V4, ditambah 18 paket try out dan tes akhir. 🔒 Mode Ujian Ketat untuk ujian serentak.<br>📋 Ujian serentak, analisis, rekap kelas, rapor orang tua, dan laporan kepala sekolah.</div>
         <ul>
           <li>Semua fitur Kelas Gratis</li>
@@ -355,38 +431,16 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
           <li><b>Rapor untuk orang tua</b> (cetak/PDF dan ringkasan WA) dan <b>laporan kepala sekolah</b> siap tanda tangan</li>
           <li><b>Impor hasil TKA sekolah</b> dari web TKA: bandingkan pola sekolah tahun lalu dengan nasional dan latihan tahun ini, lalu dapatkan saran indikator yang perlu dirilis lebih dulu</li>
         </ul>
-        <p class="catatan" style="margin:10px 0 0">🎁 <b>Coba gratis 14 hari</b>, cukup satu klik dari dasbor kelas. Fitur yang segera hadir otomatis masuk Kelas Premium.</p>
+        </details>
+        <details class="pb-lipat"><summary>Ketentuan dan cara membayar</summary>
         <p class="catatan" style="margin:6px 0 0">📋 <b>Ketentuan:</b> berlaku untuk 1 kelas sampai 31 Juli akhir tahun ajaran; coba gratis hanya sekali per kelas dan berhenti sendiri setelah 14 hari; pembayaran lewat <b>QRIS</b>, lalu bukti bayar dikirim ke WhatsApp Admin; Admin mengaktifkan kelas Anda.</p>
         <p class="catatan" style="margin:6px 0 0">🔑 <b>Sudah punya kode akses Pembahasan lama (Rp50.000)?</b> Kode itu sekaligus mengaktifkan Kelas Premium untuk 1 kelas. Masukkan di dasbor kelas, tanpa biaya tambahan. Kode siswa yang baru (Rp20.000) khusus untuk pembahasan siswa dan tidak mengaktifkan kelas.</p>
+        </details>
       </div>
     </div>
   </div>
-  <div class="dua">
-    <div class="kartu">
-      <h2>Buat kelas baru</h2>
-      <form id="f-buat" class="form" novalidate>
-        <label>Nama guru<input name="nama" maxlength="60" placeholder="Contoh: Bu Sari" required data-label="nama guru"><span class="bantu">Tampil kepada siswa saat masuk kelas. Contoh: Bu Sari, Pak Ahmad.</span></label>
-        <label>Nama kelas<input name="kelas" maxlength="30" placeholder="Contoh: Kelas 6A" required data-label="nama kelas"><span class="bantu">Satu kelas untuk satu rombel. Mengajar 6A dan 6B? Buat dua kelas.</span></label>
-        <label class="penuh">Asal sekolah<input name="sekolah" maxlength="80" placeholder="Contoh: SD N 1 Sukamaju" required data-label="asal sekolah"><span class="bantu">Tulis lengkap agar siswa yakin masuk ke kelas yang benar.</span></label>
-        <label class="penuh">Daftar nama siswa <span style="font-weight:400;color:var(--muted)">(disarankan, bisa diisi nanti)</span><textarea name="siswa" rows="5" placeholder="Satu nama per baris, misalnya:&#10;Andi Pratama&#10;Bunga Lestari&#10;Citra Ayu"></textarea><span style="font-weight:400;color:var(--muted);font-size:12.5px">Siswa akan <b>memilih namanya dari daftar</b>, sehingga ejaan nama selalu sama dan nilainya tidak tercecer. Bisa disalin langsung dari Excel atau WhatsApp.</span></label>
-        <label class="penuh">No. WhatsApp <span style="font-weight:400;color:var(--muted)">(opsional, agar Admin dapat membantu bila PIN lupa)</span><input name="wa" type="tel" maxlength="20" placeholder="Contoh: 081234567890"><span class="bantu">Hanya dilihat Admin, tidak ditampilkan kepada siswa.</span></label>
-        <p class="salah penuh" id="buat-salah"></p>
-        <div class="penuh"><button class="btn hijau" type="submit">＋ Buat kelas</button></div>
-      </form>
-    </div>
-    <div class="kartu">
-      <h2>Sudah punya kelas?</h2>
-      <p class="catatan" style="margin:-4px 0 10px">Buka dari HP atau laptop lain? Masukkan kode kelas dan PIN.</p>
-      <div id="kelas-tersimpan" hidden><p class="sub" style="margin:0">Kelas yang pernah dibuka di perangkat ini:</p><div class="daftar-kelas" id="daftar-kelas"></div><p class="catatan" style="margin:14px 0 6px">Atau masuk dengan kode dan PIN:</p></div>
-      <form id="f-masuk" class="form" novalidate>
-        <label>Kode kelas<input name="kode" maxlength="8" placeholder="Contoh: K7QP2A" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700" autocomplete="off"><span class="bantu">6 huruf/angka. Ada di pesan WhatsApp yang Anda simpan saat membuat kelas.</span></label>
-        <label>PIN guru<input name="pin" inputmode="numeric" maxlength="6" placeholder="6 angka" autocomplete="off"><span class="bantu">Rahasia, jangan dibagikan kepada siswa.</span></label>
-        <p class="salah penuh" id="masuk-salah"></p>
-        <div class="penuh" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Buka dasbor</button><a class="btn ghost" id="m-lupa" href="#" target="_blank" rel="noopener">📲 Lupa PIN? Hubungi Admin</a></div>
-        <p class="catatan penuh" style="margin:0">PIN dibuat otomatis saat kelas dibuat, jadi tidak perlu diatur sendiri. Lupa PIN atau kode kelas? Ketuk <b>Lupa PIN</b>, lengkapi nama dan sekolah di pesan WhatsApp, lalu kirim. Admin akan membalas dengan kode dan PIN kelas Anda.</p>
-      </form>
-    </div>
-  </div>
+  <div class="pb-ajak"><span>Mulai dengan 2–4 materi yang sedang diajarkan.</span><a class="btn emas" href="#buat-kelas" data-ke="buat-kelas">＋ Buat kelas gratis</a></div>
+  <p class="catatan" style="margin:0 0 4px">📘 Butuh petunjuk lengkap? Buka <a href="#panduan-guru" onclick="document.getElementById('panduan-guru').open=true">panduan untuk guru</a>.</p>
 </div>
 
 <!-- ================= KELAS BARU BERHASIL ================= -->
@@ -1531,5 +1585,6 @@ function unduhCSV(bank, siswa) {
 })();
 </script>
 <script src="../dukung/qris-besar.js?v=1"></script>
+<script src="pembuka.js?v=1"></script>
 </body>
 </html>
