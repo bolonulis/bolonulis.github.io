@@ -381,6 +381,38 @@ const JG = (() => {
     d.showModal();
   }
 
+  /* ---------- 📣 kabar paket baru: sekali per kelas saat dasbor pertama dibuka, untuk Kelas Gratis dan Premium (pemilik 27 Des 2026) ---------- */
+  const KABAR = { kode: 'tb5', waktu: Date.UTC(2026, 11, 27, 8), sampai: Date.UTC(2027, 3, 8), paket: 'sd-mat-10', gambar: 'bank/gambar/tb5-bi-landai.webp', alt: 'Siswa berkursi roda menaiki jalur landai menuju perpustakaan, teman-temannya bertepuk tangan' };
+  let KABAR_DICEK = false;
+  /** true bila jendela kabar ditampilkan. */
+  function kabarPaket() {
+    const kunci = 'tka-kabar-' + KABAR.kode + '-' + KELAS.kode;
+    if (KABAR_DICEK || Date.now() > KABAR.sampai || simpanan(kunci)) return false;
+    if (!kelasLama(KABAR) && !(DATA.siswa || []).length) return false;   // kelas yang baru dibuat: selesaikan Langkah 1 dulu
+    if (document.querySelector('dialog[open]')) return false;
+    KABAR_DICEK = true;
+    const pr = DATA.premium || {}, premium = premiumAktif(), hari = pr.hariCoba || 14;
+    let d = $('dlg-kabar'); if (!d) { d = document.createElement('dialog'); d.id = 'dlg-kabar'; d.className = 'dlg-jg'; document.body.appendChild(d); }
+    d.setAttribute('aria-labelledby', 'kabar-judul');
+    d.innerHTML = '<img src="' + KABAR.gambar + '" alt="' + KABAR.alt + '" width="900" height="600" style="display:block;width:100%;height:auto;max-height:26vh;object-fit:cover;border-radius:12px">' +
+      '<h3 id="kabar-judul" style="margin:12px 0 6px">🏆 Baru: Try Out Bersama 5</h3>' +
+      '<p style="margin:0 0 8px;font-size:14.5px">Paket ujian serentak baru untuk siswa kelas 6: <b>30 soal Matematika</b> dan <b>30 soal Bahasa Indonesia</b>, masing-masing 75 menit, dengan ilustrasi berwarna.</p>' +
+      '<p style="margin:0 0 14px;font-size:14.5px">' + (premium
+        ? 'Paket ini sudah tersedia untuk kelas Bapak/Ibu. Jadwalkan di tab <b>🕘 Ujian Serentak</b>. Soal dan kuncinya dapat dibuka guru setelah ada siswa yang mengumpulkan ujian.'
+        : 'Paket ini untuk <b>Kelas Premium</b>. ' + (pr.cobaDipakai ? 'Kelas Premium Rp50.000 per kelas per tahun ajaran.' : 'Bapak/Ibu dapat mencobanya <b>gratis ' + hari + ' hari</b>. Setelah itu Rp50.000 per kelas per tahun ajaran bila ingin melanjutkan.') + ' Latihan Kelas Gratis tetap dapat dipakai seperti biasa.') + '</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ' + (premium ? '' : pr.cobaDipakai ? 'emas' : 'hijau') + '" type="button" data-kabar-ya>' +
+      (premium ? '🕘 Jadwalkan ujian' : pr.cobaDipakai ? '⭐ Lihat Kelas Premium' : '🎁 Coba gratis ' + hari + ' hari') + '</button><button class="btn ghost" type="button" data-kabar-tutup>Nanti saja</button></div>';
+    const jadwal = () => { bukaTab('ujian', true); const s = $('uj-paket'); if (s && s.querySelector('[value="' + KABAR.paket + '"]')) { s.value = KABAR.paket; s.dispatchEvent(new Event('change', { bubbles: true })); } };
+    d.onclose = () => { simpanan(kunci, Date.now()); };
+    d.querySelector('[data-kabar-tutup]').onclick = () => d.close();
+    d.querySelector('[data-kabar-ya]').onclick = async e => {
+      if (!premium && !pr.cobaDipakai) { if (!await cobaPremiumKelas(e.currentTarget)) return; d.close(); jadwal(); return; }
+      d.close(); if (premium) jadwal(); else lihatPremium();
+    };
+    d.showModal();
+    return true;
+  }
+
   /* ---------- jebakan umum (miskonsepsi) dan cara membahas ---------- */
   const JB = typeof JEBAKAN_TKA === 'undefined' ? null : JEBAKAN_TKA;
   function bagianJebakan(m, kelasInd) {
@@ -515,7 +547,7 @@ const JG = (() => {
   function tawarCoba() {
     if (!DATA || premiumAktif() || (DATA.premium || {}).cobaDipakai) return;
     const kunci = 'tka-guru-tawar-' + KELAS.kode;
-    const pbr = $('dlg-pbr'); if (pbr && pbr.open) { pbr.addEventListener('close', () => setTimeout(tawarCoba, 400), { once: true }); return; }   // jangan bertumpuk dengan jendela pembaruan
+    const kb = $('dlg-kabar'), pbr = kb && kb.open ? kb : $('dlg-pbr'); if (pbr && pbr.open) { pbr.addEventListener('close', () => setTimeout(tawarCoba, 400), { once: true }); return; }   // jangan bertumpuk dengan jendela pembaruan
     if (TAB !== 'analisis') return;
     if (TKA.simpan.get(kunci)) return;
     const rk = ringkasKelas(); if (!rk.ind.length) return;
@@ -893,7 +925,7 @@ const JG = (() => {
   function ajakPremium() {
     dialogInfo('⭐ Kunci & pembahasan khusus Kelas Premium',
       'Cetak <b>kunci jawaban dan pembahasan lengkap</b> setiap soal (latihan V1–V4 dan tes akhir) untuk membahas soal bersama siswa di kelas.<br><br>' +
-      '🎁 <b>Coba gratis 14 hari</b>, cukup satu klik, atau berlangganan <b>Rp50.000 per kelas per tahun ajaran</b>. Kelas Premium juga membuka ujian serentak, paket eksklusif (Paket 3 dan Try Out Bersama 1) beserta piagam siswa, peta kemampuan, rapor orang tua, dan laporan kepala sekolah.<br><br>' +
+      '🎁 <b>Coba gratis 14 hari</b>, cukup satu klik, atau berlangganan <b>Rp50.000 per kelas per tahun ajaran</b>. Kelas Premium juga membuka ujian serentak, paket eksklusif (Paket 3, Try Out Bersama 1–5, dan Try Out Pengayaan) beserta piagam siswa, peta kemampuan, rapor orang tua, dan laporan kepala sekolah.<br><br>' +
       '<b>Langkah berikutnya:</b> ketuk <b>⭐ Lihat Kelas Premium</b>, lalu pilih <b>🎁 Coba Premium gratis 14 hari</b> atau <b>⭐ Aktifkan Premium</b>.', []);
     const d = $('dlg-jg'), b = document.createElement('button');
     b.className = 'btn emas'; b.type = 'button'; b.textContent = '⭐ Lihat Kelas Premium';
@@ -941,7 +973,7 @@ const JG = (() => {
     pasangTab(); gambarBaru(); gambarIngat(); gambarSenin(); gambarRilis(); gambarAnalisis(); gambarCetak(); if (typeof KAL_TKA !== 'undefined') KAL_TKA.guru();
     if (TAB === 'analisis') setTimeout(tawarCoba, 700);
     if (TAB === 'rekap' && typeof RK !== 'undefined') RK.gambar();
-    if (!PBR_DICEK) { PBR_DICEK = true; mulaiCatat(); setTimeout(() => cekPembaruan(false), 600); }
+    if (!PBR_DICEK) { PBR_DICEK = true; mulaiCatat(); setTimeout(() => { if (!kabarPaket()) cekPembaruan(false);   /* satu jendela per kunjungan */ }, 600); }
     document.querySelectorAll('#tab-dasbor button').forEach(b => b.classList.toggle('aktif', b.dataset.tab === TAB));
     document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== TAB; });
     const jml = (DATA.rilis || []).length, tb = document.querySelector('#tab-dasbor [data-tab="rilis"] small');
