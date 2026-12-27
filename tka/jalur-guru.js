@@ -186,12 +186,14 @@ const JG = (() => {
     const now = Date.now(), MINGGU = 7 * 864e5;
     const baru = rilis.filter(id => rw[id] && rw[id] > now - MINGGU), fokus = baru.length ? baru : rilis;
     const belum = siswa.filter(s => { const x = km.get(kn(s)); return fokus.some(id => !selesai(x, id)); });
-    const terakhir = s => { const x = km.get(kn(s)); return x ? Math.max(0, ...Object.values(x.data).map(d => d.w || d.m || 0)) : 0; };
+    const terakhir = s => { const x = km.get(kn(s)); return x ? Math.max(0, x.harian ? x.harian.d * 864e5 : 0, ...Object.values(x.data).map(d => d.w || d.m || 0)) : 0; };
+    const hariIni = Math.floor((now + 7 * 36e5) / 864e5), harian = siswa.filter(s => { const x = km.get(kn(s)); return x && x.harian && x.harian.d === hariIni; }).length, pernah = siswa.some(s => (km.get(kn(s)) || {}).harian);
     const diam = siswa.filter(s => terakhir(s) < now - MINGGU);
     const daftar = fokus.slice().sort((a, b) => (rw[b] || 0) - (rw[a] || 0)), misi = misiKelas();
     el.innerHTML = '<div class="kepala-kelas"><div><h2 style="margin:0">📣 Pengingat siswa</h2><p class="sub" style="margin:2px 0 0">' +
       (baru.length ? '<b>' + baru.length + ' latihan dibuka minggu ini.</b> ' : 'Belum ada latihan baru minggu ini. ') + 'Siswa melihat tanda 🆕, target 3 latihan per minggu, runtunan harian 🔥, dan Misi Kelas di Peta Belajar.</p>' +
-      '<p class="sub" style="margin:4px 0 0">🤝 <b>Misi Kelas minggu ini: ' + misi.selesai + ' dari ' + misi.target + ' latihan</b>' + (misi.selesai >= misi.target ? ' (tercapai 🎉)' : '') + '. Target otomatis 2 latihan per siswa, tanpa peringkat siswa.</p></div></div>' +
+      '<p class="sub" style="margin:4px 0 0">🤝 <b>Misi Kelas minggu ini: ' + misi.selesai + ' dari ' + misi.target + ' latihan</b>' + (misi.selesai >= misi.target ? ' (tercapai 🎉)' : '') + '. Target otomatis 2 latihan per siswa, tanpa peringkat siswa.</p>' +
+      (pernah ? '<p class="sub" style="margin:4px 0 0">📅 <b>Latihan Hari Ini: ' + harian + ' dari ' + siswa.length + ' siswa</b> sudah mengerjakan. Isinya 10 soal ulangan otomatis dari latihan yang pernah dikerjakan siswa. Nilai latihan tidak berubah.</p>' : '') + '</div></div>' +
       '<div class="ingat-angka"><div><b>' + (siswa.length - belum.length) + '/' + siswa.length + '</b><small>siswa menyelesaikan ' + (baru.length ? 'semua latihan baru' : 'semua latihan yang dibuka') + '</small></div>' +
       '<div><b>' + belum.length + '</b><small>siswa belum selesai</small></div><div><b>' + diam.length + '</b><small>siswa tidak berlatih 7 hari terakhir</small></div></div>' +
       '<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700;font-size:14px">Lihat rincian</summary><ul style="margin:6px 0;padding-left:20px;font-size:14px">' +

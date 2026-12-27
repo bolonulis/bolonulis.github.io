@@ -183,6 +183,7 @@ a{color:var(--ungu)}
 
     <a class="baru-pesan" id="baru-pesan" href="#k-tugas" hidden></a>
     <div class="kartu" id="k-kal-siswa" hidden></div>
+    <div class="kartu target" id="k-harian" hidden></div>
     <div class="kartu target" id="k-runtun" hidden></div>
     <div class="kartu target" id="k-target" hidden></div>
     <div class="kartu target" id="k-misi" hidden></div>
@@ -458,6 +459,18 @@ function gambarMisi() {
     '<p class="catatan" style="margin:4px 0 0">Dihitung mulai Senin dan diperbarui setiap beberapa menit.</p></div>';
   el.hidden = false;
 }
+/* ---------- 📅 Latihan Hari Ini: 10 soal dari latihan yang sudah pernah dikerjakan (server lama: kartu disembunyikan) ---------- */
+function gambarHarian() {
+  const el = $('k-harian'), h = PETA.harian;
+  if (!h) { el.hidden = true; return; }
+  const alamat = J.hal('ujian') + '?kelas=' + encodeURIComponent(KODE) + '&item=harian';
+  const [ikon, judul, isi, tombol] = h.sudah ? ['✅', 'Latihan Hari Ini selesai', 'Nilaimu <b>' + angka(h.nilai) + '</b>. Besok ada soal baru.', 'Lihat hasil']
+    : h.siap ? ['📅', 'Latihan Hari Ini', '10 soal, sekitar 15 menit. Soalnya diambil dari latihan yang pernah kamu kerjakan, terutama yang masih keliru.', 'Mulai ▶']
+    : ['📅', 'Latihan Hari Ini', 'Selesaikan satu latihan dulu. Setelah itu, setiap hari ada 10 soal pilihan untukmu di sini.', ''];
+  el.innerHTML = '<div class="ikon">' + ikon + '</div><div class="isi"><h2>' + judul + '</h2><p class="sub" style="margin:0">' + isi + (h.banyak ? ' Sudah <b>' + h.banyak + ' hari</b> kamu kerjakan.' : '') + '</p></div>' +
+    (tombol && !INTIP ? '<a class="btn' + (h.sudah ? ' ghost' : '') + '" href="' + alamat + '">' + tombol + '</a>' : '');
+  el.hidden = false;
+}
 function gambarPeta() {
   const dibuka = PETA.rilis.filter(id => ADA.has(id) && !(J.info(id).premium && !KELAS.premium));
   const selesai = dibuka.filter(id => { const m = (PETA.milik || {})[id]; return m && m.j > 0; });
@@ -476,7 +489,7 @@ function gambarPeta() {
   let infoTutup = false; try { infoTutup = !!localStorage.getItem('tka-jalur-info'); } catch (e) { infoTutup = false; }
   $('info-baru').hidden = infoTutup;
   if (typeof KAL_TKA !== 'undefined') KAL_TKA.siswa($('k-kal-siswa'));
-  gambarRuntun(dibuka); gambarTarget(dibuka); gambarMisi();
+  gambarHarian(); gambarRuntun(dibuka); gambarTarget(dibuka); gambarMisi();
   const baru = dibuka.filter(itemBaru);
   $('baru-pesan').hidden = !baru.length;
   $('baru-pesan').innerHTML = baru.length ? '🆕 Gurumu membuka <b>' + baru.length + ' latihan baru</b> minggu ini. Ketuk untuk mulai ›' : '';

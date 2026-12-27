@@ -102,6 +102,7 @@ function doPost(e) {
     if (req.aksi === 'izinUlang') return json_(izinUlang_(req));
     if (req.aksi === 'petaSiswa') return json_(petaSiswa_(req));
     if (req.aksi === 'mulaiItem') return json_(mulaiItem_(req));
+    if (req.aksi === 'latihanHarian') return json_(latihanHarian_(req));
     if (req.aksi === 'cobaGuru') return json_(cobaGuru_(req));
     if (req.aksi === 'materiPremium') return json_(materiPremium_(req));
     if (req.aksi === 'catatMateri') return json_(catatMateri_(req));
@@ -1066,8 +1067,10 @@ function kemajuanKelas_(kode) {
   lembar_(LEMBAR_KEMAJUAN, KEPALA_KEMAJUAN).getDataRange().getValues().slice(1).forEach(function (b) {
     if (rapikanKode_(b[1]) !== kode) return;
     var d = {}; try { d = JSON.parse(String(b[3] || '{}')) || {}; } catch (err) { d = {}; }
-    delete d._h;   // catatan hari berlatih hanya untuk Peta Belajar siswa
-    hasil.push({ nama: String(b[2]), data: d });
+    var lh = d._lh;
+    delete d._h; delete d._lh;   // catatan hari berlatih hanya untuk Peta Belajar siswa
+    Object.keys(d).forEach(function (id) { if (d[id]) delete d[id].sl; });   // nomor soal yang keliru hanya untuk Latihan Hari Ini
+    hasil.push(lh && lh.d ? { nama: String(b[2]), data: d, harian: { d: lh.d, n: lh.n, c: lh.c } } : { nama: String(b[2]), data: d });
   });
   return hasil;
 }
@@ -1116,7 +1119,7 @@ function petaSiswa_(req) {
     var st = statusItem_(it, d, now);
     milik[id] = { s: d.s, j: d.j || 0, p: d.p, t: d.t, b: d.b, w: d.w || 0, iz: d.iz || 0, boleh: st.boleh, lanjut: !!st.lanjut, habis: !!st.habis };
   });
-  return { ok: true, kelas: info, rilis: dataRilis_(k.kode), rilisWaktu: rilisWaktu_(k.kode), milik: milik, hari: Array.isArray(p.data._h) ? p.data._h : [], misi: misiKelas_(k), sekarang: now };
+  return { ok: true, kelas: info, rilis: dataRilis_(k.kode), rilisWaktu: rilisWaktu_(k.kode), milik: milik, harian: infoHarian_(k, p.data, now), hari: Array.isArray(p.data._h) ? p.data._h : [], misi: misiKelas_(k), sekarang: now };
 }
 
 /** Siswa menekan "Mulai" pada soal Jalur Belajar: diperiksa, dicatat, lalu soal dikirim. */
@@ -1190,6 +1193,7 @@ function nilaiItem_(req, bank, jawaban) {
     d.t = h.nilai;
     d.b = Math.max(Number(d.b) || 0, h.nilai);
     d.s = 'selesai'; d.w = now;
+    if (it.jenis === 'jb') catatKeliru_(d, h.skor);
     p.data[it.id] = d;
     catatHari_(p.data, now);
     simpanKemajuan_(p, k.kode, ps.nama);
@@ -1197,6 +1201,96 @@ function nilaiItem_(req, bank, jawaban) {
   });
   if (tolak) return tolak;
   return hasilItem_(it, bank, h, req, d);
+}
+
+/* ---------- Latihan Hari Ini (disetujui pemilik 27 Des 2026) ----------
+ * Maksimal 10 soal sehari dari latihan V1–V4 yang SUDAH pernah dikumpulkan siswa: soal yang keliru dulu, lalu materi yang
+ * nilainya di bawah 75, lalu yang paling lama tidak diulang. Soal dari latihan yang belum dikerjakan tidak pernah dipakai,
+ * sehingga nilai asli (pengerjaan pertama) tetap murni. Nilai p/t/b/j latihan dan lembar Nilai tidak berubah.
+ * d.sl = nomor soal yang masih keliru; data._lh = { d: hari WIB, n: nilai, c: berapa hari sudah mengerjakan, q: soal terakhir }. */
+var HARIAN_JUMLAH = 10, HARIAN_KELIRU = 7, HARIAN_MINIMAL = 5;
+function catatKeliru_(d, skor) {
+  d.sl = Object.keys(skor).filter(function (no) { return skor[no] < 1; }).map(Number);
+}
+function itemHarian_(k, data) {
+  var premium = premiumAktif_(k);
+  return Object.keys(data).filter(function (id) { var it = infoItem_(id); return it && it.jenis === 'jb' && data[id] && data[id].j > 0 && (!it.premium || premium); });
+}
+function infoHarian_(k, data, now) {
+  var lh = data._lh || {}, sudah = lh.d === hariWib_(now);
+  return { siap: itemHarian_(k, data).length > 0, sudah: sudah, nilai: sudah ? lh.n : null, banyak: lh.c || 0 };
+}
+/** Memilih soal: urutannya acak tetapi tetap sama untuk siswa dan hari yang sama. */
+function pilihHarian_(k, data, nama, hari) {
+  var h = 2166136261, benih = k.kode + rapiNama_(nama) + hari, i;
+  for (i = 0; i < benih.length; i++) h = Math.imul(h ^ benih.charCodeAt(i), 16777619);
+  var acak = function () { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return (h >>> 0) / 4294967296; };
+  var kemarin = (data._lh || {}).q || [], semua = [];
+  itemHarian_(k, data).forEach(function (id) {
+    var d = data[id], bank = bankEksklusif_(id), sl = Array.isArray(d.sl) ? d.sl : [];
+    if (!bank) return;
+    bank.soal.forEach(function (q) {
+      var ref = id + '#' + q.no;
+      semua.push({ ref: ref, id: id, no: q.no, m: infoItem_(id).mapel, t: sl.indexOf(q.no) >= 0 ? 0 : (Number(d.b) || 0) < 75 ? 1 : 2, w: d.w || 0, l: kemarin.indexOf(ref) >= 0 ? 1 : 0, a: acak() });
+    });
+  });
+  semua.sort(function (a, b) { return a.l - b.l || a.t - b.t || (a.t === 2 ? a.w - b.w : 0) || a.a - b.a; });
+  var pilih = [], per = {}, mapel = { mat: 0, bi: 0 }, keliru = 0;
+  // Putaran 1: seimbang antarmapel, maksimal 2 soal per latihan dan 7 soal keliru. Putaran 2–3 melonggarkan bila soalnya kurang.
+  [[HARIAN_JUMLAH / 2, 2, HARIAN_KELIRU], [HARIAN_JUMLAH, 2, HARIAN_JUMLAH], [HARIAN_JUMLAH, HARIAN_JUMLAH, HARIAN_JUMLAH]].forEach(function (b) {
+    semua.forEach(function (x) {
+      if (pilih.length >= HARIAN_JUMLAH || x.pakai || mapel[x.m] >= b[0] || (per[x.id] || 0) >= b[1] || (x.t === 0 && keliru >= b[2])) return;
+      x.pakai = true; pilih.push(x); per[x.id] = (per[x.id] || 0) + 1; mapel[x.m]++; if (x.t === 0) keliru++;
+    });
+  });
+  return pilih.sort(function (a, b) { return a.m === b.m ? (a.id < b.id ? -1 : a.id > b.id ? 1 : a.no - b.no) : a.m === 'mat' ? -1 : 1; });
+}
+function latihanHarian_(req) {
+  var k = dataKelas_(req.kode), now = Date.now(), hari = hariWib_(now);
+  if (!k) return { ok: false, pesan: 'Kode kelas tidak ditemukan.' };
+  if (!req.nama || !namaTerdaftar_(k, req.nama)) return { ok: false, pesan: 'Namamu tidak ada di daftar kelas. Pilih namamu dari daftar.' };
+  if (!Array.isArray(req.soal)) {
+    var data = cariKemajuan_(k.kode, req.nama).data, info = infoHarian_(k, data, now);
+    if (info.sudah) return { ok: true, sudah: true, nilai: info.nilai, banyak: info.banyak };
+    var pilih = pilihHarian_(k, data, req.nama, hari);
+    if (pilih.length < HARIAN_MINIMAL) return { ok: true, kosong: true };
+    var bank = { id: 'harian', jenjang: 'SD', mapel: 'Latihan Hari Ini', paket: pilih.length + ' soal', durasi: 0, stimulus: {}, soal: [] };
+    pilih.forEach(function (x, i) {
+      var b = bankEksklusif_(x.id), q = JSON.parse(JSON.stringify(b.soal.filter(function (y) { return y.no === x.no; })[0]));
+      q.no = i + 1; q.asal = x.id;
+      if (q.stimulus) { var s = x.id + '/' + q.stimulus; bank.stimulus[s] = b.stimulus[q.stimulus]; q.stimulus = s; }
+      bank.soal.push(q);
+    });
+    return { ok: true, hari: hari, bank: bank, soal: pilih.map(function (x) { return x.ref; }), sekarang: now };
+  }
+  // Mengumpulkan jawaban. jawaban = { 1: …, 2: … } sesuai urutan req.soal.
+  var refs = req.soal.map(String), lihat = {}, jawaban = (req.jawaban && typeof req.jawaban === 'object') ? req.jawaban : {}, salah = { ok: false, pesan: 'Data latihan tidak cocok. Buka lagi Latihan Hari Ini dari Peta Belajar.' };
+  if (refs.length < HARIAN_MINIMAL || refs.length > HARIAN_JUMLAH) return salah;
+  return antreSiswa_(k.kode + '|' + rapiNama_(req.nama), function () {
+    var p = cariKemajuan_(k.kode, req.nama), boleh = itemHarian_(k, p.data), soal = {}, cocok = true;
+    refs.forEach(function (ref, i) {
+      var x = ref.split('#'), kunci = boleh.indexOf(x[0]) >= 0 ? kunciTka_()[x[0]] : null;
+      if (!kunci || !kunci[x[1]] || lihat[ref]) { cocok = false; return; }
+      lihat[ref] = 1; soal[i + 1] = kunci[x[1]];
+    });
+    if (!cocok) return salah;
+    var h = hitung_(soal, jawaban), lh = p.data._lh || {};
+    var untuk = Number(req.hari) === hari - 1 && (lh.d || 0) < hari - 1 ? hari - 1 : hari, sudah = (lh.d || 0) >= untuk;   // diambil sebelum tengah malam, dikumpulkan sesudahnya
+    if (!sudah) {
+      refs.forEach(function (ref, i) {
+        var x = ref.split('#'), d = p.data[x[0]], no = Number(x[1]), sl = (Array.isArray(d.sl) ? d.sl : []).filter(function (n) { return n !== no; });
+        if (h.skor[i + 1] < 1) sl.push(no);
+        d.sl = sl;
+      });
+      lh = p.data._lh = { d: untuk, n: h.nilai, c: (lh.c || 0) + 1, q: refs };
+      catatHari_(p.data, now);
+      simpanKemajuan_(p, k.kode, req.nama);
+    }
+    var hasil = { ok: true, nilai: sudah ? lh.n : h.nilai, terjawab: h.terjawab, jumlah: h.jumlah, banyak: lh.c, rinci: {} };
+    if (sudah) hasil.sudah = true;
+    Object.keys(soal).forEach(function (no) { hasil.rinci[no] = { skor: h.skor[no], kunci: soal[no].k, bahas: soal[no].b }; });
+    return hasil;
+  });
 }
 
 function hasilItem_(it, bank, h, req, d, sudah) {
