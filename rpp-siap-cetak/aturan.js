@@ -92,6 +92,7 @@ def("jadwal-kelas", function (module) {
 //   hanya: 'agama',                                     // pesanan guru Pendidikan Agama: kisi hanya berisi jam pelajaran agama
 //   Guru agama mengajar beberapa kelas (pemilik 25 Des 2026: pilihan semua kelas dan beberapa kelas): kelas: [1, 2, ...],
 //   murid: { 1: 28, ... }, kode di kisi: 'agama1'..'agama6'. untukKelas(jk, k) mengubahnya menjadi jadwal satu kelas (kode 'agama').
+//   Guru PJOK (kelas I–VI) dan Guru Bahasa Inggris (kelas III–VI), 27 Des 2026: susunannya sama, hanya: 'pjok' / 'bing', kode 'pjok1', 'bing3', dst.
 //   kisi: { '1': ['pp','pp','bin',...], ..., '6': [...] } // hari 1=Senin; isi per jam ke-1..10; '' = kosong
 // }
 'use strict';
@@ -110,32 +111,41 @@ module.exports = function (S) {
   }
 
   var ROMAWI = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
-  function mapelAgama(k) { return S.mapelKelas(k).filter(function (m) { return m.kode === 'agama'; })[0]; }
-  /** Jadwal guru agama untuk beberapa kelas? */
-  function banyakKelas(jk) { return !!jk && jk.hanya === 'agama' && Array.isArray(jk.kelas); }
+  /** Guru mata pelajaran: mengajar satu mapel di beberapa kelas (agama 25 Des 2026; PJOK dan Bahasa Inggris 27 Des 2026). Kunci = struktur paketnya. */
+  var GURU_MAPEL = {
+    agama: { nama: 'Pendidikan Agama', kelas: [1, 2, 3, 4, 5, 6] },
+    pjok: { nama: 'PJOK', panjang: 'Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)', jabatan: 'Guru PJOK', kelas: [1, 2, 3, 4, 5, 6] },
+    bing: { nama: 'Bahasa Inggris', panjang: 'Bahasa Inggris', jabatan: 'Guru Bahasa Inggris', kelas: [3, 4, 5, 6] }
+  };
+  function guruMapel(jenis) { return Object.prototype.hasOwnProperty.call(GURU_MAPEL, String(jenis)); }
+  function mapelSatu(hanya, k) { return S.mapelKelas(k).filter(function (m) { return m.kode === hanya; })[0]; }
+  /** Nama mapel di Jadwal dan Jurnal guru mapel. */
+  function namaMapelGuru(jk, k) { return jk.hanya !== 'agama' ? GURU_MAPEL[jk.hanya].panjang : jk.agama ? 'Pendidikan Agama ' + jk.agama + ' dan Budi Pekerti' : k ? mapelSatu('agama', k).nama : ''; }
+  /** Jadwal guru mapel untuk beberapa kelas? */
+  function banyakKelas(jk) { return !!jk && guruMapel(jk.hanya) && Array.isArray(jk.kelas); }
   /** Jadwal satu kelas dari jadwal mana pun; null bila kelas itu tidak ada di jadwal. */
   function untukKelas(jk, k) {
     k = Number(k);
     if (!banyakKelas(jk)) return jk && Number(jk.kelas) === k ? jk : null;
     if (jk.kelas.map(Number).indexOf(k) < 0) return null;
     var kisi = {};
-    Object.keys(jk.kisi || {}).forEach(function (h) { kisi[h] = (jk.kisi[h] || []).map(function (x) { return x === 'agama' + k ? 'agama' : ''; }); });
-    return { kelas: k, hanya: 'agama', kisi: kisi };
+    Object.keys(jk.kisi || {}).forEach(function (h) { kisi[h] = (jk.kisi[h] || []).map(function (x) { return x === jk.hanya + k ? jk.hanya : ''; }); });
+    return { kelas: k, hanya: jk.hanya, kisi: kisi };
   }
 
   /** Semua isian kisi untuk kelas ini: [{ kode, nama, singkat, jp }] (jp = yang harus terisi seminggu). */
   function isianKisi(jk) {
     var kelas = bulat(jk && jk.kelas), out = [];
     if (banyakKelas(jk)) {
-      return jk.kelas.filter(function (k) { return S.KELAS[k]; }).map(function (k) {
-        return { kode: 'agama' + k, singkat: 'Kelas ' + ROMAWI[k], nama: (jk.agama ? 'Pendidikan Agama ' + jk.agama + ' dan Budi Pekerti ' : '') + 'Kelas ' + ROMAWI[k], jp: mapelAgama(k).jpMinggu, jenis: 'mapel' };
+      return jk.kelas.filter(function (k) { return GURU_MAPEL[jk.hanya].kelas.indexOf(k) >= 0; }).map(function (k) {
+        return { kode: jk.hanya + k, singkat: 'Kelas ' + ROMAWI[k], nama: (namaMapelGuru(jk) + ' Kelas ' + ROMAWI[k]).trim(), jp: mapelSatu(jk.hanya, k).jpMinggu, jenis: 'mapel' };
       });
     }
     if (!S.KELAS[kelas]) return out;
-    // Guru Pendidikan Agama (25 Des 2026): hanya jam pelajaran agama; jk.agama = nama agama untuk Jadwal dan Jurnal.
-    if (jk.hanya === 'agama') {
-      var ag = mapelAgama(kelas);
-      return [{ kode: 'agama', nama: jk.agama ? 'Pendidikan Agama ' + jk.agama + ' dan Budi Pekerti' : ag.nama, jp: ag.jpMinggu, jenis: 'mapel' }];
+    // Guru mapel: hanya jam pelajarannya; jk.agama = nama agama untuk Jadwal dan Jurnal.
+    if (guruMapel(jk.hanya)) {
+      var satu = mapelSatu(jk.hanya, kelas);
+      return satu ? [{ kode: jk.hanya, nama: namaMapelGuru(jk, kelas), jp: satu.jpMinggu, jenis: 'mapel' }] : [];
     }
     daftarMapel(kelas, jk.kka === true).forEach(function (m) {
       out.push({ kode: m.kode, nama: m.nama, jp: m.jpMinggu, jenis: 'mapel' });
@@ -183,12 +193,12 @@ module.exports = function (S) {
     hariSekolah = bulat(hariSekolah);
     if (banyakKelas(jk)) {
       var kl = jk.kelas;
-      if (!kl.length || kl.length > 6 || kl.some(function (k, i) { return !S.KELAS[k] || typeof k !== 'number' || kl.indexOf(k) !== i; })) return ['Pilih kelas yang diajar.'];
+      if (!kl.length || kl.length > 6 || kl.some(function (k, i) { return GURU_MAPEL[jk.hanya].kelas.indexOf(k) < 0 || kl.indexOf(k) !== i; })) return ['Pilih kelas yang diajar.'];
       kl.forEach(function (k) { var n = bulat((jk.murid || {})[k]); if (!(n >= 1 && n <= 60)) m.push('Jumlah murid Kelas ' + ROMAWI[k] + ' harus 1–60.'); });
     } else if (!S.KELAS[kelas]) return ['Pilih kelas I sampai VI.'];
     if (hariSekolah !== 5 && hariSekolah !== 6) return ['Pilih 5 atau 6 hari sekolah.'];
-    if (jk.hanya != null && jk.hanya !== 'agama') return ['Jenis jadwal tidak dikenal.'];
-    if (jk.hanya !== 'agama') {
+    if (jk.hanya != null && !guruMapel(jk.hanya)) return ['Jenis jadwal tidak dikenal.'];
+    if (jk.hanya == null) {
     if (kelas >= 5 && jk.kka !== true && jk.kka !== false) m.push('Koding dan Kecerdasan Artifisial: pilih diadakan atau tidak.');
     if (SENI.indexOf(jk.seni) < 0) m.push('Seni dan Budaya: pilih jenis seni yang diajarkan.');
 
@@ -282,16 +292,18 @@ module.exports = function (S) {
   }
 
   /** Kecocokan jenis guru dengan paketnya (25 Des 2026). paket = [{ struktur, agama, kelas }].
-   *  Guru kelas: jadwal lengkap, tanpa paket agama. Guru Pendidikan Agama: satu agama, satu paket untuk setiap kelas di jadwalnya. */
+   *  Guru kelas: jadwal lengkap, tanpa paket agama. Guru mapel (agama, PJOK, Bahasa Inggris): satu mapel, satu paket untuk setiap kelas di jadwalnya. */
   function masalahJenisGuru(jenis, paket, jk) {
     var agama = paket.filter(function (p) { return p.struktur === 'agama'; }).length, hanya = !!(jk && jk.hanya);
-    if (jenis === 'agama') {
-      if (!agama || agama !== paket.length || paket.some(function (p) { return p.agama !== paket[0].agama; })) return ['Pesanan guru Pendidikan Agama berisi paket satu agama saja.'];
+    if (guruMapel(jenis)) {
+      var g = GURU_MAPEL[jenis].nama;
+      if (jenis === 'agama' && (!agama || agama !== paket.length || paket.some(function (p) { return p.agama !== paket[0].agama; }))) return ['Pesanan guru Pendidikan Agama berisi paket satu agama saja.'];
+      if (!paket.length || paket.some(function (p) { return p.struktur !== jenis; })) return ['Pesanan guru ' + g + ' berisi paket ' + g + ' saja.'];
       var ada = paket.map(function (p) { return Number(p.kelas); }).sort().join(), minta = hanya ? [].concat(jk.kelas).map(Number).sort().join() : ada;
-      if (ada !== minta) return ['Paket dan jadwal guru Pendidikan Agama harus untuk kelas yang sama, satu paket setiap kelas.'];
-      return hanya ? [] : ['Jadwal untuk guru Pendidikan Agama hanya berisi jam pelajaran agama.'];
+      if (ada !== minta) return ['Paket dan jadwal guru ' + g + ' harus untuk kelas yang sama, satu paket setiap kelas.'];
+      return hanya && jk.hanya === jenis ? [] : ['Jadwal untuk guru ' + g + ' hanya berisi jam pelajaran ' + (jenis === 'agama' ? 'agama' : g) + '.'];
     }
-    if (jenis !== 'kelas') return ['Paket untuk guru mata pelajaran ini segera hadir.'];
+    if (jenis !== 'kelas') return ['Pilih Guru Kelas atau guru mata pelajaran yang tersedia.'];
     if (agama) return ['Paket Pendidikan Agama dipesan lewat pilihan "Guru Pendidikan Agama".'];
     return hanya ? ['Jadwal pelajaran kelas belum lengkap.'] : [];
   }
@@ -307,18 +319,18 @@ module.exports = function (S) {
   }
 
   /** Diskon paket lengkap (pemilik 26 Des 2026): Rp25.000 per semester. Lengkap = guru kelas memesan semua mapelnya tanpa PJOK dan agama
-   *  (Seni Rupa atau Seni Musik, cukup satu; Bahasa Jawa hanya bila ada di jadwal sekolahnya; Koding dan KA hanya pilihan sekolah, jadi tidak diwajibkan); guru agama = keenam kelas. */
+   *  (Seni Rupa atau Seni Musik, cukup satu; Bahasa Jawa hanya bila ada di jadwal sekolahnya; Koding dan KA hanya pilihan sekolah, jadi tidak diwajibkan); guru agama dan PJOK = keenam kelas; guru Bahasa Inggris = kelas III–VI. */
   const DISKON_LENGKAP = 25000;
   /** Nama mapel (atau kelas) yang masih kurang supaya pesanan disebut lengkap. [] = lengkap. kode = ['pp-2', ...]. jk = jadwal kelas; tanpa jk (jadwal belum diisi) Bahasa Jawa dianggap diajarkan. */
   function kurangLengkap(jenisGuru, kelas, kode, jk) {
     const ada = {}; (kode || []).forEach(function (k) { const x = String(k).split('-'); ada[x[0]] = true; ada['kelas' + x[1]] = true; });
-    if (jenisGuru === 'agama') return [1, 2, 3, 4, 5, 6].filter(function (k) { return !ada['kelas' + k]; }).map(function (k) { return 'Kelas ' + ROMAWI[k]; });
+    if (guruMapel(jenisGuru)) return GURU_MAPEL[jenisGuru].kelas.filter(function (k) { return !ada['kelas' + k]; }).map(function (k) { return 'Kelas ' + ROMAWI[k]; });
     const wajib = [['Pendidikan Pancasila', 'pp'], ['Bahasa Indonesia', 'bin'], ['Matematika', 'mtk']]
       .concat(Number(kelas) >= 3 ? [['IPAS', 'ipas'], ['Bahasa Inggris', 'bing']] : [], [['Seni Rupa atau Seni Musik', 'srupa', 'smusik']], !jk || slotJawa(jk) ? [['Bahasa Jawa (bila diajarkan di sekolah)', 'jawa']] : []);
     return wajib.filter(function (w) { return !w.slice(1).some(function (a) { return ada[a]; }); }).map(function (w) { return w[0]; });
   }
   function diskonLengkap(jenisGuru, kelas, kode, jumlahSemester, jk) { return kurangLengkap(jenisGuru, kelas, kode, jk).length ? 0 : DISKON_LENGKAP * jumlahSemester; }
-  return { DISKON_LENGKAP: DISKON_LENGKAP, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
+  return { DISKON_LENGKAP: DISKON_LENGKAP, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
     daftarMapel: daftarMapel, isianKisi: isianKisi, pertemuanKisi: pertemuanKisi, periksa: periksa, jadwalMapel: jadwalMapel, masalahPola: masalahPola, slotJawa: slotJawa, rekapHari: rekapHari };
 };
 

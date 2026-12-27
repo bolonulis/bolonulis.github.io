@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pesan Perangkat Ajar Siap Cetak</title>
-<link rel="stylesheet" href="gaya.css?v=9">
+<link rel="stylesheet" href="gaya.css?v=10">
 </head>
 <body>
 <main>
@@ -34,8 +34,8 @@
 </main>
 <footer>Pertanyaan: Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a> · <a href="unduh.html">Sudah punya PIN? Unduh paket</a></footer>
 <script src="konfigurasi.js?v=1"></script>
-<script src="aturan.js?v=5"></script>
-<script src="formulir.js?v=17"></script>
+<script src="aturan.js?v=6"></script>
+<script src="formulir.js?v=18"></script>
 <script>
 var WA_ADMIN = '6281196939694', QRIS = 'https://bolonulis.github.io/dukung/qris-bolonulis-kode.png?v=3';
 var form, hasil = document.getElementById('hasil'), tombol = document.getElementById('kirim');
@@ -55,7 +55,7 @@ panggilServer({ aksi: 'katalog' }).then(function (k) {
 /** Nota: hitungan akhir belanja, semua angka dari server (pemilik 26 Des 2026). */
 function nota(r, data) {
   var t = document.createElement('table'); t.className = 'ringkas nota'; t.id = 'nota';
-  var n = r.jumlahPaket, s = r.semester.length, baris = [['Perangkat ajar', n + (data.jenisGuru === 'agama' ? ' kelas' : ' mapel') + ' × ' + s + ' semester × ' + rp(r.harga), rp(n * s * r.harga)]];
+  var n = r.jumlahPaket, s = r.semester.length, baris = [['Perangkat ajar', n + (data.jenisGuru === 'kelas' ? ' mapel' : ' kelas') + ' × ' + s + ' semester × ' + rp(r.harga), rp(n * s * r.harga)]];
   if (r.excel) baris.push(['Excel Pengolah Nilai', s + ' semester × ' + rp(r.excel / s), rp(r.excel)]);
   if (r.diskon) baris.push(['Diskon paket lengkap', s + ' semester', '−' + rp(r.diskon)]);
   if (r.tanda) baris.push(['Tanda pesanan', 'supaya tidak tertukar', rp(r.tanda)]);
