@@ -9,8 +9,8 @@
 </head>
 <body>
 <main>
-  <h1>Unduh Paket Perangkat Ajar</h1>
-  <p class="sub">Ketik kode pesanan dan PIN unduh dari pesan WA Admin. Setiap mata pelajaran (guru mapel: setiap kelas) berupa berkas ZIP (paket besar dibagi beberapa bagian, unduh semuanya) berisi Jadwal, ATP, Prota dan Promes, RPP, Soal Sumatif, Jurnal Mengajar, dan Program Evaluasi dalam bentuk PDF atau Word sesuai pesanan. Boleh diunduh ulang kapan saja.</p>
+  <h1 id="judul">Unduh Paket Perangkat Ajar</h1>
+  <p class="sub" id="ket">Ketik kode pesanan dan PIN unduh dari pesan WA Admin. Setiap mata pelajaran (guru mapel: setiap kelas) berupa berkas ZIP (paket besar dibagi beberapa bagian, unduh semuanya) berisi ATP, Prota dan Promes, RPP, Soal Sumatif, dan Program Evaluasi dalam bentuk PDF atau Word sesuai pesanan. Jadwal Pelajaran dan Jurnal Mengajar ada di ZIP “Jadwal dan Jurnal”. Bila ZIP itu tidak ada, keduanya ada di dalam ZIP mata pelajaran atau kelas. Boleh diunduh ulang kapan saja.</p>
   <div class="kartu">
     <label class="isian"><span class="label">Kode pesanan</span><input id="kode" autocomplete="off" autocapitalize="characters" placeholder="mis. RSC-261220-AB12" maxlength="30"></label>
     <label class="isian"><span class="label">PIN unduh (6 angka)</span><input id="pin" inputmode="numeric" autocomplete="off" maxlength="6"></label>
@@ -24,6 +24,12 @@
 <script src="formulir.js?v=14"></script>
 <script>
 var $ = function (id) { return document.getElementById(id); };
+// Tautan khusus jurnal dari WA Admin (27 Des 2026): unduh.html?jurnal=<kode>. Kode terisi, jurnal lengkap tampil paling atas.
+var JURNAL = (/[?&]jurnal=([A-Za-z0-9-]{1,30})/.exec(location.search) || [])[1], LENGKAP = /^Jadwal dan Jurnal Lengkap /;
+if (JURNAL) {
+  $('judul').textContent = 'Unduh Jurnal Mengajar Lengkap'; $('kode').value = JURNAL.toUpperCase();
+  $('ket').textContent = 'Kode pesanan sudah terisi. Ketik PIN unduh dari pesan WA Admin, lalu tekan Buka.';
+}
 function kabar(kelas, baris) {
   $('hasil').innerHTML = ''; var d = document.createElement('div'); d.className = 'pesan ' + kelas;
   baris.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; d.appendChild(p); });
@@ -39,11 +45,19 @@ $('tBuka').onclick = function () {
   panggilServer({ aksi: 'unduh', kode: m.kode, pin: m.pin }).then(function (r) {
     if (!r.ok) { kabar(r.disiapkan ? 'baik' : 'buruk', [r.pesan]); return; }
     var d = kabar('baik', ['Paket ' + r.pesanan.id + ' untuk ' + r.pesanan.sekolah + ' siap diunduh' + (r.pesanan.bentuk ? ' (' + r.pesanan.bentuk + ')' : '') + '. Tekan setiap tombol di bawah ini:']);
-    r.berkas.forEach(function (f) {
+    var jurnal = JURNAL && r.berkas.filter(function (f) { return LENGKAP.test(f.nama); }), wadah = d;
+    if (jurnal && jurnal.length) {
+      d.querySelector('p').textContent = 'Jurnal lengkap pesanan ' + r.pesanan.id + ' untuk ' + r.pesanan.sekolah + ' siap diunduh. Tekan tombol di bawah ini:';
+      r.berkas = jurnal.concat(r.berkas.filter(function (f) { return !LENGKAP.test(f.nama); }));
+    }
+    r.berkas.forEach(function (f, i) {
+      if (jurnal && jurnal.length && i === jurnal.length) { // berkas lain dilipat supaya tidak membingungkan
+        wadah = document.createElement('details'); var sm = document.createElement('summary'); sm.textContent = 'Berkas lain dalam pesanan ini'; sm.style.cursor = 'pointer'; sm.style.padding = '10px 0'; wadah.appendChild(sm); d.appendChild(wadah);
+      }
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tombolUnduh';
       b.textContent = '⬇️ ' + f.nama + ' (' + ukuran(f.ukuranKB) + ')'; b.style.display = 'block'; b.style.margin = '8px 0';
       b.onclick = function () { unduh(f, b); };
-      d.appendChild(b);
+      wadah.appendChild(b);
     });
     var c = document.createElement('p');
     c.textContent = 'Cara membuka: di laptop klik kanan berkas ZIP lalu pilih "Extract All". Di HP buka dengan aplikasi Files.';
