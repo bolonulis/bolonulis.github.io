@@ -433,6 +433,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 
   <nav class="tab-dasbor cetak-sembunyi" id="tab-dasbor" aria-label="Menu dasbor">
     <button type="button" data-tab="ringkas" class="aktif">🏠 Ringkasan</button>
+    <button type="button" data-tab="program">🗓️ Program TKA</button>
     <button type="button" data-tab="rilis">📋 Atur Rilis<small></small></button>
     <button type="button" data-tab="analisis">📊 Analisis</button>
     <button type="button" data-tab="rekap">📋 Rekap Kelas</button>
@@ -447,6 +448,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
   <div class="kartu cetak-sembunyi" id="k-umum-piagam" hidden></div>
   <div class="kartu cetak-sembunyi" id="k-ingat" hidden></div>
   <div class="kartu cetak-sembunyi" id="k-senin" hidden></div>
+  <div class="kartu cetak-sembunyi" id="k-kal" hidden></div>
   <div class="kartu cetak-sembunyi" id="k-langkah"></div>
   <div class="kartu k-premium cetak-sembunyi" id="k-premium" hidden></div>
 
@@ -456,6 +458,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn hijau kecil" id="s-simpan" type="button">Simpan daftar</button><button class="btn ghost kecil" id="s-batal" type="button">Batal</button><span class="catatan" id="s-pesan" style="align-self:center"></span></div></div>
   </div>
   </div>
+  <div data-panel="program" hidden><div class="kartu" id="k-program"><div class="memuat">Memuat…</div></div></div>
   <div data-panel="rilis" hidden><div class="kartu" id="k-rilis"><div class="memuat">Memuat…</div></div></div>
   <div data-panel="cetak" hidden><div class="kartu" id="k-cetak"><div class="memuat">Memuat…</div></div></div>
   <div data-panel="analisis" hidden><div class="kartu" id="k-analisis"><div class="memuat">Memuat…</div></div></div>
@@ -545,6 +548,13 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>💡 Jebakan umum &amp; cara membahas</b> (di bawah tabel): untuk setiap indikator yang belum dikuasai kelas, ada daftar kesalahan yang sering terjadi, contohnya, dan cara membahasnya di kelas. Bahas sebelum siswa mengerjakan V2/V3.</li>
       <li><b>📈 Nilai Awal → Tes Akhir</b> di bagian bawah menunjukkan perkembangan setiap siswa.</li>
       <li>Tab <b>🏁 Hasil Tes</b> berisi rincian tes akhir dan ujian serentak per soal (capaian elemen, indikator terlemah, nilai siswa). Tab <b>🗂️ Riwayat Lama</b> berisi nilai sebelum pembaruan.</li>
+    </ul>
+    <h3>🗓️ Kalender dan Program Menuju TKA (tab 🗓️ Program TKA)</h3>
+    <ul>
+      <li>Melihat hitung mundur dan tanggal penting TKA SD 2027.</li>
+      <li>Materi yang belum dibuka dibagi otomatis ke minggu yang tersisa. Setiap minggu, ketuk <b>📤 Rilis minggu ini</b>.</li>
+      <li>Pilih <b>Lengkap</b> (semua indikator) atau <b>Ringkas</b> (15 indikator tersulit per mapel), dan centang <b>Libur</b> pada minggu tanpa pelajaran.</li>
+      <li>Ketuk <b>🖨️ Cetak program</b> untuk arsip atau ditempel di kelas.</li>
     </ul>
     <h3>Cetak soal untuk kelas tanpa HP (tab 🖨️ Cetak Soal)</h3>
     <ul>
@@ -638,7 +648,8 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="word-soal.js?v=6"></script>
 <script src="bank/materi.js?v=8"></script>
 <script src="lipat.js?v=1"></script>
-<script src="jalur-guru.js?v=29"></script>
+<script src="kalender.js?v=1"></script>
+<script src="jalur-guru.js?v=30"></script>
 <script src="bank/tingkat.js?v=3"></script>
 <script src="rekap.js?v=11"></script>
 <script>

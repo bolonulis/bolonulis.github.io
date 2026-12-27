@@ -267,10 +267,14 @@ const JG = (() => {
     b.disabled = true; $('rl-pesan').textContent = 'Menyimpan…';
     const r = await TKA.api({ aksi: 'simpanRilis', kode: KELAS.kode, pin: KELAS.pin, dibuka: [...CENTANG] });
     if (!r.ok) { b.disabled = false; $('rl-pesan').textContent = r.pesan || 'Gagal menyimpan. Coba lagi.'; return; }
-    DATA.rilis = r.rilis; CENTANG = new Set(r.rilis);
+    DATA.rilis = r.rilis; if (r.rilisWaktu) DATA.rilisWaktu = r.rilisWaktu; CENTANG = new Set(r.rilis);
     const baru = r.rilis.filter(id => !lama.has(id));
     gambarRilis(); gambarBaru(); gambarAnalisis();
     if (typeof gambarLangkah === 'function') gambarLangkah();
+    if (typeof KAL_TKA !== 'undefined') KAL_TKA.guru();
+    kabarRilis(baru);
+  }
+  function kabarRilis(baru) {
     const t = new URL('belajar.html?kelas=' + KELAS.kode, location.href).href;
     const pesan = 'Anak-anak ' + KELAS.kelas + ', ada latihan baru di *Peta Belajar* Kelas Intensif TKA 🎉\n\n' + baru.slice(0, 12).map(id => '• ' + namaItem(id)).join('\n') + (baru.length > 12 ? '\n• … dan ' + (baru.length - 12) + ' latihan lain' : '') +
       '\n\n👉 ' + t + '\n\nPilih namamu, lalu kerjakan dari yang paling atas. Kerjakan dengan teliti, baca pembahasannya, lalu ulangi bila nilaimu belum memuaskan. Semangat! 💪\n— ' + KELAS.guru;
@@ -932,7 +936,7 @@ const JG = (() => {
   function gambarSemua() {
     if (DATA && !DATA._diterima) DATA._diterima = Date.now();
     CENTANG = new Set(DATA.rilis || []);
-    pasangTab(); gambarBaru(); gambarIngat(); gambarSenin(); gambarRilis(); gambarAnalisis(); gambarCetak();
+    pasangTab(); gambarBaru(); gambarIngat(); gambarSenin(); gambarRilis(); gambarAnalisis(); gambarCetak(); if (typeof KAL_TKA !== 'undefined') KAL_TKA.guru();
     if (TAB === 'analisis') setTimeout(tawarCoba, 700);
     if (TAB === 'rekap' && typeof RK !== 'undefined') RK.gambar();
     if (!PBR_DICEK) { PBR_DICEK = true; mulaiCatat(); setTimeout(() => cekPembaruan(false), 600); }
@@ -943,7 +947,14 @@ const JG = (() => {
   }
 
   /** Setelah status Premium berubah: gambar ulang bagian yang bergantung pada Premium tanpa mengubah centang rilis. */
-  function gambarUlang() { gambarSenin(); gambarAnalisis(); gambarCetak(); }
+  function gambarUlang() { gambarSenin(); gambarAnalisis(); gambarCetak(); if (typeof KAL_TKA !== 'undefined') KAL_TKA.guru(); }
 
-  return { inti: { keadaan, petaKemajuan, namaSiswa, judulInd, kn }, gambarUlang, raporJalur, laporanImpor, laporanNasional, gambarSemua, bukaTab, paketTab, paketKelas, namaItem, tab: () => TAB, paketPanel: t => { const p = document.querySelector('[data-panel="' + t + '"]'); if (p && $('d-paket').parentElement !== p) { p.appendChild($('d-paket')); p.appendChild($('d-isi')); } } };
+  /** Setelah tab Program TKA merilis latihan: samakan centang (perubahan yang belum disimpan tetap ada), lalu tawarkan kabar WA. */
+  function setelahRilis(baru) {
+    if (CENTANG) baru.forEach(id => CENTANG.add(id));
+    gambarRilis(); gambarBaru(); gambarIngat(); gambarAnalisis(); if (typeof gambarLangkah === 'function') gambarLangkah();
+    kabarRilis(baru);
+  }
+
+  return { setelahRilis, inti: { keadaan, petaKemajuan, namaSiswa, judulInd, kn }, gambarUlang, raporJalur, laporanImpor, laporanNasional, gambarSemua, bukaTab, paketTab, paketKelas, namaItem, tab: () => TAB, paketPanel: t => { const p = document.querySelector('[data-panel="' + t + '"]'); if (p && $('d-paket').parentElement !== p) { p.appendChild($('d-paket')); p.appendChild($('d-isi')); } } };
 })();
