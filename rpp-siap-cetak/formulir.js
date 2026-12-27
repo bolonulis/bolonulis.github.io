@@ -78,7 +78,7 @@ var Formulir = (function () {
     var smtCek = { 1: el('input', { type: 'checkbox', class: 'pilihSemester', value: '1' }), 2: el('input', { type: 'checkbox', class: 'pilihSemester', value: '2' }) };
     var daftarPaket = el('div'), simulasi = el('div', { class: 'simulasi', 'aria-live': 'polite' }), masalah0 = el('div'), paketCek = {};
     var lanjut0 = el('button', { type: 'button', id: 'lanjut0', teks: 'Lanjut: Jadwal Pelajaran ▶' });
-    f.agama = el('select', { name: 'agama' }, pilihan(A.AGAMA.map(function (a) { return [a, 'Pendidikan Agama ' + a]; }), 'Pilih agama yang diajarkan'));
+    f.agama = el('select', { name: 'agama' }, pilihan(A.AGAMA.map(function (a) { return [a, A.namaAgama(a)]; }), 'Pilih agama yang diajarkan'));
     var barisAgama = baris('Agama yang diajarkan *', f.agama), barisKelas = baris('Kelas yang diajar *', f.kelas), judulPaket = el('legend', { teks: 'Pilih mata pelajaran' });
     barisAgama.hidden = true;
     /** Kelas yang dipilih: [k]; guru mapel (agama, PJOK, Bahasa Inggris) boleh beberapa atau semua kelas (pemilik 25 Des 2026). */
@@ -440,7 +440,7 @@ var Formulir = (function () {
         diskon = harga ? A.diskonLengkap(p.jenisGuru, p.kelas, p.paket.map(function (x) { return x.kode; }), s, p.jadwalKelas) : 0, total = n * s * harga + excel - diskon;
       ringkasan.innerHTML = '';
       var t = el('table', { class: 'ringkas' });
-      [['Guru', p.guru + (p.jenisGuru === 'agama' ? ' (Guru Pendidikan Agama ' + f.agama.value + ')' : A.guruMapel(p.jenisGuru) ? ' (' + A.GURU_MAPEL[p.jenisGuru].jabatan + ')' : ' (Guru Kelas ' + ROMAWI[p.kelas] + ')')], ['Sekolah', p.sekolah], ['Semester', p.semester.join(' dan ')],
+      [['Guru', p.guru + (p.jenisGuru === 'agama' ? ' (Guru ' + A.namaAgama(f.agama.value) + ')' : A.guruMapel(p.jenisGuru) ? ' (' + A.GURU_MAPEL[p.jenisGuru].jabatan + ')' : ' (Guru Kelas ' + ROMAWI[p.kelas] + ')')], ['Sekolah', p.sekolah], ['Semester', p.semester.join(' dan ')],
         A.guruMapel(p.jenisGuru) ? ['Kelas yang diajar', p.jadwalKelas.kelas.map(function (k) { return ROMAWI[k] + ' (' + p.jadwalKelas.murid[k] + ' murid)'; }).join(', ')]
           : ['Mata pelajaran', p.paket.map(function (x) { return paketCek[x.kode].judul; }).join(', ')],
         ['Bentuk berkas', bentukDipilih().nama], ['Tema sampul', namaTema(p.temaSampul)], ['Nomor WA', p.wa],

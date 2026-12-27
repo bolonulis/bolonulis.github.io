@@ -97,7 +97,7 @@ def("jadwal-kelas", function (module) {
 // }
 'use strict';
 module.exports = function (S) {
-  var AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha'];
+  var AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Khonghucu', 'Kepercayaan'];
   var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var SENI = ['Seni Musik', 'Seni Rupa', 'Seni Teater', 'Seni Tari'];
   var MAKS_MULOK = 2, MAKS_JP_KOK = 10, JAM = 10, MAKS_TAMBAHAN = 5, MAKS_JP_TAMBAHAN = 10;
@@ -119,8 +119,12 @@ module.exports = function (S) {
   };
   function guruMapel(jenis) { return Object.prototype.hasOwnProperty.call(GURU_MAPEL, String(jenis)); }
   function mapelSatu(hanya, k) { return S.mapelKelas(k).filter(function (m) { return m.kode === hanya; })[0]; }
+  // Nama mapel sama persis dengan e-Rapor di Daftar Nilai Digital (apps-script/Rapor.gs namaMapelAgama_), pemilik 27 Des 2026.
+  var KEPERCAYAAN = 'Pendidikan Kepercayaan terhadap Tuhan YME';
   /** Nama mapel di Jadwal dan Jurnal guru mapel. */
-  function namaMapelGuru(jk, k) { return jk.hanya !== 'agama' ? GURU_MAPEL[jk.hanya].panjang : jk.agama ? 'Pendidikan Agama ' + jk.agama + ' dan Budi Pekerti' : k ? mapelSatu('agama', k).nama : ''; }
+  function namaMapelGuru(jk, k) { return jk.hanya !== 'agama' ? GURU_MAPEL[jk.hanya].panjang : jk.agama ? (jk.agama === 'Kepercayaan' ? KEPERCAYAAN : 'Pendidikan Agama ' + jk.agama) + ' dan Budi Pekerti' : k ? mapelSatu('agama', k).nama : ''; }
+  /** Nama pendek untuk nama berkas dan formulir: "Pendidikan Agama Islam", "Pendidikan Kepercayaan" (bukan agama, jadi tanpa kata "Agama"). */
+  function namaAgama(agama) { return agama === 'Kepercayaan' ? 'Pendidikan Kepercayaan' : 'Pendidikan Agama ' + agama; }
   /** Jadwal guru mapel untuk beberapa kelas? */
   function banyakKelas(jk) { return !!jk && guruMapel(jk.hanya) && Array.isArray(jk.kelas); }
   /** Jadwal satu kelas dari jadwal mana pun; null bila kelas itu tidak ada di jadwal. */
@@ -330,7 +334,7 @@ module.exports = function (S) {
     return wajib.filter(function (w) { return !w.slice(1).some(function (a) { return ada[a]; }); }).map(function (w) { return w[0]; });
   }
   function diskonLengkap(jenisGuru, kelas, kode, jumlahSemester, jk) { return kurangLengkap(jenisGuru, kelas, kode, jk).length ? 0 : DISKON_LENGKAP * jumlahSemester; }
-  return { DISKON_LENGKAP: DISKON_LENGKAP, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
+  return { DISKON_LENGKAP: DISKON_LENGKAP, namaAgama: namaAgama, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
     daftarMapel: daftarMapel, isianKisi: isianKisi, pertemuanKisi: pertemuanKisi, periksa: periksa, jadwalMapel: jadwalMapel, masalahPola: masalahPola, slotJawa: slotJawa, rekapHari: rekapHari };
 };
 

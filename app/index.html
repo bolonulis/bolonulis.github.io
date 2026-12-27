@@ -1772,7 +1772,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
 <script src="wilayah.js"></script>
 <script src="offline.js?v=11"></script>
-<script src="coba.js?v=8"></script>
+<script src="coba.js?v=9"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -1918,7 +1918,7 @@ const AKSI_PELENGKAP = /^(siswaRombel|simpanSiswa|waliRombel|simpanEkskul|rekapR
 const VERSI_PIN = 9;   // 9 = Tanpa PIN per guru (25 Des 2026): loket lama tidak mengenal daftar Tanpa PIN
 // 8 = PIN Guru (23 Des 2026)
 const AKSI_PIN = /^(peranInfo|pilihPeran|lepasPeran|gantiPin|aturPinGuru)$/;
-const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline|hapusSubdimensiKok)$/;
+const AKSI_LOKET_UTAMA = /^(daftar|verifikasi|lupaSandi|resetSandi|kirimUlangAktivasi|aktivasiUlangToken|gantiEmailDaftar|konfirmasiGantiEmail|programDocs|pakaiProgramKok|taBaruJalankan|laporSibuk|loket|unduhOffline|pesanOffline|hapusSubdimensiKok|tpAgamaBaru)$/;
 const LOKET = {
   pilihan(){
     const simpan = ls.get('loket-pilih');
@@ -2388,6 +2388,7 @@ async function masukBeranda(sekolah){
   if (window.OFFLINE) OFFLINE.siapOnline(sekolah); // kartu Berkas Offline di Meja Guru; terima unggahan dari berkas
   // Pemeriksaan otomatis pembaruan TP bawaan dimatikan (keputusan pemilik 1 Des 2026): membebani server di jam ramai.
   // Guru tetap bisa memuat TP bawaan sendiri dari menu Tujuan Pembelajaran. Untuk menyalakan lagi: panggil cekPembaruanTp() di sini.
+  if (!PERAN && window.TP_AGAMA) TP_AGAMA.periksa();   // tawaran TP agama baru, sekali per perangkat (tp-agama-baru.js)
 }
 
 /* ---------- Meja Guru (keputusan pemilik 2 Des 2026) ----------
@@ -7238,7 +7239,7 @@ mulai();
 <script src="presensi-bugangin.js?v=1"></script>
 <script src="hitung-nilai.js?v=1"></script>
 <script src="urungkan.js?v=4"></script>
-<script src="versi.js?v=78.00"></script>
+<script src="versi.js?v=80.00"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>
@@ -7253,6 +7254,7 @@ mulai();
 <script src="kok-langkah.js?v=6"></script>
 <script src="salin-program.js?v=2"></script>
 <script src="dapodik.js?v=4"></script>
+<script src="tp-agama-baru.js?v=1"></script>
 <script src="../dukung/qris-besar.js?v=1"></script>
 </body>
 </html>
