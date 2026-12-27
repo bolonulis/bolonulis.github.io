@@ -22,28 +22,9 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;paddi
 .btn:hover{background:var(--hijau-tua)}
 .btn.ghost{background:#fff;color:var(--hijau-tua);border:1px solid var(--line)}
 .btn.ghost:hover{border-color:var(--hijau)}
-.hero{margin:10px 0 0;padding:44px 34px;border-radius:28px;background:linear-gradient(135deg,var(--hijau),var(--hijau-tua));color:#fff;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
-.hero small{color:var(--kuning);font-weight:800;letter-spacing:.08em;font-size:12.5px}
-.hero h1{margin:8px 0 12px;font-size:clamp(1.9rem,4.6vw,3rem);line-height:1.12;letter-spacing:-.03em}
-.hero p{margin:0 0 22px;color:#d9efe0;font-size:16.5px}
-.hero .aksi{display:flex;gap:10px;flex-wrap:wrap}
-.hero .btn{background:#fff;color:var(--hijau-tua)}
-.hero .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
-.pid-hero{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:10px 14px;margin:0 0 18px!important;color:#fff!important;font-size:15px!important}
-.hero ul{margin:0;padding:18px 20px;list-style:none;background:rgba(255,255,255,.09);border-radius:18px}
-.hero li{padding:6px 0 6px 28px;position:relative;color:#eef8f1;font-size:15px}
-.hero li::before{content:"✓";position:absolute;left:4px;color:var(--kuning);font-weight:900}
 section{margin-top:46px}
 h2{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--hijau-tua);margin:0 0 6px;letter-spacing:-.02em}
 .sub{color:var(--muted);margin:0 0 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 24px rgba(20,92,45,.06)}
-.card .ik{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px;background:var(--hijau-muda);margin-bottom:10px}
-.card h3{margin:0 0 6px;font-size:16.5px;color:var(--hijau-tua)}
-.card p{margin:0;color:var(--muted);font-size:14px}
-.langkah{counter-reset:l;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.langkah .card{position:relative;padding-top:46px}
-.langkah .card::before{counter-increment:l;content:counter(l);position:absolute;top:16px;left:20px;width:26px;height:26px;border-radius:8px;background:var(--hijau);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
 .kotak{background:#fff;border:2px solid var(--hijau);border-radius:22px;padding:24px;display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:center}
 .kotak ul{padding-left:20px;margin:10px 0 0;font-size:14.5px}
 .kotak .kanan{display:flex;flex-direction:column;gap:10px}
@@ -55,68 +36,87 @@ h2{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--hijau-tua);margin:0 0 6px;lett
 .cta{margin-top:46px;padding:30px;border-radius:24px;background:var(--hijau-muda);border:1px solid #a8d5b8;text-align:center}
 .cta h2{margin-bottom:8px}
 footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
-@media(max-width:760px){.hero,.kotak,.paket-grid{grid-template-columns:1fr}.hero{padding:30px 22px}.nav-a .btn.ghost{display:none}}
+@media(max-width:760px){.kotak,.paket-grid{grid-template-columns:1fr}.nav-a .btn.ghost{display:none}}
 </style>
 <style>.saluran-wa{margin-bottom:10px!important}</style>
+<link rel="stylesheet" href="halaman.css?v=1">
 </head>
 <body>
 <div class="topline"></div>
 <div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="logo.svg" alt="">RPP Flash</a>
-    <div class="nav-a"><a class="btn ghost" href="../">Karya lain</a><a class="btn" href="app/" target="_blank" rel="noopener">Buka RPP Flash</a></div>
+    <div class="nav-a"><a class="btn ghost" href="../">Karya lain</a><a class="btn" href="app/" target="_blank" rel="noopener">Sudah punya kode</a></div>
   </nav>
 
   <header class="hero">
-    <div>
+    <div class="hero-isi">
       <small>RPP PEMBELAJARAN MENDALAM · SD KELAS 1–6</small>
       <h1>RPP lengkap dalam hitungan menit.</h1>
-      <p>Cepat, aplikatif, dan kontekstual. Guru mengisi identitas, topik, dan keadaan kelas; RPP Flash menyusun RPP utuh beserta asesmen, LKPD, dan rubriknya. Hasil tetap ditinjau dan disunting guru.</p>
-      <p class="pid-hero">🖥️ <b>Lengkap dengan Media Pembelajaran Interaktif</b> untuk Papan Interaktif Digital (PID) di kelas.</p>
-      <div class="aksi"><a class="btn" href="#lisensi">Coba gratis 5 RPP</a><a class="btn ghost" href="app/" target="_blank" rel="noopener">Sudah punya kode? Buka</a></div>
-      <p class="pemakai" id="st-rpp" hidden style="--aksen:#ffd21f;margin:16px 0 0"></p>
+      <p>Pilih kelas dan materi. RPP Flash menyusun langkah pembelajaran, soal, dan LKPD-nya. Bapak/Ibu tinggal meninjau dan mencetak.</p>
+      <div class="aksi"><a class="btn utama" href="#lisensi">Coba gratis 5 RPP</a><a class="btn garis" href="#contoh">Lihat contoh hasilnya</a></div>
+      <a class="punya" href="app/" target="_blank" rel="noopener">Sudah punya kode? Buka aplikasinya →</a>
+      <p class="pemakai" id="st-rpp" hidden></p>
     </div>
-    <ul>
-      <li>Acuan Panduan Pembelajaran dan Asesmen edisi revisi 2025</li>
-      <li><i>Backward design</i>: soal dulu, baru langkah pembelajaran</li>
-      <li>Soal bermodel TKA: PG, PG kompleks, kategori, menjodohkan</li>
-      <li>LKPD yang bisa dikerjakan murid secara mandiri</li>
-      <li>Rubrik profil lulusan dikutip dari Kepka BSKAP 058/2025</li>
-      <li>1–3 pertemuan per tujuan pembelajaran</li>
-    </ul>
+    <div class="hero-gambar kg-gambar"><img src="../kartu/rpp.webp?v=1" alt="Guru tersenyum melihat lembar-lembar RPP keluar dari laptopnya" width="900" height="600" fetchpriority="high"></div>
   </header>
 
-  <section>
-    <h2>Isi RPP yang disusun</h2>
-    <p class="sub">Satu dokumen utuh, siap dicetak setelah diperiksa guru.</p>
-    <div class="grid">
-      <div class="card"><div class="ik">🧭</div><h3>Identifikasi murid &amp; CP</h3><p>Uraian Capaian Pembelajaran dicantumkan utuh sesuai elemen yang dipilih, beserta identifikasi kebutuhan murid di kelas.</p></div>
-      <div class="card"><div class="ik">🎯</div><h3>Tujuan pembelajaran ABCD</h3><p>Tulis sendiri dari ATP, atau minta 3 usulan TP yang disusun AI dari CP lalu pilih yang paling sesuai.</p></div>
-      <div class="card"><div class="ik">🧩</div><h3>Model &amp; sintaks lengkap</h3><p>13 model, antara lain PBL, PjBL, Discovery, Inkuiri, Jigsaw, dan STAD, dengan sintaks yang diuraikan otomatis.</p></div>
-      <div class="card"><div class="ik">🪜</div><h3>Langkah pembelajaran rinci</h3><p>Memahami, mengaplikasi, merefleksi; blok bernomor dengan pertanyaan pemantik siap ucap.</p></div>
-      <div class="card"><div class="ik">📝</div><h3>Asesmen bermodel TKA</h3><p>Pilihan ganda, PG kompleks, PG kategori Benar/Salah, dan menjodohkan, lengkap dengan kunci dan skor.</p></div>
-      <div class="card"><div class="ik">📄</div><h3>LKPD mandiri</h3><p>Pengantar, contoh terbimbing, latihan bertahap, dan menyimpulkan sendiri, selaras dengan soal asesmen.</p></div>
-      <div class="card"><div class="ik">🖥️</div><h3>Media interaktif untuk PID</h3><p>Media pembelajaran interaktif yang siap ditampilkan di Papan Interaktif Digital kelas, selaras dengan langkah pembelajaran.</p></div>
-      <div class="card"><div class="ik">✍️</div><h3>Siap tanda tangan</h3><p>Identitas sekolah, guru, kepala sekolah, NIP/NIY, dan lembar pengamatan sesuai jumlah murid.</p></div>
+  <section id="cara">
+    <h2>Tiga langkah sampai siap cetak</h2>
+    <p class="sub">Gambar di bawah diambil dari aplikasinya. Nama sekolah dan gurunya karangan.</p>
+    <ol class="tahap">
+      <li><figure><img src="gambar/langkah-1.webp?v=1" alt="Formulir RPP Flash berisi kelas, mata pelajaran, dan topik" width="900" height="750" loading="lazy" decoding="async"></figure>
+        <div><h3>Isi keadaan kelas</h3><p>Pilih kelas, mata pelajaran, topik, dan model pembelajaran. Tujuan pembelajaran boleh ditulis sendiri atau memilih dari tiga usulan.</p></div></li>
+      <li><figure><img src="gambar/langkah-2.webp?v=1" alt="Layar peninjauan soal asesmen beserta kuncinya" width="900" height="750" loading="lazy" decoding="async"></figure>
+        <div><h3>Tinjau soal dan langkahnya</h3><p>Soal disusun lebih dulu, lalu langkah pembelajaran yang membekali murid menjawabnya. Semua soal bisa disunting sebelum lanjut.</p></div></li>
+      <li><figure><img src="gambar/langkah-3.webp?v=1" alt="Tombol unduh RPP dalam bentuk Word dan PDF" width="900" height="750" loading="lazy" decoding="async"></figure>
+        <div><h3>Unduh dan cetak</h3><p>RPP keluar dalam bentuk Word dan PDF, lengkap dengan LKPD, soal, kunci, rubrik, dan tempat tanda tangan.</p></div></li>
+    </ol>
+    <div class="siapkan">
+      <h3>Siapkan dua hal ini dulu</h3>
+      <div><p><b>🔑 Kode lisensi</b>Kode coba gratis diminta lewat WhatsApp. Formulirnya ada <a href="#lisensi">di bawah</a>.</p>
+      <p><b>✨ Kunci Gemini</b>Gratis dari Google, dibuat sekali dengan akun Google Bapak/Ibu. Panduannya ada di dalam aplikasi.</p></div>
+    </div>
+  </section>
+
+  <section id="contoh">
+    <h2>Contoh hasilnya</h2>
+    <p class="sub">RPP IPAS kelas 5, Rantai Makanan di Sawah, disusun dengan RPP Flash. Sekolah dan gurunya karangan. Satu salah ketik sudah kami betulkan.</p>
+    <div class="lembar">
+      <a href="gambar/contoh-rpp.pdf?v=1#page=1" target="_blank" rel="noopener"><img src="gambar/contoh-identitas.webp?v=1" alt="Halaman contoh: Identitas dan tujuan" width="620" height="877" loading="lazy" decoding="async">Identitas dan tujuan</a>
+      <a href="gambar/contoh-rpp.pdf?v=1#page=4" target="_blank" rel="noopener"><img src="gambar/contoh-langkah.webp?v=1" alt="Halaman contoh: Langkah pembelajaran" width="620" height="877" loading="lazy" decoding="async">Langkah pembelajaran</a>
+      <a href="gambar/contoh-rpp.pdf?v=1#page=12" target="_blank" rel="noopener"><img src="gambar/contoh-lkpd.webp?v=1" alt="Halaman contoh: LKPD murid" width="620" height="877" loading="lazy" decoding="async">LKPD murid</a>
+      <a href="gambar/contoh-rpp.pdf?v=1#page=20" target="_blank" rel="noopener"><img src="gambar/contoh-soal.webp?v=1" alt="Halaman contoh: Soal asesmen" width="620" height="877" loading="lazy" decoding="async">Soal asesmen</a>
+    </div>
+    <p class="tengah"><a class="btn" href="gambar/contoh-rpp.pdf?v=1" target="_blank" rel="noopener">Buka contoh lengkap (PDF, 27 halaman)</a></p>
+    <div class="mpi">
+      <img src="gambar/permainan.webp?v=1" alt="Permainan menjodohkan makhluk hidup sawah dengan perannya" width="900" height="562" loading="lazy" decoding="async">
+      <div><h3>Permainannya bisa dicoba</h3><p>Tiga permainan ini ikut dibuat bersama contoh RPP di atas. Bisa dimainkan di papan interaktif, laptop, atau HP.</p>
+      <div class="main"><a class="btn" href="contoh/menjodohkan.html" target="_blank" rel="noopener">Menjodohkan</a><a class="btn" href="contoh/mengurutkan.html" target="_blank" rel="noopener">Mengurutkan</a><a class="btn" href="contoh/kuis.html" target="_blank" rel="noopener">Kuis</a></div></div>
     </div>
   </section>
 
   <section>
-    <h2>Cara memakai</h2>
-    <p class="sub">Cukup browser di laptop atau HP.</p>
-    <div class="langkah">
-      <div class="card"><h3>Dapatkan kode lisensi</h3><p>Isi formulir di bawah. WhatsApp terbuka dengan pesan yang sudah tersusun, tinggal kirim.</p></div>
-      <div class="card"><h3>Siapkan kunci Gemini</h3><p>Buat kunci API Gemini gratis di Google AI Studio dengan akun Google Anda. Panduannya ada di dalam aplikasi.</p></div>
-      <div class="card"><h3>Isi formulir</h3><p>Identitas, topik, keadaan kelas, model pembelajaran, dan tujuan pembelajaran.</p></div>
-      <div class="card"><h3>Tinjau &amp; unduh</h3><p>Periksa hasilnya, sunting bila perlu, lalu unduh dan cetak RPP.</p></div>
+    <h2>Yang membuatnya membantu</h2>
+    <p class="sub">Satu dokumen utuh. Tetap perlu diperiksa guru sebelum dipakai.</p>
+    <div class="untung">
+      <div><span>🎯</span><h3>Soal dan langkah saling cocok</h3><p>Aplikasi memeriksa apakah setiap soal sudah dibekali lewat langkah pembelajaran, dan memberi tahu bila ada yang belum.</p></div>
+      <div><span>📝</span><h3>Bentuk soalnya beragam</h3><p>Pilihan ganda, pilihan ganda kompleks, benar/salah, dan menjodohkan, dengan kunci dan skornya.</p></div>
+      <div><span>📄</span><h3>LKPD ikut jadi</h3><p>Ada bacaan singkat, pembagian peran kelompok, kegiatan, dan ruang untuk menulis jawaban.</p></div>
+      <div><span>🖥️</span><h3>Permainan untuk papan interaktif</h3><p>Media untuk PID disusun sesuai langkah pembelajaran. Tautannya tercantum di RPP.</p></div>
     </div>
-  </section>
-
-  <section>
-    <a class="pendamping" href="../ebook/">
-      <img src="../ebook/racik-kelas-hidup.png" alt="">
-      <span><small>E-BOOK PENDAMPING · GRATIS</small><b>Racik Kelas Hidup</b>Panduan praktis 13 model dan 12 metode pembelajaran yang ada di RPP Flash: sintaks, persiapan, dan cara memadukannya. Unduh gratis →</span>
-    </a>
+    <details class="isi-lengkap"><summary>Lihat isi RPP selengkapnya</summary>
+      <ul>
+        <li><b>Capaian Pembelajaran</b> dicantumkan utuh sesuai elemen yang dipilih, beserta identifikasi murid.</li>
+        <li><b>Tujuan pembelajaran</b> berpola ABCD, ditulis sendiri atau dipilih dari tiga usulan.</li>
+        <li><b>13 model pembelajaran</b>, antara lain PBL, PjBL, Discovery, Inkuiri, Jigsaw, dan STAD, dengan sintaksnya.</li>
+        <li><b>Langkah pembelajaran</b> memahami, mengaplikasi, dan merefleksi, dengan pertanyaan pemantik.</li>
+        <li><b>Rubrik profil lulusan</b> dikutip dari Kepka BSKAP 058/2025, dengan lembar pengamatan sesuai jumlah murid.</li>
+        <li><b>Identitas dan tanda tangan</b> guru serta kepala sekolah, dengan NIP atau NIY.</li>
+        <li>Satu sampai tiga pertemuan untuk setiap tujuan pembelajaran.</li>
+        <li>Mengacu Panduan Pembelajaran dan Asesmen edisi revisi 2025.</li>
+      </ul>
+    </details>
   </section>
 
   <section id="lisensi">
@@ -167,6 +167,13 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
     <div class="daftar-testi" id="daftar-testi"></div>
   </section>
 
+  <section>
+    <a class="pendamping" href="../ebook/">
+      <img src="../ebook/racik-kelas-hidup.png" alt="">
+      <span><small>E-BOOK PENDAMPING · GRATIS</small><b>Racik Kelas Hidup</b>Panduan praktis 13 model dan 12 metode pembelajaran yang ada di RPP Flash: sintaks, persiapan, dan cara memadukannya. Unduh gratis →</span>
+    </a>
+  </section>
+
   <section class="faq">
     <h2>Pertanyaan umum</h2>
     <details><summary>Apakah RPP langsung jadi tanpa perlu diperiksa?</summary><p>Tidak. RPP Flash menyusun draf yang lengkap dan selaras, tetapi guru tetap meninjau, menyesuaikan dengan kelasnya, dan menyunting sebelum dipakai.</p></details>
@@ -192,6 +199,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
   </footer>
 </div>
 <script src="../bersama.js"></script>
+<script src="../kartu/gerak.js?v=1"></script>
 <script>
 document.getElementById('tahun').textContent = new Date().getFullYear();
 tampilPemakai('rpp', 'st-rpp');

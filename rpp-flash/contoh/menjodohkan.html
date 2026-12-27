@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Media Interaktif</title>
+<style>
+  /* Media interaktif untuk Papan Interaktif Digital: layar sentuh besar,
+     dilihat seluruh kelas dari jauh, jadi huruf dan sasaran sentuh dibuat besar. */
+  :root {
+    --hijau:#1B7F3E; --hijau-tua:#145C2D; --hijau-muda:#E8F5ED;
+    --biru:#1A73E8; --biru-muda:#E8F0FE; --kuning:#FEF7E0;
+    --merah:#C5221F; --merah-muda:#FCE8E6;
+    --teks:#1F2328; --teks-lemah:#5F6B76; --garis:#C9D1D9; --latar:#EEF2F6; --kartu:#FFFFFF;
+    --huruf: clamp(18px, 1.7vw, 30px);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { font-family:'Segoe UI',system-ui,Arial,sans-serif; background:var(--latar); color:var(--teks);
+         font-size:var(--huruf); line-height:1.35; -webkit-user-select:none; user-select:none; }
+  .wadah { max-width:1600px; margin:0 auto; padding:clamp(12px,2vw,28px); min-height:100%; display:flex; flex-direction:column; }
+
+  header { display:flex; gap:16px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-bottom:14px; }
+  .judul { font-size:1.45em; font-weight:800; color:var(--hijau-tua); }
+  .petunjuk { font-size:1em; margin-top:4px; }
+  .info { font-size:0.65em; color:var(--teks-lemah); margin-top:4px; }
+  .bantuan { font-size:0.8em; color:var(--teks-lemah); margin-bottom:10px; }
+  .tombol-baris { display:flex; gap:10px; flex-wrap:wrap; }
+  button { font:inherit; border:none; border-radius:12px; cursor:pointer; padding:0.5em 1.1em; font-weight:700;
+           touch-action:manipulation; }
+  .btn-utama { background:var(--hijau); color:#fff; }
+  .btn-utama:active { background:var(--hijau-tua); }
+  .btn-kedua { background:#fff; color:var(--hijau-tua); border:2px solid var(--hijau); }
+  .btn-kecil { font-size:0.75em; padding:0.4em 0.8em; }
+
+  #hasil { min-height:1.6em; font-weight:800; font-size:1.1em; margin:6px 0 10px; }
+  #hasil.baik { color:var(--hijau); }
+  #hasil.kurang { color:var(--merah); }
+
+  /* Kartu yang dapat digeser */
+  .kartu { background:var(--kartu); border:3px solid var(--garis); border-radius:14px; padding:0.55em 0.8em;
+           font-weight:700; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.08); touch-action:none;
+           cursor:grab; min-height:2.6em; display:flex; align-items:center; justify-content:center; }
+  .kartu.terpilih { border-color:var(--biru); background:var(--biru-muda); box-shadow:0 0 0 4px rgba(26,115,232,0.25); }
+  .kartu.diseret { opacity:0.3; }
+  .kartu.benar { border-color:var(--hijau); background:var(--hijau-muda); }
+  .kartu.salah { border-color:var(--merah); background:var(--merah-muda); }
+  .bayang { position:fixed; z-index:50; pointer-events:none; opacity:0.92; transform:scale(1.05);
+            box-shadow:0 10px 24px rgba(0,0,0,0.25); }
+
+  /* Sortir */
+  .bank { display:flex; flex-wrap:wrap; gap:12px; padding:14px; border:3px dashed var(--garis); border-radius:16px;
+          background:#fff; min-height:4.5em; margin-bottom:16px; }
+  .bank:empty::after { content:'Semua kartu sudah ditempatkan. Tekan Periksa.'; color:var(--teks-lemah); font-weight:600; }
+  .zona-baris { display:grid; gap:14px; flex:1; }
+  .zona { background:#fff; border:3px solid var(--hijau); border-radius:16px; display:flex; flex-direction:column; min-height:10em; }
+  .zona h3 { background:var(--hijau); color:#fff; padding:0.45em; text-align:center; border-radius:12px 12px 0 0; font-size:1.05em; }
+  .zona .isi { flex:1; display:flex; flex-direction:column; gap:10px; padding:12px; }
+  .sorot { box-shadow:0 0 0 5px rgba(26,115,232,0.45); }
+
+  /* Jodoh */
+  .jodoh { display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,5vw,90px); flex:1; }
+  .kolom { display:flex; flex-direction:column; gap:12px; }
+  .kolom h3 { font-size:0.8em; color:var(--teks-lemah); text-transform:uppercase; letter-spacing:0.05em; }
+  .item-jodoh { position:relative; padding-left:2.4em; cursor:pointer; touch-action:manipulation; }
+  .lencana { position:absolute; left:0.45em; top:50%; transform:translateY(-50%); width:1.5em; height:1.5em;
+             border-radius:50%; color:#fff; font-size:0.85em; display:flex; align-items:center; justify-content:center; }
+
+  /* Urutkan */
+  .urut { display:flex; flex-direction:column; gap:12px; flex:1; }
+  .urut-baris { display:flex; gap:12px; align-items:stretch; }
+  .urut-baris .nomor { width:2.2em; display:flex; align-items:center; justify-content:center; font-weight:800;
+                       background:var(--hijau); color:#fff; border-radius:12px; }
+  .urut-baris .kartu { flex:1; justify-content:flex-start; text-align:left; cursor:pointer; }
+  .panah { display:flex; flex-direction:column; gap:6px; }
+  .panah button { background:#fff; border:2px solid var(--garis); padding:0.15em 0.6em; border-radius:10px; }
+
+  /* Kuis */
+  .kuis { flex:1; display:flex; flex-direction:column; gap:16px; max-width:1200px; width:100%; margin:0 auto; }
+  .kuis .nomor-soal { color:var(--teks-lemah); font-weight:700; font-size:0.8em; }
+  .kuis .tanya { font-size:1.3em; font-weight:800; }
+  .pilihan { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .pilihan button { background:#fff; border:3px solid var(--garis); text-align:left; padding:0.7em 0.9em;
+                    display:flex; gap:0.6em; align-items:center; min-height:3.2em; }
+  .pilihan button .huruf { background:var(--biru); color:#fff; border-radius:8px; padding:0.1em 0.5em; }
+  .pilihan button.benar { border-color:var(--hijau); background:var(--hijau-muda); }
+  .pilihan button.salah { border-color:var(--merah); background:var(--merah-muda); }
+  .penjelasan { background:var(--kuning); border-radius:12px; padding:0.7em 0.9em; }
+  .skor-akhir { text-align:center; font-size:2em; font-weight:800; color:var(--hijau-tua); margin-top:1em; }
+
+  @media (max-width:700px) {
+    .pilihan { grid-template-columns:1fr; }
+    .jodoh { grid-template-columns:1fr 1fr; gap:12px; }
+  }
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<div class="wadah">
+  <header>
+    <div>
+      <div class="judul" id="judul"></div>
+      <div class="petunjuk" id="petunjuk"></div>
+      <div class="info" id="info"></div>
+    </div>
+    <div class="tombol-baris">
+      <button class="btn-utama" id="btn-periksa" onclick="periksa()">Periksa</button>
+      <button class="btn-kedua" onclick="mulai()">Ulangi</button>
+      <button class="btn-kedua" onclick="layarPenuh()">Layar Penuh</button>
+    </div>
+  </header>
+  <div id="hasil"></div>
+  <main id="area" style="flex:1;display:flex;flex-direction:column;"></main>
+</div>
+
+<script>
+var MEDIA = {"jenis": "jodoh", "judul": "Menjodohkan Peran Komponen Biotik Sawah", "petunjuk": "Tariklah garis untuk menghubungkan makhluk hidup sawah dengan perannya yang tepat.", "langkah": 3, "pertemuan": 1, "pasangan": [{"kiri": "Padi", "kanan": "Produsen"}, {"kiri": "Belalang", "kanan": "Konsumen I"}, {"kiri": "Katak", "kanan": "Konsumen II"}, {"kiri": "Burung Elang", "kanan": "Konsumen III"}, {"kiri": "Jamur", "kanan": "Pengurai"}], "kegiatan": "Menjodohkan gambar makhluk hidup sawah dengan peran biotiknya (produsen, konsumen, pengurai) pada layar sentuh PID", "mapel": "IPAS", "kelas": "5", "topik": "Rantai Makanan di Sawah", "sekolah": "SD Negeri Contoh Jaya"};
+
+var WARNA = ['#1A73E8', '#E37400', '#9334E6', '#188038', '#D93025', '#007B83', '#B06000', '#5F6368'];
+var pilihanAktif = null;   // kartu atau butir yang sedang dipilih dengan ketukan
+var periksaFn = null;
+
+function el(tag, kelas, teks) {
+  var e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks != null) e.textContent = teks;
+  return e;
+}
+
+function acak(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function tulisHasil(teks, baik) {
+  var h = document.getElementById('hasil');
+  h.textContent = teks || '';
+  h.className = teks ? (baik ? 'baik' : 'kurang') : '';
+}
+
+function layarPenuh() {
+  var d = document.documentElement;
+  if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen();
+  else if (document.exitFullscreen) document.exitFullscreen();
+}
+
+function pilih(e) {
+  if (pilihanAktif) pilihanAktif.classList.remove('terpilih');
+  pilihanAktif = (pilihanAktif === e) ? null : e;
+  if (pilihanAktif) pilihanAktif.classList.add('terpilih');
+}
+
+function bersihkanStatus(e) { e.classList.remove('benar', 'salah'); }
+
+// ── Geser dengan jari atau tetikus. Ketukan tanpa geseran memilih kartu. ──
+function aktifkanSeret(kartu, saatDilepas, saatDiketuk) {
+  kartu.addEventListener('pointerdown', function (ev) {
+    if (ev.button > 0) return;
+    var x0 = ev.clientX, y0 = ev.clientY, bayang = null, geser = false, zonaLama = null;
+    try { kartu.setPointerCapture(ev.pointerId); } catch (e) {}
+
+    function gerak(e) {
+      if (!geser && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) {
+        geser = true;
+        bayang = kartu.cloneNode(true);
+        bayang.classList.add('bayang');
+        bayang.style.width = kartu.offsetWidth + 'px';
+        document.body.appendChild(bayang);
+        kartu.classList.add('diseret');
+      }
+      if (!geser) return;
+      bayang.style.left = (e.clientX - kartu.offsetWidth / 2) + 'px';
+      bayang.style.top = (e.clientY - kartu.offsetHeight / 2) + 'px';
+      var z = zonaDi(e.clientX, e.clientY);
+      if (zonaLama && zonaLama !== z) zonaLama.classList.remove('sorot');
+      if (z) z.classList.add('sorot');
+      zonaLama = z;
+    }
+    function lepas(e) {
+      kartu.removeEventListener('pointermove', gerak);
+      kartu.removeEventListener('pointerup', lepas);
+      kartu.removeEventListener('pointercancel', lepas);
+      if (zonaLama) zonaLama.classList.remove('sorot');
+      if (geser) {
+        bayang.remove();
+        kartu.classList.remove('diseret');
+        var z = zonaDi(e.clientX, e.clientY);
+        if (z && e.type === 'pointerup') saatDilepas(z);
+      } else if (e.type === 'pointerup') {
+        saatDiketuk();
+      }
+    }
+    kartu.addEventListener('pointermove', gerak);
+    kartu.addEventListener('pointerup', lepas);
+    kartu.addEventListener('pointercancel', lepas);
+  });
+}
+
+function zonaDi(x, y) {
+  var t = document.elementFromPoint(x, y);
+  return t ? t.closest('[data-zona]') : null;
+}
+
+// ═══════════ SORTIR KATEGORI ═══════════
+function mulaiSortir(area) {
+  var bank = el('div', 'bank');
+  bank.setAttribute('data-zona', 'bank');
+  var baris = el('div', 'zona-baris');
+  baris.style.gridTemplateColumns = 'repeat(' + MEDIA.kategori.length + ', 1fr)';
+
+  function tempatkan(kartu, zona) {
+    var tujuan = zona.getAttribute('data-zona') === 'bank' ? zona : zona.querySelector('.isi');
+    tujuan.appendChild(kartu);
+    bersihkanStatus(kartu);
+    if (pilihanAktif === kartu) pilih(kartu);
+    tulisHasil('');
+  }
+
+  MEDIA.kategori.forEach(function (k) {
+    var z = el('div', 'zona');
+    z.setAttribute('data-zona', k);
+    z.appendChild(el('h3', '', k));
+    z.appendChild(el('div', 'isi'));
+    z.addEventListener('click', function (e) {
+      if (pilihanAktif && !e.target.closest('.kartu')) tempatkan(pilihanAktif, z);
+    });
+    baris.appendChild(z);
+  });
+  bank.addEventListener('click', function (e) {
+    if (pilihanAktif && !e.target.closest('.kartu')) tempatkan(pilihanAktif, bank);
+  });
+
+  acak(MEDIA.kartu).forEach(function (c) {
+    var k = el('div', 'kartu', c.teks);
+    k.setAttribute('data-kat', c.kategori);
+    aktifkanSeret(k, function (z) { tempatkan(k, z); }, function () { pilih(k); });
+    bank.appendChild(k);
+  });
+
+  area.appendChild(bank);
+  area.appendChild(baris);
+
+  periksaFn = function () {
+    var benar = 0, total = MEDIA.kartu.length, belum = bank.children.length;
+    baris.querySelectorAll('.zona').forEach(function (z) {
+      z.querySelectorAll('.kartu').forEach(function (k) {
+        var tepat = k.getAttribute('data-kat') === z.getAttribute('data-zona');
+        k.classList.add(tepat ? 'benar' : 'salah');
+        k.classList.remove(tepat ? 'salah' : 'benar');
+        if (tepat) benar++;
+      });
+    });
+    var teks = benar + ' dari ' + total + ' kartu tepat.';
+    if (belum) teks += ' ' + belum + ' kartu belum ditempatkan.';
+    if (benar === total) teks = 'Hebat! Semua ' + total + ' kartu tepat.';
+    tulisHasil(teks, benar === total);
+  };
+}
+
+// ═══════════ MENJODOHKAN ═══════════
+function mulaiJodoh(area) {
+  var pasang = {};                    // indeks kiri → indeks kanan
+  var kiriEl = [], kananEl = [];
+  var wadah = el('div', 'jodoh');
+  var kolKiri = el('div', 'kolom'), kolKanan = el('div', 'kolom');
+  kolKiri.appendChild(el('h3', '', 'Pernyataan'));
+  kolKanan.appendChild(el('h3', '', 'Pasangannya'));
+
+  function gambar() {
+    kiriEl.forEach(function (e, i) {
+      var lencana = e.querySelector('.lencana');
+      var j = pasang[i];
+      lencana.style.background = j == null ? 'var(--garis)' : WARNA[i % WARNA.length];
+      lencana.textContent = j == null ? '' : (i + 1);
+    });
+    kananEl.forEach(function (e) {
+      var j = Number(e.getAttribute('data-i'));
+      var i = Object.keys(pasang).filter(function (k) { return pasang[k] === j; })[0];
+      var lencana = e.querySelector('.lencana');
+      lencana.style.background = i == null ? 'var(--garis)' : WARNA[i % WARNA.length];
+      lencana.textContent = i == null ? '' : (Number(i) + 1);
+    });
+  }
+
+  MEDIA.pasangan.forEach(function (p, i) {
+    var k = el('div', 'kartu item-jodoh', p.kiri);
+    k.insertBefore(el('span', 'lencana'), k.firstChild);
+    k.addEventListener('click', function () {
+      kiriEl.concat(kananEl).forEach(bersihkanStatus);
+      tulisHasil('');
+      pilih(k);
+    });
+    k.setAttribute('data-i', i);
+    kiriEl.push(k);
+    kolKiri.appendChild(k);
+  });
+
+  acak(MEDIA.pasangan.map(function (p, i) { return { teks: p.kanan, i: i }; })).forEach(function (p) {
+    var k = el('div', 'kartu item-jodoh', p.teks);
+    k.insertBefore(el('span', 'lencana'), k.firstChild);
+    k.setAttribute('data-i', p.i);
+    k.addEventListener('click', function () {
+      kiriEl.concat(kananEl).forEach(bersihkanStatus);
+      tulisHasil('');
+      var j = p.i;
+      if (pilihanAktif && kiriEl.indexOf(pilihanAktif) !== -1) {
+        var i = Number(pilihanAktif.getAttribute('data-i'));
+        Object.keys(pasang).forEach(function (x) { if (pasang[x] === j) delete pasang[x]; });
+        pasang[i] = j;
+        pilih(pilihanAktif);
+      } else {
+        // Mengetuk butir kanan yang sudah berpasangan tanpa memilih kiri: lepaskan pasangannya.
+        Object.keys(pasang).forEach(function (x) { if (pasang[x] === j) delete pasang[x]; });
+      }
+      gambar();
+    });
+    kananEl.push(k);
+    kolKanan.appendChild(k);
+  });
+
+  wadah.appendChild(kolKiri);
+  wadah.appendChild(kolKanan);
+  area.appendChild(wadah);
+  gambar();
+
+  periksaFn = function () {
+    var benar = 0, total = MEDIA.pasangan.length;
+    kiriEl.forEach(function (e, i) {
+      var j = pasang[i];
+      if (j == null) { bersihkanStatus(e); return; }
+      var tepat = j === i;
+      var kanan = kananEl.filter(function (x) { return Number(x.getAttribute('data-i')) === j; })[0];
+      [e, kanan].forEach(function (x) { x.classList.add(tepat ? 'benar' : 'salah'); x.classList.remove(tepat ? 'salah' : 'benar'); });
+      if (tepat) benar++;
+    });
+    var belum = total - Object.keys(pasang).length;
+    var teks = benar === total ? 'Hebat! Semua ' + total + ' pasangan tepat.'
+             : benar + ' dari ' + total + ' pasangan tepat.' + (belum ? ' ' + belum + ' belum dipasangkan.' : '');
+    tulisHasil(teks, benar === total);
+  };
+}
+
+// ═══════════ MENGURUTKAN ═══════════
+function mulaiUrutkan(area) {
+  var benar = MEDIA.urutan.map(function (t, i) { return { teks: t, i: i }; });
+  var urutan = acak(benar);
+  // Pastikan susunan awal tidak kebetulan sudah benar.
+  if (urutan.every(function (x, k) { return x.i === k; })) urutan.push(urutan.shift());
+  var wadah = el('div', 'urut');
+
+  function gambar() {
+    wadah.innerHTML = '';
+    urutan.forEach(function (x, k) {
+      var b = el('div', 'urut-baris');
+      b.appendChild(el('div', 'nomor', String(k + 1)));
+      var kartu = el('div', 'kartu', x.teks);
+      kartu.setAttribute('data-pos', k);
+      kartu.addEventListener('click', function () {
+        tulisHasil('');
+        if (pilihanAktif && pilihanAktif !== kartu) {
+          var a = Number(pilihanAktif.getAttribute('data-pos'));
+          var t = urutan[a]; urutan[a] = urutan[k]; urutan[k] = t;
+          pilihanAktif = null;
+          gambar();
+        } else {
+          pilih(kartu);
+        }
+      });
+      b.appendChild(kartu);
+      var panah = el('div', 'panah');
+      var naik = el('button', '', '▲'), turun = el('button', '', '▼');
+      naik.onclick = function () { geser(k, -1); };
+      turun.onclick = function () { geser(k, 1); };
+      panah.appendChild(naik); panah.appendChild(turun);
+      b.appendChild(panah);
+      wadah.appendChild(b);
+    });
+  }
+  function geser(k, arah) {
+    var j = k + arah;
+    if (j < 0 || j >= urutan.length) return;
+    var t = urutan[k]; urutan[k] = urutan[j]; urutan[j] = t;
+    pilihanAktif = null;
+    tulisHasil('');
+    gambar();
+  }
+
+  area.appendChild(el('div', 'bantuan', 'Ketuk satu kartu lalu ketuk kartu lain untuk menukar letaknya, atau pakai tombol panah.'));
+  area.appendChild(wadah);
+  gambar();
+
+  periksaFn = function () {
+    var tepat = 0;
+    wadah.querySelectorAll('.kartu').forEach(function (kartu, k) {
+      var ok = urutan[k].i === k;
+      kartu.classList.add(ok ? 'benar' : 'salah');
+      if (ok) tepat++;
+    });
+    tulisHasil(tepat === urutan.length ? 'Hebat! Urutannya sudah benar.'
+                                      : tepat + ' dari ' + urutan.length + ' kartu sudah di tempat yang benar.',
+               tepat === urutan.length);
+  };
+}
+
+// ═══════════ KUIS KELAS ═══════════
+function mulaiKuis(area) {
+  var no = 0, skor = 0;
+  var wadah = el('div', 'kuis');
+  area.appendChild(wadah);
+  document.getElementById('btn-periksa').style.display = 'none';
+
+  function tampil() {
+    wadah.innerHTML = '';
+    tulisHasil('');
+    if (no >= MEDIA.soal.length) {
+      wadah.appendChild(el('div', 'skor-akhir', 'Skor kelas: ' + skor + ' dari ' + MEDIA.soal.length));
+      var ulang = el('button', 'btn-utama', 'Mulai Lagi');
+      ulang.style.alignSelf = 'center';
+      ulang.onclick = function () { no = 0; skor = 0; tampil(); };
+      wadah.appendChild(ulang);
+      return;
+    }
+    var s = MEDIA.soal[no];
+    wadah.appendChild(el('div', 'nomor-soal', 'Soal ' + (no + 1) + ' dari ' + MEDIA.soal.length));
+    wadah.appendChild(el('div', 'tanya', s.tanya));
+    var pil = el('div', 'pilihan');
+    var tombol = [];
+    s.pilihan.forEach(function (p, i) {
+      var b = el('button');
+      b.appendChild(el('span', 'huruf', 'ABCD'.charAt(i)));
+      b.appendChild(el('span', '', p));
+      b.onclick = function () {
+        if (pil.getAttribute('data-terjawab')) return;
+        pil.setAttribute('data-terjawab', '1');
+        tombol[s.kunci].classList.add('benar');
+        if (i !== s.kunci) b.classList.add('salah'); else skor++;
+        tulisHasil(i === s.kunci ? 'Benar!' : 'Belum tepat. Jawaban yang benar: ' + 'ABCD'.charAt(s.kunci) + '.', i === s.kunci);
+        if (s.penjelasan) wadah.appendChild(el('div', 'penjelasan', s.penjelasan));
+        var lanjut = el('button', 'btn-utama', no + 1 < MEDIA.soal.length ? 'Soal Berikutnya' : 'Lihat Skor');
+        lanjut.style.alignSelf = 'flex-end';
+        lanjut.onclick = function () { no++; tampil(); };
+        wadah.appendChild(lanjut);
+      };
+      tombol.push(b);
+      pil.appendChild(b);
+    });
+    wadah.appendChild(pil);
+  }
+  tampil();
+}
+
+function periksa() { if (periksaFn) periksaFn(); }
+
+function mulai() {
+  var area = document.getElementById('area');
+  area.innerHTML = '';
+  pilihanAktif = null;
+  periksaFn = null;
+  tulisHasil('');
+  document.getElementById('btn-periksa').style.display = '';
+  ({ sortir: mulaiSortir, jodoh: mulaiJodoh, urutkan: mulaiUrutkan, kuis: mulaiKuis })[MEDIA.jenis](area);
+}
+
+document.getElementById('judul').textContent = MEDIA.judul;
+document.getElementById('petunjuk').textContent = MEDIA.petunjuk || '';
+document.getElementById('info').textContent = [MEDIA.mapel, MEDIA.kelas ? 'Kelas ' + MEDIA.kelas : '', MEDIA.sekolah]
+  .filter(Boolean).join(' · ');
+mulai();
+</script>
+</body>
+</html>
