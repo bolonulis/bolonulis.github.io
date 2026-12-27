@@ -182,6 +182,7 @@ a{color:var(--ungu)}
     </div>
 
     <a class="baru-pesan" id="baru-pesan" href="#k-tugas" hidden></a>
+    <div class="kartu" id="k-kal-siswa" hidden></div>
     <div class="kartu target" id="k-runtun" hidden></div>
     <div class="kartu target" id="k-target" hidden></div>
     <div class="kartu target" id="k-misi" hidden></div>
@@ -238,6 +239,7 @@ a{color:var(--ungu)}
 <script src="tka.js?v=32"></script>
 <script src="bank/jalur.js?v=5"></script>
 <script src="bank/materi.js?v=8"></script>
+<script src="kalender.js?v=1"></script>
 <script src="lipat.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -473,6 +475,7 @@ function gambarPeta() {
   $('sapa-emo').textContent = emo; $('sapa-pesan').textContent = pesan;
   let infoTutup = false; try { infoTutup = !!localStorage.getItem('tka-jalur-info'); } catch (e) { infoTutup = false; }
   $('info-baru').hidden = infoTutup;
+  if (typeof KAL_TKA !== 'undefined') KAL_TKA.siswa($('k-kal-siswa'));
   gambarRuntun(dibuka); gambarTarget(dibuka); gambarMisi();
   const baru = dibuka.filter(itemBaru);
   $('baru-pesan').hidden = !baru.length;
