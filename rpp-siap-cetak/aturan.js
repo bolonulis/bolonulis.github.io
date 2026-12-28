@@ -100,7 +100,8 @@ module.exports = function (S) {
   var AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Khonghucu', 'Kepercayaan'];
   var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var SENI = ['Seni Musik', 'Seni Rupa', 'Seni Teater', 'Seni Tari'];
-  var MAKS_MULOK = 2, MAKS_JP_KOK = 10, JAM = 10, MAKS_TAMBAHAN = 5, MAKS_JP_TAMBAHAN = 10;
+  var MAKS_MULOK = 2, MAKS_JP_KOK = 10, JAM = 10, MAKS_TAMBAHAN = 10, MAKS_JP_TAMBAHAN = 10;
+  // MAKS_TAMBAHAN 10 (pemilik 28 Des 2026): SD swasta dengan 7 mulok atau lebih; mulok selebihnya ditulis sebagai mapel khas sekolah.
   // Keputusan pemilik 20 Des 2026: mapel/kegiatan di luar Permendikdasmen tetap difasilitasi, dengan pemberitahuan bahwa TP-nya diisi manual oleh guru.
   var CATATAN_TAMBAHAN = 'Di luar Permendikdasmen No. 13 Tahun 2025. Tujuan Pembelajaran (TP) mapel/kegiatan ini diisi manual oleh guru.';
   var bulat = function (x) { var n = Number(x); return Number.isInteger(n) ? n : NaN; };

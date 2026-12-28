@@ -310,7 +310,7 @@ var Formulir = (function () {
 
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Mata pelajaran kelas ' + ROMAWI[kelas] }),
         el('p', { class: 'bantu', teks: 'Mata pelajaran wajib dan JP-nya sudah sesuai Permendikdasmen No. 13 Tahun 2025. Lengkapi pilihan berikut.' })].concat(bagSeni, [
-        baris('Ada berapa Muatan Lokal di kelas ini? *', f.jumlahMulok, 'Semua Muatan Lokal paling banyak 2 JP seminggu.'), wadahMulok,
+        baris('Ada berapa Muatan Lokal di kelas ini? *', f.jumlahMulok, 'Semua Muatan Lokal paling banyak 2 JP seminggu. Mulok lainnya diisi di bagian "Mapel/kegiatan lain khas sekolah" di bawah.'), wadahMulok,
         el('div', { class: 'isian' }, [el('span', { class: 'label', teks: 'Kokurikuler: bentuk pelaksanaan * (boleh lebih dari satu)' })].concat(bentuk)),
         baris('Kokurikuler: JP seminggu *', f.jpKok), infoKok])));
 
@@ -332,8 +332,8 @@ var Formulir = (function () {
         }
         isiPilihanKotak();
       };
-      isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Mapel atau kegiatan lain (di luar Permendikdasmen)' }),
-        baris('Ada mapel atau kegiatan lain di jadwal kelas ini?', f.jumlahTambah, 'Misalnya Tahfiz, BTQ, atau kegiatan khas sekolah. Isi nama dan JP seminggu, lalu taruh di kotak jadwal.'),
+      isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Mapel/kegiatan lain khas sekolah' }),
+        baris('Ada mulok lain, mapel, atau kegiatan khas sekolah di jadwal kelas ini?', f.jumlahTambah, 'Untuk sekolah yang mulok atau mapelnya lebih banyak, misalnya Tahfiz, BTQ, Bahasa Arab, atau Fikih. Bisa sampai ' + A.MAKS_TAMBAHAN + '. Isi nama dan JP seminggu, lalu taruh di kotak jadwal. Di jurnal, nama mapelnya tercetak dan materinya Kakak tulis sendiri.'),
         pemberitahuan, wadahTambah]));
       }
 
