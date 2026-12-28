@@ -159,7 +159,7 @@ table.siswa td:nth-child(1),table.siswa th:nth-child(1){left:0}table.siswa td:nt
 table.siswa td:nth-child(2),table.siswa th:nth-child(2){left:64px;box-shadow:2px 0 0 #efe6d2}
 table.siswa input{width:100%;border:1px solid transparent;border-radius:8px;padding:7px 8px;font:inherit;font-size:13px;background:transparent;color:var(--ink)}
 table.siswa input:hover{border-color:#eadfc7}table.siswa input:focus{border-color:var(--yellow);outline:none;background:#fffdf3}
-table.siswa .hapus{border:0;background:none;color:var(--bad);font-size:18px;line-height:1;cursor:pointer;padding:6px 10px;border-radius:8px}table.siswa .hapus:hover{background:#fde4e1}
+table.siswa .hapus-siswa{border:0;background:none;cursor:pointer;font-size:13px;line-height:1;padding:3px 4px;margin-left:3px;border-radius:6px;vertical-align:1px}table.siswa .hapus-siswa:hover{background:#fde4e1}table.siswa .hapus{border:0;background:none;color:var(--bad);font-size:18px;line-height:1;cursor:pointer;padding:6px 10px;border-radius:8px}table.siswa .hapus:hover{background:#fde4e1}
 .pilih-seni{display:flex;gap:8px;flex-wrap:wrap}.pilih-seni label{display:flex;align-items:center;gap:8px;margin:0;font-weight:600;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}.pilih-seni input{width:17px;height:17px;accent-color:var(--red)}
 table.mapel{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
 table.mapel th{background:var(--blue);color:#fff;padding:10px 8px;font-size:12.5px;text-align:center}table.mapel th:first-child{text-align:left}
@@ -3327,7 +3327,8 @@ async function bukaSiswa(id, sorot){
 
 function renderTabel(){
   $('#s-head').innerHTML = '<th title="Nomor absen/presensi, mengikuti urutan baris">No. Absen</th>' + KOLOM.map(c => '<th style="min-width:' + c.w + 'px">' + esc(c.judul) + '</th>').join('') + '<th></th>';
-  $('#s-body').innerHTML = SISWA.map((s, i) => '<tr><td class="no">' + (i + 1) + '</td>' +
+  $('#s-body').innerHTML = SISWA.map((s, i) => '<tr><td class="no">' + (i + 1) +
+    (barisKosong(s) ? '' : '<button class="hapus-siswa" type="button" data-hapus-siswa="' + i + '" title="Hapus siswa ini dari kelas" aria-label="Hapus siswa ' + esc(s.nama || ('baris ' + (i + 1))) + '">🗑</button>') + '</td>' +
     KOLOM.map(c => '<td><input data-i="' + i + '" data-k="' + c.k + '" value="' + esc(s[c.k]) + '"' +
       (SOROT_WAJIB && WAJIB_PEL.some(([k]) => k === c.k) && !String(s[c.k] || '').trim() && String(s.nama || '').trim() ? ' class="wajib-kosong"' : '') +
       (c.list ? ' list="' + c.list + '"' : '') + (c.ph ? ' placeholder="' + c.ph + '"' : '') + ' aria-label="' + esc(c.judul) + ' baris ' + (i + 1) + '">' +
@@ -3410,12 +3411,28 @@ $('#s-body').addEventListener('change', e => {
   UBAH = true; hitungJumlah();
 });
 $('#s-body').addEventListener('click', e => {
-  const b = e.target.closest('[data-hapus-baris]');
-  if (!b) return;
-  SISWA.splice(Number(b.dataset.hapusBaris), 1);
-  if (!SISWA.length) SISWA.push({});
-  UBAH = true; renderTabel();
+  const b = e.target.closest('[data-hapus-baris], [data-hapus-siswa]');
+  if (!b || b.disabled) return;
+  hapusSiswaBaris(Number(b.dataset.hapusBaris !== undefined ? b.dataset.hapusBaris : b.dataset.hapusSiswa), b);
 });
+/* 80.01 (pemilik 28 Des 2026): Hapus siswa dari daftar kelas walaupun sudah ada nilainya. Baris berisi nama → satu kali konfirmasi,
+   lalu langsung disimpan. Server hanya mengeluarkan siswa dari rombel; data siswa & nilainya tetap di sekolah (nilai mengikuti ID siswa,
+   kembali bila siswa dimasukkan lagi dengan NISN yang sama). Baris kosong dibuang tanpa konfirmasi. */
+async function hapusSiswaBaris(i, tombol){
+  const s = SISWA[i]; if (!s) return;
+  if (barisKosong(s)) { SISWA.splice(i, 1); if (!SISWA.length) SISWA.push({}); UBAH = true; return renderTabel(); }
+  const nama = String(s.nama || '').trim() || 'baris ' + (i + 1);
+  if (!confirm('Yakin hapus siswa ' + nama + ' dari ' + labelRombel(ROMBEL) + '?\n\n' +
+    'Siswa ini keluar dari daftar kelas dan tidak ikut di rapor kelas ini. Nilai yang sudah diisi tidak ikut terhapus: tetap tersimpan di sekolah ' +
+    'dan kembali bila siswa ini dimasukkan lagi dengan NISN yang sama.\n\nPenghapusan langsung disimpan.')) return;
+  SISWA.splice(i, 1);
+  const isi = SISWA.filter(x => !barisKosong(x)).length;
+  if (TARGET && TARGET > isi) { TARGET = Math.max(TARGET - 1, isi); $('#s-target').value = TARGET || ''; }
+  isiBarisKosong(TARGET);
+  UBAH = true; renderTabel();
+  let res = null; await sibuk($('#s-simpan'), async () => { res = await simpanDaftarSiswa(); });
+  if (res && res.ok) pesan('#s-msg', '🗑 ' + nama + ' sudah dihapus dari ' + labelRombel(ROMBEL) + '. Nilainya tetap tersimpan di sekolah.', true);
+}
 
 /* Tempel dari Excel: teks berpisah tab/baris diisikan mulai dari kotak yang sedang dipilih. */
 $('#s-body').addEventListener('paste', e => {
@@ -3506,21 +3523,23 @@ $('#s-tambah').addEventListener('click', () => {
   if (inp) inp.focus();
 });
 
-$('#s-simpan').addEventListener('click', e => sibuk(e.target, async () => {
+async function simpanDaftarSiswa(){
   // Baris kosong dibuang dulu agar nomor baris di pesan kesalahan sama dengan nomor di tabel.
   SISWA = SISWA.filter(s => !barisKosong(s));
   if (namaKapitalAktif()) SISWA.forEach(x => { if (x.nama) x.nama = String(x.nama).replace(/\s+/g, ' ').trim().toUpperCase(); });
   renderTabel();
   const res = await api({ aksi:'simpanSiswa', rombel: ROMBEL.id, siswa: SISWA, jumlah: TARGET || '' });
-  if (res.sesiHabis) return;
+  if (res.sesiHabis) return res;
   pesan('#s-msg', res.pesan, res.ok, res.salah);
-  if (!res.ok) { isiBarisKosong(TARGET); return renderTabel(); }
+  if (!res.ok) { isiBarisKosong(TARGET); renderTabel(); return res; }
   SISWA = res.siswa.map(s => ({ ...s, tanggalLahir: tglTampil(s.tanggalLahir), diterimaTanggal: tglTampil(s.diterimaTanggal) }));
   isiBarisKosong(TARGET); // baris yang belum terisi tetap terlihat sampai jumlah siswa terpenuhi
   UBAH = false; renderTabel();
   const r = DATA && DATA.rombel.find(x => x.id === ROMBEL.id);
   if (r) { r.jumlah = res.siswa.length; r.target = res.target; }
-}));
+  return res;
+}
+$('#s-simpan').addEventListener('click', e => sibuk(e.target, () => simpanDaftarSiswa()));
 
 $('#s-kembali').addEventListener('click', () => {
   if (UBAH && !confirm('Perubahan daftar siswa belum disimpan. Tinggalkan halaman ini?')) return;
@@ -7239,7 +7258,7 @@ mulai();
 <script src="presensi-bugangin.js?v=1"></script>
 <script src="hitung-nilai.js?v=1"></script>
 <script src="urungkan.js?v=4"></script>
-<script src="versi.js?v=80.00"></script>
+<script src="versi.js?v=80.01"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>
