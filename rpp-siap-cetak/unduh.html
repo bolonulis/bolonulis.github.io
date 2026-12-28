@@ -44,7 +44,7 @@ $('tBuka').onclick = function () {
   t.disabled = true; t.textContent = 'Memeriksa…';
   panggilServer({ aksi: 'unduh', kode: m.kode, pin: m.pin }).then(function (r) {
     if (!r.ok) { kabar(r.disiapkan ? 'baik' : 'buruk', [r.pesan]); return; }
-    var d = kabar('baik', ['Paket ' + r.pesanan.id + ' untuk ' + r.pesanan.sekolah + ' siap diunduh' + (r.pesanan.bentuk ? ' (' + r.pesanan.bentuk + ')' : '') + '. Tekan setiap tombol di bawah ini:']);
+    var d = kabar('baik', ['Paket ' + r.pesanan.id + ' untuk ' + r.pesanan.sekolah + ' siap diunduh' + (r.pesanan.bentuk ? ' (' + r.pesanan.bentuk + ')' : '') + '. Tekan tombol di bawah ini satu per satu. Tombol lain terbuka lagi setelah berkasnya selesai:']);
     var jurnal = JURNAL && r.berkas.filter(function (f) { return LENGKAP.test(f.nama); }), wadah = d;
     if (jurnal && jurnal.length) {
       d.querySelector('p').textContent = 'Jurnal lengkap pesanan ' + r.pesanan.id + ' untuk ' + r.pesanan.sekolah + ' siap diunduh. Tekan tombol di bawah ini:';
@@ -59,6 +59,9 @@ $('tBuka').onclick = function () {
       b.onclick = function () { unduh(f, b); };
       wadah.appendChild(b);
     });
+    var h = document.createElement('p');
+    h.textContent = 'Bila browser bertanya tentang mengunduh beberapa file, pilih Izinkan (Allow). Ada berkas yang tidak muncul di folder Unduhan? Buka tautan dari WA dengan browser lain (misalnya Edge atau Chrome) atau di HP, lalu tekan tombolnya satu per satu.';
+    d.appendChild(h);
     var c = document.createElement('p');
     c.textContent = 'Cara membuka: di laptop klik kanan berkas ZIP lalu pilih "Extract All". Di HP buka dengan aplikasi Files.';
     d.appendChild(c);
@@ -68,16 +71,19 @@ $('tBuka').onclick = function () {
   }).catch(function (e) { kabar('buruk', ['Belum berhasil. Periksa sambungan internet lalu coba lagi. Bila tetap gagal, hubungi Admin dengan menyebut kode pesanan.']); console.error(e); })
     .then(function () { t.disabled = false; t.textContent = '🔓 Buka Paket'; });
 };
+// Satu per satu (28 Des 2026): bila banyak tombol ditekan beruntun, peramban menahan unduhan berikutnya tanpa pemberitahuan (6 dari 13 tersimpan).
+// Selama satu berkas diunduh, tombol lain dikunci, sehingga setiap unduhan selalu didahului satu tekanan tombol.
+function kunci(ya) { var x = document.querySelectorAll('.tombolUnduh'); for (var i = 0; i < x.length; i++) x[i].disabled = ya; }
 function unduh(f, b) {
   var m = masuk(), teks = b.textContent;
-  b.disabled = true; b.textContent = 'Mengunduh ' + f.nama + '… mohon tunggu';
+  kunci(true); b.textContent = 'Mengunduh ' + f.nama + '… mohon tunggu';
   panggilServer({ aksi: 'unduh', kode: m.kode, pin: m.pin, berkas: f.no }).then(function (r) {
     if (!r.ok) { alert(r.pesan || 'Belum berhasil. Coba lagi.'); return; }
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([keBita(r.base64)], { type: 'application/zip' })); a.download = r.nama;
     document.body.appendChild(a); a.click(); a.remove();
-    teks = '✅ ' + f.nama + ' sudah diunduh (tekan lagi untuk mengunduh ulang)';
+    teks = '✅ ' + f.nama + ' sudah dikirim ke folder Unduhan (tekan lagi untuk mengunduh ulang)';
   }).catch(function (e) { alert('Belum berhasil. Periksa sambungan internet lalu coba lagi.'); console.error(e); })
-    .then(function () { b.disabled = false; b.textContent = teks; });
+    .then(function () { kunci(false); b.textContent = teks; });
 }
 </script>
 </body>
