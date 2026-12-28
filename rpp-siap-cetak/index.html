@@ -88,7 +88,7 @@
 <footer>Pertanyaan: Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a> · <a href="unduh.html">Sudah punya PIN? Unduh paket</a></footer>
 <script src="konfigurasi.js?v=1"></script>
 <script src="aturan.js?v=7"></script>
-<script src="formulir.js?v=19"></script>
+<script src="formulir.js?v=20"></script>
 <script src="pembuka.js?v=1"></script>
 <script>
 var WA_ADMIN = '6281196939694', QRIS = 'https://bolonulis.github.io/dukung/qris-bolonulis-kode.png?v=3';
@@ -130,12 +130,12 @@ function layarBayar(r, data) {
   wa.href = 'https://wa.me/' + WA_ADMIN + '?text=' + encodeURIComponent(teksWA); wa.textContent = '📲 Kirim bukti bayar ke WA Admin';
   tulis('baik', [p('Terima kasih, pesanan sudah kami terima.'), p('Kode pesanan (simpan atau tangkap layar):'), p(r.id, 'kode'),
     r.total && r.harga ? nota(r, data) : document.createTextNode(''),
-    p(r.total ? 'Bayar tepat: ' + rp(r.total) : 'Admin akan menghubungi Bapak/Ibu untuk jumlah pembayaran.', 'jumlahBayar'),
-    r.tanda ? p('Tiga angka terakhir (' + String(r.total).slice(-3) + ') adalah tanda pesanan Bapak/Ibu. Mohon jangan dibulatkan, supaya pembayarannya tidak tertukar dengan pesanan lain.', 'tandaBayar') : document.createTextNode(''),
+    p(r.total ? 'Bayar tepat: ' + rp(r.total) : 'Admin akan menghubungi Kakak untuk jumlah pembayaran.', 'jumlahBayar'),
+    r.tanda ? p('Tiga angka terakhir (' + String(r.total).slice(-3) + ') adalah tanda pesanan Kakak. Mohon jangan dibulatkan, supaya pembayarannya tidak tertukar dengan pesanan lain.', 'tandaBayar') : document.createTextNode(''),
     p('1. Pindai QRIS di bawah ini dengan aplikasi bank atau dompet digital, lalu ketik jumlah ' + (r.total ? 'tepat ' + rp(r.total) : 'dari Admin') + '.'),
     gambar,
     p('2. Tekan tombol hijau di bawah, lalu kirim foto bukti bayar di WA.'), wa,
-    p('3. Sesudah pembayaran diperiksa, paket disiapkan sesuai data dan jadwal Bapak/Ibu, paling lambat 2x24 jam. Admin mengirim kabar dan PIN unduh ke WA ' + data.wa + '. Buka halaman Unduh Paket, lalu ketik kode pesanan dan PIN.'),
+    p('3. Sesudah pembayaran diperiksa, paket disiapkan sesuai data dan jadwal Kakak, paling lambat 2x24 jam. Admin mengirim kabar dan PIN unduh ke WA ' + data.wa + '. Buka halaman Unduh Paket, lalu ketik kode pesanan dan PIN.'),
     p('Pembayaran ini untuk paket perangkat ajar pribadi guru, bukan dari dana BOS.', 'bantu')]);
 }
 tombol.onclick = function () {
