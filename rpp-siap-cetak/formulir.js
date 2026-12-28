@@ -35,13 +35,13 @@ var Formulir = (function () {
     wadah.innerHTML = '';
     var f = {}, langkahKini = 1;
     var penanda = el('p', { class: 'penanda' });
-    if (katalog.pesananDibuka === false) wadah.appendChild(el('p', { class: 'pesan', id: 'tutupPesanan', teks: 'Pemesanan sedang ditutup sementara. Bapak/Ibu tetap boleh melihat daftar paket.' }));
+    if (katalog.pesananDibuka === false) wadah.appendChild(el('p', { class: 'pesan', id: 'tutupPesanan', teks: 'Pemesanan sedang ditutup sementara. Kakak tetap boleh melihat daftar paket.' }));
     if (katalog.pengumuman) wadah.appendChild(el('p', { class: 'pesan', id: 'pengumuman', teks: '📢 ' + katalog.pengumuman }));
     wadah.appendChild(penanda);
 
     // Bentuk berkas (pemilik 25 Des 2026): PDF dulu, Word menyusul dengan harga 2 kali PDF.
     var BENTUK = katalog.bentuk || [{ kode: 'pdf', nama: 'PDF', harga: Number(katalog.harga) || 0, buka: true }, { kode: 'word', nama: 'Word', harga: 2 * (Number(katalog.harga) || 0), buka: false }];
-    var KET_BENTUK = { pdf: 'Siap cetak. Tampilannya sama di semua laptop dan HP. Isinya tidak bisa diubah sendiri.', word: 'Isinya bisa Bapak/Ibu ubah sendiri.' };
+    var KET_BENTUK = { pdf: 'Siap cetak. Tampilannya sama di semua laptop dan HP. Isinya tidak bisa diubah sendiri.', word: 'Isinya bisa Kakak ubah sendiri.' };
     var rp = function (n) { return 'Rp' + Number(n).toLocaleString('id-ID'); };
 
     /** 'YYYY-MM-DD' -> ' sampai 31 Januari 2027'. */
@@ -61,7 +61,7 @@ var Formulir = (function () {
     var ketExcel = el('p'), kotakExcel = el('fieldset', { id: 'kotakExcel', hidden: '' });
     if (EX) {
       [el('legend', { teks: 'Butuh bantuan mengolah nilai?' }), ketExcel,
-        el('ul', { class: 'ceklis' }, ['Skor sudah terisi penuh, Bapak/Ibu cukup mengubah jawaban yang salah', 'Nilai setiap TP dihitung otomatis', 'Analisis soal: mana yang sudah dikuasai dan mana yang perlu diajarkan ulang',
+        el('ul', { class: 'ceklis' }, ['Skor sudah terisi penuh, Kakak cukup mengubah jawaban yang salah', 'Nilai setiap TP dihitung otomatis', 'Analisis soal: mana yang sudah dikuasai dan mana yang perlu diajarkan ulang',
           'Daftar murid untuk perbaikan dan pengayaan', 'Nilai praktik lengkap dengan rubriknya', 'Rekap nilai per TP, siap dipindahkan ke e-Rapor'].map(function (t) { return el('li', { teks: t }); })),
         el('a', { href: 'contoh-excel.jpg?v=1', target: '_blank', rel: 'noopener' }, [el('img', { class: 'contohExcel', src: 'contoh-excel.jpg?v=1', alt: 'Contoh lembar nilai dan analisis soal di Excel', width: 1240, height: 861 })]),
         el('p', { class: 'bantu', teks: 'Ketuk gambar untuk memperbesar. Contoh memakai nama murid buatan. File dibuka di laptop dengan Microsoft Excel, bukan di HP. File ini alat bantu guru, bukan aplikasi resmi Kementerian.' }),
@@ -88,7 +88,7 @@ var Formulir = (function () {
     /** Kelas yang punya mapel ini: PJOK dan agama I–VI, Bahasa Inggris III–VI. */
     function kelasMapel() { return A.GURU_MAPEL[jenisGuru()].kelas; }
     var L0 = el('section', { class: 'langkah', 'data-langkah': '1' }, [
-      el('fieldset', {}, [el('legend', { teks: 'Anda guru apa?' }),
+      el('fieldset', {}, [el('legend', { teks: 'Kakak guru apa?' }),
         el('label', { class: 'pilih' }, [guruKelas, ' Guru Kelas']),
         el('label', { class: 'pilih' }, [guruAgama, ' Guru Pendidikan Agama']),
         el('label', { class: 'pilih' }, [guruPjok, ' Guru PJOK']),
@@ -123,7 +123,7 @@ var Formulir = (function () {
       if (jenis === 'agama' && !f.agama.value) { daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pilih agama yang diajarkan dulu.' })); hitungHarga(); return; }
       // Guru agama: hanya paket agamanya. Guru PJOK dan Bahasa Inggris: hanya paket mapelnya. Guru kelas: tanpa paket agama, ditambah Bahasa Jawa (Muatan Lokal).
       var ada = {}; (katalog.mapel || []).filter(function (m) { return mapel ? m.struktur === jenis && (jenis !== 'agama' || m.agama === f.agama.value) : Number(m.kelas) === kelas && m.struktur !== 'agama'; }).forEach(function (m) { ada[mapel ? jenis + m.kelas : m.struktur === 'seni' ? m.kode.split('-')[0] : m.struktur] = m; });
-      daftarPaket.appendChild(el('p', { class: 'bantu', teks: mapel ? 'Satu paket = 6 dokumen untuk satu kelas, satu semester. Centang kelas yang Bapak/Ibu ajar.' : 'Satu paket = 6 dokumen untuk satu mata pelajaran, satu semester.' }));
+      daftarPaket.appendChild(el('p', { class: 'bantu', teks: mapel ? 'Satu paket = 6 dokumen untuk satu kelas, satu semester. Centang kelas yang Kakak ajar.' : 'Satu paket = 6 dokumen untuk satu mata pelajaran, satu semester.' }));
       if (mapel) { cekSemua = el('input', { type: 'checkbox', id: 'semuaKelas' }); daftarPaket.appendChild(el('label', { class: 'pilih' }, [cekSemua, ' ', el('strong', { teks: 'Semua kelas' })])); }
       var baris1 = mapel ? kelasMapel().map(function (k) { return { kode: jenis + k, tutup: jenis, nama: 'Kelas ' + ROMAWI[k] }; })
         : A.daftarMapel(kelas, kelas >= 5).filter(function (m) { return m.kode !== 'agama'; }).concat([{ kode: 'jawa', nama: 'Bahasa Jawa (Muatan Lokal Jawa Tengah)' }])
@@ -170,7 +170,7 @@ var Formulir = (function () {
       simulasi.innerHTML = ''; masalah0.innerHTML = '';
       if (EX) {
         kotakExcel.hidden = !(n && s);
-        ketExcel.textContent = 'Tersedia file Excel Pengolah Nilai, sesuai soal sumatif di RPP kami. Satu file berisi ' + (guruMapel() ? 'semua kelas yang tersedia' : 'semua mata pelajaran di kelas Bapak/Ibu') + ' untuk satu semester' + (guruMapel() ? '.' : ', termasuk yang RPP-nya tidak dipesan.');
+        ketExcel.textContent = 'Tersedia file Excel Pengolah Nilai, sesuai soal sumatif di RPP kami. Satu file berisi ' + (guruMapel() ? 'semua kelas yang tersedia' : 'semua mata pelajaran di kelas Kakak') + ' untuk satu semester' + (guruMapel() ? '.' : ', termasuk yang RPP-nya tidak dipesan.');
       }
       if (!harga) { simulasi.appendChild(el('p', { teks: 'Harga: silakan hubungi Admin.' })); return; }
       simulasi.appendChild(el('p', {}, [el('strong', { teks: 'Simulasi harga (' + bentukDipilih().nama + '): ' }), n + satuan() + s + ' semester × ' + rp(harga) + ' = ', el('strong', { class: 'total', teks: rp(n * s * harga) })]));
@@ -355,7 +355,7 @@ var Formulir = (function () {
       t.appendChild(tJumlahHari);
       tCek = el('table', { class: 'tcek' });
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: mapel ? 'Jadwal mengajar seminggu' : 'Jadwal pelajaran seminggu' }),
-        el('p', { class: 'bantu', teks: mapel ? 'Pilih kelas pada setiap jam mengajar Bapak/Ibu. Setiap kelas ' + jpMapel() + ' JP seminggu dan jamnya berurutan. Jam tanpa mengajar dibiarkan kosong (—). Di HP, geser tabel ke samping untuk melihat hari lainnya.' : 'Pilih mata pelajaran di setiap jam, dari jam ke-1 sampai jam terakhir. Jam istirahat tidak dihitung. Kosongkan (—) jam yang tidak dipakai. Pelajaran yang sama dalam satu hari harus berurutan. Di HP, geser tabel ke samping untuk melihat hari lainnya.' }),
+        el('p', { class: 'bantu', teks: mapel ? 'Pilih kelas pada setiap jam mengajar Kakak. Setiap kelas ' + jpMapel() + ' JP seminggu dan jamnya berurutan. Jam tanpa mengajar dibiarkan kosong (—). Di HP, geser tabel ke samping untuk melihat hari lainnya.' : 'Pilih mata pelajaran di setiap jam, dari jam ke-1 sampai jam terakhir. Jam istirahat tidak dihitung. Kosongkan (—) jam yang tidak dipakai. Pelajaran yang sama dalam satu hari harus berurutan. Di HP, geser tabel ke samping untuk melihat hari lainnya.' }),
         el('div', { class: 'gulir' }, [t])]));
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Cek JP seminggu' }),
         el('p', { class: 'bantu', teks: 'Jumlah jam setiap mata pelajaran harus sama dengan JP maksimal. Bila belum sama, jadwal tidak bisa dilanjutkan.' }), tCek]));
