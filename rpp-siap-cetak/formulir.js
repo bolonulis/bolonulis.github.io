@@ -117,7 +117,7 @@ var Formulir = (function () {
     guruKelas.checked = true;
 
     /** Mapel yang sudah dibayar menurut data lama: { kode: [semester] }. Kosong untuk pembeli baru. */
-    var dimiliki = {}, pesanUlang = el('input', { type: 'checkbox', id: 'pesanUlang' }), adaMilik = false;
+    var dimiliki = {}, adaPdf = '', pesanUlang = el('input', { type: 'checkbox', id: 'pesanUlang' }), adaMilik = false;
     pesanUlang.onchange = function () { isiPaket(); };
     function sudahPunya(kode) { return pesanUlang.checked ? [] : semesterDipilih().filter(function (x) { return (dimiliki[kode] || []).indexOf(x) >= 0; }); }
     function semesterDipilih() { return [1, 2].filter(function (x) { return smtCek[x].checked; }); }
@@ -174,6 +174,8 @@ var Formulir = (function () {
         cekSemua.onchange = function () { bisa.forEach(function (k) { paketCek[k].cek.checked = cekSemua.checked; }); hitungHarga(); };
         tandaiSemua();
       }
+      if (adaPdf && (adaMilik || pesanUlang.checked) && BENTUK.some(function (b) { return b.kode === 'word' && b.buka; })) daftarPaket.appendChild(el('p', { class: 'pemberitahuan', id: 'ajakWord' }, [el('strong', { teks: 'Sudah punya PDF dan ingin Word? ' }), 'Tidak perlu memesan ulang. Kakak cukup membayar selisihnya. ',
+        el('a', { href: 'https://wa.me/6281196939694?text=' + encodeURIComponent('Halo Admin, saya ingin beralih dari PDF ke Word. Kode pesanan: ' + adaPdf), target: '_blank', rel: 'noopener', teks: '💬 Tanya selisihnya ke Admin' })]));
       if (adaMilik || pesanUlang.checked) daftarPaket.appendChild(el('label', { class: 'centang bantu' }, [pesanUlang, ' Saya perlu memesan ulang yang sudah dipesan, misalnya karena jadwalnya salah.']));
       if (!mapel) daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pendidikan Agama dipesan guru agama lewat pilihan "Guru Pendidikan Agama" di atas.' }));
       hitungHarga();
@@ -496,7 +498,7 @@ var Formulir = (function () {
     function isiDataLama(d) {
       var jk = d.jadwalKelas || {}, pilih = function (s, v) { if (s) { s.value = v == null ? '' : String(v); if (s.onchange) s.onchange(); } }, semua = d.semester.length > 1;
       var jenis = { kelas: guruKelas, agama: guruAgama, pjok: guruPjok, bing: guruBing }[d.jenisGuru] || guruKelas, mapel = A.guruMapel(d.jenisGuru);
-      dimiliki = d.dimiliki || {}; pesanUlang.checked = false;
+      dimiliki = d.dimiliki || {}; adaPdf = d.adaPdf ? d.kode : ''; pesanUlang.checked = false;
       jenis.checked = true; [1, 2].forEach(function (x) { smtCek[x].checked = !semua && d.semester.indexOf(x) < 0; });
       murid[d.jenisGuru] = mapel ? Object.assign({}, jk.murid) : {}; f.agama.value = d.agama || ''; f.kelas.value = mapel ? '' : String(d.kelas); jenis.onchange();
       d.paket.forEach(function (k) { if (paketCek[k] && !paketCek[k].cek.disabled) paketCek[k].cek.checked = true; });
