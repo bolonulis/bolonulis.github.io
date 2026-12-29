@@ -59,7 +59,7 @@ table.tcek td.angka { text-align: center; font-weight: 700; }
 .warna { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; border: 1px solid #cbd5e1; }
 .mulokBaris, .tambahBaris { display: grid; grid-template-columns: 1fr 2fr 1.2fr; gap: 6px; align-items: center; margin: 6px 0; }
 @media (max-width: 600px) { .mulokBaris, .tambahBaris { grid-template-columns: 1fr 1fr; } .mulokBaris strong, .tambahBaris strong { grid-column: 1 / -1; } }
-.pemberitahuan { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; margin: 8px 0; font-size: 16px; }
+.pemberitahuan, .ketSemester { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px; margin: 8px 0; font-size: 16px; }
 .catatanTambah { display: block; color: #b45309; font-size: 13px; }
 fieldset { min-width: 0; }
 
@@ -94,3 +94,4 @@ table.nota tr.akhir th, table.nota tr.akhir td { border-top: 2px solid #1e3a8a; 
 .dataLama { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 0 16px; margin: 0 0 16px; }
 .dataLama summary { cursor: pointer; font-weight: 700; padding: 14px 0; color: #065f46; }
 .dataLama[open] { padding-bottom: 16px; } .dataLama .isian { margin-top: 12px; }
+.segera.punya { color: #065f46; background: #d1fae5; }
