@@ -100,6 +100,12 @@ module.exports = function (S) {
   var AGAMA = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Khonghucu', 'Kepercayaan'];
   var HARI = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   var SENI = ['Seni Musik', 'Seni Rupa', 'Seni Teater', 'Seni Tari'];
+  /** Dua seni dalam setahun, satu seni setiap semester (pemilik 23 dan 29 Des 2026). Kunci = awalan kode paketnya; urut = [semester 1, semester 2]. */
+  var SENI_GANTIAN = { srm: { nama: 'Semester 1 Seni Rupa, semester 2 Seni Musik', urut: ['Seni Rupa', 'Seni Musik'] },
+    smr: { nama: 'Semester 1 Seni Musik, semester 2 Seni Rupa', urut: ['Seni Musik', 'Seni Rupa'] } };
+  function kodeGantian(seni) { return Object.keys(SENI_GANTIAN).filter(function (k) { return SENI_GANTIAN[k].nama === seni; })[0] || ''; }
+  /** Nama seni pada semester itu; tanpa smt: "Seni Rupa/Musik" untuk Jadwal yang berlaku setahun. */
+  function seniSemester(seni, smt) { var g = SENI_GANTIAN[kodeGantian(seni)]; return !g ? seni : smt ? g.urut[smt - 1] : g.urut[0] + '/' + g.urut[1].replace('Seni ', ''); }
   var MAKS_MULOK = 2, MAKS_JP_KOK = 10, JAM = 10, MAKS_TAMBAHAN = 10, MAKS_JP_TAMBAHAN = 10;
   // MAKS_TAMBAHAN 10 (pemilik 28 Des 2026): SD swasta dengan 7 mulok atau lebih; mulok selebihnya ditulis sebagai mapel khas sekolah.
   // Keputusan pemilik 20 Des 2026: mapel/kegiatan di luar Permendikdasmen tetap difasilitasi, dengan pemberitahuan bahwa TP-nya diisi manual oleh guru.
@@ -159,7 +165,7 @@ module.exports = function (S) {
       var nama = String((x && x.nama) || '').trim();
       out.push({ kode: 'mulok' + (i + 1), nama: nama || ('Muatan Lokal ' + (i + 1)), jp: bulat(x && x.jp), jenis: 'mulok' });
     });
-    if (jk.kokurikuler) out.push({ kode: 'kok', nama: 'Kokurikuler', jp: bulat(jk.kokurikuler.jp), jenis: 'kok' });
+    if (jk.kokurikuler) out.push({ kode: 'kok', nama: String(jk.kokurikuler.nama || 'Kokurikuler'), jp: bulat(jk.kokurikuler.jp), jenis: 'kok' });
     (jk.tambahan || []).forEach(function (x, i) {
       var nama = String((x && x.nama) || '').trim();
       out.push({ kode: 'tambah' + (i + 1), nama: nama || ('Mapel/kegiatan lain ' + (i + 1)), jp: bulat(x && x.jp), jenis: 'tambahan' });
@@ -205,7 +211,7 @@ module.exports = function (S) {
     if (jk.hanya != null && !guruMapel(jk.hanya)) return ['Jenis jadwal tidak dikenal.'];
     if (jk.hanya == null) {
     if (kelas >= 5 && jk.kka !== true && jk.kka !== false) m.push('Koding dan Kecerdasan Artifisial: pilih diadakan atau tidak.');
-    if (SENI.indexOf(jk.seni) < 0) m.push('Seni dan Budaya: pilih jenis seni yang diajarkan.');
+    if (SENI.indexOf(jk.seni) < 0 && !kodeGantian(jk.seni)) m.push('Seni dan Budaya: pilih jenis seni yang diajarkan.');
 
     var mulok = jk.mulok || [], totalMulok = 0;
     if (!Array.isArray(mulok) || mulok.length > MAKS_MULOK) { m.push('Muatan Lokal paling banyak ' + MAKS_MULOK + '.'); mulok = []; }
@@ -282,6 +288,8 @@ module.exports = function (S) {
     // Paket Seni hanya untuk jenis seni yang diajarkan (23 Des 2026): paket srupa-n menuntut pilihan Seni Rupa.
     if (/^srupa-/.test(kodePaket || '') && jk.seni !== 'Seni Rupa') return ['paket ini berisi Seni Rupa. Pilih "Seni Rupa" pada jenis seni yang diajarkan.'];
     if (/^smusik-/.test(kodePaket || '') && jk.seni !== 'Seni Musik') return ['paket ini berisi Seni Musik. Pilih "Seni Musik" pada jenis seni yang diajarkan.'];
+    var gantian = SENI_GANTIAN[String(kodePaket || '').split('-')[0]];
+    if (gantian && jk.seni !== gantian.nama) return ['pilih "' + gantian.nama + '" pada jenis seni yang diajarkan.'];
     if (/^kka-/.test(kodePaket || '') && jk.kka !== true) return ['pilih "Diadakan" pada Koding dan Kecerdasan Artifisial, lalu isi jamnya di jadwal, atau batalkan paket ini.'];
     if (kode === 'jawa') {
       var s = slotJawa(jk), x = s && jk.mulok[Number(s.slice(5)) - 1];
@@ -296,6 +304,8 @@ module.exports = function (S) {
       t.forEach(function (j) { if (j.jp < 2 || j.jp > 4) m.push('untuk paket ini setiap hari harus 2, 3, atau 4 JP (hari ' + HARI[j.hari] + ' ' + j.jp + ' JP).'); });
       return m;
     }
+    // Seni 2 JP + 1 JP di dua hari: tidak dibuka di formulir, hanya bila Admin menandai jk.bagiTiga (SD N Bugangin, 28 Des 2026).
+    if (jk.bagiTiga === true && kode === 'seni' && t.length === 2 && jp === 3) return [];
     t.forEach(function (j) { if (j.jp !== 2 && j.jp !== 3) m.push('untuk paket ini setiap pertemuan harus 2 atau 3 JP (hari ' + HARI[j.hari] + ' ' + j.jp + ' JP).'); });
     if (!m.length && t.length && t.length !== perlu) m.push('untuk paket ini ' + jp + ' JP seminggu harus dibagi dalam ' + perlu + ' hari (sekarang ' + t.length + ' hari).');
     return m;
@@ -336,11 +346,11 @@ module.exports = function (S) {
     const ada = {}; (kode || []).forEach(function (k) { const x = String(k).split('-'); ada[x[0]] = true; ada['kelas' + x[1]] = true; });
     if (guruMapel(jenisGuru)) return GURU_MAPEL[jenisGuru].kelas.filter(function (k) { return !ada['kelas' + k]; }).map(function (k) { return 'Kelas ' + ROMAWI[k]; });
     const wajib = [['Pendidikan Pancasila', 'pp'], ['Bahasa Indonesia', 'bin'], ['Matematika', 'mtk']]
-      .concat(Number(kelas) >= 3 ? [['IPAS', 'ipas'], ['Bahasa Inggris', 'bing']] : [], [['Seni Rupa atau Seni Musik', 'srupa', 'smusik']], !jk || slotJawa(jk) ? [['Bahasa Jawa (bila diajarkan di sekolah)', 'jawa']] : []);
+      .concat(Number(kelas) >= 3 ? [['IPAS', 'ipas'], ['Bahasa Inggris', 'bing']] : [], [['Seni Rupa atau Seni Musik', 'srupa', 'smusik', 'srm', 'smr']], !jk || slotJawa(jk) ? [['Bahasa Jawa (bila diajarkan di sekolah)', 'jawa']] : []);
     return wajib.filter(function (w) { return !w.slice(1).some(function (a) { return ada[a]; }); }).map(function (w) { return w[0]; });
   }
   function diskonLengkap(jenisGuru, kelas, kode, jumlahSemester, jk) { return kurangLengkap(jenisGuru, kelas, kode, jk).length ? 0 : DISKON_LENGKAP * jumlahSemester; }
-  return { DISKON_LENGKAP: DISKON_LENGKAP, namaAgama: namaAgama, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
+  return { DISKON_LENGKAP: DISKON_LENGKAP, namaAgama: namaAgama, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, SENI_GANTIAN: SENI_GANTIAN, kodeGantian: kodeGantian, seniSemester: seniSemester, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
     daftarMapel: daftarMapel, isianKisi: isianKisi, pertemuanKisi: pertemuanKisi, periksa: periksa, jadwalMapel: jadwalMapel, masalahPola: masalahPola, slotJawa: slotJawa, rekapHari: rekapHari };
 };
 
