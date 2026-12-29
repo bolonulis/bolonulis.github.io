@@ -4,6 +4,13 @@
    bab: nomor halaman -> judul bagian, dipakai di Daftar halaman. */
 const BUKU = [
   {
+    id: 'kruk-kruk', judul: 'Kruk! Kruk! Suara Apa Itu?', subjudul: 'Cerita bergambar dengan 10 soal', penulis: 'Bolo Nulis',
+    kategori: 'Cerita anak', jenjang: 'Usia 6–8 tahun (B1)', halaman: 20, tampil: 20, izin: 'Karya Bolo Nulis',
+    bab: { 1: 'Sampul', 2: 'Tentang buku ini', 3: 'Kiko bangun', 4: 'Ayo sarapan', 5: 'Suara di kebun', 6: 'Kiri dan kanan', 7: 'Bebek', 8: 'Ke kolam', 9: 'Kodok', 10: 'Makin keras', 11: 'Kambing', 12: 'Terus mencari', 13: 'Kiko lemas', 14: 'Dari sini!', 15: 'Perut lapar', 16: 'Pulang', 17: 'Makan', 18: 'Suara siapa?', 19: 'Ayo jawab soal', 20: 'Sampul belakang' },
+    halamanSoal: 19,
+    soal: SOAL_KRUK, obrolan: 'Apa yang kamu makan saat sarapan? Bagaimana rasanya kalau perutmu lapar?'
+  },
+  {
     id: 'topi-pak-karta', judul: 'Topi Pak Karta Hilang', subjudul: 'Cerita bergambar dengan 10 soal', penulis: 'Bolo Nulis',
     kategori: 'Cerita anak', jenjang: 'Usia 7–9 tahun (B2)', halaman: 24, tampil: 24, izin: 'Karya Bolo Nulis',
     bab: { 1: 'Sampul', 2: 'Tentang buku ini', 3: 'Penjaga sekolah', 4: 'Pinjam sebentar', 5: 'Bermain topi', 6: 'Tertinggal', 7: 'Tanpa topi', 8: 'Hilang', 9: 'Raka diam', 10: 'Ayo cari', 11: 'Di kelas', 12: 'Di kebun', 13: 'Raka mengaku', 14: 'Menemui Pak Karta', 15: 'Minta maaf', 16: 'Dimaafkan', 17: 'Jejak kaki', 18: 'Suara di semak', 19: 'Cemplon', 20: 'Ide Raka', 21: 'Menganyam', 22: 'Topi baru', 23: 'Ayo jawab soal', 24: 'Sampul belakang' },

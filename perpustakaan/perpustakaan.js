@@ -9,6 +9,8 @@
   /** Buku utuh: semua halamannya. Buku contoh: halaman yang ditampilkan + lembar penutup + sampul belakang. */
   const jumlahLembar = b => (b.tampil === b.halaman ? b.halaman : b.tampil + 2);
   const alamat = (b, i, jenis) => (b.folder || 'buku/') + b.id + '/' + jenis + '-' + dua(i + 1) + '.webp';
+  /** Gambar kecil untuk pilihan soal. */
+  const gambarSoalKecil = (b, nama) => (b.folder || 'buku/') + b.id + '/s-' + nama + '.webp';
   $('tahun').textContent = new Date().getFullYear();
 
   // ---------- Rak ----------
@@ -147,7 +149,7 @@
   $('daftar-isi').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tutupLapis(); lembar.ke(+b.dataset.i); } });
 
   // ---------- Soal di akhir buku ----------
-  /** b.soal = [{unsur, t: pertanyaan, p: [pilihan], k: nomor pilihan benar (mulai 0), h: halaman untuk dibaca lagi, a: alasan}], b.obrolan = bahan bicara bersama guru.
+  /** b.soal = [{unsur, t: pertanyaan, p: [pilihan berupa tulisan atau [tulisan, nama gambar]], k: nomor pilihan benar (mulai 0), h: halaman untuk dibaca lagi, a: alasan}], b.obrolan = bahan bicara bersama guru.
       Jawaban hanya ada di layar ini dan hilang saat buku ditutup. */
   let ujian = null;
   function tombolSoal(akhir) {
@@ -169,7 +171,7 @@
       const s = S[u.i], j = u.jawab[u.i], sudah = j !== undefined;
       $('soal-judul').textContent = 'Soal ' + (u.i + 1) + ' dari ' + S.length;
       el.innerHTML = '<div class="satu"><div class="maju"><i style="width:' + (u.i + sudah) / S.length * 100 + '%"></i></div><p class="unsur">' + esc(s.unsur) + '</p><h4 tabindex="-1">' + esc(s.t) + '</h4><div class="pilihan">' +
-        s.p.map((p, i) => '<button data-p="' + i + '"' + (sudah ? ' disabled class="' + (i === s.k ? 'benar' : i === j ? 'keliru' : '') + '"' : '') + '><b>' + 'ABCD'[i] + '</b><span>' + esc(p) + (sudah && i === s.k ? '<em>Jawaban yang benar</em>' : sudah && i === j ? '<em>Jawabanmu</em>' : '') + '</span></button>').join('') + '</div>' +
+        s.p.map((p, i) => '<button data-p="' + i + '"' + (sudah ? ' disabled class="' + (i === s.k ? 'benar' : i === j ? 'keliru' : '') + '"' : '') + '><b>' + 'ABCD'[i] + '</b>' + (Array.isArray(p) ? '<img src="' + gambarSoalKecil(buku, p[1]) + '" alt="" width="84" height="84">' : '') + '<span>' + esc(Array.isArray(p) ? p[0] : p) + (sudah && i === s.k ? '<em>Jawaban yang benar</em>' : sudah && i === j ? '<em>Jawabanmu</em>' : '') + '</span></button>').join('') + '</div>' +
         '<div role="status">' + (sudah ? '<div class="alasan"><b>' + (j === s.k ? 'Benar!' : 'Belum tepat.') + '</b> ' + esc(s.a) + '</div>' : '') + '</div>' +
         (sudah ? '<div class="aksi"><button class="btn-garis" data-h="' + s.h + '">Baca lagi halaman ' + s.h + '</button><button class="btn-kuning" data-lanjut>' + (u.i + 1 < S.length ? 'Soal berikutnya' : 'Lihat hasil') + '</button></div>' : '') + '</div>';
     }
