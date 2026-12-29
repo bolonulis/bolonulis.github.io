@@ -1,0 +1,188 @@
+/* Rak buku dan layar pembaca. Tidak ada data yang dikirim ke mana pun; halaman terakhir dan pilihan suara hanya diingat di perangkat ini. */
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ingat = (k, v) => { try { if (v === undefined) return localStorage.getItem('perpus-' + k); localStorage.setItem('perpus-' + k, v); } catch (e) { return null; } };
+  const dua = n => String(n).padStart(2, '0');
+  /** Lembar buku = halaman yang ditampilkan + lembar penutup + sampul belakang. */
+  const jumlahLembar = b => b.tampil + 2;
+  const alamat = (b, i, jenis) => 'buku/' + b.id + '/' + jenis + '-' + dua(i + 1) + '.webp';
+  $('tahun').textContent = new Date().getFullYear();
+
+  // ---------- Rak ----------
+  function halamanTerakhir(b) { const n = parseInt(ingat('hal-' + b.id), 10); return n > 0 && n < b.tampil ? n : 0; }
+  function susunRak() {
+    const kata = $('cari').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const ada = BUKU.filter(b => { const t = [b.judul, b.subjudul, b.penulis, b.kategori].join(' ').toLowerCase(); return kata.every(k => t.includes(k)); });
+    const lebar = $('rak').clientWidth, kolom = lebar < 520 ? 2 : lebar < 760 ? 3 : 4, tinggi = Math.min(lebar / kolom * 0.76, 190) * 297 / 210;
+    $('rak').style.cssText = '--kolom:' + kolom + ';--tinggi:' + tinggi + 'px';
+    let html = '';
+    for (let i = 0; i < ada.length; i += kolom) {
+      html += '<ul class="papan">';
+      for (let j = i; j < i + kolom; j++) {
+        const b = ada[j];
+        if (!b) { html += '<li aria-hidden="true">' + (j === i + kolom - 1 ? '<span class="hias"><img src="../logo/bolonulis-ikon.svg" alt=""></span>' : '') + '</li>'; continue; }
+        const h = halamanTerakhir(b);
+        html += '<li><a class="buku" href="#' + esc(b.id) + '"><span class="sampul"><img src="' + alamat(b, 0, 'h') + '" alt=""></span>' + (h ? '<span class="pembatas">Hal.<br>' + (h + 1) + '</span>' : '') +
+          '<span class="label"><b>' + esc(b.judul) + '</b><span>' + (h ? 'Lanjut dari halaman ' + (h + 1) : esc(b.kategori)) + '</span></span></a></li>';
+      }
+      html += '</ul>';
+    }
+    $('rak').innerHTML = html;
+    $('kosong').hidden = ada.length > 0;
+    $('kosong').textContent = ada.length ? '' : 'Belum ada buku dengan kata “' + $('cari').value.trim() + '”. Coba kata lain, misalnya “model” atau “kokurikuler”.';
+  }
+  $('cari').addEventListener('input', susunRak);
+
+  // ---------- Pembaca ----------
+  let buku = null, lembar = null, gambar = new Map(), sebelumBaca = null, waktuPetunjuk = 0;
+  /** Gambar dimuat di sekitar halaman yang dibuka saja; yang jauh dilepas supaya memori HP tidak penuh. */
+  function ambil(i) {
+    if (!buku || i < 0 || i >= jumlahLembar(buku)) return null;
+    let g = gambar.get(i);
+    if (!g) {
+      const im = new Image(), punya = buku; g = { im, jadi: false }; gambar.set(i, g); im.src = alamat(buku, i, 'h');
+      const siap = () => { if (gambar.get(i) !== g || buku !== punya) return; g.jadi = im.naturalWidth > 0; if (!g.jadi) { gambar.delete(i); setTimeout(() => { if (buku === punya && lembar && Math.abs(i - lembar.kini) < 4) ambil(i); }, 3000); } else if (lembar) lembar.lukis(); };
+      im.decode ? im.decode().then(siap, siap) : (im.onload = im.onerror = siap);
+    }
+    return g;
+  }
+  function siapkanSekitar(i) {
+    for (const j of [0, 1, -1, 2, -2, 3]) ambil(i + j);
+    for (const j of gambar.keys()) if (Math.abs(j - i) > 7) gambar.delete(j);
+  }
+  const tampak = () => lembar.muka(lembar.kini).filter(x => x !== null);
+  function namaLembar(i) { return i < buku.tampil ? 'Halaman ' + (i + 1) : i === buku.tampil ? 'Akhir contoh' : 'Sampul belakang'; }
+  function tulisan() {
+    const t = tampak(), h = t.filter(i => i < buku.tampil);
+    return h.length === 2 ? 'Halaman ' + (h[0] + 1) + '–' + (h[1] + 1) + ' dari ' + buku.tampil : h.length && h.length === t.length ? 'Halaman ' + (h[0] + 1) + ' dari ' + buku.tampil : t.map(namaLembar).pop();
+  }
+  function pindah(i) {
+    siapkanSekitar(i); const t = tampak(), n = jumlahLembar(buku);
+    $('nomor').textContent = tulisan(); $('geser').value = i; $('geser').setAttribute('aria-valuetext', tulisan());
+    $('kanvas').setAttribute('aria-label', buku.judul + '. ' + t.map(j => namaLembar(j) + (buku.bab[j + 1] ? ', ' + buku.bab[j + 1] : '')).join('; '));
+    const awal = t[0] === 0, akhir = t[t.length - 1] === n - 1;
+    $('p-kiri').disabled = $('b-sebelum').disabled = $('z-kiri').disabled = awal; $('p-kanan').disabled = $('b-sesudah').disabled = $('z-kanan').disabled = akhir;
+    $('lengkap').hidden = !buku.lengkap || t[t.length - 1] < buku.tampil;
+    ingat('hal-' + buku.id, String(Math.min(i, buku.tampil - 1)));
+    history.replaceState(history.state, '', '#' + buku.id + '/' + (i + 1));
+    if (!$('besar').hidden) isiBesar();
+  }
+  function petunjuk(teks, lama) { clearTimeout(waktuPetunjuk); $('petunjuk').textContent = teks; $('petunjuk').hidden = !teks; if (teks) waktuPetunjuk = setTimeout(() => { $('petunjuk').hidden = true; }, lama); }
+
+  function buka(b, i) {
+    if (buku === b) { if (i !== null && i !== lembar.kini) lembar.langsung(i); return; }
+    tutupLapis(); buku = b; gambar = new Map(); sebelumBaca = scrollY;
+    $('rak-layar').hidden = true; $('baca').hidden = false; document.title = b.judul + ' | Perpustakaan Digital';
+    $('judul').textContent = b.judul; $('geser').max = jumlahLembar(b) - 1; $('lengkap').href = b.lengkap || '#';
+    $('lengkap').textContent = 'Buka buku lengkap (' + b.halaman + ' halaman)';
+    const mulai = i === null ? halamanTerakhir(b) : i;
+    if (!lembar) {
+      lembar = new Lembar($('kanvas'), {
+        get jumlah() { return buku ? jumlahLembar(buku) : 2; }, rasio: 210 / 297,
+        gambar: j => { const g = ambil(j); return g && g.jadi ? g.im : null; },
+        saatPindah: j => { if (buku) pindah(j); },
+        saatBunyi: j => { petunjuk(''); if (j === 'balik') ingat('pernah', '1'); Suara.mainkan(j); },
+        saatCubit: () => bukaBesar()
+      });
+      new ResizeObserver(() => { if (!buku) return; const k = lembar.kini; lembar.ukur(); if (lembar.kini !== k) pindah(lembar.kini); else $('nomor').textContent = tulisan(); }).observe($('kanvas'));
+    } else lembar.ukur();
+    lembar.langsung(mulai);
+    if (mulai > 0 && i === null) petunjuk('Dilanjutkan dari halaman ' + (mulai + 1), 3500);
+    else if (!ingat('pernah')) { petunjuk('Geser atau ketuk halaman untuk membalik', 7000); setTimeout(() => { if (buku === b && lembar.kini === mulai && !lembar.jari) lembar.intip(); }, 1100); }
+    $('kanvas').focus({ preventScroll: true });
+  }
+  function tutup() {
+    if (!buku) return;
+    const id = buku.id; lembar.selesaikan(); tutupLapis(); buku = null; gambar = new Map(); petunjuk('');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    $('baca').hidden = true; $('rak-layar').hidden = false; document.title = 'Perpustakaan Digital | Bolo Nulis';
+    susunRak(); scrollTo(0, sebelumBaca || 0);
+    const a = $('rak').querySelector('a[href="#' + id + '"]'); if (a) a.focus({ preventScroll: true });
+  }
+  /** Alamat: #id-buku atau #id-buku/halaman. Tombol kembali di HP menutup buku. */
+  function arahkan() {
+    const [id, h] = decodeURIComponent(location.hash.slice(1)).split('/'), b = BUKU.find(x => x.id === id);
+    if (!b) { tutup(); return; }
+    const n = parseInt(h, 10); buka(b, n > 0 ? Math.min(n, jumlahLembar(b)) - 1 : null);
+  }
+  let dariRak = false;
+  $('rak').addEventListener('click', e => { if (e.target.closest('a.buku')) { dariRak = true; Suara.siap(); } });
+  addEventListener('hashchange', arahkan);
+  $('b-rak').onclick = () => { if (dariRak) { dariRak = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); tutup(); } };
+
+  const maju = () => lembar.geser(1), mundur = () => lembar.geser(-1);
+  $('p-kanan').onclick = $('b-sesudah').onclick = maju; $('p-kiri').onclick = $('b-sebelum').onclick = mundur;
+  $('geser').addEventListener('input', () => { const i = +$('geser').value; $('nomor').textContent = namaLembar(i); });
+  $('geser').addEventListener('change', () => { if (!lembar.ke(+$('geser').value)) pindah(lembar.kini); });
+
+  function gambarSuara() { $('b-suara').setAttribute('aria-pressed', Suara.nyala); $('b-suara').title = Suara.nyala ? 'Suara kertas menyala' : 'Suara kertas mati'; $('b-suara').querySelector('use').setAttribute('href', Suara.nyala ? '#i-suara' : '#i-bisu'); $('b-suara').querySelector('span').textContent = Suara.nyala ? 'Suara' : 'Suara mati'; }
+  $('b-suara').onclick = () => { Suara.atur(!Suara.nyala); gambarSuara(); if (Suara.nyala) Suara.mainkan('balik'); petunjuk(Suara.nyala ? 'Suara kertas menyala' : 'Suara kertas mati', 1800); };
+  gambarSuara();
+
+  // Sebagian HP (iPhone) tidak menyediakan layar penuh; tombolnya disembunyikan di sana.
+  $('b-layar').hidden = !document.fullscreenEnabled;
+  $('b-layar').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
+  document.addEventListener('fullscreenchange', () => { $('b-layar').querySelector('span').textContent = document.fullscreenElement ? 'Keluar layar penuh' : 'Layar penuh'; });
+
+  // ---------- Daftar halaman ----------
+  let pemicu = null;
+  function bukaLapis(el) { pemicu = document.activeElement; el.hidden = false; el.querySelector('.tutup').focus(); }
+  function tutupLapis() { const buka = !$('daftar').hidden || !$('besar').hidden; $('daftar').hidden = $('besar').hidden = true; $('z-kertas').innerHTML = ''; if (buka && pemicu) pemicu.focus(); }
+  document.querySelectorAll('.lapis .tutup').forEach(b => { b.onclick = tutupLapis; });
+  $('b-daftar').onclick = () => {
+    const t = tampak();
+    $('daftar-isi').innerHTML = Array.from({ length: buku.tampil }, (_, i) => '<li><button data-i="' + i + '"' + (t.includes(i) ? ' aria-current="page"' : '') + '><img src="' + alamat(buku, i, 'k') + '" alt="" loading="lazy"><b>' + (i + 1) + '</b>' + esc(buku.bab[i + 1] || '') + '</button></li>').join('');
+    bukaLapis($('daftar')); const k = $('daftar-isi').querySelector('[aria-current]'); if (k) k.scrollIntoView({ block: 'center' });
+  };
+  $('daftar-isi').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tutupLapis(); lembar.ke(+b.dataset.i); } });
+
+  // ---------- Perbesar ----------
+  let skala = 1;
+  const Z = $('z-isi');
+  /** 100% = selebar layar untuk satu halaman (paling lebar 900 titik). */
+  const dasar = () => Math.min(Z.clientWidth, 900);
+  function ukurBesar(x, y) { // titik (x, y) di layar tetap di tempatnya saat ukuran berubah
+    const l = Z.scrollWidth, t = Z.scrollHeight, px = (Z.scrollLeft + x) / l, py = (Z.scrollTop + y) / t;
+    $('z-kertas').querySelectorAll('img').forEach(im => { im.style.width = dasar() * skala + 'px'; });
+    Z.scrollLeft = px * Z.scrollWidth - x; Z.scrollTop = py * Z.scrollHeight - y;
+    $('z-angka').textContent = Math.round(skala * 100) + '%'; $('z-kurang').disabled = skala <= 0.5; $('z-tambah').disabled = skala >= 4;
+  }
+  function atur(s, x, y) { skala = Math.max(0.5, Math.min(4, s)); ukurBesar(x === undefined ? Z.clientWidth / 2 : x, y === undefined ? Z.clientHeight / 2 : y); }
+  function isiBesar() {
+    $('z-kertas').innerHTML = tampak().map(i => '<img src="' + alamat(buku, i, i < buku.tampil ? 'b' : 'h') + '" width="1800" height="2546" alt="' + namaLembar(i) + '" draggable="false">').join('');
+    ukurBesar(0, 0); Z.scrollLeft = 0; Z.scrollTop = 0;
+  }
+  function bukaBesar() { if (!$('besar').hidden) return; lembar.selesaikan(); bukaLapis($('besar')); skala = Z.clientWidth < 600 ? 1.6 : lembar.dua ? Math.max(0.6, Math.min(1, Z.clientWidth / 2 / dasar())) : 1; isiBesar(); }
+  $('b-besar').onclick = bukaBesar;
+  $('z-tambah').onclick = () => atur(skala + 0.25); $('z-kurang').onclick = () => atur(skala - 0.25);
+  $('z-kanan').onclick = maju; $('z-kiri').onclick = mundur;
+  let cubit = null, tarik = null;
+  const jarakJari = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  Z.addEventListener('touchstart', e => { cubit = e.touches.length === 2 ? { j: jarakJari(e), s: skala } : null; }, { passive: true });
+  Z.addEventListener('touchmove', e => { if (!cubit || e.touches.length !== 2) return; e.preventDefault(); const r = Z.getBoundingClientRect(); atur(cubit.s * jarakJari(e) / cubit.j, (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top); }, { passive: false });
+  Z.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) { tarik = { x: e.clientX, y: e.clientY, l: Z.scrollLeft, t: Z.scrollTop }; Z.setPointerCapture(e.pointerId); } });
+  Z.addEventListener('pointermove', e => { if (tarik) { Z.scrollLeft = tarik.l - e.clientX + tarik.x; Z.scrollTop = tarik.t - e.clientY + tarik.y; } });
+  Z.addEventListener('pointerup', () => { tarik = null; }); Z.addEventListener('pointercancel', () => { tarik = null; });
+  Z.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const r = Z.getBoundingClientRect(); atur(skala * Math.exp(-e.deltaY * 0.004), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+
+  // ---------- Papan ketik ----------
+  addEventListener('keydown', e => {
+    if (!buku) return;
+    const lapis = !$('besar').hidden ? $('besar') : !$('daftar').hidden ? $('daftar') : null;
+    if (e.key === 'Escape') { if (lapis) tutupLapis(); return; }
+    if (lapis && e.key === 'Tab') { // fokus tetap di lapisan yang terbuka
+      const f = [...lapis.querySelectorAll('button:not(:disabled),[tabindex="0"]')], a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      return;
+    }
+    if (lapis || e.target === $('geser') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); maju(); } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); mundur(); }
+    else if (e.key === 'Home') lembar.ke(0); else if (e.key === 'End') lembar.ke(jumlahLembar(buku) - 1);
+  });
+
+  let lebarRak = 0;
+  new ResizeObserver(() => { const l = $('rak').clientWidth; if (l && l !== lebarRak) { lebarRak = l; susunRak(); } }).observe($('rak'));
+  susunRak(); arahkan();
+  window.PERPUS = { get lembar() { return lembar; } }; // dipakai uji otomatis
+})();

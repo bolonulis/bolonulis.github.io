@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perpustakaan Digital | Bolo Nulis</title>
+<meta name="description" content="Rak buku untuk guru SD. Pilih buku, lalu balik halamannya seperti membaca buku kertas.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12314f">
+<link rel="icon" type="image/svg+xml" href="../karya.svg?v=2">
+<link rel="stylesheet" href="gaya.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-kiri" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-kanan" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-rak" viewBox="0 0 24 24"><path d="M4 20h16M6 20V5h4v15M10 20V8h4v12M14.6 8.6l3.6-1 3 11.6"/></symbol>
+  <symbol id="i-daftar" viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-besar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.8v5.4M7.8 10.5h5.4"/></symbol>
+  <symbol id="i-layar" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-suara" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/></symbol>
+  <symbol id="i-bisu" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-tutup" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-cari" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+</defs></svg>
+
+<main id="rak-layar">
+  <div class="topline"></div>
+  <div class="wrap">
+    <nav><a class="brand" href="../"><img src="../karya.svg?v=2" alt="" width="36" height="36">Bolo Nulis</a><a class="btn-putih" href="../">← Semua karya</a></nav>
+    <header class="kepala">
+      <div><h1>Perpustakaan Digital</h1><p>Ketuk satu buku, lalu balik halamannya seperti membaca buku kertas.</p></div>
+      <label class="cari"><span class="sr">Cari buku</span><svg><use href="#i-cari"/></svg><input id="cari" type="search" placeholder="Cari judul buku" autocomplete="off" enterkeyhint="search"></label>
+    </header>
+  </div>
+  <section class="dinding" aria-label="Rak buku"><div class="wrap">
+    <div id="rak"></div>
+    <p id="kosong" hidden></p>
+  </div></section>
+  <footer class="wrap">© <span id="tahun">2026</span> Bolo Nulis. Semua buku di rak ini gratis dibaca.<br>Ada pertanyaan? <a href="https://wa.me/6281196939694" target="_blank" rel="noopener">WhatsApp Admin 0811-9693-9694</a></footer>
+</main>
+
+<section id="baca" hidden aria-label="Pembaca buku">
+  <header class="atas">
+    <button id="b-rak" class="t"><svg><use href="#i-rak"/></svg><span>Rak</span></button>
+    <h2 id="judul"></h2>
+    <button id="b-suara" class="t" aria-pressed="true"><svg><use href="#i-suara"/></svg><span>Suara</span></button>
+    <button id="b-layar" class="t"><svg><use href="#i-layar"/></svg><span>Layar penuh</span></button>
+  </header>
+  <div class="meja">
+    <canvas id="kanvas" role="img" aria-label="Halaman buku"></canvas>
+    <button id="p-kiri" class="panah" aria-label="Halaman sebelumnya"><svg><use href="#i-kiri"/></svg></button>
+    <button id="p-kanan" class="panah" aria-label="Halaman berikutnya"><svg><use href="#i-kanan"/></svg></button>
+    <p id="petunjuk" hidden></p>
+    <a id="lengkap" class="btn-kuning" hidden>Buka buku lengkap</a>
+  </div>
+  <footer class="bawah">
+    <div class="jalur"><input id="geser" type="range" min="0" step="1" aria-label="Pindah halaman"><output id="nomor" aria-live="polite"></output></div>
+    <div class="alat">
+      <button id="b-sebelum" class="t"><svg><use href="#i-kiri"/></svg><span>Sebelumnya</span></button>
+      <button id="b-daftar" class="t"><svg><use href="#i-daftar"/></svg><span>Daftar</span></button>
+      <button id="b-besar" class="t"><svg><use href="#i-besar"/></svg><span>Perbesar</span></button>
+      <button id="b-sesudah" class="t"><svg><use href="#i-kanan"/></svg><span>Berikutnya</span></button>
+    </div>
+  </footer>
+
+  <div id="daftar" class="lapis" role="dialog" aria-modal="true" aria-label="Daftar halaman" hidden>
+    <header><h3>Daftar halaman</h3><button class="t tutup"><svg><use href="#i-tutup"/></svg><span>Tutup</span></button></header>
+    <ol id="daftar-isi"></ol>
+  </div>
+
+  <div id="besar" class="lapis" role="dialog" aria-modal="true" aria-label="Halaman diperbesar" hidden>
+    <header>
+      <button id="z-kurang" class="t bulat" aria-label="Perkecil">−</button><output id="z-angka"></output><button id="z-tambah" class="t bulat" aria-label="Perbesar">+</button>
+      <span class="sela"></span>
+      <button id="z-kiri" class="t bulat" aria-label="Halaman sebelumnya"><svg><use href="#i-kiri"/></svg></button><button id="z-kanan" class="t bulat" aria-label="Halaman berikutnya"><svg><use href="#i-kanan"/></svg></button>
+      <button class="t tutup"><svg><use href="#i-tutup"/></svg><span>Tutup</span></button>
+    </header>
+    <div id="z-isi" tabindex="0"><div id="z-kertas"></div></div>
+  </div>
+</section>
+<script src="buku.js?v=1"></script>
+<script src="suara.js?v=1"></script>
+<script src="lembar.js?v=1"></script>
+<script src="perpustakaan.js?v=1"></script>
+</body>
+</html>
