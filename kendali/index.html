@@ -1841,7 +1841,7 @@
     if (st === 'Lunas' || st === 'Perlu Dicek') h += t('belumBayar', '↩️ Salah tekan Tandai Lunas');
     if (jadi) h += t('pinBaru', '🔑 PIN hilang, terkunci, atau tersebar');
     if (jadi || st === 'Perlu Dicek') h += t('susunUlang', '🔁 Berkas rusak atau isi keliru: susun ulang');
-    if (p.bentuk === 'pdf' && PSC_ATUR.wordDibuka && (jadi || st === 'Lunas')) h += t('keWord', '⬆️ Beralih dari PDF ke Word');
+    if (p.bentuk === 'pdf' && PSC_ATUR.wordDibuka && (jadi || st === 'Lunas')) h += t('waSelisih', '💬 Tagih selisih PDF ke Word') + t('keWord', '⬆️ Selisih sudah dibayar: beralih ke Word');
     if (!p.excel && PSC_ATUR.excelDibuka && (jadi || st === 'Lunas' || st === 'Perlu Dicek')) h += t('tambahExcel', '➕ Tambah Excel Pengolah Nilai');
     if (st !== 'Batal' && st !== 'Menunggu Pembayaran') h += t('batalkan', '❌ Batalkan dan tutup unduhan', 'merah');
     if (st === 'Batal') h += t('pulihkan', '♻️ Salah membatalkan: pulihkan');
@@ -1906,6 +1906,7 @@
     if (op === 'perintah') { salin((p.statusPesanan === 'Perlu Dicek' ? 'Periksa dan perbaiki' : 'Siapkan sekarang') + ' pesanan Paket Siap Cetak ' + id, b); tulis({ ok: true }, 'Perintah tersalin. Buka chat "Dokumen RPP Lengkap Siap Cetak" di aplikasi Claude, tempel, lalu kirim.'); return true; }
     if (op === 'belumBayar') { if (confirm('Kembalikan ' + id + ' menjadi Menunggu pembayaran?')) jalan(op, {}, segar('Kembali menunggu pembayaran.', 'Menunggu Pembayaran')); return true; }
     if (op === 'susunUlang') { if (confirm('Susun ulang paket ' + id + '? Guru belum bisa mengunduh sampai paket barunya jadi.')) jalan(op, {}, segar('', 'Lunas')); return true; }
+    if (op === 'waSelisih') { jalan(op, {}, function (r) { tulis(r, r.ok ? 'Pesan selisih siap. Tekan tombol hijau untuk mengirimnya.' : ''); if (r.ok) tampilWaPsc(k, r, '📲 Kirim selisih PDF ke Word'); }); return true; }
     if (op === 'keWord') { if (confirm('Alihkan ' + id + ' ke Word?\n\nPastikan tambahan ' + rpPsc((PSC_ATUR.hargaWord) * p.paket.length * p.semester.length - (p.diskon || 0) - Math.floor((p.total - (p.excel || 0)) / 1000) * 1000) + ' sudah dibayar.')) jalan(op, {}, segar('', 'Lunas')); return true; }
     if (op === 'tambahExcel') { if (confirm('Tambahkan Excel Pengolah Nilai ke ' + id + '?\n\nPastikan ' + rpPsc(PSC_ATUR.hargaExcelKini * p.semester.length) + ' sudah dibayar. Paket disusun ulang, guru belum bisa mengunduh sampai selesai.')) jalan(op, {}, segar('', 'Lunas')); return true; }
     if (op === 'pulihkan') { if (confirm('Pulihkan pesanan ' + id + '?')) jalan(op, {}, segar('Pesanan dipulihkan.', 'Semua')); return true; }
@@ -1957,7 +1958,7 @@
     ['PIN hilang, salah 5 kali, atau tersebar', 'PIN hilang: tekan "Kirim ulang WA siap diunduh". Terkunci atau tersebar: tekan ' + K + ', lalu "PIN hilang, terkunci, atau tersebar". PIN lama mati dan PIN baru siap dikirim.'],
     ['Guru tidak bisa mengunduh atau membuka berkas di HP', 'Kirim pesan "Cara mengunduh dan membuka di HP". Minta guru memakai Chrome dan sinyal yang baik. Bila masih gagal, sarankan lewat laptop.'],
     ['Berkas rusak, halaman kosong, atau isi keliru', 'Minta foto halamannya. Kirim foto itu ke chat Claude supaya sumber salahnya dibetulkan dulu, baru tekan ' + K + ' dan "Susun ulang". Bila yang salah isi materinya, tutup kelas itu dulu di bagian Buka dan tutup pemesanan.'],
-    ['Guru meminta berkas yang bisa diubah (Word)', 'Bila Word sudah dibuka: minta guru membayar selisihnya, lalu tekan ' + K + ' dan "Beralih dari PDF ke Word". Bila belum dibuka, sampaikan bahwa Word segera hadir.'],
+    ['Guru meminta berkas yang bisa diubah (Word)', 'Bila Word sudah dibuka: tekan ' + K + ' dan "Tagih selisih PDF ke Word", lalu kirim pesannya. Sesudah guru membayar, tekan "Selisih sudah dibayar: beralih ke Word". Bila belum dibuka, sampaikan bahwa Word segera hadir.'],
     ['Pembeli lama ingin memesan semester lain', 'Tanyakan dulu apakah jadwal kelasnya masih sama. Bila sama, buka pesanan lamanya, tekan "➕ Pesan semester …", centang mapelnya, lalu buat pesanan. Pada kartu pesanan baru, kirim WA jumlah dan cara membayar. Sesudah uangnya masuk, tekan Tandai Lunas. Bila jadwalnya berubah, minta guru membuka formulir, lalu memakai "Pernah pesan? Pakai data lama" dengan kode pesanan dan PIN lamanya.'],
     ['Pembeli lama ingin menambah Excel Pengolah Nilai', 'Minta guru membayar harga Excel untuk setiap semester yang dipesan. Sesudah uangnya masuk, tekan ' + K + ', lalu "Tambah Excel Pengolah Nilai". Paket disusun ulang bersama Excel-nya. Tombol ini tampil bila Excel sedang ditawarkan.'],
     ['Excel tidak bisa dibuka atau tombolnya tidak jalan', 'Minta guru membukanya di laptop dengan Microsoft Excel, bukan di HP, dan mengeluarkannya dari ZIP dulu. Bila muncul pita kuning di atas, tekan "Enable Editing" (Aktifkan Pengeditan). Bila tetap gagal, minta foto layarnya dan kirim ke chat Claude.'],
