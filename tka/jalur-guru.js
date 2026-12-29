@@ -382,7 +382,7 @@ const JG = (() => {
   }
 
   /* ---------- 📣 kabar paket baru: sekali per kelas saat dasbor pertama dibuka, untuk Kelas Gratis dan Premium (pemilik 27 Des 2026) ---------- */
-  const KABAR = { kode: 'tb6', waktu: Date.UTC(2026, 11, 27, 11), sampai: Date.UTC(2027, 3, 8), paket: 'sd-mat-11', gambar: 'bank/gambar/tb6-bi-terapung.webp', alt: 'Anak perempuan dan bibinya naik perahu di pasar terapung pada pagi hari' };
+  const KABAR = { kode: 'tb7', waktu: Date.UTC(2026, 11, 29, 5), sampai: Date.UTC(2027, 3, 8), paket: 'sd-mat-12', gambar: 'bank/gambar/tb7-bi-tupai.webp', alt: 'Kelinci membawa wortel untuk tupai yang kehujanan' };
   let KABAR_DICEK = false;
   /** true bila jendela kabar ditampilkan. */
   function kabarPaket() {
@@ -395,10 +395,10 @@ const JG = (() => {
     let d = $('dlg-kabar'); if (!d) { d = document.createElement('dialog'); d.id = 'dlg-kabar'; d.className = 'dlg-jg'; document.body.appendChild(d); }
     d.setAttribute('aria-labelledby', 'kabar-judul');
     d.innerHTML = '<img src="' + KABAR.gambar + '" alt="' + KABAR.alt + '" width="900" height="600" style="display:block;width:100%;height:auto;max-height:26vh;object-fit:cover;border-radius:12px">' +
-      '<h3 id="kabar-judul" style="margin:12px 0 6px">🏆 Baru: Try Out Bersama 6</h3>' +
+      '<h3 id="kabar-judul" style="margin:12px 0 6px">🏆 Baru: Try Out Bersama 7</h3>' +
       '<p style="margin:0 0 8px;font-size:14.5px">Paket ujian serentak baru untuk siswa kelas 6: <b>30 soal Matematika</b> dan <b>30 soal Bahasa Indonesia</b>, masing-masing 75 menit, dengan ilustrasi berwarna.</p>' +
       '<p style="margin:0 0 14px;font-size:14.5px">' + (premium
-        ? 'Paket ini dan Try Out Bersama 5 sudah tersedia untuk kelas Bapak/Ibu. Jadwalkan di tab <b>🕘 Ujian Serentak</b>. Soal dan kuncinya dapat dibuka guru setelah ada siswa yang mengumpulkan ujian.'
+        ? 'Paket ini sudah tersedia untuk kelas Bapak/Ibu. Jadwalkan di tab <b>🕘 Ujian Serentak</b>. Soal dan kuncinya dapat dibuka guru setelah ada siswa yang mengumpulkan ujian.'
         : 'Paket ini untuk <b>Kelas Premium</b>. ' + (pr.cobaDipakai ? 'Kelas Premium Rp50.000 per kelas per tahun ajaran.' : 'Bapak/Ibu dapat mencobanya <b>gratis ' + hari + ' hari</b>. Setelah itu Rp50.000 per kelas per tahun ajaran bila ingin melanjutkan.') + ' Latihan Kelas Gratis tetap dapat dipakai seperti biasa.') + '</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ' + (premium ? '' : pr.cobaDipakai ? 'emas' : 'hijau') + '" type="button" data-kabar-ya>' +
       (premium ? '🕘 Jadwalkan ujian' : pr.cobaDipakai ? '⭐ Lihat Kelas Premium' : '🎁 Coba gratis ' + hari + ' hari') + '</button><button class="btn ghost" type="button" data-kabar-tutup>Nanti saja</button></div>';
@@ -925,7 +925,7 @@ const JG = (() => {
   function ajakPremium() {
     dialogInfo('⭐ Kunci & pembahasan khusus Kelas Premium',
       'Cetak <b>kunci jawaban dan pembahasan lengkap</b> setiap soal (latihan V1–V4 dan tes akhir) untuk membahas soal bersama siswa di kelas.<br><br>' +
-      '🎁 <b>Coba gratis 14 hari</b>, cukup satu klik, atau berlangganan <b>Rp50.000 per kelas per tahun ajaran</b>. Kelas Premium juga membuka ujian serentak, paket eksklusif (Paket 3, Try Out Bersama 1–6, dan Try Out Pengayaan) beserta piagam siswa, peta kemampuan, rapor orang tua, dan laporan kepala sekolah.<br><br>' +
+      '🎁 <b>Coba gratis 14 hari</b>, cukup satu klik, atau berlangganan <b>Rp50.000 per kelas per tahun ajaran</b>. Kelas Premium juga membuka ujian serentak, paket eksklusif (Paket 3, Try Out Bersama 1–7, dan Try Out Pengayaan) beserta piagam siswa, peta kemampuan, rapor orang tua, dan laporan kepala sekolah.<br><br>' +
       '<b>Langkah berikutnya:</b> ketuk <b>⭐ Lihat Kelas Premium</b>, lalu pilih <b>🎁 Coba Premium gratis 14 hari</b> atau <b>⭐ Aktifkan Premium</b>.', []);
     const d = $('dlg-jg'), b = document.createElement('button');
     b.className = 'btn emas'; b.type = 'button'; b.textContent = '⭐ Lihat Kelas Premium';
