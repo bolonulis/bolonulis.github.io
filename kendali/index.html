@@ -1846,7 +1846,8 @@
     h += t('formCatatan', '📝 Catatan untuk diri sendiri') + '<div class="psc-form" data-psc-catat></div>';
     return '<div class="psc-kendala">' + h + (p.riwayat ? '<details><summary>🕘 Riwayat</summary><div class="kecil" style="white-space:pre-wrap">' + esc(p.riwayat) + '</div></details>' : '') + '</div>';
   }
-  var PSC_ISIAN = [['guru', 'Nama guru dan gelar'], ['nipGuru', 'NIP guru'], ['kepala', 'Nama kepala sekolah dan gelar'], ['nipKepala', 'NIP kepala sekolah'], ['sekolah', 'Nama sekolah'], ['npsn', 'NPSN'], ['kota', 'Kota/kabupaten'], ['wa', 'Nomor WA guru']];
+  var PSC_NOMOR = [['NIP', 'NIP'], ['NIY', 'NIY (swasta)'], ['tidak', 'Tidak ditulis']];
+  var PSC_ISIAN = [['guru', 'Nama guru dan gelar'], ['jenisNomorGuru', 'Nomor guru', PSC_NOMOR], ['nipGuru', 'NIP/NIY guru'], ['kepala', 'Nama kepala sekolah dan gelar'], ['jenisNomorKepala', 'Nomor kepala sekolah', PSC_NOMOR], ['nipKepala', 'NIP/NIY kepala sekolah'], ['status', 'Status sekolah', [['negeri', 'Negeri'], ['swasta', 'Swasta']]], ['sekolah', 'Nama sekolah'], ['npsn', 'NPSN'], ['kota', 'Kota/kabupaten'], ['wa', 'Nomor WA guru']];
   /** Tindakan kendala. true = sudah ditangani di sini. */
   function kendalaPsc(op, b, k, id, tulis) {
     var p = pscCari(id), panel = k.querySelector('[data-psc-kendala]');
@@ -1862,12 +1863,12 @@
     if (op === 'kendala') { panel.innerHTML = panel.innerHTML ? '' : panelKendala(p); return true; }
     if (op === 'formData') {
       var f = panel.querySelector('[data-psc-form]');
-      f.innerHTML = f.innerHTML ? '' : PSC_ISIAN.map(function (x) { return '<label>' + x[1] + '</label><input data-psc-isi="' + x[0] + '" value="' + esc(p[x[0]]) + '" autocomplete="off">'; }).join('') + '<button class="btn hijau" data-pscop="simpanData">💾 Simpan data yang benar</button>';
+      f.innerHTML = f.innerHTML ? '' : PSC_ISIAN.filter(function (x) { return !x[2] || p[x[0]]; }).map(function (x) { return '<label>' + x[1] + '</label>' + (x[2] ? '<select data-psc-isi="' + x[0] + '">' + x[2].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === p[x[0]] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' : '<input data-psc-isi="' + x[0] + '" value="' + esc(p[x[0]]) + '" autocomplete="off">'); }).join('') + '<button class="btn hijau" data-pscop="simpanData">💾 Simpan data yang benar</button>';
       return true;
     }
     if (op === 'simpanData') {
       var d = {}; [].forEach.call(panel.querySelectorAll('[data-psc-isi]'), function (i) { d[i.getAttribute('data-psc-isi')] = i.value.trim(); });
-      var ubah = PSC_ISIAN.filter(function (x) { return d[x[0]] !== String(p[x[0]] == null ? '' : p[x[0]]).trim(); });
+      var ubah = PSC_ISIAN.filter(function (x) { return d[x[0]] != null && d[x[0]] !== String(p[x[0]] == null ? '' : p[x[0]]).trim(); });
       if (!ubah.length) { tulis({ ok: false, pesan: 'Tidak ada data yang berubah.' }); return true; }
       if (!confirm('Simpan perubahan?\n\n' + ubah.map(function (x) { return '• ' + x[1] + ': ' + (d[x[0]] || '(kosong)'); }).join('\n') + (p.statusPesanan !== 'Menunggu Pembayaran' && ubah.some(function (x) { return x[0] !== 'wa'; }) ? '\n\nPaket akan disusun ulang dengan data ini.' : ''))) return true;
       var lanjut = function (r) {
