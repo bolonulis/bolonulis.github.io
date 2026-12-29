@@ -98,7 +98,8 @@ class Lembar {
       try { k.setPointerCapture(e.pointerId); } catch (x) { /* penunjuk sudah lepas */ }
     });
     k.addEventListener('pointermove', e => {
-      const j = this.jari; if (!j || e.pointerId !== j.id) return;
+      const j = this.jari; if (!j && e.pointerType === 'mouse' && this.o.adaRambu) k.style.cursor = this.o.adaRambu(...this.letak(titik(e))) ? 'pointer' : '';
+      if (!j || e.pointerId !== j.id) return;
       const p = titik(e), dx = p.x - j.p0.x, dy = p.y - j.p0.y, wkt = performance.now();
       const jeda = Math.max(1, wkt - (j.t || j.t0)), ingat = Math.exp(-jeda / 40); j.v = ingat * j.v + (1 - ingat) * (p.x - j.p.x) / jeda; j.t = wkt; j.p = p; // laju jari, yang lama cepat dilupakan
       if (!j.seret) {
@@ -121,10 +122,16 @@ class Lembar {
         if (jadi) this.o.saatBunyi('balik'); this.jalankan(jadi, 700);
       } else if (e.type === 'pointerup' && performance.now() - j.t0 < 600 && Math.hypot(j.p.x - j.p0.x, j.p.y - j.p0.y) < 12) {
         const xj = this.jilid(this.kini), kiri = this.dua ? j.p0.x < this.lw / 2 : j.p0.x < xj + this.W * 0.3;
+        if (this.o.saatKetuk && this.o.saatKetuk(...this.letak(j.p0))) return; // rambu di dalam halaman
         this.geser(kiri ? -1 : 1);
       }
     };
     k.addEventListener('pointerup', lepas); k.addEventListener('pointercancel', lepas);
+  }
+  /** Titik di layar menjadi [halaman, x, y], dengan x dan y dalam perseribu ukuran halaman. */
+  letak(p) {
+    const xj = this.jilid(this.kini), m = this.muka(this.kini), kiri = this.dua && p.x < xj;
+    return [kiri ? m[0] : m[1], (p.x - xj + (kiri ? this.W : 0)) / this.W * 1000, (p.y - this.atas) / this.H * 1000];
   }
   batal() { this.jari = null; if (!this.anim) { this.balik = null; this.lukis(); } }
 

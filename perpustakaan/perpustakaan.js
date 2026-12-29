@@ -60,7 +60,8 @@
   }
   function siapkanSekitar(i) {
     for (const j of [0, 1, -1, 2, -2, 3]) ambil(i + j);
-    for (const j of gambar.keys()) if (Math.abs(j - i) > 7) gambar.delete(j);
+    const tuju = tampak().flatMap(j => (buku.lompat && buku.lompat[j + 1] || []).map(r => r[4] - 1)); tuju.forEach(ambil); // tujuan rambu disiapkan lebih dulu
+    for (const j of gambar.keys()) if (Math.abs(j - i) > 7 && !tuju.includes(j)) gambar.delete(j);
   }
   const tampak = () => lembar.muka(lembar.kini).filter(x => x !== null);
   function namaLembar(i) { return i < buku.tampil ? 'Halaman ' + (i + 1) : i === buku.tampil ? 'Akhir contoh' : 'Sampul belakang'; }
@@ -80,6 +81,8 @@
     history.replaceState(history.state, '', '#' + buku.id + '-h' + (i + 1));
     if (!$('besar').hidden) isiBesar();
   }
+  /** Rambu "Buka halaman ..." yang bisa diketuk pada buku bercabang: buku.lompat[halaman] = [[x, y, lebar, tinggi, tujuan], ...] dalam perseribu. */
+  function rambu(i, x, y) { const l = i !== null && buku && buku.lompat && buku.lompat[i + 1]; return l && l.find(r => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]); }
   function petunjuk(teks, lama) { clearTimeout(waktuPetunjuk); $('petunjuk').textContent = teks; $('petunjuk').hidden = !teks; if (teks) waktuPetunjuk = setTimeout(() => { $('petunjuk').hidden = true; }, lama); }
 
   function buka(b, i) {
@@ -95,7 +98,12 @@
         gambar: j => { const g = ambil(j); return g && g.jadi ? g.im : null; },
         saatPindah: j => { if (buku) pindah(j); },
         saatBunyi: j => { petunjuk(''); if (j === 'balik') ingat('pernah', '1'); Suara.mainkan(j); },
-        saatCubit: () => bukaBesar()
+        saatCubit: () => bukaBesar(), adaRambu: rambu,
+        saatKetuk: (...t) => {
+          const r = rambu(...t); if (!r) return false;
+          if (tampak().includes(r[4] - 1)) petunjuk('Halaman ' + r[4] + ' ada di sebelahnya', 2500); else lembar.ke(r[4] - 1);
+          return true;
+        }
       });
       new ResizeObserver(() => { if (!buku) return; const k = lembar.kini; lembar.ukur(); if (lembar.kini !== k) pindah(lembar.kini); else $('nomor').textContent = tulisan(); }).observe($('kanvas'));
     } else lembar.ukur();
