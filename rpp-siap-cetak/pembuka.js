@@ -15,6 +15,12 @@ var Pembuka = (function () {
     if (b.normal && t) w.appendChild(el('small', 'Harga promo sampai ' + Number(t[3]) + ' ' + BULAN[t[2] - 1] + ' ' + t[1]));
   }
 
+  /** Jumlah guru yang sudah memesan. Angka di halaman = catatan terakhir; diganti bila server mengirim angka yang lebih baru (tidak pernah turun). */
+  function pemesan(j) {
+    var w = $('jumlahPesan'); if (!w || !j || !(Number(j.guru) > Number(w.dataset.guru)) || !(Number(j.sekolah) > 0)) return;
+    w.textContent = ''; w.appendChild(el('strong', Number(j.guru).toLocaleString('id-ID') + ' guru')); w.appendChild(document.createTextNode(' dari ' + Number(j.sekolah).toLocaleString('id-ID') + ' SD sudah memesan'));
+  }
+
   /* Gambar diperbesar di halaman yang sama; tanpa dukungan dialog, tautan membuka gambar seperti biasa. */
   var kaca = document.createElement('dialog');
   if (kaca.showModal) {
@@ -35,5 +41,5 @@ var Pembuka = (function () {
     new IntersectionObserver(function (x) { var y = x[x.length - 1]; lihat.atas = y.isIntersecting; atur(); }).observe(document.querySelector('.pb-aksi'));
     new IntersectionObserver(function (x) { var y = x[x.length - 1]; lihat.form = y.isIntersecting || y.boundingClientRect.top < 0; atur(); }).observe($('pesan'));
   }
-  return { harga: harga };
+  return { harga: harga, pemesan: pemesan };
 })();
