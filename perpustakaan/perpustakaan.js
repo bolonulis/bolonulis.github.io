@@ -196,7 +196,7 @@
     } else {
       const s = S[u.i], j = u.jawab[u.i], sudah = j !== undefined;
       $('soal-judul').textContent = 'Soal ' + (u.i + 1) + ' dari ' + S.length;
-      el.innerHTML = '<div class="satu"><div class="maju"><i style="width:' + (u.i + sudah) / S.length * 100 + '%"></i></div><p class="unsur">' + esc(s.unsur) + '</p><h4 tabindex="-1">' + esc(s.t) + '</h4>' + bahanSoal(s) + (sudah || bentuk(s) === 'satu' ? '' : '<p class="cara">' + (s.urut ? 'Ketuk kalimat mulai dari yang terjadi lebih dulu.' : 'Pilih semua jawaban yang benar.') + '</p>') + '<div class="pilihan">' +
+      el.innerHTML = '<div class="satu"><div class="maju"><i style="width:' + (u.i + sudah) / S.length * 100 + '%"></i></div><p class="unsur">' + esc(s.unsur) + '</p><h4 tabindex="-1">' + esc(s.t) + '</h4>' + bahanSoal(s) + (sudah || bentuk(s) === 'satu' ? '' : '<p class="cara">' + (s.urut ? 'Ketuk satu per satu, mulai dari yang terjadi lebih dulu.' : 'Pilih semua jawaban yang benar.') + '</p>') + '<div class="pilihan">' +
         pilihanSoal(s, j, u.pilih) + '</div>' + (!sudah && bentuk(s) !== 'satu' ? '<div class="aksi"><button class="btn-kuning" data-periksa' + (u.pilih.length < (s.urut ? s.urut.length : 1) ? ' disabled' : '') + '>Periksa jawaban</button></div>' : '') +
         '<div role="status">' + (sudah ? '<div class="alasan"><b>' + (tepat(s, j) ? 'Benar!' : 'Belum tepat.') + '</b> ' + esc(s.a) + '</div>' : '') + '</div>' +
         (sudah ? '<div class="aksi"><button class="btn-garis" data-h="' + s.h + '">Baca lagi halaman ' + s.h + '</button><button class="btn-kuning" data-lanjut>' + (u.i + 1 < S.length ? 'Soal berikutnya' : 'Lihat hasil') + '</button></div>' : '') + '</div>';
