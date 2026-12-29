@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadwal TKA SD 2027 untuk Guru dan Operator Sekolah</title>
+<meta name="description" content="Tanggal pendaftaran, simulasi, gladi bersih, dan ujian TKA SD 2027, jam setiap sesi, serta pengingat persiapan untuk guru kelas 6 dan operator sekolah.">
+<meta property="og:title" content="Jadwal TKA SD 2027 untuk Guru dan Operator Sekolah">
+<meta property="og:description" content="Tanggal penting, jam setiap sesi, dan pengingat persiapan.">
+<meta name="theme-color" content="#ede9fe">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+:root{--ink:#2e3150;--muted:#6b6f8c;--line:#e7e4f3;--latar:#f7f6fd;--ungu:#7c5cff;--ungu-l:#efeaff;--mint:#2f9e7a;--mint-l:#dcf6ec;--persik-l:#ffe8dc;--mentega-l:#fff4c7;--merah:#d0475d}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--latar);color:var(--ink);font-family:Nunito,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+a{color:#5b3fd6}
+.bar{background:linear-gradient(120deg,#ede9fe,#e0f2fe 60%,#dcfce7);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800}.bar img{width:34px;height:34px}
+.wadah{max-width:860px;margin:18px auto 40px;padding:0 16px}
+.kartu{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px}
+.kartu h1{margin:0 0 4px;font-size:clamp(1.3rem,5vw,1.7rem);line-height:1.25}.kartu h2{margin:0 0 6px;font-size:18px}
+.sub,.catatan{margin:0;color:var(--muted);font-size:14.5px}.catatan{font-size:13.5px}
+.btn{display:inline-block;border-radius:12px;padding:11px 16px;font-weight:800;background:#1b7f3e;color:#fff}
+.cetak{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+@media(max-width:480px){.kartu{padding:16px}.kal-ingat{padding:12px!important}}
+@media print{.bar,.kal-wa,.cetak{display:none!important}body{background:#fff}.kartu{border:0;padding:0;break-inside:avoid}.wadah{margin:0;padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="./"><img src="logo.svg" alt="" width="34" height="34">Kelas Intensif TKA</a></div>
+<main class="wadah">
+  <div id="isi"><noscript>Aktifkan JavaScript untuk melihat jadwal.</noscript></div>
+  <button class="cetak" type="button" onclick="print()">🖨️ Cetak jadwal</button>
+  <footer>Karya untuk Guru SD · <a href="../">Beranda</a> · <a href="../privasi.html">Kebijakan Privasi</a><br>Halaman ini bukan laman resmi Kementerian Pendidikan Dasar dan Menengah.</footer>
+</main>
+<script src="kalender.js?v=2"></script>
+<script>KAL_TKA.umum(document.getElementById('isi'));</script>
+</body>
+</html>
