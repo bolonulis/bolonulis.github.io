@@ -355,5 +355,79 @@ module.exports = function (S) {
 };
 
 });
-return mods["jadwal-kelas"](mods["struktur-sd"]);
+def("identitas", function (module) {
+// Data guru dan kepala sekolah di pesanan (pemilik 29 Des 2026: "Di pesanan kita perlu ada validasi, Negeri atau Swasta, Ditulis NIP NIY atau tidak di ks dan guru. Agar semua rapi").
+// Kode yang sama untuk formulir, server, dan pencetak.
+'use strict';
+
+// Gelar yang dikenal. Kuncinya huruf saja ("spdsd"), jadi "S. Pd. SD", "S.Pd.SD", dan "SPd SD" sama. Gelar di luar daftar TIDAK diubah.
+var GELAR = {};
+('S.Pd. S.Pd.SD. S.Pd.AUD. S.Pd.I. S.Pd.K. S.Pd.H. S.Pd.B. S.Pd.Si. S.Pd.Jas. S.Pd.Kor. S.Ag. S.E. S.E.I. S.H. S.H.I. S.Si. S.Sos. S.Sos.I. S.Kom. S.Kom.I. S.S. S.Hum. S.T. S.Th. S.Th.I. S.Fil. S.Psi. S.Sn. S.Or. S.P. S.Pt. S.IP. S.Kep. S.Tr.Pd. '
+  + 'M.Pd. M.Pd.I. M.Pd.K. M.Pd.H. M.Pd.B. M.Pd.Si. M.M. M.M.Pd. M.Ag. M.H. M.H.I. M.Si. M.Kom. M.Hum. M.T. M.Th. M.Psi. M.Sn. M.Or. M.E. M.A. A.Ma. A.Ma.Pd. A.Md. A.Md.Pd. B.A. Lc. Gr.')
+  .split(' ').forEach(function (g) { GELAR[g.replace(/\./g, '').toLowerCase()] = g; });
+
+/** Potongan "S. Pd. SD. M.Pd" -> ['S.Pd.SD.', 'M.Pd.']; null bila ada bagian yang tidak dikenal. */
+function urai(teks) {
+  var kata = teks.split(/[.\s]+/).filter(Boolean), out = [], i = 0;
+  while (i < kata.length) {
+    var ada = 0;
+    for (var n = Math.min(4, kata.length - i); n > 0 && !ada; n--) {
+      var g = GELAR[kata.slice(i, i + n).join('').toLowerCase()];
+      if (g) { out.push(g); ada = n; }
+    }
+    if (!ada) return null;
+    i += ada;
+  }
+  return out.length ? out : null;
+}
+
+/** Merapikan spasi dan penulisan gelar. Nama orangnya tidak diubah. */
+function rapiNama(nama) {
+  var t = String(nama == null ? '' : nama).replace(/\s+/g, ' ').trim(), bagian = t.split(',').map(function (x) { return x.trim(); }), depan = bagian.shift(), gelar = [];
+  depan = depan.replace(/^(drs|dra|hj)\.?\s+(?=\S)/i, function (x, g) { return g.charAt(0).toUpperCase() + g.slice(1).toLowerCase() + '. '; });
+  if (!bagian.length) {
+    // Koma lupa ditulis: "Budi Santoso S.Pd". Hanya gelar S.Pd./M.Pd. dan turunannya, supaya singkatan nama ("Siti M.A") tidak disangka gelar.
+    var k = depan.match(/^(\S.*?\S)\s+((?:[SM]\.?\s?Pd\b).*)$/i), u = k && urai(k[2]);
+    if (u) { depan = k[1]; gelar = u; }
+  }
+  bagian.forEach(function (x) { if (!x) return; var u = urai(x); if (u) gelar = gelar.concat(u); else gelar.push(x); });
+  return [depan].concat(gelar).join(', ');
+}
+
+/** Apa yang ditulis di bawah nama: 'NIP', 'NIY', atau 'tidak'. Pesanan sebelum 29 Des 2026 belum punya pilihan: mengikuti status sekolah. */
+function jenisNomor(status, pilihan, nomor) {
+  if (pilihan === 'NIP' || pilihan === 'NIY' || pilihan === 'tidak') return pilihan;
+  return status === 'swasta' ? (String(nomor == null ? '' : nomor).trim() ? 'NIY' : 'tidak') : 'NIP';
+}
+function bersihNomor(x) { return String(x == null ? '' : x).replace(/\s/g, ''); }
+
+/** Kesalahan yang menahan pesanan. siapa: 'guru' / 'kepala sekolah'. */
+function masalahNomor(status, pilihan, nomor, siapa) {
+  var j = jenisNomor(status, pilihan, nomor), n = bersihNomor(nomor);
+  if (j === 'NIY' && status !== 'swasta') return ['NIY hanya untuk sekolah swasta. Untuk ' + siapa + ' pilih NIP atau "Tidak ditulis".'];
+  if (j === 'NIP' && !/^\d{18}$/.test(n)) return ['NIP ' + siapa + ' harus 18 angka' + (n ? ' (sekarang ' + n.length + ' huruf/angka)' : '') + '. Bila belum punya NIP, pilih "Tidak ditulis".'];
+  if (j === 'NIY' && !/^[0-9A-Za-z.\/\-]{3,30}$/.test(n)) return ['NIY ' + siapa + ' belum benar atau belum diisi. Bila tidak punya, pilih "Tidak ditulis".'];
+  return [];
+}
+
+/** NIP 18 angka yang susunannya janggal (tahun-bulan-tanggal lahir, tahun-bulan pengangkatan, 1/2, nomor urut). Hanya peringatan, tidak menahan. */
+function janggalNIP(nomor, siapa, tahunIni) {
+  var n = bersihNomor(nomor), m = [], kini = tahunIni || new Date().getFullYear();
+  if (!/^\d{18}$/.test(n)) return m;
+  var th = Number(n.slice(0, 4)), bl = Number(n.slice(4, 6)), tg = Number(n.slice(6, 8)), angkat = Number(n.slice(8, 12)), bAngkat = Number(n.slice(12, 14)), awal = 'NIP ' + siapa + ': ';
+  if (th < kini - 75 || th > kini - 17) m.push(awal + 'tahun lahir tertulis ' + n.slice(0, 4) + ' (angka ke-1 sampai 4).');
+  if (bl < 1 || bl > 12) m.push(awal + 'bulan lahir tertulis ' + n.slice(4, 6) + ' (angka ke-5 dan 6).');
+  else if (tg < 1 || tg > new Date(Date.UTC(2000, bl, 0)).getUTCDate()) m.push(awal + 'tanggal lahir tertulis ' + n.slice(6, 8) + ' (angka ke-7 dan 8).');
+  if (angkat < th + 16 || angkat > kini + 1) m.push(awal + 'tahun pengangkatan tertulis ' + n.slice(8, 12) + ' (angka ke-9 sampai 12).');
+  if (bAngkat < 1 || (bAngkat > 12 && bAngkat < 21)) m.push(awal + 'angka ke-13 dan 14 tertulis ' + n.slice(12, 14) + '.'); // 21 ke atas dipakai NIP PPPK
+  if (!/[12]/.test(n.charAt(14))) m.push(awal + 'angka ke-15 tertulis ' + n.charAt(14) + ', biasanya 1 atau 2.');
+  return m;
+}
+
+module.exports = { rapiNama: rapiNama, jenisNomor: jenisNomor, bersihNomor: bersihNomor, masalahNomor: masalahNomor, janggalNIP: janggalNIP };
+
+});
+var A = mods["jadwal-kelas"](mods["struktur-sd"]);
+A.identitas = mods.identitas;
+return A;
 })();
