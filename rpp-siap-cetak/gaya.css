@@ -91,3 +91,6 @@ table.nota th, table.nota td { font-size: 15px; } table.nota td.angka { font-siz
 table.nota tr.akhir th, table.nota tr.akhir td { border-top: 2px solid #1e3a8a; color: #1e3a8a; font-size: 17px; font-weight: 800; }
 .terisi { border: 2px solid #16a34a; background: #f0fdf4; } .terisi p { margin: 0 0 10px; } .terisi strong { color: #166534; font-size: 19px; }
 .terisi img { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto 10px; border-radius: 12px; }
+.dataLama { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 0 16px; margin: 0 0 16px; }
+.dataLama summary { cursor: pointer; font-weight: 700; padding: 14px 0; color: #065f46; }
+.dataLama[open] { padding-bottom: 16px; } .dataLama .isian { margin-top: 12px; }
