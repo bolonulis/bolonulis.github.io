@@ -24,6 +24,7 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
     <button id="p-kanan" class="panah" aria-label="Halaman berikutnya"><svg><use href="#i-kanan"/></svg></button>
     <p id="petunjuk" hidden></p>
     <a id="lengkap" class="btn-kuning" hidden>Buka buku lengkap</a>
+    <button id="b-soal" class="btn-kuning" hidden></button>
   </div>
   <footer class="bawah">
     <div class="jalur"><input id="geser" type="range" min="0" step="1" aria-label="Pindah halaman"><output id="nomor" aria-live="polite"></output></div>
@@ -38,6 +39,11 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
   <div id="daftar" class="lapis" role="dialog" aria-modal="true" aria-label="Daftar halaman" hidden>
     <header><h3>Daftar halaman</h3><button class="t tutup"><svg><use href="#i-tutup"/></svg><span>Tutup</span></button></header>
     <ol id="daftar-isi"></ol>
+  </div>
+
+  <div id="soal" class="lapis" role="dialog" aria-modal="true" aria-label="Soal tentang isi buku" hidden>
+    <header><h3 id="soal-judul"></h3><button class="t tutup"><svg><use href="#i-tutup"/></svg><span>Tutup</span></button></header>
+    <div id="soal-isi"></div>
   </div>
 
   <div id="besar" class="lapis" role="dialog" aria-modal="true" aria-label="Halaman diperbesar" hidden>

@@ -16,7 +16,7 @@
   let jenis = '';
   function susunRak() {
     const kata = $('cari').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const ada = BUKU.filter(b => { if (jenis && b.kategori !== jenis) return false; const t = [b.judul, b.subjudul, b.penulis, b.kategori].join(' ').toLowerCase(); return kata.every(k => t.includes(k)); });
+    const ada = BUKU.filter(b => { if (jenis && b.kategori !== jenis) return false; const t = [b.judul, b.subjudul, b.penulis, b.kategori, b.jenjang || ''].join(' ').toLowerCase(); return kata.every(k => t.includes(k)); });
     const lebar = $('rak').clientWidth, kolom = lebar < 520 ? 2 : lebar < 760 ? 3 : 4, tinggi = Math.min(lebar / kolom * 0.76, 190) * 297 / 210;
     $('rak').style.cssText = '--kolom:' + kolom + ';--tinggi:' + tinggi + 'px';
     let html = '';
@@ -27,7 +27,7 @@
         if (!b) { html += '<li aria-hidden="true">' + (j === i + kolom - 1 && RAK.hias ? '<span class="hias"><img src="' + RAK.hias + '" alt=""></span>' : '') + '</li>'; continue; }
         const h = halamanTerakhir(b);
         html += '<li><a class="buku" href="#' + esc(b.id) + '"><span class="sampul"><img src="' + alamat(b, 0, 'h') + '" alt=""></span>' + (h ? '<span class="pembatas">Hal.<br>' + (h + 1) + '</span>' : '') +
-          '<span class="label"><b>' + esc(b.judul) + '</b><span>' + (h ? 'Lanjut dari halaman ' + (h + 1) : esc(b.kategori)) + '</span></span></a></li>';
+          '<span class="label"><b>' + esc(b.judul) + '</b><span>' + (h ? 'Lanjut dari halaman ' + (h + 1) : esc(b.kategori) + (b.jenjang ? '<br>' + esc(b.jenjang) : '')) + '</span></span></a></li>';
       }
       html += '</ul>';
     }
@@ -70,6 +70,7 @@
     $('kanvas').setAttribute('aria-label', buku.judul + '. ' + t.map(j => namaLembar(j) + (buku.bab[j + 1] ? ', ' + buku.bab[j + 1] : '')).join('; '));
     const awal = t[0] === 0, akhir = t[t.length - 1] === n - 1;
     $('p-kiri').disabled = $('b-sebelum').disabled = $('z-kiri').disabled = awal; $('p-kanan').disabled = $('b-sesudah').disabled = $('z-kanan').disabled = akhir;
+    tombolSoal(t[t.length - 1]);
     $('lengkap').hidden = !buku.lengkap || t[t.length - 1] < buku.tampil;
     ingat('hal-' + buku.id, String(Math.min(i, buku.tampil - 1)));
     history.replaceState(history.state, '', '#' + buku.id + '-h' + (i + 1));
@@ -79,7 +80,7 @@
 
   function buka(b, i) {
     if (buku === b) { if (i !== null && i !== lembar.kini) lembar.langsung(i); return; }
-    tutupLapis(); buku = b; gambar = new Map(); sebelumBaca = scrollY;
+    tutupLapis(); buku = b; ujian = null; gambar = new Map(); sebelumBaca = scrollY;
     $('rak-layar').hidden = true; $('baca').hidden = false; document.title = b.judul + ' | ' + RAK.judul;
     $('judul').textContent = b.judul; $('geser').max = jumlahLembar(b) - 1; $('lengkap').href = b.lengkap || '#';
     $('lengkap').textContent = 'Buka buku lengkap (' + b.halaman + ' halaman)';
@@ -96,7 +97,7 @@
     } else lembar.ukur();
     lembar.langsung(mulai);
     if (mulai > 0 && i === null) petunjuk('Dilanjutkan dari halaman ' + (mulai + 1), 3500);
-    else if (!ingat('pernah')) { petunjuk('Geser atau ketuk halaman untuk membalik', 7000); setTimeout(() => { if (buku === b && lembar.kini === mulai && !lembar.jari) lembar.intip(); }, 1100); }
+    else if (!ingat('pernah') && $('b-soal').hidden) { petunjuk('Geser atau ketuk halaman untuk membalik', 7000); setTimeout(() => { if (buku === b && lembar.kini === mulai && !lembar.jari) lembar.intip(); }, 1100); }
     $('kanvas').focus({ preventScroll: true });
   }
   function tutup() {
@@ -134,8 +135,9 @@
 
   // ---------- Daftar halaman ----------
   let pemicu = null;
+  const lapisBuka = () => document.querySelector('.lapis:not([hidden])');
   function bukaLapis(el) { pemicu = document.activeElement; el.hidden = false; el.querySelector('.tutup').focus(); }
-  function tutupLapis() { const buka = !$('daftar').hidden || !$('besar').hidden; $('daftar').hidden = $('besar').hidden = true; $('z-kertas').innerHTML = ''; if (buka && pemicu) pemicu.focus(); }
+  function tutupLapis() { const buka = lapisBuka(); document.querySelectorAll('.lapis').forEach(l => { l.hidden = true; }); $('z-kertas').innerHTML = ''; if (buka && pemicu) pemicu.focus(); }
   document.querySelectorAll('.lapis .tutup').forEach(b => { b.onclick = tutupLapis; });
   $('b-daftar').onclick = () => {
     const t = tampak();
@@ -143,6 +145,44 @@
     bukaLapis($('daftar')); const k = $('daftar-isi').querySelector('[aria-current]'); if (k) k.scrollIntoView({ block: 'center' });
   };
   $('daftar-isi').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tutupLapis(); lembar.ke(+b.dataset.i); } });
+
+  // ---------- Soal di akhir buku ----------
+  /** b.soal = [{unsur, t: pertanyaan, p: [pilihan], k: nomor pilihan benar (mulai 0), h: halaman untuk dibaca lagi, a: alasan}], b.obrolan = bahan bicara bersama guru.
+      Jawaban hanya ada di layar ini dan hilang saat buku ditutup. */
+  let ujian = null;
+  function tombolSoal(akhir) {
+    const jalan = ujian && ujian.jawab.length && ujian.i < buku.soal.length;
+    $('b-soal').hidden = !buku.soal || !(jalan || akhir >= buku.halamanSoal - 1);
+    if ($('b-soal').hidden) return;
+    petunjuk(''); $('b-soal').classList.toggle('kanan', lembar.dua && lembar.muka(lembar.kini).every(x => x !== null));
+    $('b-soal').textContent = jalan ? 'Kembali ke soal ' + (ujian.i + 1) : 'Kerjakan ' + buku.soal.length + ' soal';
+  }
+  function gambarSoal() {
+    const S = buku.soal, u = ujian, el = $('soal-isi'), benar = u.jawab.filter((j, i) => j === S[i].k).length;
+    if (u.i >= S.length) {
+      const ulang = S.map((s, i) => [s, i]).filter(([s, i]) => u.jawab[i] !== s.k);
+      $('soal-judul').textContent = 'Hasil';
+      el.innerHTML = '<div class="hasil"><h4 tabindex="-1">Kamu menjawab benar ' + benar + ' dari ' + S.length + ' soal</h4><div class="titik">' + S.map((s, i) => '<i class="' + (u.jawab[i] === s.k ? 'ya' : '') + '"></i>').join('') + '</div>' +
+        (ulang.length ? '<p>Yuk, baca lagi halaman ini:</p><ul>' + ulang.map(([s]) => '<li><button data-h="' + s.h + '">Halaman ' + s.h + '</button> ' + esc(s.t) + '</li>').join('') + '</ul>' : '<p>Semua jawabanmu benar. Kamu membaca dengan teliti!</p>') +
+        (buku.obrolan ? '<div class="obrolan"><b>Ceritakan kepada guru atau orang tuamu</b><p>' + esc(buku.obrolan) + '</p></div>' : '') + '<div class="aksi"><button class="btn-kuning" data-ulang>Kerjakan lagi</button></div></div>';
+    } else {
+      const s = S[u.i], j = u.jawab[u.i], sudah = j !== undefined;
+      $('soal-judul').textContent = 'Soal ' + (u.i + 1) + ' dari ' + S.length;
+      el.innerHTML = '<div class="satu"><div class="maju"><i style="width:' + (u.i + sudah) / S.length * 100 + '%"></i></div><p class="unsur">' + esc(s.unsur) + '</p><h4 tabindex="-1">' + esc(s.t) + '</h4><div class="pilihan">' +
+        s.p.map((p, i) => '<button data-p="' + i + '"' + (sudah ? ' disabled class="' + (i === s.k ? 'benar' : i === j ? 'keliru' : '') + '"' : '') + '><b>' + 'ABCD'[i] + '</b><span>' + esc(p) + (sudah && i === s.k ? '<em>Jawaban yang benar</em>' : sudah && i === j ? '<em>Jawabanmu</em>' : '') + '</span></button>').join('') + '</div>' +
+        '<div role="status">' + (sudah ? '<div class="alasan"><b>' + (j === s.k ? 'Benar!' : 'Belum tepat.') + '</b> ' + esc(s.a) + '</div>' : '') + '</div>' +
+        (sudah ? '<div class="aksi"><button class="btn-garis" data-h="' + s.h + '">Baca lagi halaman ' + s.h + '</button><button class="btn-kuning" data-lanjut>' + (u.i + 1 < S.length ? 'Soal berikutnya' : 'Lihat hasil') + '</button></div>' : '') + '</div>';
+    }
+  }
+  const fokusSoal = pilih => { const f = $('soal-isi').querySelector(pilih); if (f) f.focus(); };
+  $('b-soal').onclick = () => { lembar.selesaikan(); if (!ujian || ujian.i >= buku.soal.length) ujian = { i: 0, jawab: [] }; gambarSoal(); bukaLapis($('soal')); $('soal-isi').scrollTop = 0; fokusSoal('h4'); };
+  $('soal-isi').addEventListener('click', e => {
+    const b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
+    if (d.p !== undefined) { ujian.jawab[ujian.i] = +d.p; gambarSoal(); fokusSoal('[data-lanjut]'); }
+    else if (d.lanjut !== undefined) { ujian.i++; gambarSoal(); $('soal-isi').scrollTop = 0; fokusSoal('h4'); }
+    else if (d.ulang !== undefined) { ujian = { i: 0, jawab: [] }; gambarSoal(); fokusSoal('h4'); }
+    else if (d.h) { tutupLapis(); if (!lembar.ke(+d.h - 1)) pindah(lembar.kini); }
+  });
 
   // ---------- Perbesar ----------
   let skala = 1;
@@ -176,7 +216,7 @@
   // ---------- Papan ketik ----------
   addEventListener('keydown', e => {
     if (!buku) return;
-    const lapis = !$('besar').hidden ? $('besar') : !$('daftar').hidden ? $('daftar') : null;
+    const lapis = lapisBuka();
     if (e.key === 'Escape') { if (lapis) tutupLapis(); return; }
     if (lapis && e.key === 'Tab') { // fokus tetap di lapisan yang terbuka
       const f = [...lapis.querySelectorAll('button:not(:disabled),[tabindex="0"]')], a = f[0], z = f[f.length - 1];

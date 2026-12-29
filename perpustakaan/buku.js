@@ -4,6 +4,13 @@
    bab: nomor halaman -> judul bagian, dipakai di Daftar halaman. */
 const BUKU = [
   {
+    id: 'topi-pak-karta', judul: 'Topi Pak Karta Hilang', subjudul: 'Cerita bergambar dengan 10 soal', penulis: 'Bolo Nulis',
+    kategori: 'Cerita anak', jenjang: 'Usia 7–9 tahun (B2)', halaman: 24, tampil: 24, izin: 'Karya Bolo Nulis',
+    bab: { 1: 'Sampul', 2: 'Tentang buku ini', 3: 'Penjaga sekolah', 4: 'Pinjam sebentar', 5: 'Bermain topi', 6: 'Tertinggal', 7: 'Tanpa topi', 8: 'Hilang', 9: 'Raka diam', 10: 'Ayo cari', 11: 'Di kelas', 12: 'Di kebun', 13: 'Raka mengaku', 14: 'Menemui Pak Karta', 15: 'Minta maaf', 16: 'Dimaafkan', 17: 'Jejak kaki', 18: 'Suara di semak', 19: 'Cemplon', 20: 'Ide Raka', 21: 'Menganyam', 22: 'Topi baru', 23: 'Ayo jawab soal', 24: 'Sampul belakang' },
+    halamanSoal: 23,
+    soal: SOAL_TOPI, obrolan: 'Pernahkah kamu lupa mengembalikan barang? Apa yang kamu lakukan waktu itu?'
+  },
+  {
     id: 'racik-kelas-hidup',
     judul: 'Racik Kelas Hidup',
     subjudul: 'Panduan Praktis 13 Model dan 12 Metode Pembelajaran untuk Guru SD',

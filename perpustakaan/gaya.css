@@ -97,3 +97,35 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;paddi
 #z-kertas img{display:block;background:#fff;height:auto}
 @media(max-width:480px){#besar .tutup span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#besar header{gap:3px;padding-left:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Soal ---------- */
+#b-soal{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;border:0;white-space:nowrap}
+#b-soal.kanan{left:calc(50% + min(24vw,(100vh - 150px)*.354))}
+#soal{background:#fffaf0;color:#2b2016;user-select:text;-webkit-user-select:text}
+#soal>header{color:#fdf6ea}
+#soal-isi{flex:1;overflow:auto;padding:0 18px calc(28px + env(safe-area-inset-bottom))}
+#soal-isi>div{max-width:680px;margin:0 auto;padding-top:20px}
+#soal h4{margin:0 0 20px;font-size:clamp(23px,5.6vw,32px);line-height:1.25;text-wrap:balance;outline:0}
+#soal p{margin:0 0 12px}
+.maju{height:10px;border-radius:5px;background:#eadfc9;overflow:hidden;margin-bottom:24px}
+.maju i{display:block;height:100%;background:#1f8a83;border-radius:5px}
+#soal .unsur{margin-bottom:6px;color:#6b5236;font-size:16px;font-weight:600}
+.pilihan{display:grid;gap:12px}
+.pilihan button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:2px solid #cdbb99;border-radius:14px;background:#fff;color:inherit;font-size:19px;line-height:1.35;text-align:left;cursor:pointer}
+.pilihan button:hover:enabled{border-color:#1f8a83}
+.pilihan button:disabled{cursor:default;opacity:1;color:inherit}
+.pilihan b{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#f3e7cd;font-size:17px}
+.pilihan em{display:block;font-style:normal;font-size:14.5px;font-weight:700}
+.pilihan .benar{border-color:#23803f;background:#e6f5e6}.pilihan .benar b{background:#23803f;color:#fff}.pilihan .benar em{color:#1c6a33}
+.pilihan .keliru{border-color:#c4452f;background:#fdeee9}.pilihan .keliru b{background:#c4452f;color:#fff}.pilihan .keliru em{color:#a13320}
+.alasan{margin-top:18px;font-size:18px}
+#soal .aksi{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#soal .aksi button{flex:1 1 200px;min-height:52px;font-size:17px;border:0;justify-content:center;text-align:center}
+#soal .aksi .btn-kuning{position:static;transform:none;box-shadow:none;background:#ffd21f;color:#12314f}
+#soal .aksi .btn-garis{border:2px solid #8b7450;border-radius:12px;background:none;color:#4a3822;font-weight:700}
+.hasil ul{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:10px}
+.hasil li{font-size:17px}
+.hasil li button{min-height:44px;padding:0 14px;margin-right:8px;border:2px solid #8b7450;border-radius:10px;background:#fff;color:#4a3822;font-weight:700}
+.titik{display:flex;gap:7px;margin-bottom:22px}.titik i{flex:1;max-width:46px;height:14px;border-radius:7px;background:#e5b3a6}.titik .ya{background:#23803f}
+.obrolan{padding:16px 18px;border-radius:14px;background:#ffeeb0;font-size:18px}.obrolan p{margin:6px 0 0!important}
+#soal button:focus-visible{outline:3px solid #12314f;outline-offset:2px}
