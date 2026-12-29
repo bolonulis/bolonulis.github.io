@@ -87,7 +87,22 @@ var Formulir = (function () {
     function guruMapel() { return A.guruMapel(jenisGuru()); }
     /** Kelas yang punya mapel ini: PJOK dan agama I–VI, Bahasa Inggris III–VI. */
     function kelasMapel() { return A.GURU_MAPEL[jenisGuru()].kelas; }
+    /* Pembeli lama (pemilik 29 Des 2026): kode pesanan + PIN unduh mengisi data sekolah dan jadwal; guru tinggal memilih semester dan mapel. */
+    var lamaKode = el('input', { id: 'lamaKode', autocomplete: 'off', autocapitalize: 'characters', maxlength: 30, placeholder: 'mis. RSC-261220-AB12' }), lamaPin = el('input', { id: 'lamaPin', inputmode: 'numeric', autocomplete: 'off', maxlength: 6 });
+    var lamaTombol = el('button', { type: 'button', id: 'lamaIsi', teks: 'Isi dengan data lama' }), lamaKabar = el('div', { id: 'lamaKabar', 'aria-live': 'polite' });
+    var kotakLama = el('details', { class: 'dataLama', id: 'dataLama' }, [el('summary', { teks: '📂 Pernah pesan? Pakai data lama' }),
+      el('p', { class: 'bantu', teks: 'Data sekolah dan jadwal terisi sendiri dari pesanan Kakak sebelumnya. Kode pesanan dan PIN ada di pesan WA "siap diunduh" dari Admin.' }),
+      baris('Kode pesanan lama', lamaKode), baris('PIN unduh (6 angka)', lamaPin), lamaTombol, lamaKabar]);
+    lamaTombol.onclick = function () {
+      var kode = lamaKode.value.trim().toUpperCase(), pin = lamaPin.value.replace(/\s/g, ''), kabar = function (baik, t) { lamaKabar.innerHTML = ''; lamaKabar.appendChild(el('p', { class: 'pesan ' + (baik ? 'baik' : 'buruk'), teks: t })); };
+      if (!kode || !/^\d{6}$/.test(pin)) { kabar(false, 'Isi kode pesanan dan PIN 6 angka.'); return; }
+      lamaTombol.disabled = true; lamaTombol.textContent = 'Mengambil data…';
+      panggilServer({ aksi: 'dataLama', kode: kode, pin: pin }).then(function (r) { kabar(r.ok, r.ok ? isiDataLama(r.data) : r.pesan); })
+        .catch(function () { kabar(false, 'Data belum bisa diambil. Coba sekali lagi.'); })
+        .then(function () { lamaTombol.disabled = false; lamaTombol.textContent = 'Isi dengan data lama'; });
+    };
     var L0 = el('section', { class: 'langkah', 'data-langkah': '1' }, [
+      kotakLama,
       el('fieldset', {}, [el('legend', { teks: 'Kakak guru apa?' }),
         el('label', { class: 'pilih' }, [guruKelas, ' Guru Kelas']),
         el('label', { class: 'pilih' }, [guruAgama, ' Guru Pendidikan Agama']),
@@ -194,7 +209,12 @@ var Formulir = (function () {
     f.hariSekolah = el('select', { name: 'hariSekolah' }, pilihan([[6, '6 hari (Senin–Sabtu)'], [5, '5 hari (Senin–Jumat)']], 'Pilih hari sekolah'));
     var isiJadwal = el('div'), masalah1 = el('div');
     var lanjut1 = el('button', { type: 'button', id: 'lanjut1', teks: 'Lanjut: Data Sekolah dan Guru ▶' });
+    var jadwalSama = { ya: el('input', { type: 'radio', name: 'jadwalSama', value: 'ya' }), ubah: el('input', { type: 'radio', name: 'jadwalSama', value: 'ubah' }) }, ketJadwalSama = el('p', { class: 'bantu' });
+    var kotakJadwalSama = el('fieldset', { id: 'kotakJadwalSama', hidden: '' }, [el('legend', { teks: 'Apakah jadwalnya masih sama?' }), el('p', { class: 'bantu', id: 'asalJadwal' }),
+      el('label', { class: 'pilih' }, [jadwalSama.ya, ' Ya, masih sama']), el('label', { class: 'pilih' }, [jadwalSama.ubah, ' Ada yang berubah']), ketJadwalSama]);
+    jadwalSama.ya.onchange = jadwalSama.ubah.onchange = function () { ketJadwalSama.textContent = jadwalSama.ubah.checked ? 'Silakan ubah kotak jadwal di bawah ini, lalu tekan Lanjut.' : 'Baik. Gulir ke bawah, lalu tekan Lanjut.'; };
     var L1 = el('section', { class: 'langkah', 'data-langkah': '2', hidden: '' }, [
+      kotakJadwalSama,
       el('fieldset', {}, [el('legend', { teks: 'Hari sekolah' }), baris('Hari sekolah *', f.hariSekolah)]),
       isiJadwal, masalah1, el('p', { class: 'tombol' }, [el('button', { type: 'button', class: 'abu', id: 'kembali1', teks: '◀ Kembali' }), ' ', lanjut1])]);
     var SINGKAT = { agama: 'Agama', pp: 'Pancasila', bin: 'B. Indo', mtk: 'MTK', ipas: 'IPAS', pjok: 'PJOK', seni: 'Seni', bing: 'B. Inggris', kka: 'KKA', kok: 'Kokurikuler' };
@@ -435,6 +455,37 @@ var Formulir = (function () {
         baris('Catatan untuk Admin', (f.catatan = el('textarea', { name: 'catatan', maxlength: 300, rows: 2 })))]),
       masalah2, el('p', { class: 'tombol' }, [el('button', { type: 'button', class: 'abu', id: 'kembali2', teks: '◀ Kembali' }), ' ', el('button', { type: 'button', id: 'lanjut2', teks: 'Lanjut: Periksa Pesanan ▶' })])]);
 
+    /** Isi formulir dari pesanan lama. Hasil: kalimat untuk guru. Nomor WA sengaja diketik ulang. */
+    function isiDataLama(d) {
+      var jk = d.jadwalKelas || {}, pilih = function (s, v) { if (s) { s.value = v == null ? '' : String(v); if (s.onchange) s.onchange(); } }, semua = d.semester.length > 1;
+      var jenis = { kelas: guruKelas, agama: guruAgama, pjok: guruPjok, bing: guruBing }[d.jenisGuru] || guruKelas, mapel = A.guruMapel(d.jenisGuru);
+      jenis.checked = true; [1, 2].forEach(function (x) { smtCek[x].checked = !semua && d.semester.indexOf(x) < 0; });
+      murid[d.jenisGuru] = mapel ? Object.assign({}, jk.murid) : {}; f.agama.value = d.agama || ''; f.kelas.value = mapel ? '' : String(d.kelas); jenis.onchange();
+      d.paket.forEach(function (k) { if (paketCek[k] && !paketCek[k].cek.disabled) paketCek[k].cek.checked = true; });
+      if (mapel && cekSemua) tandaiSemua();
+      hitungHarga();
+      pilih(f.hariSekolah, d.hariSekolah);
+      if (!mapel) {
+        pilih(f.seni, jk.seni); pilih(f.kka, jk.kka ? 'ya' : 'tidak');
+        pilih(f.jumlahMulok, (jk.mulok || []).length);
+        Array.prototype.forEach.call(wadahMulok.querySelectorAll('.mulokBaris'), function (r, i) { r.querySelector('.namaMulok').value = jk.mulok[i].nama; r.querySelector('.jpMulok').value = String(jk.mulok[i].jp); });
+        pilih(f.jumlahTambah, (jk.tambahan || []).length);
+        Array.prototype.forEach.call(wadahTambah.querySelectorAll('.tambahBaris'), function (r, i) { r.querySelector('.namaTambah').value = jk.tambahan[i].nama; r.querySelector('.jpTambah').value = String(jk.tambahan[i].jp); });
+        var kok = jk.kokurikuler || { bentuk: [] };
+        Array.prototype.forEach.call(isiJadwal.querySelectorAll('.bentukKok'), function (c) { c.checked = kok.bentuk.indexOf(c.value) >= 0; });
+        pilih(f.jpKok, kok.jp);
+      }
+      isiPilihanKotak();
+      sel.forEach(function (kol, h) { if (kol) kol.forEach(function (s, j) { s.value = ((jk.kisi || {})[h] || [])[j] || ''; if (s.selectedIndex < 0) s.value = ''; }); });
+      hitung();
+      pilih(f.status, d.status); pilih(f.jenisNomorGuru, d.jenisNomorGuru); pilih(f.jenisNomorKepala, d.jenisNomorKepala);
+      ['sekolah', 'npsn', 'kota', 'guru', 'nipGuru', 'kepala', 'nipKepala', 'jumlahMurid'].forEach(function (k) { f[k].value = d[k] == null ? '' : d[k]; });
+      if (f.tema[d.temaSampul]) f.tema[d.temaSampul].checked = true;
+      jadwalSama.ya.checked = jadwalSama.ubah.checked = false; ketJadwalSama.textContent = ''; kotakJadwalSama.hidden = false;
+      kotakJadwalSama.querySelector('#asalJadwal').textContent = 'Jadwal di bawah ini dari pesanan ' + d.kode + ' (semester ' + d.semester.join(' dan ') + ').';
+      return 'Data pesanan ' + d.kode + ' sudah terisi. ' + (semua ? 'Pesanan itu sudah memuat semester 1 dan 2. Pilih semester yang Kakak perlukan.' : 'Semester ' + (3 - d.semester[0]) + ' sudah kami pilihkan.') + ' Periksa pilihan mapel di bawah, lalu tekan Lanjut. Nomor WA diisi lagi di Langkah 3.';
+    }
+
     function temaDipilih() { var k = Object.keys(f.tema).filter(function (t) { return f.tema[t].checked; }); return k[0] || 'polos'; }
     function periksaData(p) {
       var m = [];
@@ -522,6 +573,7 @@ var Formulir = (function () {
       paketDipilih().forEach(function (k) {
         A.masalahPola(A.untukKelas(jk, paketCek[k].kelas), paketCek[k].struktur, k).forEach(function (x) { m.push(paketCek[k].judul + ': ' + x); });
       });
+      if (!kotakJadwalSama.hidden && !jadwalSama.ya.checked && !jadwalSama.ubah.checked) m.push('Jawab dulu di bagian atas: apakah jadwalnya masih sama?');
       daftarMasalah(masalah1, m, 'Jadwal belum sesuai aturan. Mohon diperbaiki dulu:');
       if (!m.length) ke(3);
     };

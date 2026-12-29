@@ -1687,15 +1687,17 @@
       (st === 'Perlu Dicek' ? '<div class="kecil" style="color:#b91c1c">Paket belum lulus pemeriksaan' + ((p.masalah || []).length ? ': ' + esc(p.masalah.join(' ')) : '.') + ' Tekan "Ada kendala?" di bawah.</div>' : '') +
       (p.perbaikan ? '<div class="kecil">Sudah diperbaiki ' + esc(p.perbaikan) + ' kali</div>' : '') + (p.catatanAdmin ? '<div class="kecil">📝 ' + esc(p.catatanAdmin) + '</div>' : '') +
       '<div class="t-aksi">';
+    if (st === 'Menunggu Pembayaran' && p.diisiOleh === 'Admin') h += '<button class="btn kecil" data-pscop="waTagihan">📲 Kirim WA: jumlah dan cara membayar</button>';
     if (st === 'Menunggu Pembayaran') h += '<button class="btn kecil hijau" data-pscop="aktifkan">✅ Tandai Lunas</button>';
     if (st === 'Lunas' || st === 'Perlu Dicek') h += '<button class="btn kecil" data-pscop="aktifkan">📲 Kirim ulang WA "sedang disiapkan"</button>';
     if (st === 'Siap Diunduh') h += '<button class="btn kecil hijau" data-pscop="waSiap">📲 Kirim WA: siap diunduh</button>';
     if (st === 'Terkirim') h += '<button class="btn kecil" data-pscop="waSiap">📲 Kirim ulang WA siap diunduh</button>';
     if (p.jurnalLengkap) h += '<button class="btn kecil' + (p.jurnalLengkap === 'siap' ? ' hijau' : '') + '" data-pscop="waJurnal">' + (p.jurnalLengkap === 'siap' ? '📒 Kirim WA: jurnal lengkap' : '📒 Kirim ulang WA jurnal lengkap') + '</button>';
     if (st === 'Menunggu Pembayaran') h += '<button class="btn kecil merah" data-pscop="batal">Batal</button>';
+    if (PSC_ATUR && aktif && p.jadwalKelas && (p.semester || []).length === 1) h += '<button class="btn kecil" data-pscop="formLain">➕ Pesan semester ' + (3 - p.semester[0]) + '</button>';
     if (PSC_ATUR) h += '<button class="btn kecil abu" data-pscop="kendala">⚙️ Ada kendala?</button>';
     if (p.wa) h += '<a class="btn kecil abu" target="_blank" rel="noopener" href="' + esc(waLink(p.wa, 'Assalamualaikum, Kak ' + namaKak(p.guru).replace(/\.$/, '') + '. Kami dari Admin Bolo Nulis tentang pesanan paket perangkat ajar ' + p.id + '.')) + '">💬 Sapa WA</a>';
-    return h + '</div><div data-psc-kendala></div><div class="msg" data-psc-msg></div><div data-psc-wa></div></div>';
+    return h + '</div><div data-psc-lain></div><div data-psc-kendala></div><div class="msg" data-psc-msg></div><div data-psc-wa></div></div>';
   }
 
   /* ----- Kendali penuh dari HP (pemilik 25 Des 2026): yang perlu dikerjakan, buka/tutup, kendala per pesanan, buku solusi ----- */
@@ -1848,6 +1850,17 @@
   }
   var PSC_NOMOR = [['NIP', 'NIP'], ['NIY', 'NIY (swasta)'], ['tidak', 'Tidak ditulis']];
   var PSC_ISIAN = [['guru', 'Nama guru dan gelar'], ['jenisNomorGuru', 'Nomor guru', PSC_NOMOR], ['nipGuru', 'NIP/NIY guru'], ['kepala', 'Nama kepala sekolah dan gelar'], ['jenisNomorKepala', 'Nomor kepala sekolah', PSC_NOMOR], ['nipKepala', 'NIP/NIY kepala sekolah'], ['status', 'Status sekolah', [['negeri', 'Negeri'], ['swasta', 'Swasta']]], ['sekolah', 'Nama sekolah'], ['npsn', 'NPSN'], ['kota', 'Kota/kabupaten'], ['wa', 'Nomor WA guru']];
+  /** Pesan semester lain (pemilik 29 Des 2026): data dan jadwal dari pesanan lama, mapelnya boleh dikurangi atau ditambah. */
+  function panelLain(p) {
+    var smt = 3 - p.semester[0], lama = (p.paket || []).map(function (it) { return it.kode; }), kelas = p.jenisGuru === 'kelas';
+    var L = PSC_PAKET.filter(function (m) { return m.buka !== false && (m.semester || []).indexOf(smt) >= 0 && (lama.indexOf(m.kode) >= 0 || (kelas && Number(m.kelas) === Number(p.kelas) && m.struktur !== 'agama')); });
+    var hilang = lama.filter(function (k) { return !L.some(function (m) { return m.kode === k; }); });
+    return '<div class="psc-kendala"><b>Pesan semester ' + smt + ' untuk ' + esc(p.guru) + '</b><div class="kecil">Data sekolah, jadwal, dan nomor WA diambil dari pesanan ini. Tanyakan dulu ke guru apakah jadwalnya masih sama. Bila berubah, guru mengisi formulir lewat "Pernah pesan? Pakai data lama".</div>' +
+      '<label>' + (kelas ? 'Mapel' : 'Kelas') + ' yang dipesan</label><div class="psc-kls">' + L.map(function (m) { return '<label><input type="checkbox" value="' + esc(m.kode) + '"' + (lama.indexOf(m.kode) >= 0 ? ' checked' : '') + '> ' + esc(kelas ? m.judul.replace(/ Kelas \d+$/, '') : 'Kelas ' + m.kelas) + '</label>'; }).join('') + '</div>' +
+      (hilang.length ? '<p class="kecil">Sedang ditutup atau belum tersedia: ' + esc(hilang.map(function (k) { return PSC_JUDUL[k] || k; }).join(', ')) + '.</p>' : '') +
+      (PSC_ATUR.excelDibuka ? '<label class="psc-ya"><input type="checkbox" data-psc-lain-excel' + (p.excel ? ' checked' : '') + '> Tambah Excel Pengolah Nilai</label>' : '') +
+      '<button class="btn hijau" data-pscop="semesterLain">✅ Buat pesanan semester ' + smt + '</button></div>';
+  }
   /** Tindakan kendala. true = sudah ditangani di sini. */
   function kendalaPsc(op, b, k, id, tulis) {
     var p = pscCari(id), panel = k.querySelector('[data-psc-kendala]');
@@ -1860,6 +1873,19 @@
       });
     };
     var segar = function (pesan, pilah) { return function (r) { if (!r.ok) { tulis(r, ''); return; } pscPilah = pilah; muatPsc(); msg('psc-msg', { ok: true }, id + ': ' + (r.pesan || pesan)); $('psc-msg').scrollIntoView({ block: 'center' }); }; };
+    var lain = k.querySelector('[data-psc-lain]');
+    if (op === 'formLain') { lain.innerHTML = lain.innerHTML ? '' : panelLain(p); return true; }
+    if (op === 'semesterLain') {
+      var pk = [].map.call(lain.querySelectorAll('.psc-kls input:checked'), function (c) { return c.value; }), xl = lain.querySelector('[data-psc-lain-excel]');
+      if (!pk.length) { tulis({ ok: false, pesan: 'Centang paling sedikit satu.' }); return true; }
+      if (!confirm('Buat pesanan semester ' + (3 - p.semester[0]) + ' untuk ' + p.guru + '?\n\n' + pk.map(function (x) { return '• ' + (PSC_JUDUL[x] || x); }).join('\n') + (xl && xl.checked ? '\n• Excel Pengolah Nilai' : '') + '\n\nJadwalnya sama dengan pesanan ' + id + '.')) return true;
+      jalan(op, { paket: pk, excel: !!(xl && xl.checked) }, function (r) {
+        if (!r.ok) { tulis(r, ''); return; }
+        $('psc-saring').value = '';
+        segar('Pesanan baru ' + r.id + ' (' + rpPsc(r.total) + ') sudah dibuat. Pada kartunya, tekan "Kirim WA: jumlah dan cara membayar".', 'Menunggu Pembayaran')(r);
+      });
+      return true;
+    }
     if (op === 'kendala') { panel.innerHTML = panel.innerHTML ? '' : panelKendala(p); return true; }
     if (op === 'formData') {
       var f = panel.querySelector('[data-psc-form]');
@@ -1932,6 +1958,7 @@
     ['Guru tidak bisa mengunduh atau membuka berkas di HP', 'Kirim pesan "Cara mengunduh dan membuka di HP". Minta guru memakai Chrome dan sinyal yang baik. Bila masih gagal, sarankan lewat laptop.'],
     ['Berkas rusak, halaman kosong, atau isi keliru', 'Minta foto halamannya. Kirim foto itu ke chat Claude supaya sumber salahnya dibetulkan dulu, baru tekan ' + K + ' dan "Susun ulang". Bila yang salah isi materinya, tutup kelas itu dulu di bagian Buka dan tutup pemesanan.'],
     ['Guru meminta berkas yang bisa diubah (Word)', 'Bila Word sudah dibuka: minta guru membayar selisihnya, lalu tekan ' + K + ' dan "Beralih dari PDF ke Word". Bila belum dibuka, sampaikan bahwa Word segera hadir.'],
+    ['Pembeli lama ingin memesan semester lain', 'Tanyakan dulu apakah jadwal kelasnya masih sama. Bila sama, buka pesanan lamanya, tekan "➕ Pesan semester …", centang mapelnya, lalu buat pesanan. Pada kartu pesanan baru, kirim WA jumlah dan cara membayar. Sesudah uangnya masuk, tekan Tandai Lunas. Bila jadwalnya berubah, minta guru membuka formulir, lalu memakai "Pernah pesan? Pakai data lama" dengan kode pesanan dan PIN lamanya.'],
     ['Pembeli lama ingin menambah Excel Pengolah Nilai', 'Minta guru membayar harga Excel untuk setiap semester yang dipesan. Sesudah uangnya masuk, tekan ' + K + ', lalu "Tambah Excel Pengolah Nilai". Paket disusun ulang bersama Excel-nya. Tombol ini tampil bila Excel sedang ditawarkan.'],
     ['Excel tidak bisa dibuka atau tombolnya tidak jalan', 'Minta guru membukanya di laptop dengan Microsoft Excel, bukan di HP, dan mengeluarkannya dari ZIP dulu. Bila muncul pita kuning di atas, tekan "Enable Editing" (Aktifkan Pengeditan). Bila tetap gagal, minta foto layarnya dan kirim ke chat Claude.'],
     ['Memasang atau mengakhiri harga promo', 'Buka "Atur mapel, harga, dan pengumuman". Isi harga normal dan hari terakhir promo, lalu Simpan. Lewat tanggal itu harga normal berlaku sendiri. Untuk memperpanjang, ganti tanggalnya.'],
@@ -1988,6 +2015,9 @@
         var st = k.querySelector('.t-st'); st.textContent = PSC_LABEL.Terkirim; st.style.background = PSC_WARNA.Terkirim;
         b.classList.remove('hijau'); b.textContent = '📲 Kirim ulang WA siap diunduh'; b.dataset.t = b.textContent;
       });
+    } else if (op === 'waTagihan') {
+      sibuk(b, true);
+      psc('waTagihan', { id: id }).then(function (r) { sibuk(b, false); tulis(r, 'Pesan berisi jumlah, QRIS, dan kode pesanan siap dikirim. Tekan tombol hijau.'); if (r.ok) tampilWaPsc(k, r, '📲 Kirim WA ke guru: cara membayar'); });
     } else if (op === 'waJurnal') {
       sibuk(b, true);
       psc('waJurnal', { id: id }).then(function (r) {
