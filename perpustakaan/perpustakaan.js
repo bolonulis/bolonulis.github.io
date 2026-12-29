@@ -15,10 +15,12 @@
 
   // ---------- Rak ----------
   function halamanTerakhir(b) { const n = parseInt(ingat('hal-' + b.id), 10); return n > 0 && n < b.tampil - 1 ? n : 0; }
+  /** Rak dikelompokkan menurut usia pembaca; buku tanpa jenjang memakai kategorinya. */
+  const kelompok = b => b.jenjang || b.kategori;
   let jenis = '';
   function susunRak() {
     const kata = $('cari').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const ada = BUKU.filter(b => { if (jenis && b.kategori !== jenis) return false; const t = [b.judul, b.subjudul, b.penulis, b.kategori, b.jenjang || ''].join(' ').toLowerCase(); return kata.every(k => t.includes(k)); });
+    const ada = BUKU.filter(b => { if (jenis && kelompok(b) !== jenis) return false; const t = [b.judul, b.subjudul, b.penulis, b.kategori, b.jenjang || ''].join(' ').toLowerCase(); return kata.every(k => t.includes(k)); });
     const lebar = $('rak').clientWidth, kolom = lebar < 520 ? 2 : lebar < 760 ? 3 : 4, tinggi = Math.min(lebar / kolom * 0.76, 190) * 297 / 210;
     $('rak').style.cssText = '--kolom:' + kolom + ';--tinggi:' + tinggi + 'px';
     let html = '';
@@ -39,7 +41,7 @@
   }
   $('cari').addEventListener('input', susunRak);
   if ($('saring')) {
-    $('saring').innerHTML = ['', ...new Set(BUKU.map(b => b.kategori))].map(k => '<button type="button" data-k="' + esc(k) + '" aria-pressed="' + !k + '">' + esc(k || 'Semua') + '</button>').join('');
+    $('saring').innerHTML = ['', ...new Set(BUKU.map(kelompok).sort((a, b) => /^Usia/.test(b) - /^Usia/.test(a) || (/^Usia/.test(a) ? parseInt(a.slice(5), 10) - parseInt(b.slice(5), 10) : 0)))].map(k => '<button type="button" data-k="' + esc(k) + '" aria-pressed="' + !k + '">' + esc(k || 'Semua') + '</button>').join('');
     $('saring').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; jenis = b.dataset.k; for (const x of $('saring').children) x.setAttribute('aria-pressed', x === b); susunRak(); });
   }
 
@@ -149,9 +151,13 @@
   $('daftar-isi').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tutupLapis(); lembar.ke(+b.dataset.i); } });
 
   // ---------- Soal di akhir buku ----------
-  /** b.soal = [{unsur, t: pertanyaan, p: [pilihan berupa tulisan atau [tulisan, nama gambar]], k: nomor pilihan benar (mulai 0), h: halaman untuk dibaca lagi, a: alasan}], b.obrolan = bahan bicara bersama guru.
+  /** Bentuk soal: pilihan ganda (k = nomor), beberapa jawaban (k = [nomor, ...]), mengurutkan (urut = [kalimat dalam urutan benar], acak = susunan tampil).
+      Bacaan pendek: s.kutipan. Tabel: s.tabel = [[judul kolom], [isi], ...].
+      b.soal = [{unsur, t: pertanyaan, p: [pilihan berupa tulisan atau [tulisan, nama gambar]], k: nomor pilihan benar (mulai 0), h: halaman untuk dibaca lagi, a: alasan}], b.obrolan = bahan bicara bersama guru.
       Jawaban hanya ada di layar ini dan hilang saat buku ditutup. */
   let ujian = null;
+  const bentuk = s => s.urut ? 'urut' : Array.isArray(s.k) ? 'banyak' : 'satu';
+  const tepat = (s, j) => j !== undefined && (bentuk(s) === 'urut' ? j.every((x, i) => x === i) && j.length === s.urut.length : bentuk(s) === 'banyak' ? j.length === s.k.length && s.k.every(x => j.includes(x)) : j === s.k);
   function tombolSoal(akhir) {
     const jalan = ujian && ujian.jawab.length && ujian.i < buku.soal.length;
     $('b-soal').hidden = !buku.soal || !(jalan || akhir >= buku.halamanSoal - 1);
@@ -159,30 +165,43 @@
     petunjuk(''); $('b-soal').classList.toggle('kanan', lembar.dua && lembar.muka(lembar.kini).every(x => x !== null));
     $('b-soal').textContent = jalan ? 'Kembali ke soal ' + (ujian.i + 1) : 'Kerjakan ' + buku.soal.length + ' soal';
   }
+  const bahanSoal = s => (s.kutipan ? '<blockquote>' + esc(s.kutipan).replace(/\n/g, '<br>') + '</blockquote>' : '') +
+    (s.tabel ? '<table>' + s.tabel.map((b, i) => '<tr>' + b.map(x => i ? '<td>' + esc(x) + '</td>' : '<th>' + esc(x) + '</th>').join('') + '</tr>').join('') + '</table>' : '');
+  function pilihanSoal(s, j, pilih) {
+    const sudah = j !== undefined, B = bentuk(s);
+    const kotak = (atribut, tanda, p, ket, kelas) => '<button ' + atribut + (sudah ? ' disabled' : '') + (kelas ? ' class="' + kelas + '"' : '') + '><b>' + tanda + '</b>' + (Array.isArray(p) ? '<img src="' + gambarSoalKecil(buku, p[1]) + '" alt="" width="84" height="84">' : '') + '<span>' + esc(Array.isArray(p) ? p[0] : p) + (ket ? '<em>' + ket + '</em>' : '') + '</span></button>';
+    if (B === 'urut') return sudah ? s.urut.map((p, i) => kotak('', i + 1, p, j[i] === i ? '' : 'Kamu menaruhnya di urutan ' + (j.indexOf(i) + 1), j[i] === i ? 'benar' : 'keliru')).join('')
+      : s.acak.map(i => kotak('data-p="' + i + '" aria-pressed="' + pilih.includes(i) + '"', pilih.includes(i) ? pilih.indexOf(i) + 1 : '', s.urut[i])).join('');
+    return s.p.map((p, i) => {
+      const benar = B === 'banyak' ? s.k.includes(i) : i === s.k, dipilih = sudah && (B === 'banyak' ? j.includes(i) : i === j);
+      return kotak('data-p="' + i + '"' + (B === 'banyak' && !sudah ? ' aria-pressed="' + pilih.includes(i) + '"' : ''), 'ABCDEF'[i], p, !sudah ? '' : benar ? (B === 'banyak' && !dipilih ? 'Ini juga benar' : 'Jawaban yang benar') : dipilih ? 'Jawabanmu' : '', !sudah ? '' : benar ? 'benar' : dipilih ? 'keliru' : '');
+    }).join('');
+  }
   function gambarSoal() {
-    const S = buku.soal, u = ujian, el = $('soal-isi'), benar = u.jawab.filter((j, i) => j === S[i].k).length;
+    const S = buku.soal, u = ujian, el = $('soal-isi'), benar = S.filter((s, i) => tepat(s, u.jawab[i])).length;
     if (u.i >= S.length) {
-      const ulang = S.map((s, i) => [s, i]).filter(([s, i]) => u.jawab[i] !== s.k);
+      const ulang = S.map((s, i) => [s, i]).filter(([s, i]) => !tepat(s, u.jawab[i]));
       $('soal-judul').textContent = 'Hasil';
-      el.innerHTML = '<div class="hasil"><h4 tabindex="-1">Kamu menjawab benar ' + benar + ' dari ' + S.length + ' soal</h4><div class="titik">' + S.map((s, i) => '<i class="' + (u.jawab[i] === s.k ? 'ya' : '') + '"></i>').join('') + '</div>' +
+      el.innerHTML = '<div class="hasil"><h4 tabindex="-1">Kamu menjawab benar ' + benar + ' dari ' + S.length + ' soal</h4><div class="titik">' + S.map((s, i) => '<i class="' + (tepat(s, u.jawab[i]) ? 'ya' : '') + '"></i>').join('') + '</div>' +
         (ulang.length ? '<p>Yuk, baca lagi halaman ini:</p><ul>' + ulang.map(([s]) => '<li><button data-h="' + s.h + '">Halaman ' + s.h + '</button> ' + esc(s.t) + '</li>').join('') + '</ul>' : '<p>Semua jawabanmu benar. Kamu membaca dengan teliti!</p>') +
         (buku.obrolan ? '<div class="obrolan"><b>Ceritakan kepada guru atau orang tuamu</b><p>' + esc(buku.obrolan) + '</p></div>' : '') + '<div class="aksi"><button class="btn-kuning" data-ulang>Kerjakan lagi</button></div></div>';
     } else {
       const s = S[u.i], j = u.jawab[u.i], sudah = j !== undefined;
       $('soal-judul').textContent = 'Soal ' + (u.i + 1) + ' dari ' + S.length;
-      el.innerHTML = '<div class="satu"><div class="maju"><i style="width:' + (u.i + sudah) / S.length * 100 + '%"></i></div><p class="unsur">' + esc(s.unsur) + '</p><h4 tabindex="-1">' + esc(s.t) + '</h4><div class="pilihan">' +
-        s.p.map((p, i) => '<button data-p="' + i + '"' + (sudah ? ' disabled class="' + (i === s.k ? 'benar' : i === j ? 'keliru' : '') + '"' : '') + '><b>' + 'ABCD'[i] + '</b>' + (Array.isArray(p) ? '<img src="' + gambarSoalKecil(buku, p[1]) + '" alt="" width="84" height="84">' : '') + '<span>' + esc(Array.isArray(p) ? p[0] : p) + (sudah && i === s.k ? '<em>Jawaban yang benar</em>' : sudah && i === j ? '<em>Jawabanmu</em>' : '') + '</span></button>').join('') + '</div>' +
-        '<div role="status">' + (sudah ? '<div class="alasan"><b>' + (j === s.k ? 'Benar!' : 'Belum tepat.') + '</b> ' + esc(s.a) + '</div>' : '') + '</div>' +
+      el.innerHTML = '<div class="satu"><div class="maju"><i style="width:' + (u.i + sudah) / S.length * 100 + '%"></i></div><p class="unsur">' + esc(s.unsur) + '</p><h4 tabindex="-1">' + esc(s.t) + '</h4>' + bahanSoal(s) + (sudah || bentuk(s) === 'satu' ? '' : '<p class="cara">' + (s.urut ? 'Ketuk kalimat mulai dari yang terjadi lebih dulu.' : 'Pilih semua jawaban yang benar.') + '</p>') + '<div class="pilihan">' +
+        pilihanSoal(s, j, u.pilih) + '</div>' + (!sudah && bentuk(s) !== 'satu' ? '<div class="aksi"><button class="btn-kuning" data-periksa' + (u.pilih.length < (s.urut ? s.urut.length : 1) ? ' disabled' : '') + '>Periksa jawaban</button></div>' : '') +
+        '<div role="status">' + (sudah ? '<div class="alasan"><b>' + (tepat(s, j) ? 'Benar!' : 'Belum tepat.') + '</b> ' + esc(s.a) + '</div>' : '') + '</div>' +
         (sudah ? '<div class="aksi"><button class="btn-garis" data-h="' + s.h + '">Baca lagi halaman ' + s.h + '</button><button class="btn-kuning" data-lanjut>' + (u.i + 1 < S.length ? 'Soal berikutnya' : 'Lihat hasil') + '</button></div>' : '') + '</div>';
     }
   }
   const fokusSoal = pilih => { const f = $('soal-isi').querySelector(pilih); if (f) f.focus(); };
-  $('b-soal').onclick = () => { lembar.selesaikan(); if (!ujian || ujian.i >= buku.soal.length) ujian = { i: 0, jawab: [] }; gambarSoal(); bukaLapis($('soal')); $('soal-isi').scrollTop = 0; fokusSoal('h4'); };
+  $('b-soal').onclick = () => { lembar.selesaikan(); if (!ujian || ujian.i >= buku.soal.length) ujian = { i: 0, jawab: [], pilih: [] }; gambarSoal(); bukaLapis($('soal')); $('soal-isi').scrollTop = 0; fokusSoal('h4'); };
   $('soal-isi').addEventListener('click', e => {
     const b = e.target.closest('button'), d = b && b.dataset; if (!b) return;
-    if (d.p !== undefined) { ujian.jawab[ujian.i] = +d.p; gambarSoal(); fokusSoal('[data-lanjut]'); }
+    if (d.p !== undefined && bentuk(buku.soal[ujian.i]) !== 'satu') { const n = +d.p, a = ujian.pilih, ada = a.indexOf(n); if (ada < 0) a.push(n); else a.splice(ada, 1); const g = $('soal-isi').scrollTop; gambarSoal(); $('soal-isi').scrollTop = g; fokusSoal('[data-p="' + n + '"]'); }
+    else if (d.p !== undefined || d.periksa !== undefined) { ujian.jawab[ujian.i] = d.p !== undefined ? +d.p : ujian.pilih; ujian.pilih = []; gambarSoal(); fokusSoal('[data-lanjut]'); }
     else if (d.lanjut !== undefined) { ujian.i++; gambarSoal(); $('soal-isi').scrollTop = 0; fokusSoal('h4'); }
-    else if (d.ulang !== undefined) { ujian = { i: 0, jawab: [] }; gambarSoal(); fokusSoal('h4'); }
+    else if (d.ulang !== undefined) { ujian = { i: 0, jawab: [], pilih: [] }; gambarSoal(); fokusSoal('h4'); }
     else if (d.h) { tutupLapis(); if (!lembar.ke(+d.h - 1)) pindah(lembar.kini); }
   });
 

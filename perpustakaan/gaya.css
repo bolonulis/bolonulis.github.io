@@ -112,6 +112,10 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;paddi
 #soal .unsur{margin-bottom:6px;color:#6b5236;font-size:16px;font-weight:600}
 .pilihan{display:grid;gap:12px}
 .pilihan button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:2px solid #cdbb99;border-radius:14px;background:#fff;color:inherit;font-size:19px;line-height:1.35;text-align:left;cursor:pointer}
+.pilihan [aria-pressed=true]{border-color:#1f8a83;background:#e2f3f1}.pilihan [aria-pressed=true] b{background:#1f8a83;color:#fff}
+#soal blockquote{margin:0 0 18px;padding:14px 18px;border-radius:12px;background:#f5ead2;font-size:18px;line-height:1.5}
+#soal table{width:100%;margin:0 0 18px;border-collapse:collapse;font-size:17px;background:#fff}#soal th,#soal td{border:1px solid #cdbb99;padding:8px 10px;text-align:left;overflow-wrap:anywhere}#soal th{background:#f3e7cd}
+#soal .cara{color:#6b5236}#soal .aksi button:disabled{opacity:.5}
 .pilihan img{flex:none;width:84px;height:84px;border-radius:12px}
 .pilihan button:hover:enabled{border-color:#1f8a83}
 .pilihan button:disabled{cursor:default;opacity:1;color:inherit}
