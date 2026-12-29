@@ -1,19 +1,22 @@
 /* Rak buku dan layar pembaca. Tidak ada data yang dikirim ke mana pun; halaman terakhir dan pilihan suara hanya diingat di perangkat ini. */
 (() => {
+  /** Pilihan tiap rak (window.RAK), semuanya boleh kosong: judul, kunci (awalan ingatan di perangkat), hias (gambar kecil di rak), saring (tombol kategori). */
+  const RAK = Object.assign({ judul: 'Perpustakaan Digital | Bolo Nulis', kunci: 'perpus-', hias: '../logo/bolonulis-ikon.svg' }, window.RAK);
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const ingat = (k, v) => { try { if (v === undefined) return localStorage.getItem('perpus-' + k); localStorage.setItem('perpus-' + k, v); } catch (e) { return null; } };
+  const ingat = (k, v) => { try { if (v === undefined) return localStorage.getItem(RAK.kunci + k); localStorage.setItem(RAK.kunci + k, v); } catch (e) { return null; } };
   const dua = n => String(n).padStart(2, '0');
-  /** Lembar buku = halaman yang ditampilkan + lembar penutup + sampul belakang. */
-  const jumlahLembar = b => b.tampil + 2;
-  const alamat = (b, i, jenis) => 'buku/' + b.id + '/' + jenis + '-' + dua(i + 1) + '.webp';
+  /** Buku utuh: semua halamannya. Buku contoh: halaman yang ditampilkan + lembar penutup + sampul belakang. */
+  const jumlahLembar = b => (b.tampil === b.halaman ? b.halaman : b.tampil + 2);
+  const alamat = (b, i, jenis) => (b.folder || 'buku/') + b.id + '/' + jenis + '-' + dua(i + 1) + '.webp';
   $('tahun').textContent = new Date().getFullYear();
 
   // ---------- Rak ----------
-  function halamanTerakhir(b) { const n = parseInt(ingat('hal-' + b.id), 10); return n > 0 && n < b.tampil ? n : 0; }
+  function halamanTerakhir(b) { const n = parseInt(ingat('hal-' + b.id), 10); return n > 0 && n < b.tampil - 1 ? n : 0; }
+  let jenis = '';
   function susunRak() {
     const kata = $('cari').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const ada = BUKU.filter(b => { const t = [b.judul, b.subjudul, b.penulis, b.kategori].join(' ').toLowerCase(); return kata.every(k => t.includes(k)); });
+    const ada = BUKU.filter(b => { if (jenis && b.kategori !== jenis) return false; const t = [b.judul, b.subjudul, b.penulis, b.kategori].join(' ').toLowerCase(); return kata.every(k => t.includes(k)); });
     const lebar = $('rak').clientWidth, kolom = lebar < 520 ? 2 : lebar < 760 ? 3 : 4, tinggi = Math.min(lebar / kolom * 0.76, 190) * 297 / 210;
     $('rak').style.cssText = '--kolom:' + kolom + ';--tinggi:' + tinggi + 'px';
     let html = '';
@@ -21,7 +24,7 @@
       html += '<ul class="papan">';
       for (let j = i; j < i + kolom; j++) {
         const b = ada[j];
-        if (!b) { html += '<li aria-hidden="true">' + (j === i + kolom - 1 ? '<span class="hias"><img src="../logo/bolonulis-ikon.svg" alt=""></span>' : '') + '</li>'; continue; }
+        if (!b) { html += '<li aria-hidden="true">' + (j === i + kolom - 1 && RAK.hias ? '<span class="hias"><img src="' + RAK.hias + '" alt=""></span>' : '') + '</li>'; continue; }
         const h = halamanTerakhir(b);
         html += '<li><a class="buku" href="#' + esc(b.id) + '"><span class="sampul"><img src="' + alamat(b, 0, 'h') + '" alt=""></span>' + (h ? '<span class="pembatas">Hal.<br>' + (h + 1) + '</span>' : '') +
           '<span class="label"><b>' + esc(b.judul) + '</b><span>' + (h ? 'Lanjut dari halaman ' + (h + 1) : esc(b.kategori)) + '</span></span></a></li>';
@@ -33,6 +36,10 @@
     $('kosong').textContent = ada.length ? '' : 'Belum ada buku dengan kata “' + $('cari').value.trim() + '”. Coba kata lain, misalnya “model” atau “kokurikuler”.';
   }
   $('cari').addEventListener('input', susunRak);
+  if ($('saring')) {
+    $('saring').innerHTML = ['', ...new Set(BUKU.map(b => b.kategori))].map(k => '<button type="button" data-k="' + esc(k) + '" aria-pressed="' + !k + '">' + esc(k || 'Semua') + '</button>').join('');
+    $('saring').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; jenis = b.dataset.k; for (const x of $('saring').children) x.setAttribute('aria-pressed', x === b); susunRak(); });
+  }
 
   // ---------- Pembaca ----------
   let buku = null, lembar = null, gambar = new Map(), sebelumBaca = null, waktuPetunjuk = 0;
@@ -65,7 +72,7 @@
     $('p-kiri').disabled = $('b-sebelum').disabled = $('z-kiri').disabled = awal; $('p-kanan').disabled = $('b-sesudah').disabled = $('z-kanan').disabled = akhir;
     $('lengkap').hidden = !buku.lengkap || t[t.length - 1] < buku.tampil;
     ingat('hal-' + buku.id, String(Math.min(i, buku.tampil - 1)));
-    history.replaceState(history.state, '', '#' + buku.id + '/' + (i + 1));
+    history.replaceState(history.state, '', '#' + buku.id + '-h' + (i + 1));
     if (!$('besar').hidden) isiBesar();
   }
   function petunjuk(teks, lama) { clearTimeout(waktuPetunjuk); $('petunjuk').textContent = teks; $('petunjuk').hidden = !teks; if (teks) waktuPetunjuk = setTimeout(() => { $('petunjuk').hidden = true; }, lama); }
@@ -73,7 +80,7 @@
   function buka(b, i) {
     if (buku === b) { if (i !== null && i !== lembar.kini) lembar.langsung(i); return; }
     tutupLapis(); buku = b; gambar = new Map(); sebelumBaca = scrollY;
-    $('rak-layar').hidden = true; $('baca').hidden = false; document.title = b.judul + ' | Perpustakaan Digital';
+    $('rak-layar').hidden = true; $('baca').hidden = false; document.title = b.judul + ' | ' + RAK.judul;
     $('judul').textContent = b.judul; $('geser').max = jumlahLembar(b) - 1; $('lengkap').href = b.lengkap || '#';
     $('lengkap').textContent = 'Buka buku lengkap (' + b.halaman + ' halaman)';
     const mulai = i === null ? halamanTerakhir(b) : i;
@@ -96,13 +103,13 @@
     if (!buku) return;
     const id = buku.id; lembar.selesaikan(); tutupLapis(); buku = null; gambar = new Map(); petunjuk('');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    $('baca').hidden = true; $('rak-layar').hidden = false; document.title = 'Perpustakaan Digital | Bolo Nulis';
+    $('baca').hidden = true; $('rak-layar').hidden = false; document.title = RAK.judul;
     susunRak(); scrollTo(0, sebelumBaca || 0);
     const a = $('rak').querySelector('a[href="#' + id + '"]'); if (a) a.focus({ preventScroll: true });
   }
-  /** Alamat: #id-buku atau #id-buku/halaman. Tombol kembali di HP menutup buku. */
+  /** Alamat: #id-buku atau #id-buku-h5 (halaman 5). Tombol kembali di HP menutup buku. */
   function arahkan() {
-    const [id, h] = decodeURIComponent(location.hash.slice(1)).split('/'), b = BUKU.find(x => x.id === id);
+    const [, id, h] = /^(.*?)(?:-h(\d+))?$/.exec(location.hash.slice(1)), b = BUKU.find(x => x.id === id);
     if (!b) { tutup(); return; }
     const n = parseInt(h, 10); buka(b, n > 0 ? Math.min(n, jumlahLembar(b)) - 1 : null);
   }

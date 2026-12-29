@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perpustakaan SD Negeri Contoh</title>
+<meta name="description" content="Contoh perpustakaan digital untuk sekolah: identitas sekolah, sambutan kepala sekolah, dan rak buku yang bisa dibaca di sekolah atau di rumah.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8f1822">
+<link rel="icon" type="image/svg+xml" href="logo-sekolah.svg">
+<link rel="stylesheet" href="../gaya.css?v=1">
+<style>
+:root{--biru:#8f1822;--kuning:#f6c94c;--krem:#fff;--garis:#e3d5c3;--dinding1:#e3eef0;--dinding2:#bfd6da;--kayu0:#fdfaf4;--kayu1:#efe6d8;--kayu2:#ddcfbb;--kayu3:#b9a78e;--meja:#2b1a1a}
+.sekolah{background:#8f1822;color:#fff;border-bottom:6px solid var(--kuning)}
+.sekolah .wrap{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:22px}
+.kop{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:center}
+.kop img{width:clamp(52px,9vw,84px);height:auto;flex:none}
+.kop p{margin:0;font-size:clamp(13px,1.8vw,16px)}
+.kop h1{margin:2px 0;font-size:clamp(1.35rem,4.2vw,2.5rem);line-height:1.12;letter-spacing:-.02em}
+.isi{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 44px;align-items:center;padding-top:24px;padding-bottom:26px}
+.sambutan{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 18px;align-items:start}
+.sambutan>svg{width:84px;height:104px;border-radius:8px;background:#dfe9eb;stroke:none}
+.sambutan h2{margin:0 0 4px;font-size:18px;color:var(--biru)}
+.sambutan p{margin:0;font-size:16px}
+.sambutan .ttd{margin-top:8px;font-weight:700;font-size:15px}
+.ajak{margin:0 0 10px;font-size:17px;font-weight:700;color:var(--biru)}
+.isi .cari{max-width:none}
+.dinding{padding-top:24px}
+@media(max-width:720px){.isi{grid-template-columns:minmax(0,1fr)}.sambutan{grid-template-columns:60px minmax(0,1fr);gap:4px 14px}.sambutan>svg{width:60px;height:74px}.sambutan p{font-size:15.5px}}
+</style>
+</head>
+<body>
+<main id="rak-layar">
+  <header class="sekolah"><div class="wrap kop">
+    <img src="logo-kabupaten.svg" alt="Logo kabupaten (contoh)" width="120" height="120">
+    <div><p>Pemerintah Kabupaten Contoh</p><h1>Perpustakaan Digital<br>SD Negeri Contoh</h1><p>Jalan Melati Nomor 1, Kecamatan Contoh</p></div>
+    <img src="logo-sekolah.svg" alt="Logo sekolah (contoh)" width="120" height="120">
+  </div></header>
+  <div class="wrap isi">
+    <section class="sambutan" aria-label="Sambutan kepala sekolah">
+      <svg viewBox="0 0 84 104" role="img" aria-label="Tempat foto kepala sekolah"><circle cx="42" cy="40" r="18" fill="#8fa9ae"/><path d="M8 104c0-26 14-38 34-38s34 12 34 38z" fill="#8fa9ae"/></svg>
+      <div><h2>Sambutan Kepala Sekolah</h2><p>Selamat datang, Anak-anak. Di rak ini ada cerita, buku panduan, dan karya kalian sendiri. Bacalah satu buku hari ini, di sekolah atau di rumah bersama Ayah dan Ibu.</p><p class="ttd">Nama Kepala Sekolah, S.Pd.</p></div>
+    </section>
+    <div><p class="ajak">Mau baca buku apa hari ini?</p><label class="cari" style="display:block"><span class="sr">Cari buku</span><svg><use href="#i-cari"/></svg><input id="cari" type="search" placeholder="Cari judul buku" autocomplete="off" enterkeyhint="search"></label></div>
+  </div>
+  <section class="dinding" aria-label="Rak buku"><div class="wrap">
+    <div class="saring" id="saring" role="group" aria-label="Jenis buku"></div>
+    <div id="rak"></div>
+    <p id="kosong" hidden></p>
+  </div></section>
+  <footer class="wrap">© <span id="tahun">2026</span> SD Negeri Contoh<br>Sekolah, logo, dan karya murid di halaman ini karangan, untuk contoh.</footer>
+</main>
+<script src="../kerangka.js?v=1"></script>
+<script src="isi.js?v=1"></script>
+<script src="../suara.js?v=1"></script>
+<script src="../lembar.js?v=1"></script>
+<script src="../perpustakaan.js?v=1"></script>
+</body>
+</html>
