@@ -127,9 +127,13 @@ var Formulir = (function () {
       if (mapel) { cekSemua = el('input', { type: 'checkbox', id: 'semuaKelas' }); daftarPaket.appendChild(el('label', { class: 'pilih' }, [cekSemua, ' ', el('strong', { teks: 'Semua kelas' })])); }
       var baris1 = mapel ? kelasMapel().map(function (k) { return { kode: jenis + k, tutup: jenis, nama: 'Kelas ' + ROMAWI[k] }; })
         : A.daftarMapel(kelas, kelas >= 5).filter(function (m) { return m.kode !== 'agama'; }).concat([{ kode: 'jawa', nama: 'Bahasa Jawa (Muatan Lokal Jawa Tengah)' }])
-          // Seni dan Budaya punya dua paket; sekolah mengajarkan satu jenis seni, jadi guru memilih salah satu (26 Des 2026).
-          .reduce(function (h, m) { return h.concat(m.kode !== 'seni' ? [m] : [{ kode: 'srupa', tutup: 'seni', nama: m.nama + ': Seni Rupa' }, { kode: 'smusik', tutup: 'seni', nama: m.nama + ': Seni Musik', salahSatu: true }]); }, []);
+          // Seni dan Budaya: satu seni setahun, atau satu seni setiap semester bila kelas mengajarkan dua seni (29 Des 2026). Semuanya satu paket, jadi guru memilih salah satu.
+          .reduce(function (h, m) { return h.concat(m.kode !== 'seni' ? [m] : [{ kode: 'srupa', tutup: 'seni', nama: m.nama + ': Seni Rupa', seniAwal: true }, { kode: 'smusik', tutup: 'seni', nama: m.nama + ': Seni Musik' }]
+            .concat(Object.keys(A.SENI_GANTIAN).map(function (g) { return { kode: g, tutup: 'seni', nama: m.nama + ': ' + A.SENI_GANTIAN[g].nama, gantian: true }; }))); }, [])
+          .filter(function (m) { return !m.gantian || (ada[m.kode] && ada[m.kode].buka !== false); });
+      var adaGantian = baris1.some(function (m) { return m.gantian; });
       baris1.forEach(function (m) {
+        if (m.seniAwal) daftarPaket.appendChild(el('p', { class: 'bantu', id: 'bantuSeni', teks: adaGantian ? 'Seni: pilih satu saja, sesuai yang diajarkan di sekolah. Bila kelas Kakak mengajarkan Seni Rupa dan Seni Musik, pilih yang bergantian setiap semester.' : 'Seni Rupa atau Seni Musik: pilih salah satu, sesuai yang diajarkan di sekolah.' }));
         var a0 = ada[m.kode], k = a0 && (a0.buka === undefined ? DITUTUP.indexOf(m.tutup || m.kode) < 0 : a0.buka) ? a0 : null, siap = k ? (k.semester || []) : [], kurang = smt.filter(function (x) { return siap.indexOf(x) < 0; });
         if (k && siap.length) {
           var c = el('input', { type: 'checkbox', class: 'pilihPaket', value: k.kode });
@@ -140,7 +144,6 @@ var Formulir = (function () {
           daftarPaket.appendChild(el('label', { class: 'pilih' + (c.disabled ? ' mati' : '') }, [c, ' ' + m.nama + ket,
             c.disabled ? el('span', { class: 'segera', teks: 'semester ' + kurang.join(' dan ') + ' segera hadir' }) : null]));
         } else daftarPaket.appendChild(el('label', { class: 'pilih mati' }, [el('input', { type: 'checkbox', disabled: '' }), ' ' + m.nama + ' ', el('span', { class: 'segera', teks: 'segera hadir' })]));
-        if (m.salahSatu) daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Seni Rupa atau Seni Musik: pilih salah satu, sesuai yang diajarkan di sekolah.' }));
       });
       if (mapel) {
         var bisa = Object.keys(paketCek).filter(function (k) { return !paketCek[k].cek.disabled; });
@@ -204,7 +207,7 @@ var Formulir = (function () {
 
     function singkat(x, jk) {
       if (x.singkat) return x.singkat;
-      if (x.kode === 'seni') return jk.seni || 'Seni';
+      if (x.kode === 'seni') return jk.seni ? A.seniSemester(jk.seni) : 'Seni';
       if (x.jenis === 'mulok' || x.jenis === 'tambahan') return x.nama;
       return SINGKAT[x.kode] || x.nama;
     }
@@ -274,9 +277,9 @@ var Formulir = (function () {
       var mapel = guruMapel();
       if (!mapel) {
       /* Pilihan yang menentukan isi kotak */
-      f.seni = el('select', { name: 'seni' }, pilihan(A.SENI.map(function (s) { return [s, s]; }), 'Pilih jenis seni'));
+      f.seni = el('select', { name: 'seni' }, pilihan(A.SENI.concat(Object.keys(A.SENI_GANTIAN).map(function (g) { return A.SENI_GANTIAN[g].nama; })).map(function (s) { return [s, s]; }), 'Pilih jenis seni'));
       // Paket seni yang sudah dipilih di Langkah 1 langsung mengisi jenis seninya.
-      paketDipilih().forEach(function (k) { if (paketCek[k].struktur === 'seni') f.seni.value = /^srupa-/.test(k) ? 'Seni Rupa' : 'Seni Musik'; });
+      paketDipilih().forEach(function (k) { if (paketCek[k].struktur === 'seni') { var g = A.SENI_GANTIAN[k.split('-')[0]]; f.seni.value = g ? g.nama : /^srupa-/.test(k) ? 'Seni Rupa' : 'Seni Musik'; } });
       var bagSeni = [baris('Seni dan Budaya: jenis seni yang diajarkan *', f.seni)];
       if (kelas >= 5) {
         f.kka = el('select', { name: 'kka' }, pilihan([['ya', 'Diadakan (2 JP seminggu)'], ['tidak', 'Tidak diadakan']], 'Pilih'));
