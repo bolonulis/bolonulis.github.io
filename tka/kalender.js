@@ -1,7 +1,7 @@
 /* 🗓️ Kalender & Program Menuju TKA SD 2027 (disetujui pemilik 27 Des 2026). Halaman saja, tidak mengubah server.
    - Guru: hitung mundur, tanggal penting, pembagian indikator per minggu menurut sisa waktu, tombol "Rilis minggu ini", cetak program.
    - Siswa: kartu hitung mundur di Peta Belajar.
-   - Jadwal sesi, isi hari ujian, serta pengingat guru dan operator (29 Des 2026): tab Program TKA dan halaman umum tka/jadwal.html.
+   - Jadwal sesi, isi hari ujian, serta pengingat untuk guru kelas 6, yang lalu mengingatkan operator (29 Des 2026): tab Program TKA dan halaman umum tka/jadwal.html.
    Tanggal dan jam: gambar "Jadwal Pelaksanaan" dan "Linimasa Pelaksanaan" TKA 2027 dari pemilik, 29 Des 2026. Bila ada perubahan resmi, ubah AGENDA, HARI_UJIAN, SESI. */
 const KAL_TKA = (() => {
   const H = 864e5, hari = t => Math.floor((t + 7 * 36e5) / H);                 // nomor hari WIB
@@ -95,32 +95,33 @@ const KAL_TKA = (() => {
   const kalimat = x => x.i + ' <b>' + x.n + '</b>: ' + rentang(x.a, x.b);
   const SUMBER = 'Tanggal dan jam menurut Jadwal dan Linimasa Pelaksanaan TKA Tahun 2027. Bila ada perubahan, ikuti pemberitahuan dari dinas atau sekolah.';
 
-  /* ---------- jadwal ujian dan pengingat guru + operator (tidak memakai TKA/KELAS, dipakai juga di jadwal.html) ---------- */
-  const HAL = 'https://bolonulis.github.io/tka/jadwal.html', NAMA_PERAN = { guru: 'guru kelas 6', operator: 'operator sekolah' };
+  /* ---------- jadwal ujian dan pengingat guru kelas 6 (tidak memakai TKA/KELAS, dipakai juga di jadwal.html) ---------- */
+  const HAL = 'https://bolonulis.github.io/tka/jadwal.html';
   /** Tahap yang perlu diingat sekarang: yang sedang berlangsung + yang mulai dalam 14 hari; bila kosong, satu tahap berikutnya. */
   function tahapKini(now) {
     const k = hari(now), d = AGENDA.map((x, i) => Object.assign({ no: i }, x, SIAP[i])).filter(x => x.b >= k), dekat = d.filter(x => x.a - k <= 14);
     return dekat.length ? dekat : d.slice(0, 1);
   }
   function kapan(x, k) { return x.a > k ? (x.a - k === 1 ? 'besok' : x.a - k + ' hari lagi') : x.b === k ? 'hari terakhir' : x.b - k <= 14 ? 'berlangsung, sisa ' + (x.b - k) + ' hari' : 'sedang berlangsung'; }
-  function teksWA(peran, now) {
+  /** Pesan dari guru kelas 6 kepada operator sekolahnya. */
+  function teksWA(now) {
     const k = hari(now);
-    return 'Bapak/Ibu ' + NAMA_PERAN[peran] + ', ini pengingat TKA SD 2027.\n\n' + tahapKini(now).map(x => x.i + ' *' + x.n + '*\n' + rentang(x.a, x.b) + (x.a === x.b && x.a === k ? ' (hari ini)' : ' (' + kapan(x, k) + ')') + '\n' + x[peran].map(t => '- ' + t).join('\n')).join('\n\n') +
-      '\n\nJadwal lengkap dan jam sesi:\n' + HAL + '\n\nBila ada perubahan, ikuti pemberitahuan dari dinas.';
+    return 'Bapak/Ibu operator, saya ingin mengingatkan jadwal TKA kelas 6.\n\n' + tahapKini(now).map(x => x.i + ' *' + x.n + '*\n' + rentang(x.a, x.b) + ' (' + (x.a === x.b && x.a === k ? 'hari ini' : kapan(x, k)) + ')\nMohon bantuannya:\n' + x.operator.map(t => '- ' + t).join('\n')).join('\n\n') +
+      '\n\nJadwal lengkap dan jam sesi:\n' + HAL + '\n\nBila ada pemberitahuan baru dari dinas, mohon kabari saya. Terima kasih.';
   }
   function htmlPengingat(now) {
     const k = hari(now), t = tahapKini(now); if (!t.length) return '';
-    return '<div class="kal-ingat"><h3>🔔 Pengingat untuk guru dan operator</h3>' + t.map(x => '<div class="kal-tahap"><p style="margin:0"><b>' + x.i + ' ' + x.n + '</b><br>' + rentang(x.a, x.b) + ' · ' + (x.a === x.b && x.a === k ? 'hari ini' : kapan(x, k)) + '</p><div class="kal-dua">' +
-      [['guru', '👩‍🏫 Guru kelas 6'], ['operator', '💻 Operator sekolah']].map(([p, n]) => '<div><b>' + n + '</b><ul>' + x[p].map(y => '<li>' + y + '</li>').join('') + '</ul></div>').join('') + '</div></div>').join('') +
-      '<div class="kal-wa">' + [['operator', '📲 Kirim ke operator'], ['guru', '📲 Kirim ke guru']].map(([p, n]) => '<a class="btn hijau" target="_blank" rel="noopener" data-kal-wa="' + p + '" href="https://wa.me/?text=' + encodeURIComponent(teksWA(p, now)) + '">' + n + '</a>').join('') + '</div><p class="catatan" style="margin:8px 0 0">Daftar ini saran persiapan, bukan ketentuan resmi.</p></div>';
+    return '<div class="kal-ingat"><h3>🔔 Pengingat untuk guru kelas 6</h3>' + t.map(x => '<div class="kal-tahap"><p style="margin:0"><b>' + x.i + ' ' + x.n + '</b><br>' + rentang(x.a, x.b) + ' · ' + (x.a === x.b && x.a === k ? 'hari ini' : kapan(x, k)) + '</p><div class="kal-dua">' +
+      [['guru', 'Yang Bapak/Ibu siapkan'], ['operator', 'Yang perlu diingatkan ke operator']].map(([p, n]) => '<div><b>' + n + '</b><ul>' + x[p].map(y => '<li>' + y + '</li>').join('') + '</ul></div>').join('') + '</div></div>').join('') +
+      '<div class="kal-wa"><a class="btn hijau" target="_blank" rel="noopener" data-kal-wa href="https://wa.me/?text=' + encodeURIComponent(teksWA(now)) + '">📲 Ingatkan operator lewat WhatsApp</a></div><p class="catatan" style="margin:8px 0 0">Daftar ini saran persiapan, bukan ketentuan resmi.</p></div>';
   }
   const tabelSesi = () => '<table class="kal-sesi"><thead><tr><th>Sesi</th><th>WIB</th><th>WITA</th><th>WIT</th></tr></thead><tbody>' + SESI.map((r, i) => '<tr><td>' + (i + 1) + '</td>' + r.map(x => '<td>' + x + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
   const htmlUjian = () => '<div class="kal-dua">' + HARI_UJIAN.map(([n, d]) => '<div><b>' + n + '</b><ul>' + d.map(x => '<li>' + x + '</li>').join('') + '</ul></div>').join('') + '</div>' + tabelSesi();
   const htmlAgenda = k => '<ul class="kal-agenda">' + AGENDA.map(x => '<li class="' + (x.b < k ? 'lewat' : x.utama ? 'utama' : '') + '"><b>' + x.i + ' ' + x.n + '</b>' + rentang(x.a, x.b) + (x.b < k ? ' · selesai' : x.a <= k ? ' · sedang berlangsung' : ' · ' + (x.a - k) + ' hari lagi') + (x.pa ? '<small>Paket A: ' + x.pa + '</small>' : '') + '</li>').join('') + '</ul>';
-  /** Halaman umum tka/jadwal.html: bisa dibuka operator tanpa masuk. */
+  /** Halaman umum tka/jadwal.html: bisa dibuka tanpa masuk. */
   function umum(el) {
     gaya(); const now = Date.now();
-    el.innerHTML = '<div class="kartu"><div class="kal-atas">' + angka(now) + '<div style="flex:1;min-width:200px"><h1>🗓️ Jadwal TKA SD 2027</h1><p class="sub">Untuk guru kelas 6 dan operator sekolah.</p></div></div>' + htmlAgenda(hari(now)) + '</div>' +
+    el.innerHTML = '<div class="kartu"><div class="kal-atas">' + angka(now) + '<div style="flex:1;min-width:200px"><h1>🗓️ Jadwal TKA SD 2027</h1><p class="sub">Untuk guru kelas 6.</p></div></div>' + htmlAgenda(hari(now)) + '</div>' +
       (tahapKini(now).length ? '<div class="kartu">' + htmlPengingat(now) + '</div>' : '') +
       '<div class="kartu"><h2>⏰ Isi dan jam ujian</h2><p class="sub">Satu sesi berlangsung 105 menit. Hari dan sesi setiap murid mengikuti pembagian dari sekolah.</p>' + htmlUjian() + '<p class="catatan" style="margin:10px 0 0">' + SUMBER + '</p></div>';
   }
@@ -179,7 +180,7 @@ const KAL_TKA = (() => {
     gaya(); const now = Date.now(), k = hari(now), p = rencana(), a = atur();
     if (rk) {
       const d = berikut(now)[0]; rk.hidden = !d || k > SELESAI;
-      if (d) rk.innerHTML = '<div class="kal-atas">' + angka(now) + '<div style="flex:1;min-width:200px"><h2 style="margin:0 0 4px">🗓️ Menuju TKA SD 2027</h2><p style="margin:0;font-size:14.5px">' + (d.a <= k ? 'Sedang berlangsung: ' : 'Berikutnya: ') + kalimat(d) + '</p><p style="margin:4px 0 0;font-size:14px"><a href="https://wa.me/?text=' + encodeURIComponent(teksWA('operator', now)) + '" target="_blank" rel="noopener">📲 Ingatkan operator lewat WhatsApp</a></p></div><button class="btn ghost kecil" type="button" data-kal-buka>Lihat program lengkap</button></div>' + kartuMinggu(p, true);
+      if (d) rk.innerHTML = '<div class="kal-atas">' + angka(now) + '<div style="flex:1;min-width:200px"><h2 style="margin:0 0 4px">🗓️ Menuju TKA SD 2027</h2><p style="margin:0;font-size:14.5px">' + (d.a <= k ? 'Sedang berlangsung: ' : 'Berikutnya: ') + kalimat(d) + '</p><p style="margin:4px 0 0;font-size:14px"><a href="https://wa.me/?text=' + encodeURIComponent(teksWA(now)) + '" target="_blank" rel="noopener">📲 Ingatkan operator lewat WhatsApp</a></p></div><button class="btn ghost kecil" type="button" data-kal-buka>Lihat program lengkap</button></div>' + kartuMinggu(p, true);
       rk.querySelectorAll('[data-kal-buka]').forEach(b => b.onclick = () => JG.bukaTab('program', true));
     }
     el.innerHTML = '<div class="kal-atas">' + angka(now) + '<div style="flex:1;min-width:220px"><h2 style="margin:0 0 4px">🗓️ Kalender dan Program Menuju TKA</h2><p class="sub" style="margin:0">Materi yang belum dibuka dibagi otomatis ke minggu yang tersisa. Bapak/Ibu tinggal merilis setiap minggu.</p></div></div>' +
