@@ -338,9 +338,11 @@ module.exports = function (S) {
     return out;
   }
 
-  /** Diskon paket lengkap (pemilik 26 Des 2026): Rp25.000 per semester. Lengkap = guru kelas memesan semua mapelnya tanpa PJOK dan agama
+  /** Diskon paket lengkap: PDF Rp25.000 per semester (pemilik 26 Des 2026); Word Rp50.000 untuk 1 semester, Rp200.000 untuk setahun (pemilik 30 Des 2026). Lengkap = guru kelas memesan semua mapelnya tanpa PJOK dan agama
    *  (Seni Rupa atau Seni Musik, cukup satu; Bahasa Jawa hanya bila ada di jadwal sekolahnya; Koding dan KA hanya pilihan sekolah, jadi tidak diwajibkan); guru agama dan PJOK = keenam kelas; guru Bahasa Inggris = kelas III–VI. */
-  const DISKON_LENGKAP = 25000;
+  const DISKON_LENGKAP = { pdf: [0, 25000, 50000], word: [0, 50000, 200000] };
+  /** Diskon bila paketnya lengkap, menurut bentuk berkas ('word'; selain itu PDF) dan jumlah semester. */
+  function diskonBentuk(bentuk, jumlahSemester) { return DISKON_LENGKAP[bentuk === 'word' ? 'word' : 'pdf'][jumlahSemester] || 0; }
   /** Nama mapel (atau kelas) yang masih kurang supaya pesanan disebut lengkap. [] = lengkap. kode = ['pp-2', ...]. jk = jadwal kelas; tanpa jk (jadwal belum diisi) Bahasa Jawa dianggap diajarkan. */
   function kurangLengkap(jenisGuru, kelas, kode, jk) {
     const ada = {}; (kode || []).forEach(function (k) { const x = String(k).split('-'); ada[x[0]] = true; ada['kelas' + x[1]] = true; });
@@ -349,8 +351,8 @@ module.exports = function (S) {
       .concat(Number(kelas) >= 3 ? [['IPAS', 'ipas'], ['Bahasa Inggris', 'bing']] : [], [['Seni Rupa atau Seni Musik', 'srupa', 'smusik', 'srm', 'smr']], !jk || slotJawa(jk) ? [['Bahasa Jawa (bila diajarkan di sekolah)', 'jawa']] : []);
     return wajib.filter(function (w) { return !w.slice(1).some(function (a) { return ada[a]; }); }).map(function (w) { return w[0]; });
   }
-  function diskonLengkap(jenisGuru, kelas, kode, jumlahSemester, jk) { return kurangLengkap(jenisGuru, kelas, kode, jk).length ? 0 : DISKON_LENGKAP * jumlahSemester; }
-  return { DISKON_LENGKAP: DISKON_LENGKAP, namaAgama: namaAgama, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, SENI_GANTIAN: SENI_GANTIAN, kodeGantian: kodeGantian, seniSemester: seniSemester, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
+  function diskonLengkap(jenisGuru, kelas, kode, jumlahSemester, jk, bentuk) { return kurangLengkap(jenisGuru, kelas, kode, jk).length ? 0 : diskonBentuk(bentuk, jumlahSemester); }
+  return { diskonBentuk: diskonBentuk, namaAgama: namaAgama, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, SENI_GANTIAN: SENI_GANTIAN, kodeGantian: kodeGantian, seniSemester: seniSemester, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
     daftarMapel: daftarMapel, isianKisi: isianKisi, pertemuanKisi: pertemuanKisi, periksa: periksa, jadwalMapel: jadwalMapel, masalahPola: masalahPola, slotJawa: slotJawa, rekapHari: rekapHari };
 };
 

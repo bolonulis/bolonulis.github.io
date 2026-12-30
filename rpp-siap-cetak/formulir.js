@@ -184,11 +184,11 @@ var Formulir = (function () {
     function lepasSeniLain(kode) { Object.keys(paketCek).forEach(function (k) { if (k !== kode && paketCek[k].struktur === 'seni') paketCek[k].cek.checked = false; }); }
     function tandaiSemua() { var b = Object.keys(paketCek).filter(function (k) { return !paketCek[k].cek.disabled; }); cekSemua.checked = !!b.length && paketDipilih().length === b.length; }
     var satuan = function () { return guruMapel() ? ' kelas × ' : ' mapel × '; };
-    /** Diskon paket lengkap (pemilik 26 Des 2026): Rp25.000 untuk 1 semester, Rp50.000 untuk 2 semester. */
+    /** Diskon paket lengkap, berbeda untuk PDF dan Word (A.diskonBentuk; pemilik 26 dan 30 Des 2026). */
     function ajakLengkap(n, s, diskon) {
-      var kl = guruMapel() ? kelasMapel() : null, D = A.DISKON_LENGKAP;
-      if (diskon) return s === 1 ? 'Bila memesan semester 1 dan 2 sekaligus, diskonnya menjadi ' + rp(2 * D) + '.' : 'Diskon sudah dipotong dari jumlah di atas.';
-      var t = 'Diskon paket lengkap: ' + rp(D) + ' untuk 1 semester, ' + rp(2 * D) + ' untuk 2 semester. Lengkap berarti ' + (kl ? 'semua kelas, ' + ROMAWI[kl[0]] + ' sampai ' + ROMAWI[kl[kl.length - 1]] + '.' : 'semua mapel guru kelas, tanpa PJOK dan agama. Seni cukup satu.');
+      var kl = guruMapel() ? kelasMapel() : null, w = bentukDipilih(), D1 = rp(A.diskonBentuk(w.kode, 1)), D2 = rp(A.diskonBentuk(w.kode, 2));
+      if (diskon) return s === 1 ? 'Bila memesan semester 1 dan 2 sekaligus, diskonnya menjadi ' + D2 + '.' : 'Diskon sudah dipotong dari jumlah di atas.';
+      var t = 'Diskon paket lengkap (' + w.nama + '): ' + D1 + ' untuk 1 semester, ' + D2 + ' untuk 2 semester. Lengkap berarti ' + (kl ? 'semua kelas, ' + ROMAWI[kl[0]] + ' sampai ' + ROMAWI[kl[kl.length - 1]] + '.' : 'semua mapel guru kelas, tanpa PJOK dan agama. Seni cukup satu.');
       if (adaMilik) return 'Diskon paket lengkap dihitung dari mapel yang dipesan dalam satu pesanan.';
       var kurang = n ? A.kurangLengkap(jenisGuru(), Number(f.kelas.value), paketDipilih()) : [];
       return t + (kurang.length ? ' Yang belum dipilih: ' + kurang.join(', ') + '.' : '');
@@ -205,7 +205,7 @@ var Formulir = (function () {
       if (pakaiExcel() && n && s) {
         simulasi.appendChild(el('p', {}, ['Excel Pengolah Nilai: ' + s + ' semester × ' + rp(EX.harga) + ' = ', el('strong', { teks: rp(s * EX.harga) })]));
       }
-      var diskon = n && s ? A.diskonLengkap(jenisGuru(), Number(f.kelas.value), paketDipilih(), s) : 0, excel = pakaiExcel() && n && s ? s * EX.harga : 0;
+      var diskon = n && s ? A.diskonLengkap(jenisGuru(), Number(f.kelas.value), paketDipilih(), s, null, bentukDipilih().kode) : 0, excel = pakaiExcel() && n && s ? s * EX.harga : 0;
       if (diskon) simulasi.appendChild(el('p', { class: 'diskon', id: 'diskonLengkap' }, ['🎉 Diskon paket lengkap ' + s + ' semester: ', el('strong', { teks: '−' + rp(diskon) })]));
       if (excel || diskon) simulasi.appendChild(el('p', {}, ['Jumlah semuanya: ', el('strong', { class: 'total', id: 'jumlahSemua', teks: rp(n * s * harga + excel - diskon) })]));
       simulasi.appendChild(el('p', { class: 'bantu', id: 'ajakLengkap', teks: ajakLengkap(n, s, diskon) }));
@@ -557,7 +557,7 @@ var Formulir = (function () {
     function nomorTeks(j, n) { return j === 'tidak' ? 'Tidak ditulis' : j + '. ' + n; }
     function isiRingkasan() {
       var p = ambil(), n = p.paket.length, s = p.semester.length, harga = bentukDipilih().harga, excel = p.excel ? s * EX.harga : 0,
-        diskon = harga ? A.diskonLengkap(p.jenisGuru, p.kelas, p.paket.map(function (x) { return x.kode; }), s, p.jadwalKelas) : 0, total = n * s * harga + excel - diskon;
+        diskon = harga ? A.diskonLengkap(p.jenisGuru, p.kelas, p.paket.map(function (x) { return x.kode; }), s, p.jadwalKelas, p.bentuk) : 0, total = n * s * harga + excel - diskon;
       ringkasan.innerHTML = '';
       var t = el('table', { class: 'ringkas' });
       [['Guru', p.guru + (p.jenisGuru === 'agama' ? ' (Guru ' + A.namaAgama(f.agama.value) + ')' : A.guruMapel(p.jenisGuru) ? ' (' + A.GURU_MAPEL[p.jenisGuru].jabatan + ')' : ' (Guru Kelas ' + ROMAWI[p.kelas] + ')')], ['Nomor guru', nomorTeks(p.jenisNomorGuru, p.nipGuru)], ['Kepala sekolah', p.kepala], ['Nomor kepala sekolah', nomorTeks(p.jenisNomorKepala, p.nipKepala)], ['Sekolah', p.sekolah + ' (' + (p.status === 'swasta' ? 'Swasta' : 'Negeri') + ')'], ['Semester', p.semester.join(' dan ')]].concat(jadwalAsal ? [['Jadwal', (jadwalSama.ya.checked ? 'Sama dengan pesanan ' : 'Diubah dari pesanan ') + jadwalAsal.kode]] : [], [
