@@ -1,0 +1,15 @@
+{
+  "name": "Kendali Bolo Nulis",
+  "short_name": "Kendali",
+  "lang": "id",
+  "id": "/kendali/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fb",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "../logo/ikon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "../logo/ikon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

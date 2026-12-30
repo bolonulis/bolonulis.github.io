@@ -139,6 +139,12 @@ function layarBayar(r, data) {
     p('3. Sesudah pembayaran diperiksa, paket disiapkan sesuai data dan jadwal Kakak, paling lambat 2x24 jam. Admin mengirim kabar dan PIN unduh ke WA ' + data.wa + '. Buka halaman Unduh Paket, lalu ketik kode pesanan dan PIN.'),
     p('Pembayaran ini untuk paket perangkat ajar pribadi guru, bukan dari dana BOS.', 'bantu')]);
 }
+/** Membunyikan HP Admin (31 Des 2026). Hanya mengirim kode pesanan; bila gagal, pesanan tetap masuk seperti biasa. */
+function kabariAdmin(id) {
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbyIqhmej0QdEedB0DisrnUsfUW4g0W5ubCQPhLavHAk-EWb_QTozx7Xu9f-t2vIRTpcAQ/exec', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'kabarPesanan', id: id }) }).catch(function () {});
+  } catch (e) {}
+}
 tombol.onclick = function () {
   if (!form.setuju()) return;
   var data = form.ambil();
@@ -150,6 +156,7 @@ tombol.onclick = function () {
     }
     document.getElementById('wadah').hidden = true; tombol.hidden = true;
     layarBayar(r, data);
+    kabariAdmin(r.id);
   }).catch(function () {
     tulis('buruk', [p('Pesanan belum terkirim. Tekan Kirim Pesanan sekali lagi.')]);
   }).then(function () { tombol.disabled = !form.setuju(); tombol.textContent = 'Kirim Pesanan'; });
