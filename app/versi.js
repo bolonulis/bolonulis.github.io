@@ -8,10 +8,11 @@
    menuntut guru mengunduh ulang Berkas Offline (keputusan pemilik). Berkas yang lebih lama menampilkan pita merah
    "kedaluwarsa" saat tersambung internet, dan diingatkan lagi saat unggah (isian tetap diterima). Unduh ulang gratis
    dengan kode yang sama. Berkas dari sebelum aturan ini (tanpa nomor versi di unggahan) dianggap versi 70.05. */
-var VERSI_DND = '80.01';
+var VERSI_DND = '81.00';
 var VERSI_OFFLINE_MIN = '70.41';
-var TANGGAL_VERSI_DND = '28 Desember 2026';
+var TANGGAL_VERSI_DND = '30 Desember 2026';
 var CATATAN_VERSI = [
+  ['81.00', '30 Des 2026', ['Nama siswa yang diawali tanda petik, misalnya \'AISYAH, kini tersimpan lengkap. Petik di awal nama otomatis menjadi petik miring (’AISYAH), tampilannya sama di rapor. Petik di tengah nama tidak berubah.']],
   ['80.01', '28 Des 2026', ['🗑 Hapus siswa di Data Siswa: tombol 🗑 di samping nomor absen. Sekali konfirmasi "Yakin hapus?", lalu langsung tersimpan. Bisa walaupun siswa sudah punya nilai; nilainya tetap tersimpan di sekolah dan kembali bila siswa itu dimasukkan lagi dengan NISN yang sama.']],
   ['80.00', '27 Des 2026', ['TP Pendidikan Agama lebih lengkap: tersedia TP kelas 1 sampai 6 untuk Agama Hindu, Buddha, Khonghucu, dan Kepercayaan terhadap Tuhan YME. Di Beranda Sekolah muncul pertanyaan apakah TP itu mau disimpan. TP dan nilai yang sudah ada tidak berubah.']],
   ['78.00', '25 Des 2026', ['🔓 PIN Guru kini bisa "Tanpa PIN" per guru: guru memilihnya sendiri (di pengingat PIN atau kotak Ganti PIN), atau Admin mengaturnya di daftar PIN Guru. Guru Tanpa PIN masuk Meja Guru cukup memilih nama. Tombol pintas 🔐 PIN Guru di Beranda Sekolah.']],

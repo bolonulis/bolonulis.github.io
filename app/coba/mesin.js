@@ -2506,21 +2506,25 @@ function cekSeniSekolah_(daftar) {
 /** "MUHAMMAD rizki" → "Muhammad". Dipakai bila nama panggilan dikosongkan. */
 function panggilanBawaan_(nama) {
   var kata = teks_(nama).split(' ')[0] || '';
-  return kata ? kata.charAt(0).toUpperCase() + kata.slice(1).toLowerCase() : '';
+  return kata ? kata.toLowerCase().replace(/[^’'`‘]/, function (c) { return c.toUpperCase(); }) : ''; // ’AISYAH → ’Aisyah
 }
 
 /**
  * Merapikan satu baris siswa dari formulir/tempelan Excel.
  * Hasil: { siswa, salah[] }. siswa memakai kunci pendek (lihat KOLOM_SISWA) ditambah seni.
  */
+/* 30 Des 2026: Google Sheets membuang petik lurus (') di awal isi sel ("'AISYAH" tersimpan "AISYAH"). Petik di awal nama
+   diganti petik miring (’) yang tetap tersimpan dan tampak sama di rapor. Petik di tengah nama tidak diubah. */
+function petikAwal_(t) { return String(t).replace(/^['`‘]/, '’'); }
+
 function normalisasiSiswa_(d, seniDitawarkan, tahunSekarang) {
   d = d || {};
   var salah = [];
   var s = {
     id: teks_(d.id), nis: teks_(d.nis).replace(/\s/g, ''), nisn: teks_(d.nisn).replace(/\s/g, ''),
-    nama: teks_(d.nama), panggilan: teks_(d.panggilan), jk: normalisasiJk_(d.jk),
+    nama: petikAwal_(teks_(d.nama)), panggilan: petikAwal_(teks_(d.panggilan)), jk: normalisasiJk_(d.jk),
     agama: normalisasiAgama_(d.agama) || teks_(d.agama), tempatLahir: teks_(d.tempatLahir),
-    tanggalLahir: '', ayah: teks_(d.ayah), ibu: teks_(d.ibu), wali: teks_(d.wali), alamat: teks_(d.alamat),
+    tanggalLahir: '', ayah: petikAwal_(teks_(d.ayah)), ibu: petikAwal_(teks_(d.ibu)), wali: petikAwal_(teks_(d.wali)), alamat: teks_(d.alamat),
     pendidikanSebelumnya: teks_(d.pendidikanSebelumnya), pekerjaanAyah: teks_(d.pekerjaanAyah), pekerjaanIbu: teks_(d.pekerjaanIbu),
     alamatOrtu: teks_(d.alamatOrtu), pekerjaanWali: teks_(d.pekerjaanWali), alamatWali: teks_(d.alamatWali),
     seni: normalisasiSeni_(d.seni, seniDitawarkan || PILIHAN_SENI)

@@ -1772,7 +1772,7 @@ body.meja-dalam.kk-l2-buka #kk-langkah2 #kk-tombol-keg{display:flex!important}
 
 <script src="wilayah.js"></script>
 <script src="offline.js?v=11"></script>
-<script src="coba.js?v=9"></script>
+<script src="coba.js?v=10"></script>
 <script src="saran-produk.js?v=3"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzTAde0R7qTZ3V3Tk_bjI9ue7_lkdKxW4DygSKuoBnvlgKMlRcFBnithtKEhau92LPQ/exec';
@@ -3527,6 +3527,8 @@ async function simpanDaftarSiswa(){
   // Baris kosong dibuang dulu agar nomor baris di pesan kesalahan sama dengan nomor di tabel.
   SISWA = SISWA.filter(s => !barisKosong(s));
   if (namaKapitalAktif()) SISWA.forEach(x => { if (x.nama) x.nama = String(x.nama).replace(/\s+/g, ' ').trim().toUpperCase(); });
+  // 81.00: petik lurus di awal nama ('AISYAH) dibuang Google Sheets → diganti petik miring (’), sama seperti server @81.
+  SISWA.forEach(x => ['nama', 'panggilan', 'ayah', 'ibu', 'wali'].forEach(k => { if (x[k]) x[k] = String(x[k]).trim().replace(/^['`‘]/, '’'); }));
   renderTabel();
   const res = await api({ aksi:'simpanSiswa', rombel: ROMBEL.id, siswa: SISWA, jumlah: TARGET || '' });
   if (res.sesiHabis) return res;
@@ -3971,7 +3973,7 @@ $('#nl-deskripsi').addEventListener('change', e => $('table.nilai').classList.to
    (perlu peningkatan). Aturan validasi e-Rapor: nilai < 100 wajib minimal satu R; nilai 100 tidak boleh ada R.
    Urutan siswa dan TP diambil dari berkas itu sendiri; berkas hanya dibaca di perangkat (tidak dikirim ke server). */
 let NL_ERAPOR = null;
-const normTeks = t => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim();
+const normTeks = t => String(t ?? '').toLowerCase().replace(/[’‘`ʼ]/g, "'").replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim(); // 81.00: ’AISYAH = 'AISYAH
 const normNisn = t => String(t ?? '').replace(/\D/g, '').replace(/^0+/, '');
 const hurufKolomX = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 const angkaIsi = v => { const t = String(v ?? '').trim().replace(',', '.'); return t === '' || isNaN(Number(t)) ? null : Number(t); };
@@ -7258,7 +7260,7 @@ mulai();
 <script src="presensi-bugangin.js?v=1"></script>
 <script src="hitung-nilai.js?v=1"></script>
 <script src="urungkan.js?v=4"></script>
-<script src="versi.js?v=80.01"></script>
+<script src="versi.js?v=81.00"></script>
 <script src="bantu-tulis.js?v=6"></script>
 <script src="eks-jalur.js?v=7"></script>
 <script src="unduh-nilai.js?v=1"></script>
