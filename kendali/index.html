@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Kendali Bolo Nulis</title>
 <link rel="icon" href="../karya.svg?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../logo/ikon-180.png">
+<meta name="theme-color" content="#4f46e5">
 <style>
   :root { --u:#4f46e5; --u2:#7c3aed; --h:#16a34a; --m:#dc2626; --k:#d97706; --l:#f5f6fb; --t:#16202a; --a:#64748b; }
   * { box-sizing: border-box; }
@@ -98,6 +101,7 @@
 <!-- ============ STATUS ============ -->
 <section data-p="status">
   <div class="kartu sembunyi" id="st-pes" style="border-left:5px solid #dc2626"></div>
+  <div class="kartu"><h2>🔔 Notifikasi HP</h2><div id="kabar-isi"></div></div>
   <div class="kartu"><h2>Lampu status aplikasi <button class="btn kecil abu" id="b-cek">🔄 Cek ulang</button></h2>
     <div id="st-server"></div></div>
   <div class="kartu"><h2>Halaman web</h2><div id="st-web"></div></div>
@@ -338,6 +342,7 @@
 </main>
 </div>
 
+<script src="kabar.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -413,6 +418,7 @@
     if (pinSr) bukaSiraja();
     muatPsc();      // lencana pesanan Paket Siap Cetak langsung tampil begitu masuk
     muatRkt();      // pengajuan serah terima RKT tampil sebagai lencana di tab RKT
+    if (window.KabarHp) KabarHp.siap(rpp, function () { $('tab').querySelector('[data-t="psc"]').click(); }); // kartu 🔔 di tab Status
     siapkanTka();   // kunci TKA + data Kelas Intensif dimuat di belakang layar, agar tab TKA langsung terbuka
   }
   $('b-masuk').onclick = function () {
