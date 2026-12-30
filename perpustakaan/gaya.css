@@ -123,6 +123,7 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:12px;paddi
 .pilihan em{display:block;font-style:normal;font-size:14.5px;font-weight:700}
 .pilihan .benar{border-color:#23803f;background:#e6f5e6}.pilihan .benar b{background:#23803f;color:#fff}.pilihan .benar em{color:#1c6a33}
 .pilihan .keliru{border-color:#c4452f;background:#fdeee9}.pilihan .keliru b{background:#c4452f;color:#fff}.pilihan .keliru em{color:#a13320}
+@media(max-width:360px){.pilihan button{gap:10px;padding:10px;font-size:17px}.pilihan img{width:68px;height:68px}.pilihan b{width:32px;height:32px}}
 .alasan{margin-top:18px;font-size:18px}
 #soal .aksi{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 #soal .aksi button{flex:1 1 200px;min-height:52px;font-size:17px;border:0;justify-content:center;text-align:center}
