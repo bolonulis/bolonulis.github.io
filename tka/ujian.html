@@ -275,6 +275,8 @@ body.ada-nav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#k-tinjau{s
 .jaga .isi ul{margin:8px 0 0;padding-left:20px}
 .jaga button{margin-top:16px;width:100%;font-size:16px}
 body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
+/* 🧭 asesmen awal: siswa cukup memilih nama */
+#f-peserta.asesmen .form:not(.wil) label:not(:first-child),#f-peserta.asesmen .wil,#f-peserta.asesmen .wil + *,#f-peserta.asesmen > p:not(.salah),#f-peserta.asesmen .kotak-kelas{display:none}
 </style>
 </head>
 <body>
@@ -309,8 +311,8 @@ body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
       <li>Waktu berjalan terus walaupun halaman ditutup. Jawaban tersimpan otomatis di perangkat ini.</li>
       <li>Bila waktu habis, jawaban dikirim otomatis.</li>
     </ol>
-    <h2>Isi data peserta</h2>
-    <p style="margin:-4px 0 10px;font-size:14px;color:var(--muted)">Semua kolom wajib diisi, kecuali kode kelas. Tulis data yang <b>sama setiap kali</b> mengerjakan agar riwayat nilaimu rapi.</p>
+    <h2 id="aw-data-judul">Isi data peserta</h2>
+    <p id="aw-data-ket" style="margin:-4px 0 10px;font-size:14px;color:var(--muted)">Semua kolom wajib diisi, kecuali kode kelas. Tulis data yang <b>sama setiap kali</b> mengerjakan agar riwayat nilaimu rapi.</p>
     <form id="f-peserta" novalidate>
       <div class="form">
         <label>Nama peserta<input name="nama" required maxlength="60" autocomplete="name" placeholder="Contoh: Andi Pratama" data-label="nama peserta"><span class="bantu">Nama lengkap. Bila ada daftar dari guru, cukup pilih namamu.</span></label>
@@ -748,30 +750,38 @@ async function mulaiJalur() {
 }
 $('ja-ganti').onclick = e => { e.preventDefault(); if (COBA) { location.href = petaJalur(); return; } const o = TKA.simpan.get('tka-jalur-nama', {}) || {}; delete o[KELASJ]; TKA.simpan.set('tka-jalur-nama', o); location.href = petaJalur(); };
 
+const asesmenAwal = () => !!(UJ && B && B.paket === 'Asesmen Awal');
 /* Ujian serentak: info jadwal, hitung mundur, tombol mulai hanya aktif pada jam ujian. */
 function siapkanAwalSerentak() {
   const u = UJ.ujian, f = $('f-peserta'), jam = w => new Date(w).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   $('aw-jenjang').textContent = 'UJIAN SERENTAK · TKA ' + B.jenjang;
   $('aw-judul').textContent = 'Tryout Serentak ' + B.mapel + ' · ' + B.paket;
   f.elements.kodeKelas.readOnly = true;
+  const AS = asesmenAwal(), KATA = AS ? 'Asesmen' : 'Ujian';
+  if (AS) {   // 🧭 asesmen awal: sekolah dan kelas sudah diketahui dari kode kelas, siswa cukup memilih namanya
+    $('aw-jenjang').textContent = 'ASESMEN AWAL · TKA ' + B.jenjang; $('aw-judul').textContent = 'Asesmen Awal ' + B.mapel;
+    $('aw-data-judul').textContent = 'Pilih namamu'; $('aw-data-ket').innerHTML = 'Kerjakan sendiri dan sejujurnya. Hasilnya membantu gurumu memilih latihan yang cocok untukmu. Tidak apa-apa bila ada soal yang belum bisa.';
+    f.elements.sekolah.value = UJ.kelas.sekolah || ''; f.elements.kelas.value = 'Kelas 6';
+    f.classList.add('asesmen'); f.querySelectorAll('.wil [required]').forEach(el => { el.required = false; });
+  }
   const sudah = TKA.simpan.get('tka-uj-' + SERENTAK);
   const box = $('aw-uj'); box.hidden = false;
   const gambar = () => {
     const now = kiniServer();
     let status;
-    if (now >= u.selesai) status = '⛔ <b>Waktu ujian sudah berakhir.</b>';
-    else if (now < u.mulai) { const d = Math.ceil((u.mulai - now) / 1000); status = '⏳ Ujian dimulai dalam <b style="font-size:20px">' + [Math.floor(d / 3600), Math.floor(d / 60) % 60, d % 60].map(x => String(x).padStart(2, '0')).join(':') + '</b>. Isi datamu sekarang, tombol Mulai aktif tepat pada jam ujian.'; }
-    else if (now < u.selesai) status = '🟢 <b>Ujian sedang berlangsung.</b> Sisa waktu ' + Math.ceil((u.selesai - now) / 60000) + ' menit. Segera mulai!';
-    else status = '⛔ <b>Waktu ujian sudah berakhir.</b>';
-    if (sudah && sudah.nama) status += '<br><br>✔ <b>' + TKA.esc(sudah.nama) + '</b> sudah mengumpulkan ujian ini dari perangkat ini' + (TKA.riwayat.ambil(sudah.rid) ? ' (<a href="?paket=' + encodeURIComponent(ID) + '&lihat=' + sudah.rid + '">lihat nilai</a>)' : '') + '. Setiap siswa hanya satu kali kesempatan; siswa lain tetap dapat memakai perangkat ini.';
-    box.innerHTML = '🕘 <b>Ujian serentak ' + TKA.esc(UJ.kelas.kelas + ' · ' + UJ.kelas.sekolah) + '</b><br>' +
+    if (now >= u.selesai) status = '⛔ <b>Waktu ' + KATA.toLowerCase() + ' sudah berakhir.</b>';
+    else if (now < u.mulai) { const d = Math.ceil((u.mulai - now) / 1000); status = '⏳ ' + KATA + ' dimulai dalam <b style="font-size:20px">' + [Math.floor(d / 3600), Math.floor(d / 60) % 60, d % 60].map(x => String(x).padStart(2, '0')).join(':') + '</b>. ' + (AS ? 'Pilih namamu' : 'Isi datamu') + ' sekarang, tombol Mulai aktif tepat pada jamnya.'; }
+    else if (now < u.selesai) status = '🟢 <b>' + KATA + ' sedang berlangsung.</b> Sisa waktu ' + Math.ceil((u.selesai - now) / 60000) + ' menit. Segera mulai!';
+    else status = '⛔ <b>Waktu ' + KATA.toLowerCase() + ' sudah berakhir.</b>';
+    if (sudah && sudah.nama) status += '<br><br>✔ <b>' + TKA.esc(sudah.nama) + '</b> sudah mengumpulkan ' + KATA.toLowerCase() + ' ini dari perangkat ini' + (TKA.riwayat.ambil(sudah.rid) ? ' (<a href="?paket=' + encodeURIComponent(ID) + '&lihat=' + sudah.rid + '">lihat nilai</a>)' : '') + '. Setiap siswa hanya satu kali kesempatan; siswa lain tetap dapat memakai perangkat ini.';
+    box.innerHTML = '🕘 <b>' + (AS ? 'Asesmen awal ' : 'Ujian serentak ') + TKA.esc(UJ.kelas.kelas + ' · ' + UJ.kelas.sekolah) + '</b><br>' +
       new Date(u.mulai).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', pukul ' + jam(u.mulai) + '–' + jam(u.selesai) +
       '. Semua siswa selesai bersamaan pada pukul ' + jam(u.selesai) + '. Urutan soal dan pilihan jawaban diacak.<br><br>' + status;
     $('aw-mulai').disabled = now < u.mulai - 60000 || now >= u.selesai;
   };
   gambar(); clearInterval(siapkanAwalSerentak.t); siapkanAwalSerentak.t = setInterval(gambar, 1000);
   // Piagam sudah dirilis guru: tampilkan langsung untuk siswa yang mengumpulkan dari perangkat ini.
-  if (sudah && sudah.nama && u.piagam && window.TKA_PIAGAM) {
+  if (sudah && sudah.nama && u.piagam && !AS && window.TKA_PIAGAM) {
     let el = $('aw-piagam');
     if (!el) { el = document.createElement('div'); el.id = 'aw-piagam'; box.insertAdjacentElement('afterend', el); }
     TKA_PIAGAM.cek(el, SERENTAK, sudah.nama);
@@ -1209,10 +1219,11 @@ function isiHasil(r, res) {
   $('h-waktu').textContent = 'Dikerjakan ' + new Date(r.waktu).toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
   $('h-ulang').href = '?paket=' + encodeURIComponent(ID);
   $('h-ulang').hidden = !!r.ujian;
-  if (r.ujian) $('h-jenjang').textContent = 'HASIL UJIAN SERENTAK TKA ' + B.jenjang;
+  const AS = !!r.ujian && B.paket === 'Asesmen Awal';
+  if (r.ujian) $('h-jenjang').textContent = (AS ? 'HASIL ASESMEN AWAL TKA ' : 'HASIL UJIAN SERENTAK TKA ') + B.jenjang;
   const ada = typeof r.nilai === 'number' && !r.tertunda;
   $('h-piagam').hidden = true;
-  if (r.ujian && ada && r.peserta && r.peserta.nama && window.TKA_PIAGAM) TKA_PIAGAM.cek($('h-piagam'), r.ujian, r.peserta.nama);
+  if (r.ujian && !AS && ada && r.peserta && r.peserta.nama && window.TKA_PIAGAM) TKA_PIAGAM.cek($('h-piagam'), r.ujian, r.peserta.nama);
   $('h-nilai').textContent = ada ? TKA.angka(r.nilai) : '–';
   $('h-bulat').style.setProperty('--p', ada ? r.nilai : 0);
   $('h-bulat').style.setProperty('--warna', !ada ? '#c9d3de' : r.nilai >= 70 ? '#1b7f3e' : r.nilai >= 50 ? '#e0a400' : '#c0392b');
@@ -1225,6 +1236,7 @@ function isiHasil(r, res) {
     '<b style="background:#d97706;color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none">' + (i + 1) + '</b><span style="flex:1"><b>' + TKA.esc(l.judul) + '</b><br><small style="color:var(--muted)">' + TKA.esc(l.indikator) + '</small></span><span style="font-weight:800;color:#d97706">Kerjakan ›</span></a>').join('');
   const langkah = [];
   if (ada && r.peserta && r.peserta.kodeKelas) langkah.push('Nilaimu sudah <b>terkirim ke dasbor gurumu</b>. Tidak perlu mengirim tangkapan layar.');
+  if (ada && AS) langkah.push('Ini baru permulaan. Gurumu akan memilihkan <b>latihan yang cocok untukmu</b> dari hasil ini.');
   if (saran.length) langkah.push('Kerjakan <b>Latihan untukmu</b> di bawah, mulai dari nomor 1. Setiap latihan hanya 5 soal.');
   if (ada && !B.latihan && !r.ujian) langkah.push('Setelah berlatih, <b>kerjakan ulang</b> paket ini atau coba paket lain untuk melihat kemajuanmu.');
   if (ada && B.latihan) langkah.push(r.nilai >= 80 ? 'Hebat! Lanjutkan ke latihan indikator lain di halaman Try Out TKA.' : 'Pelajari lagi materinya, lalu <b>ulangi latihan ini</b> sampai nilaimu minimal 80.');

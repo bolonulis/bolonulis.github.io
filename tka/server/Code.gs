@@ -23,6 +23,10 @@ var PENGATURAN = {
   TANDA_KODE_SISWA: 'Kode siswa Rp20.000',   // isi kolom Catatan kode baru: khusus siswa pribadi, tidak mengaktifkan Kelas Premium
   JALUR_AKTIF: true,          // Jalur Belajar Bertahap: true = soal lama tidak lagi tercatat ke dasbor kelas (semua soal kelas lewat rilis guru)
   MIN_SISWA_BUKA_SOAL: 1,     // soal & kunci paket try out eksklusif baru terbuka untuk guru setelah sekian siswa di kelasnya mengumpulkan ujian paket itu
+  AWAL_SEJAK: '2027-01-01T00:00:00Z',   // kelas yang dibuat sejak waktu ini memulai dengan Asesmen Awal; kelas lama hanya diingatkan
+  AWAL_BAGIAN_SISWA: 0.8,     // fitur terbuka setelah sekian bagian siswa mengumpulkan asesmen awal di kedua mapel
+  AWAL_HARI_BUKA: 7,          // fitur terbuka sendiri sekian hari setelah kelas dibuat, walau asesmen awal belum selesai
+  AWAL_LAMA_MIN: 10,          // kelas lama dianggap sudah bila sekian siswa (atau setengah kelas) sudah mengerjakan paket lengkap di kedua mapel
   JEDA_KUMPUL_MENIT: 15       // tenggang pengumpulan setelah waktu mengerjakan habis (koneksi lambat)
 };
 
@@ -515,12 +519,12 @@ function cekKelas_(req) {
 function dasbor_(req) {
   var k = dataKelas_(req.kode);
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
-  var baris = [];
-  barisNilaiKelas_(k.kode).forEach(function (b) {
+  var baris = [], nilai = barisNilaiKelas_(k.kode);
+  nilai.forEach(function (b) {
     baris.push({ waktu: b[0], nama: b[1], paket: b[2], nilai: b[3], terjawab: b[4], skor: b[5].split(',').filter(String).map(Number), ujian: b[6] });
   });
   return { ok: true, kelas: { kode: k.kode, guru: k.guru, sekolah: k.sekolah, kelas: k.kelas, dibuat: k.dibuat || 0 }, siswa: k.siswa || [], baris: baris, premium: infoPremium_(k), ujian: daftarUjian_(k.kode),
-    rilis: dataRilis_(k.kode), rilisWaktu: rilisWaktu_(k.kode), kemajuan: kemajuanKelas_(k.kode), jalurAktif: PENGATURAN.JALUR_AKTIF, sekarang: Date.now() };
+    rilis: dataRilis_(k.kode), rilisWaktu: rilisWaktu_(k.kode), kemajuan: kemajuanKelas_(k.kode), awal: statusAwal_(k, nilai), jalurAktif: PENGATURAN.JALUR_AKTIF, sekarang: Date.now() };
 }
 
 /* ============================ KELAS PREMIUM ============================ */
@@ -648,6 +652,7 @@ function ubahKelas_(kode, ubah) {
 function cobaPremium_(req) {
   var k = dataKelas_(req.kode);
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
+  var tutup = tolakAwal_(k); if (tutup) return tutup;   // masa coba 14 hari tidak terbuang selama fitur masih terkunci
   var hasil = ubahKelas_(k.kode, function (b) {
     if (cobaDipakai_(b[9])) return { ok: false, pesan: 'Coba gratis Premium sudah pernah dipakai untuk kelas ini.' };
     var sampai = new Date(Date.now() + PENGATURAN.HARI_COBA_PREMIUM * 86400000);
@@ -778,7 +783,12 @@ function dataUjian_(id) {
 function buatUjian_(req) {
   var k = dataKelas_(req.kode);
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
-  if (!premiumAktif_(k)) return { ok: false, pesan: 'Ujian serentak tersedia untuk Kelas Premium.' };
+  if (paketAwal_(req.paket)) {
+    if (!(k.siswa || []).length) return { ok: false, pesan: 'Isi daftar nama siswa dulu, lalu jadwalkan asesmen awal.' };
+  } else {
+    if (!premiumAktif_(k)) return { ok: false, pesan: 'Ujian serentak tersedia untuk Kelas Premium.' };
+    var tutup = tolakAwal_(k); if (tutup) return tutup;
+  }
   if (!kunciTka_()[req.paket] || /^(lt|jb)-/.test(String(req.paket))) return { ok: false, pesan: 'Pilih paket tryout.' };
   var mulai = Number(req.mulai), durasi = Math.round(Number(req.durasi));
   if (!mulai || mulai < Date.now() - 5 * 60000) return { ok: false, pesan: 'Waktu mulai sudah lewat. Pilih waktu yang akan datang.' };
@@ -808,6 +818,53 @@ function batalUjian_(req) {
     return { ok: true, daftar: daftarUjian_(k.kode) };
   }
   return { ok: false, pesan: 'Ujian tidak ditemukan.' };
+}
+
+/* ============================ ASESMEN AWAL ============================ */
+/* Langkah 1 kelas baru (keputusan pemilik 31 Des 2026): semua siswa mengerjakan asesmen awal serentak, baru fitur lain terbuka.
+ * Gratis untuk semua kelas. Kelas lama (dibuat sebelum AWAL_SEJAK) tidak pernah dikunci, hanya diingatkan bila belum.
+ * Kelas Premium berbayar dan kelas yang sudah membuka latihan juga tidak dikunci. */
+var PAKET_AWAL = { mat: 'sd-mat-13', bi: 'sd-bi-13' };
+function paketAwal_(paket) { return paket === PAKET_AWAL.mat || paket === PAKET_AWAL.bi; }
+
+/** Keadaan asesmen awal dari baris nilai ringkas kelas ([waktu, nama, paket, nilai, ...]). */
+function hitungAwal_(dibuat, siswa, baris) {
+  var daftar = {}, ada = { mat: {}, bi: {} }, lengkap = { mat: {}, bi: {} }, n = function (o) { return Object.keys(o).length; };
+  siswa.forEach(function (x) { daftar[rapiNama_(x)] = 1; });
+  baris.forEach(function (b) {
+    var m = /^(?:sd|kls)-(mat|bi)-\d+$/.exec(b[2]); if (!m || !(b[3] > 0)) return;
+    var nama = rapiNama_(b[1]);
+    lengkap[m[1]][nama] = 1;
+    if (b[2] === PAKET_AWAL[m[1]] && (!siswa.length || daftar[nama])) ada[m[1]][nama] = 1;
+  });
+  var baru = !!dibuat && dibuat >= waktu_(PENGATURAN.AWAL_SEJAK);
+  var perlu = Math.max(1, Math.ceil(siswa.length * PENGATURAN.AWAL_BAGIAN_SISWA));
+  var lama = siswa.length ? Math.min(PENGATURAN.AWAL_LAMA_MIN, Math.ceil(siswa.length / 2)) : PENGATURAN.AWAL_LAMA_MIN;
+  var h = { baru: baru, siswa: siswa.length, perlu: perlu, mat: n(ada.mat), bi: n(ada.bi), paket: PAKET_AWAL, buka: baru ? dibuat + PENGATURAN.AWAL_HARI_BUKA * 864e5 : 0 };
+  h.selesai = !!siswa.length && h.mat >= perlu && h.bi >= perlu;
+  h.sudah = h.selesai || (!baru && n(lengkap.mat) >= lama && n(lengkap.bi) >= lama);
+  return h;
+}
+/** Kelas yang mungkin terkunci (tanpa membaca lembar Nilai). */
+function calonKunciAwal_(k) {
+  return !!k.dibuat && k.dibuat >= waktu_(PENGATURAN.AWAL_SEJAK) && Date.now() < k.dibuat + PENGATURAN.AWAL_HARI_BUKA * 864e5 &&
+    !(premiumAktif_(k) && !k.masaCoba) && !dataRilis_(k.kode).length;
+}
+function statusAwal_(k, baris) {
+  var h = hitungAwal_(k.dibuat || 0, k.siswa || [], baris);
+  h.terkunci = !h.sudah && calonKunciAwal_(k);
+  return h;
+}
+/** null bila fitur terbuka; selain itu jawaban penolakan. */
+function tolakAwal_(k) {
+  if (!calonKunciAwal_(k) || !statusAwal_(k, barisNilaiKelas_(k.kode)).terkunci) return null;
+  return { ok: false, asesmenAwal: true, pesan: 'Fitur ini terbuka setelah asesmen awal selesai. Jadwalkan asesmen awal di bagian atas dasbor.' };
+}
+/** Siswa ini sudah mengumpulkan asesmen awal mapel itu di jadwal mana pun (jadwal susulan tidak mengulang). */
+function sudahAwal_(u, nama) {
+  var id = {}, n = rapiNama_(nama);
+  lembar_(LEMBAR_UJIAN, KEPALA_UJIAN).getDataRange().getValues().slice(1).forEach(function (b) { if (rapikanKode_(b[1]) === u.kode && String(b[2]) === u.paket) id[String(b[0])] = 1; });
+  return lembar_(LEMBAR_PESERTA, KEPALA_PESERTA).getDataRange().getValues().slice(1).some(function (b) { return id[String(b[0])] && b[3] && Number(b[4]) > 0 && rapiNama_(b[1]) === n; });
 }
 
 /** Siswa membuka tautan ujian: jadwal, kelas, daftar nama, dan jam server (untuk hitung mundur yang tepat). */
@@ -844,6 +901,7 @@ function mulaiUjian_(req) {
   if (now > u.selesai) return { ok: false, pesan: 'Waktu ujian sudah berakhir.' };
   var k = dataKelas_(u.kode);
   if (!k || !namaTerdaftar_(k, req.nama)) return { ok: false, pesan: 'Namamu tidak ada di daftar kelas ujian ini.' };
+  if (paketAwal_(u.paket) && sudahAwal_(u, req.nama)) return { ok: false, sudah: true, pesan: 'Kamu sudah mengerjakan asesmen awal ini. Nilaimu sudah tersimpan.' };
   var tolak = antreSiswa_(u.id + '|' + rapiNama_(req.nama), function () {
     var p = cariPeserta_(u.id, req.nama);
     if (p.baris && p.data[3]) return { ok: false, sudah: true, pesan: 'Kamu sudah mengumpulkan ujian ini. Ujian serentak hanya satu kali kesempatan.' };
@@ -906,7 +964,7 @@ function sudahUjian_(req) {
 function bankGuru_(req) {
   var k = dataKelas_(req.kode);
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
-  if (!infoItem_(req.paket) && !premiumAktif_(k)) return { ok: false, pesan: 'Fitur ini tersedia untuk Kelas Premium.' };
+  if (!infoItem_(req.paket) && !paketAwal_(req.paket) && !premiumAktif_(k)) return { ok: false, pesan: 'Fitur ini tersedia untuk Kelas Premium.' };
   var tutup = soalMasihTerkunci_(k, req.paket);
   if (tutup) return tutup;
   var bx = bankEksklusif_(req.paket);
@@ -1033,6 +1091,7 @@ function dataRilis_(kode) {
 function simpanRilis_(req) {
   var k = dataKelas_(req.kode);
   if (!k || String(req.pin || '').trim() !== k.pin) return { ok: false, pesan: 'Kode kelas atau PIN guru salah.' };
+  var tutup = tolakAwal_(k); if (tutup) return tutup;
   var premium = premiumAktif_(k), lihat = {}, dibuka = [];
   (Array.isArray(req.dibuka) ? req.dibuka : []).forEach(function (id) {
     id = String(id); var it = infoItem_(id);
@@ -1505,7 +1564,7 @@ function admin_(req) {
     var kode = rapikanKode_(b[0]); if (!kode || uji(b[2]) || uji(b[3])) return;
     var k = { kode: kode, guru: String(b[2]), sekolah: String(b[3]), kelas: String(b[4]), wa: String(b[5]).replace(/^'/, ''), dibuat: waktu_(b[6]),
       terdaftar: rapikanSiswa_(b[7]).length, sampai: waktu_(b[8]), coba: cobaDipakai_(b[9]), masaCoba: String(b[10] || '').indexOf('Coba') === 0,
-      siswa: 0, aktif7: 0, aktif30: 0, kerja: 0, kerja7: 0, terakhir: 0, rilis: 0 };
+      nama: rapikanSiswa_(b[7]), lengkap: [], siswa: 0, aktif7: 0, aktif30: 0, kerja: 0, kerja7: 0, terakhir: 0, rilis: 0 };
     kelas[kode] = k; daftar.push(k);
   });
   // kemajuan Jalur Belajar
@@ -1532,8 +1591,12 @@ function admin_(req) {
     if (t > now - 7 * H) { kerja7++; if (!k) umum7++; }
     if (t > now - 30 * H) kerja30++;
     if (t > now - 15 * H) { var hk = Utilities.formatDate(new Date(t), 'Asia/Jakarta', 'yyyy-MM-dd'); kerjaHarian[hk] = (kerjaHarian[hk] || 0) + 1; }
-    if (k) { k.kerja++; if (t > now - 7 * H) k.kerja7++; if (t > k.terakhir) k.terakhir = t; }
+    if (k) { if (/^(sd|kls)-/.test(String(b[4]))) k.lengkap.push([0, b[1], String(b[4]), Number(b[5]) || 0]);
+      k.kerja++; if (t > now - 7 * H) k.kerja7++; if (t > k.terakhir) k.terakhir = t; }
     for (var w = 0; w < minggu.length; w++) if (t > minggu[w].mulai && t <= minggu[w].mulai + 7 * H) { if (k) minggu[w].kelas++; else minggu[w].umum++; }
+  });
+  daftar.forEach(function (k) {   // asesmen awal: hanya jumlah yang dikirim, nama siswa tidak ikut
+    var a = hitungAwal_(k.dibuat, k.nama, k.lengkap); k.awal = a.sudah; k.awalMat = a.mat; k.awalBi = a.bi; delete k.nama; delete k.lengkap;
   });
   daftar.forEach(function (k) { for (var w = 0; w < minggu.length; w++) if (k.dibuat > minggu[w].mulai && k.dibuat <= minggu[w].mulai + 7 * H) minggu[w].kelasBaru++; });
   // ujian serentak per paket (jadwal dari lembar Ujian, peserta dari lembar Nilai kolom "Ujian serentak")
