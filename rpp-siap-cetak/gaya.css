@@ -96,3 +96,11 @@ table.nota tr.akhir th, table.nota tr.akhir td { border-top: 2px solid #1e3a8a; 
 .dataLama summary { cursor: pointer; font-weight: 700; padding: 14px 0; color: #065f46; }
 .dataLama[open] { padding-bottom: 16px; } .dataLama .isian { margin-top: 12px; }
 .segera.punya { color: #065f46; background: #d1fae5; }
+.blokNama { margin: 10px 0 14px; }
+.namaMurid { line-height: 1.5; white-space: pre; overflow-x: auto; }
+.statusNama { margin: 6px 0; font-size: 16px; color: #6b7280; }
+.statusNama.baik { color: #166534; font-weight: 600; }
+.statusNama.beda { color: #92400e; font-weight: 600; }
+.blokNama details { margin-top: 6px; font-size: 16px; }
+.blokNama summary { cursor: pointer; padding: 6px 0; }
+.daftarNama { margin: 4px 0; padding-left: 34px; columns: 2 170px; }
