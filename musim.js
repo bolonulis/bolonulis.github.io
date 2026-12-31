@@ -53,7 +53,7 @@
     const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const acak = (a, b) => a + Math.random() * (b - a), pilih = (L) => L[Math.floor(Math.random() * L.length)];
     // pasangan warna: utama dan aksen
-    const WARNA = [['#ffd34d', '#fff3c4'], ['#ff5d6c', '#ffe3b0'], ['#4fe08f', '#e8ffd0'], ['#5cb8ff', '#ffffff'], ['#b78bff', '#ff9ad5'], ['#ff8fc4', '#fff0b8'], ['#4fe3dc', '#ffb3dc'], ['#ff9b45', '#fff0b8']];
+    const WARNA = [['#ffd34d', '#fff3c4'], ['#ff5d6c', '#ffe3b0'], ['#4fe08f', '#e8ffd0'], ['#5cb8ff', '#ffffff'], ['#b78bff', '#ff9ad5'], ['#ff7ab8', '#ffe3f2'], ['#4fe3dc', '#ffb3dc'], ['#ff8a3d', '#8fd3ff']];
     let L = 0, T = 0, kecil = false, mutu = 1, roket = [], percik = [], sinar = [], urut = 0, warnaKe = Math.floor(acak(0, 8));
 
     const bulat = {};   // cahaya lembut, digambar sekali per warna
@@ -62,7 +62,7 @@
 
     const tambah = (x, y, vx, vy, w, umur, o) => { if (percik.length < 1300) percik.push(Object.assign({ x, y, ex: x, ey: y, vx, vy, w, umur, sisa: umur, tarik: 2.1, berat: 30, susul: 3.4, tebal: 1.8, kelip: 0, pecah: 0 }, o)); };
     function letus(x, y, jenis, besar) {
-      const [w1, w2] = jenis === 'juntai' && urut % 2 ? ['#ffc94a', '#fff0b8'] : WARNA[(warnaKe += 3) % WARNA.length], n = Math.round((jenis === 'cincin' ? 54 : jenis === 'juntai' ? 84 : 132) * mutu * (kecil ? .7 : 1));
+      const [w1, w2] = jenis === 'juntai' && Math.random() < .3 ? ['#ffc94a', '#fff0b8'] : WARNA[(warnaKe += 3) % WARNA.length], n = Math.round((jenis === 'cincin' ? 54 : jenis === 'juntai' ? 84 : 132) * mutu * (kecil ? .7 : 1));
       sinar.push({ x, y, r: besar * 1.9, w: w1, sisa: .8 });
       const miring = acak(-.6, .6), pipih = acak(.35, .6);
       for (let k = 0; k < n; k++) {
