@@ -153,7 +153,7 @@ var Formulir = (function () {
           .filter(function (m) { return !m.gantian || (ada[m.kode] && ada[m.kode].buka !== false); });
       var adaGantian = baris1.some(function (m) { return m.gantian; });
       baris1.forEach(function (m) {
-        if (m.seniAwal) daftarPaket.appendChild(el('p', { class: 'bantu', id: 'bantuSeni', teks: adaGantian ? 'Seni: pilih satu saja, sesuai yang diajarkan di sekolah. Bila kelas Kakak mengajarkan Seni Rupa dan Seni Musik, pilih yang bergantian setiap semester.' : 'Seni Rupa atau Seni Musik: pilih salah satu, sesuai yang diajarkan di sekolah.' }));
+        if (m.seniAwal) daftarPaket.appendChild(el('p', { class: 'bantu', id: 'bantuSeni', teks: adaGantian ? 'Seni: pilih satu saja, sesuai yang diajarkan di sekolah. Bila kelas Kakak mengajarkan Seni Rupa dan Seni Musik, pilih yang bergantian. Ada yang bergantian setiap semester, ada yang bergantian di tengah semester.' : 'Seni Rupa atau Seni Musik: pilih salah satu, sesuai yang diajarkan di sekolah.' }));
         var a0 = ada[m.kode], k = a0 && (a0.buka === undefined ? DITUTUP.indexOf(m.tutup || m.kode) < 0 : a0.buka) ? a0 : null, siap = k ? (k.semester || []) : [], kurang = smt.filter(function (x) { return siap.indexOf(x) < 0; });
         if (k && siap.length) {
           var c = el('input', { type: 'checkbox', class: 'pilihPaket', value: k.kode });
