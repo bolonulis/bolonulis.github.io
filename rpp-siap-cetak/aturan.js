@@ -425,7 +425,32 @@ function janggalNIP(nomor, siapa, tahunIni) {
   return m;
 }
 
-module.exports = { rapiNama: rapiNama, jenisNomor: jenisNomor, bersihNomor: bersihNomor, masalahNomor: masalahNomor, janggalNIP: janggalNIP };
+/** Daftar nama murid dari isian guru (pemilik 31 Des 2026): satu nama per baris, atau tempelan Excel beberapa kolom (dipisah tab).
+ *  Kolom nama dicari dari judul "Nama …"; tanpa judul, kolom pertama yang sebagian besar berisi kata (bukan nomor, NISN, atau L/P).
+ *  Nomor urut di depan nama, baris judul, dan baris kosong dibuang; urutan dan huruf besar/kecil dibiarkan seperti tulisan guru. */
+function bacaMurid(teks) {
+  var rapi = function (x) { return String(x).replace(/[\u0000-\u001f\u007f\u00a0\u200b-\u200f\ufeff]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^"(.*)"$/, '$1').trim(); };
+  var kata = function (x) { return /[A-Za-z\u00c0-\u024f]{2}/.test(x); };
+  var judul = function (x) { return /^nama(\s*\/?\s*(lengkap|murid|siswa|peserta didik|anak))*$/i.test(x.replace(/[*:.]/g, '').trim()); };
+  var baris = (Array.isArray(teks) ? teks.map(rapi).join('\n') : String(teks == null ? '' : teks)).split(/\r\n|\r|\n/).map(function (b) { return b.split('\t').map(rapi); }).filter(function (b) { return b.some(Boolean); });
+  var kolom = 0, lebar = baris.reduce(function (a, b) { return Math.max(a, b.length); }, 0), ketemu = -1, i, k;
+  if (lebar > 1) {
+    for (i = 0; i < baris.length && ketemu < 0; i++) for (k = 0; k < baris[i].length; k++) if (judul(baris[i][k])) { ketemu = i; kolom = k; break; }
+    if (ketemu >= 0) baris = baris.slice(ketemu + 1);
+    else for (k = 0; k < lebar; k++) if (baris.filter(function (b) { return kata(b[k] || ''); }).length >= baris.length * 0.6) { kolom = k; break; }
+  }
+  return baris.map(function (b) { return (b[kolom] || '').replace(/^\d+\s*[.)\-:]?\s*/, '').replace(/^[=+@\-\s]+/, '').replace(/[<>{}\[\]|]/g, '').trim().slice(0, 60).trim(); })
+    .filter(function (x) { return x && /[A-Za-z\u00c0-\u024f]/.test(x) && !judul(x); });
+}
+/** Kesalahan daftar nama yang menahan pesanan. daftar kosong = dilewati. */
+function masalahMurid(daftar, jumlah, kelas) {
+  var n = (daftar || []).length, di = kelas ? ' Kelas ' + kelas : '';
+  if (!n) return [];
+  if (n > 60) return ['Nama murid' + di + ' paling banyak 60 (sekarang ' + n + ').'];
+  return n === Number(jumlah) ? [] : ['Jumlah murid' + di + ' tertulis ' + (Number(jumlah) || 0) + ', tetapi nama yang terbaca ' + n + '. Samakan dulu, atau pilih "Lewati".'];
+}
+
+module.exports = { bacaMurid: bacaMurid, masalahMurid: masalahMurid, rapiNama: rapiNama, jenisNomor: jenisNomor, bersihNomor: bersihNomor, masalahNomor: masalahNomor, janggalNIP: janggalNIP };
 
 });
 var A = mods["jadwal-kelas"](mods["struktur-sd"]);

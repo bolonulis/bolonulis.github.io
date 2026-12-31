@@ -493,6 +493,40 @@ var Formulir = (function () {
         wadahMurid.appendChild(baris('Jumlah murid yang diajar di Kelas ' + ROMAWI[k] + ' *', x, i ? '' : ket + 'Menentukan cara belajar dan jumlah baris nama murid.'));
       });
     }
+    // Nama murid (pemilik 31 Des 2026): boleh dilewati; satu kotak per kelas, bisa ditempel dari Excel. Isian disimpan per jenis guru seperti jumlah murid.
+    var namaIsi = {}, wadahNama = el('div', { hidden: '' }), namaPilih = {};
+    function namaJenis() { var j = jenisGuru(); return namaIsi[j] = namaIsi[j] || {}; }
+    function pakaiNama() { return namaPilih.isi.checked; }
+    function kotakNama(k, awal) {
+      var mapel = guruMapel(), t = el('textarea', { class: 'namaMurid', 'data-kelas': String(k), rows: 7, spellcheck: 'false', autocomplete: 'off', placeholder: 'Ahmad Fauzi\nBunga Lestari\nCitra Dewi' }), status = el('p', { class: 'statusNama', 'aria-live': 'polite' }),
+        samakan = el('button', { type: 'button', class: 'abu samakanMurid', hidden: '' }), daftar = el('ol', { class: 'daftarNama' }), lihat = el('details', { hidden: '' }, [el('summary', { teks: 'Lihat nama yang terbaca' }), daftar]);
+      t.value = awal || '';
+      function jumlah() { return mapel ? wadahMurid.querySelector('.muridKelas[data-kelas="' + k + '"]') : f.jumlahMurid; }
+      function segarkan() {
+        var a = A.identitas.bacaMurid(t.value), n = Number(jumlah().value) || 0, cocok = a.length === n;
+        namaJenis()[k] = t.value; daftar.innerHTML = ''; a.forEach(function (x) { daftar.appendChild(el('li', { teks: x })); });
+        lihat.hidden = !a.length; samakan.hidden = !a.length || cocok || a.length > 60;
+        samakan.textContent = 'Jadikan jumlah murid ' + a.length;
+        status.className = 'statusNama' + (a.length ? cocok ? ' baik' : ' beda' : '');
+        status.textContent = !a.length ? 'Belum ada nama.' : a.length > 60 ? a.length + ' nama terbaca. Paling banyak 60 nama.' : cocok ? '✅ ' + a.length + ' nama terbaca, sama dengan jumlah murid.' : a.length + ' nama terbaca, tetapi jumlah murid ' + (n ? 'tertulis ' + n : 'belum diisi') + '.';
+      }
+      samakan.onclick = function () { jumlah().value = A.identitas.bacaMurid(t.value).length; if (jumlah().oninput) jumlah().oninput(); segarkan(); };
+      t.oninput = segarkan; jumlah().addEventListener('input', function () { if (t.isConnected) segarkan(); }); segarkan(); // kotak lama yang sudah diganti tidak ikut menulis
+      return el('div', { class: 'blokNama' }, [baris(mapel ? 'Nama murid Kelas ' + ROMAWI[k] : 'Nama murid', t), status, samakan, lihat]);
+    }
+    function bangunNama() {
+      wadahNama.innerHTML = ''; wadahNama.hidden = !pakaiNama(); if (!pakaiNama()) return;
+      wadahNama.appendChild(el('p', { class: 'bantu', teks: 'Dari Excel: blok kolom Nama, salin, lalu tempel di kotak ini. Bisa juga diketik, satu nama satu baris. Urutkan sesuai nomor absen.' }));
+      (guruMapel() ? kelasDipilih() : [Number(f.kelas.value)]).forEach(function (k) { wadahNama.appendChild(kotakNama(k, namaJenis()[k])); });
+    }
+    /** { 3: ['…'] } untuk kelas yang dipesan; null = dilewati. */
+    function namaMurid() {
+      var h = {}; if (!pakaiNama()) return null;
+      (guruMapel() ? kelasDipilih() : [Number(f.kelas.value)]).forEach(function (k) { var a = A.identitas.bacaMurid(namaJenis()[k]); if (a.length) h[k] = a; });
+      return Object.keys(h).length ? h : null;
+    }
+    namaPilih.lewati = el('input', { type: 'radio', name: 'pakaiNama', value: 'lewati' }); namaPilih.isi = el('input', { type: 'radio', name: 'pakaiNama', value: 'isi' }); namaPilih.lewati.checked = true;
+    namaPilih.lewati.onchange = namaPilih.isi.onchange = bangunNama;
     f.status = el('select', { name: 'status' }, pilihan([['negeri', 'Negeri'], ['swasta', 'Swasta']], 'Pilih…'));
     // Pemilik 29 Des 2026: status dipilih sendiri; NIP/NIY/tidak ditulis dipilih untuk guru dan kepala sekolah masing-masing.
     var nomorGuru = isianNomor('Guru', 'guru'), nomorKepala = isianNomor('Kepala', 'kepala sekolah'), nomorDiperiksa = '';
@@ -527,6 +561,11 @@ var Formulir = (function () {
       isianNama('guru', 'Nama lengkap guru dan gelar *', { placeholder: 'mis. Siti Aminah, S.Pd.', maxlength: 120 }), nomorGuru.wadah,
       isianNama('kepala', 'Nama lengkap kepala sekolah dan gelar *', { maxlength: 120 }), nomorKepala.wadah,
       wadahMurid, barisMurid = baris('Jumlah murid di kelas *', inp('jumlahMurid', { type: 'number', min: 1, max: 60 }), 'Menentukan cara belajar (sendiri, berpasangan, atau berkelompok) dan jumlah baris nama murid.')]),
+      el('fieldset', { id: 'isianNama' }, [el('legend', { teks: 'Nama murid (boleh dilewati)' }),
+        el('p', { class: 'bantu', teks: 'Bila diisi, nama murid langsung tercetak di lembar pengamatan dan penilaian RPP' + (EX ? ', juga di Excel Pengolah Nilai bila Kakak memesannya' : '') + '. Bila dilewati, barisnya kosong untuk ditulis sendiri.' }),
+        el('label', { class: 'setuju' }, [namaPilih.lewati, ' ', el('span', { teks: 'Lewati, saya tulis sendiri nanti' })]),
+        el('label', { class: 'setuju' }, [namaPilih.isi, ' ', el('span', { teks: 'Isi nama murid sekarang' })]), wadahNama,
+        el('p', { class: 'bantu', teks: 'Cukup nama saja. Nama murid hanya dipakai untuk mencetak paket Kakak.' })]),
       el('fieldset', {}, [el('legend', { teks: 'Tema sampul dokumen' }),
         el('p', { class: 'bantu', teks: 'Pilih salah satu tema untuk halaman sampul berhias di setiap dokumen, atau pilih "Tanpa sampul warna" bila tidak ingin memakai sampul. Isi dokumen tetap rapi dan hemat tinta.' })
       ].concat(TEMA_SAMPUL.map(function (k) { return el('div', { class: 'kelompokTema' }, [el('p', { class: 'judulTema', teks: k[0] }),
@@ -570,7 +609,7 @@ var Formulir = (function () {
       jadwalAsal = { kode: d.kode, hari: Number(d.hariSekolah), jk: jk };
       jadwalSama.ya.checked = jadwalSama.ubah.checked = false; ketJadwalSama.textContent = ''; kotakJadwalSama.hidden = false;
       kotakJadwalSama.querySelector('#asalJadwal').textContent = 'Jadwal di bawah ini dari pesanan ' + d.kode + ' (semester ' + d.semester.join(' dan ') + ').';
-      return 'Data pesanan ' + d.kode + ' sudah terisi. ' + (semua ? 'Pesanan itu sudah memuat semester 1 dan 2. Pilih semester, lalu centang mapel yang belum dipesan.' : 'Semester ' + (3 - d.semester[0]) + ' sudah kami pilihkan. Bila ingin menambah mapel di semester ' + d.semester[0] + ', ganti centang semesternya.') + ' Periksa pilihan mapel di bawah, lalu tekan Lanjut. Nomor WA diisi lagi di Langkah 3.';
+      return 'Data pesanan ' + d.kode + ' sudah terisi. ' + (semua ? 'Pesanan itu sudah memuat semester 1 dan 2. Pilih semester, lalu centang mapel yang belum dipesan.' : 'Semester ' + (3 - d.semester[0]) + ' sudah kami pilihkan. Bila ingin menambah mapel di semester ' + d.semester[0] + ', ganti centang semesternya.') + ' Periksa pilihan mapel di bawah, lalu tekan Lanjut. Nomor WA dan nama murid diisi lagi di Langkah 3.';
     }
 
     function temaDipilih() { var k = Object.keys(f.tema).filter(function (t) { return f.tema[t].checked; }); return k[0] || 'polos'; }
@@ -585,6 +624,10 @@ var Formulir = (function () {
       if (p.npsn && !/^\d{8}$/.test(p.npsn)) m.push('NPSN harus 8 angka.');
       if (A.guruMapel(p.jenisGuru)) p.jadwalKelas.kelas.forEach(function (k) { var n = p.jadwalKelas.murid[k]; if (!(Number.isInteger(n) && n >= 1 && n <= 60)) m.push('Jumlah murid Kelas ' + ROMAWI[k] + ' harus 1–60.'); });
       else if (!(p.jumlahMurid >= 1 && p.jumlahMurid <= 60)) m.push('Jumlah murid harus 1–60.');
+      if (pakaiNama()) {
+        if (!p.namaMurid) m.push('Nama murid belum diisi. Isi dulu, atau pilih "Lewati".');
+        else Object.keys(p.namaMurid).forEach(function (k) { A.identitas.masalahMurid(p.namaMurid[k], A.guruMapel(p.jenisGuru) ? p.jadwalKelas.murid[k] : p.jumlahMurid, A.guruMapel(p.jenisGuru) ? ROMAWI[k] : '').forEach(function (x) { m.push(x); }); });
+      }
       if (!/^(\+?62|0)8\d{7,12}$/.test(p.wa.replace(/[\s\-().]/g, ''))) m.push('Nomor WA belum benar (contoh 0812 3456 7890).');
       return m;
     }
@@ -608,6 +651,7 @@ var Formulir = (function () {
       [['Guru', p.guru + (p.jenisGuru === 'agama' ? ' (Guru ' + A.namaAgama(f.agama.value) + ')' : A.guruMapel(p.jenisGuru) ? ' (' + A.GURU_MAPEL[p.jenisGuru].jabatan + ')' : ' (Guru Kelas ' + ROMAWI[p.kelas] + ')')], ['Nomor guru', nomorTeks(p.jenisNomorGuru, p.nipGuru)], ['Kepala sekolah', p.kepala], ['Nomor kepala sekolah', nomorTeks(p.jenisNomorKepala, p.nipKepala)], ['Sekolah', p.sekolah + ' (' + (p.status === 'swasta' ? 'Swasta' : 'Negeri') + ')'], ['Semester', p.semester.join(' dan ')]].concat(jadwalAsal ? [['Jadwal', (jadwalSama.ya.checked ? 'Sama dengan pesanan ' : 'Diubah dari pesanan ') + jadwalAsal.kode]] : [], [
         A.guruMapel(p.jenisGuru) ? ['Kelas yang diajar', p.jadwalKelas.kelas.map(function (k) { return ROMAWI[k] + ' (' + p.jadwalKelas.murid[k] + ' murid)'; }).join(', ')]
           : ['Mata pelajaran', p.paket.map(function (x) { return paketCek[x.kode].judul; }).join(', ')],
+        ['Nama murid', p.namaMurid ? Object.keys(p.namaMurid).map(function (k) { return (A.guruMapel(p.jenisGuru) ? 'Kelas ' + ROMAWI[k] + ': ' : '') + p.namaMurid[k].length + ' nama'; }).join(', ') : 'Dilewati, barisnya kosong'],
         ['Bentuk berkas', bentukDipilih().nama], ['Tema sampul', namaTema(p.temaSampul)], ['Nomor WA', p.wa],
         ['Jumlah', harga ? n + satuan() + s + ' semester × ' + rp(harga) + ' = ' + rp(n * s * harga) : 'hubungi Admin']],
         EX ? [['Excel Pengolah Nilai', p.excel ? 'Ya, ' + s + ' semester × ' + rp(EX.harga) + ' = ' + rp(excel) : 'Tidak']] : [], diskon ? [['Diskon paket lengkap', '−' + rp(diskon) + ' (' + s + ' semester)']] : [], excel || diskon ? [['Jumlah dibayar', rp(total)]] : [])
@@ -629,7 +673,7 @@ var Formulir = (function () {
       p.jumlahMurid = Number(p.jumlahMurid); p.hariSekolah = Number(p.hariSekolah); p.kelas = Number(p.kelas);
       p.guru = A.identitas.rapiNama(p.guru); p.kepala = A.identitas.rapiNama(p.kepala);
       p.nipGuru = /^NI[PY]$/.test(p.jenisNomorGuru) ? p.nipGuru.replace(/\s/g, '') : ''; p.nipKepala = /^NI[PY]$/.test(p.jenisNomorKepala) ? p.nipKepala.replace(/\s/g, '') : '';
-      p.jadwalKelas = jadwalKelas();
+      p.jadwalKelas = jadwalKelas(); p.namaMurid = namaMurid();
       p.paket = paketDipilih().map(function (k) {
         return { kode: k, jadwal: A.jadwalMapel(A.untukKelas(p.jadwalKelas, paketCek[k].kelas), paketCek[k].struktur) };
       });
@@ -640,6 +684,7 @@ var Formulir = (function () {
       langkahKini = n;
       [L0, L1, L2, L3].forEach(function (L, i) { L.hidden = i + 1 !== n; });
       penanda.textContent = 'Langkah ' + n + ' dari 4: ' + ['Pilih paket', 'Jadwal pelajaran', 'Data sekolah dan guru', 'Periksa dan setuju bayar'][n - 1];
+      if (n === 3) bangunNama();
       if (n === 4) isiRingkasan();
       if (opsi.saatLangkah) opsi.saatLangkah(n);
       wadah.scrollIntoView({ behavior: 'smooth' });
