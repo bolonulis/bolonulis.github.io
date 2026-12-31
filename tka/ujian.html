@@ -275,8 +275,8 @@ body.ada-nav{padding-bottom:calc(76px + env(safe-area-inset-bottom))}#k-tinjau{s
 .jaga .isi ul{margin:8px 0 0;padding-left:20px}
 .jaga button{margin-top:16px;width:100%;font-size:16px}
 body.ketat #v-ujian{-webkit-user-select:none;user-select:none}
-/* 🧭 asesmen awal: siswa cukup memilih nama */
-#f-peserta.asesmen .form:not(.wil) label:not(:first-child),#f-peserta.asesmen .wil,#f-peserta.asesmen .wil + *,#f-peserta.asesmen > p:not(.salah),#f-peserta.asesmen .kotak-kelas{display:none}
+/* 🕘 ujian serentak & asesmen awal: siswa cukup memilih nama */
+#f-peserta.serentak .form:not(.wil) label:not(:first-child),#f-peserta.serentak .wil,#f-peserta.serentak .wil + *,#f-peserta.serentak > p:not(.salah),#f-peserta.serentak .kotak-kelas{display:none}
 </style>
 </head>
 <body>
@@ -616,7 +616,7 @@ function halamanAwal() {
   if (UJ) siapkanAwalSerentak();
   $('aw-server').hidden = TKA.siapServer();
   const f = $('f-peserta'), ps = TKA.peserta.get();
-  ['nama', 'sekolah', 'kelas'].forEach(k => { if (ps[k]) f.elements[k].value = ps[k]; });
+  (UJ ? ['nama'] : ['nama', 'sekolah', 'kelas']).forEach(k => { if (ps[k]) f.elements[k].value = ps[k]; });
   pasangWilayah(f, ps);
   pasangKodeKelas(f, ps);
   const s = TKA.simpan.get(KUNCI_SESI);
@@ -758,11 +758,14 @@ function siapkanAwalSerentak() {
   $('aw-judul').textContent = 'Tryout Serentak ' + B.mapel + ' · ' + B.paket;
   f.elements.kodeKelas.readOnly = true;
   const AS = asesmenAwal(), KATA = AS ? 'Asesmen' : 'Ujian';
-  if (AS) {   // 🧭 asesmen awal: sekolah dan kelas sudah diketahui dari kode kelas, siswa cukup memilih namanya
+  // sekolah dan kelas sudah diketahui dari kelas gurunya, siswa cukup memilih namanya
+  $('aw-data-judul').textContent = (UJ.kelas.siswa || []).length ? 'Pilih namamu' : 'Tulis namamu';
+  $('aw-data-ket').textContent = 'Kerjakan sendiri dengan tenang. Setiap siswa hanya satu kali kesempatan.';
+  f.elements.sekolah.value = UJ.kelas.sekolah || ''; f.elements.kelas.value = 'Kelas 6';
+  f.classList.add('serentak'); f.querySelectorAll('.wil [required]').forEach(el => { el.required = false; });
+  if (AS) {
     $('aw-jenjang').textContent = 'ASESMEN AWAL · TKA ' + B.jenjang; $('aw-judul').textContent = 'Asesmen Awal ' + B.mapel;
-    $('aw-data-judul').textContent = 'Pilih namamu'; $('aw-data-ket').innerHTML = 'Kerjakan sendiri dan sejujurnya. Hasilnya membantu gurumu memilih latihan yang cocok untukmu. Tidak apa-apa bila ada soal yang belum bisa.';
-    f.elements.sekolah.value = UJ.kelas.sekolah || ''; f.elements.kelas.value = 'Kelas 6';
-    f.classList.add('asesmen'); f.querySelectorAll('.wil [required]').forEach(el => { el.required = false; });
+    $('aw-data-ket').innerHTML = 'Kerjakan sendiri dan sejujurnya. Hasilnya membantu gurumu memilih latihan yang cocok untukmu. Tidak apa-apa bila ada soal yang belum bisa.';
   }
   const sudah = TKA.simpan.get('tka-uj-' + SERENTAK);
   const box = $('aw-uj'); box.hidden = false;
@@ -770,7 +773,7 @@ function siapkanAwalSerentak() {
     const now = kiniServer();
     let status;
     if (now >= u.selesai) status = '⛔ <b>Waktu ' + KATA.toLowerCase() + ' sudah berakhir.</b>';
-    else if (now < u.mulai) { const d = Math.ceil((u.mulai - now) / 1000); status = '⏳ ' + KATA + ' dimulai dalam <b style="font-size:20px">' + [Math.floor(d / 3600), Math.floor(d / 60) % 60, d % 60].map(x => String(x).padStart(2, '0')).join(':') + '</b>. ' + (AS ? 'Pilih namamu' : 'Isi datamu') + ' sekarang, tombol Mulai aktif tepat pada jamnya.'; }
+    else if (now < u.mulai) { const d = Math.ceil((u.mulai - now) / 1000); status = '⏳ ' + KATA + ' dimulai dalam <b style="font-size:20px">' + [Math.floor(d / 3600), Math.floor(d / 60) % 60, d % 60].map(x => String(x).padStart(2, '0')).join(':') + '</b>. ' + ((UJ.kelas.siswa || []).length ? 'Pilih' : 'Tulis') + ' namamu sekarang, tombol Mulai aktif tepat pada jamnya.'; }
     else if (now < u.selesai) status = '🟢 <b>' + KATA + ' sedang berlangsung.</b> Sisa waktu ' + Math.ceil((u.selesai - now) / 60000) + ' menit. Segera mulai!';
     else status = '⛔ <b>Waktu ' + KATA.toLowerCase() + ' sudah berakhir.</b>';
     if (sudah && sudah.nama) status += '<br><br>✔ <b>' + TKA.esc(sudah.nama) + '</b> sudah mengumpulkan ' + KATA.toLowerCase() + ' ini dari perangkat ini' + (TKA.riwayat.ambil(sudah.rid) ? ' (<a href="?paket=' + encodeURIComponent(ID) + '&lihat=' + sudah.rid + '">lihat nilai</a>)' : '') + '. Setiap siswa hanya satu kali kesempatan; siswa lain tetap dapat memakai perangkat ini.';
@@ -799,7 +802,7 @@ function pasangKodeKelas(f, ps) {
     if (!v) { info.textContent = ''; TKA.simpan.hapus('tka-kelas'); return; }
     if (v.length < 6) { info.textContent = ''; return; }
     const n = ++urut; info.textContent = 'Memeriksa kode kelas…';
-    const r = await TKA.api({ aksi: 'cekKelas', kode: v });
+    const r = UJ ? Object.assign({ ok: true }, UJ.kelas) : await TKA.api({ aksi: 'cekKelas', kode: v });   // ujian serentak: data kelas sudah ikut bersama ujiannya
     if (n !== urut) return;
     if (r.ok && r.jalur && !UJ) {
       f.dataset.kelasJalur = '1';
@@ -823,7 +826,8 @@ function pilihanNama(f, daftar) {
   const lama = input.value.trim();
   const cocok = daftar.find(n => n.toLowerCase() === lama.toLowerCase());
   sel.innerHTML = '<option value="">Pilih namamu…</option>' + daftar.map(n => '<option' + (n === cocok ? ' selected' : '') + '>' + TKA.esc(n) + '</option>').join('') +
-    '<option value="__lain"' + (lama && !cocok ? ' selected' : '') + '>— Namaku tidak ada di daftar —</option>';
+    (UJ ? '' : '<option value="__lain"' + (lama && !cocok ? ' selected' : '') + '>— Namaku tidak ada di daftar —</option>');
+  if (UJ) label.querySelector('.bantu').textContent = 'Namamu tidak ada? Sampaikan ke gurumu.';
   const atur = () => {
     const v = sel.value;
     input.hidden = v !== '__lain';
