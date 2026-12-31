@@ -259,7 +259,7 @@ var Formulir = (function () {
     var SINGKAT = { agama: 'Agama', pp: 'Pancasila', bin: 'B. Indo', mtk: 'MTK', ipas: 'IPAS', pjok: 'PJOK', seni: 'Seni', bing: 'B. Inggris', kka: 'KKA', kok: 'Kokurikuler' };
     var WARNA = ['#fde68a', '#bfdbfe', '#bbf7d0', '#fecaca', '#ddd6fe', '#fed7aa', '#a5f3fc', '#fbcfe8', '#d9f99d', '#e5e7eb', '#f5d0fe', '#fef08a', '#99f6e4'];
     var sel = []; // sel[hari][jam] = <select>
-    var wadahMulok, wadahTambah, tCek, tJumlahHari;
+    var wadahMulok, wadahTambah, tCek, tJumlahHari, ketMulok;
 
     /** JP seminggu mapel guru ini (sama di semua kelasnya): agama dan PJOK 3 JP, Bahasa Inggris 2 JP. */
     function jpMapel() { var j = jenisGuru(); return S.mapelKelas(kelasMapel()[0]).filter(function (m) { return m.kode === j; })[0].jpMinggu; }
@@ -271,6 +271,51 @@ var Formulir = (function () {
       return SINGKAT[x.kode] || x.nama;
     }
 
+    function daftarBaris(w, kelas) { return w ? Array.prototype.slice.call(w.querySelectorAll(kelas)) : []; }
+    /** Semua mulok ditulis guru di satu tempat (31 Des 2026). Yang muat 2 JP seminggu = Muatan Lokal (Bahasa Jawa didahulukan);
+     *  selebihnya tercatat sebagai mapel khas sekolah, sesudah mapel khas yang diisi guru. Hasil: { resmi, lebih } berisi baris isian. */
+    function bagiMulok() {
+      var r = daftarBaris(wadahMulok, '.mulokBaris'), jawa = function (x) { return /\bjawa\b/i.test(x.querySelector('.namaMulok').value); }, total = 0, resmi = [];
+      r.filter(jawa).concat(r.filter(function (x) { return !jawa(x); })).forEach(function (x) {
+        var jp = Number(x.querySelector('.jpMulok').value) || 0;
+        if (resmi.length < A.MAKS_MULOK && total + jp <= S.MULOK.maksPerMinggu) { resmi.push(x); total += jp; }
+      });
+      return { resmi: r.filter(function (x) { return resmi.indexOf(x) >= 0; }), lebih: r.filter(function (x) { return resmi.indexOf(x) < 0; }) };
+    }
+    function isiMulok(r) { return { nama: r.querySelector('.namaMulok').value.trim(), jp: Number(r.querySelector('.jpMulok').value) || 0 }; }
+    /** Satu baris mulok: pilih Bahasa Jawa, atau tulis nama mulok yang tidak ada di daftar kami (pemilik 31 Des 2026). */
+    function barisMulok(no) {
+      var jenis = el('select', { class: 'jenisMulok', 'aria-label': 'Muatan Lokal ' + no }, pilihan([['jawa', 'Bahasa Jawa'], ['lain', 'Mulok lain (tulis namanya)']], 'Pilih mulok')),
+        nama = el('input', { class: 'namaMulok', placeholder: 'Tulis nama mulok, mis. BTQ', maxlength: 40, hidden: '' }), jp = el('select', { class: 'jpMulok' }),
+        r = el('div', { class: 'mulokBaris' }, [el('strong', { teks: 'Muatan Lokal ' + no }), jenis, nama, jp]);
+      tataMulok(r);
+      jenis.onchange = function () { nama.value = jenis.value === 'jawa' ? 'Bahasa Jawa' : ''; tataMulok(r); if (jenis.value === 'jawa') jp.value = '2'; isiPilihanKotak(); };
+      nama.oninput = jp.onchange = isiPilihanKotak;
+      return r;
+    }
+    function tataMulok(r) {
+      var lain = r.querySelector('.jenisMulok').value === 'lain', jp = r.querySelector('.jpMulok'), v = jp.value;
+      r.querySelector('.namaMulok').hidden = !lain; jp.innerHTML = '';
+      pilihan(Array.from({ length: lain ? A.MAKS_JP_TAMBAHAN : S.MULOK.maksPerMinggu }, function (_, k) { return [k + 1, (k + 1) + ' JP']; }), 'JP').forEach(function (o) { jp.appendChild(o); });
+      jp.value = v; if (jp.selectedIndex < 0) jp.value = '';
+    }
+    function tulisMulok(r, nama, jp) { r.querySelector('.jenisMulok').value = nama === 'Bahasa Jawa' ? 'jawa' : 'lain'; tataMulok(r); r.querySelector('.namaMulok').value = nama; r.querySelector('.jpMulok').value = String(jp); }
+    /** Kode kotak setiap mulok bisa berganti saat JP atau namanya diubah; isi kotak jadwal ikut dipindah supaya guru tidak mengulang. */
+    function pindahKodeMulok() {
+      var b = bagiMulok(), khas = daftarBaris(wadahTambah, '.tambahBaris').length, peta = {}, ganti = function (awal, geser) { return function (r, i) { var k = awal + (i + 1 + geser); if (r.kodeKotak) peta[r.kodeKotak] = k; r.kodeKotak = k; }; };
+      b.resmi.forEach(ganti('mulok', 0)); b.lebih.forEach(ganti('tambah', khas));
+      if (ketMulok) {
+        ketMulok.hidden = !b.lebih.length;
+        ketMulok.textContent = 'Menurut Permendikdasmen No. 13 Tahun 2025, Muatan Lokal paling banyak ' + S.MULOK.maksPerMinggu + ' JP seminggu. Karena itu ' + b.lebih.map(function (r) { return r.querySelector('.namaMulok').value.trim() || r.querySelector('strong').textContent; }).join(', ').replace(/, ([^,]*)$/, ' dan $1') + ' kami catat sebagai mapel khas sekolah. Jadwalnya tetap bisa dilanjutkan, dan tidak perlu diisi lagi di bagian bawah.';
+      }
+      return function (v) { if (peta[v]) return peta[v]; if (/^mulok/.test(v) || (/^tambah/.test(v) && Number(v.slice(6)) > khas)) return ''; return v; };
+    }
+    /** Kalimat masalah untuk mulok yang tercatat sebagai mapel khas tetap menyebut nomor Muatan Lokal di layar. */
+    function namaiMasalah(x) {
+      var khas = daftarBaris(wadahTambah, '.tambahBaris').length, r = daftarBaris(wadahMulok, '.mulokBaris'), b = bagiMulok();
+      return x.replace(/^(Mapel\/kegiatan lain|Muatan Lokal) (\d+)/, function (s, jenis, n) { var y = jenis === 'Muatan Lokal' ? b.resmi[n - 1] : b.lebih[n - 1 - khas]; return y ? 'Muatan Lokal ' + (r.indexOf(y) + 1) : s; });
+    }
+
     function jadwalKelas() {
       if (guruMapel()) {
         var ja = { kelas: kelasDipilih(), hanya: jenisGuru(), murid: {}, kisi: {} };
@@ -280,12 +325,10 @@ var Formulir = (function () {
       }
       var jk = { kelas: Number(f.kelas.value), seni: f.seni ? f.seni.value : '', kka: f.kka ? (f.kka.value === 'ya' ? true : f.kka.value === 'tidak' ? false : null) : false,
         mulok: [], kokurikuler: { bentuk: [], jp: Number(f.jpKok && f.jpKok.value) || 0 }, kisi: {} };
-      if (wadahMulok) Array.prototype.forEach.call(wadahMulok.querySelectorAll('.mulokBaris'), function (r) {
-        jk.mulok.push({ nama: r.querySelector('.namaMulok').value.trim(), jp: Number(r.querySelector('.jpMulok').value) || 0 });
-      });
+      var bagi = bagiMulok(); jk.mulok = bagi.resmi.map(isiMulok);
       if (wadahTambah) jk.tambahan = Array.prototype.map.call(wadahTambah.querySelectorAll('.tambahBaris'), function (r) {
         return { nama: r.querySelector('.namaTambah').value.trim(), jp: Number(r.querySelector('.jpTambah').value) || 0 };
-      });
+      }).concat(bagi.lebih.map(isiMulok));
       jk.kokurikuler.bentuk = Array.prototype.filter.call(isiJadwal.querySelectorAll('.bentukKok'), function (c) { return c.checked; }).map(function (c) { return c.value; });
       sel.forEach(function (kol, h) { if (kol) jk.kisi[h] = kol.map(function (s) { return s.value; }); });
       return jk;
@@ -293,11 +336,11 @@ var Formulir = (function () {
 
     /** Pilihan di setiap kotak mengikuti mapel, seni, KKA, mulok, dan kokurikuler yang berlaku; isian lama dipertahankan bila masih ada. */
     function isiPilihanKotak() {
-      var jk = jadwalKelas(), isian = A.isianKisi(jk), warna = {};
+      var pindah = pindahKodeMulok(), jk = jadwalKelas(), isian = A.isianKisi(jk), warna = {};
       isian.forEach(function (x, i) { warna[x.kode] = WARNA[i % WARNA.length]; });
       sel.forEach(function (kol) {
         if (kol) kol.forEach(function (s) {
-          var lama = s.value;
+          var lama = guruMapel() ? s.value : pindah(s.value);
           s.innerHTML = '';
           pilihan(isian.map(function (x) { return [x.kode, singkat(x, jk)]; }), '—').forEach(function (o) { s.appendChild(o); });
           s.value = isian.some(function (x) { return x.kode === lama; }) ? lama : '';
@@ -329,7 +372,7 @@ var Formulir = (function () {
 
     function bangunJadwal() {
       isiJadwal.innerHTML = ''; masalah1.innerHTML = ''; sel = []; tCek = null;
-      f.seni = f.kka = f.jpKok = f.jumlahMulok = f.jumlahTambah = null; wadahMulok = wadahTambah = null; f.warna = {};
+      f.seni = f.kka = f.jpKok = f.jumlahMulok = f.jumlahTambah = null; wadahMulok = wadahTambah = ketMulok = null; f.warna = {};
       var kelas = Number(f.kelas.value), hari = Number(f.hariSekolah.value);
       if (guruMapel() ? !hari : !kelas || !hari) { isiJadwal.appendChild(el('p', { class: 'bantu', teks: guruMapel() ? 'Pilih hari sekolah dulu. Kotak jadwal mengajar akan muncul di sini.' : 'Pilih hari sekolah dan kelas dulu. Kotak jadwal akan muncul di sini.' })); return; }
 
@@ -344,17 +387,18 @@ var Formulir = (function () {
         f.kka = el('select', { name: 'kka' }, pilihan([['ya', 'Diadakan (2 JP seminggu)'], ['tidak', 'Tidak diadakan']], 'Pilih'));
         bagSeni.push(baris('Koding dan Kecerdasan Artifisial (mata pelajaran pilihan) *', f.kka));
       }
-      f.jumlahMulok = el('select', { name: 'jumlahMulok' }, pilihan([[0, 'Tidak ada'], [1, '1 mulok'], [2, '2 mulok']], 'Pilih'));
-      wadahMulok = el('div');
+      f.jumlahMulok = el('select', { name: 'jumlahMulok' }, pilihan(Array.from({ length: A.MAKS_TAMBAHAN + 1 }, function (_, i) { return [i, i ? i + ' mulok' : 'Tidak ada']; }), 'Pilih'));
+      wadahMulok = el('div'); ketMulok = el('div', { class: 'pemberitahuan', id: 'ketMulok', hidden: '' });
       f.jumlahMulok.onchange = function () {
+        var dulu = daftarBaris(wadahMulok, '.mulokBaris');
         wadahMulok.innerHTML = '';
         var n = Number(f.jumlahMulok.value);
         for (var i = 0; i < n; i++) {
-          var nama = el('input', { class: 'namaMulok', placeholder: 'Nama mulok, mis. Bahasa Jawa', maxlength: 40 });
-          var jp = el('select', { class: 'jpMulok' }, pilihan([[1, '1 JP seminggu'], [2, '2 JP seminggu']], 'JP'));
-          jp.value = n === 1 ? '2' : '1';
-          nama.oninput = jp.onchange = isiPilihanKotak;
-          wadahMulok.appendChild(el('div', { class: 'mulokBaris' }, [el('strong', { teks: 'Muatan Lokal ' + (i + 1) }), nama, jp]));
+          var r = barisMulok(i + 1), d = dulu[i] && dulu[i].querySelector('.jenisMulok').value ? isiMulok(dulu[i]) : null;
+          if (dulu[i]) r.kodeKotak = dulu[i].kodeKotak;
+          if (d) { r.querySelector('.jenisMulok').value = dulu[i].querySelector('.jenisMulok').value; tataMulok(r); r.querySelector('.namaMulok').value = d.nama; r.querySelector('.jpMulok').value = String(d.jp || ''); }
+          else r.querySelector('.jpMulok').value = n === 1 ? '2' : '1';
+          wadahMulok.appendChild(r);
         }
         isiPilihanKotak();
       };
@@ -371,15 +415,16 @@ var Formulir = (function () {
       bentuk.forEach(function (b) { b.querySelector('input').onchange = hitung; });
 
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Mata pelajaran kelas ' + ROMAWI[kelas] }),
+        el('div', { class: 'pemberitahuan', id: 'infoMulok' }, [el('strong', { teks: '📝 Muatan Lokal: ' }), 'RPP dan materi Jurnal tersedia untuk Bahasa Jawa. Mulok lain tetap tercantum di Jadwal dan Jurnal, tetapi kolom materinya kami kosongkan supaya Kakak isi sendiri.']),
         el('p', { class: 'bantu', teks: 'Mata pelajaran wajib dan JP-nya sudah sesuai Permendikdasmen No. 13 Tahun 2025. Lengkapi pilihan berikut.' })].concat(bagSeni, [
-        baris('Ada berapa Muatan Lokal di kelas ini? *', f.jumlahMulok, 'Semua Muatan Lokal paling banyak 2 JP seminggu. Mulok lainnya diisi di bagian "Mapel/kegiatan lain khas sekolah" di bawah.'), wadahMulok,
+        baris('Ada berapa Muatan Lokal di kelas ini? *', f.jumlahMulok, 'Pilih jumlahnya, sampai ' + A.MAKS_TAMBAHAN + ' mulok. Lalu di setiap baris pilih Bahasa Jawa, atau tulis nama mulok lain, dan pilih JP seminggunya.'), wadahMulok, ketMulok,
         el('div', { class: 'isian' }, [el('span', { class: 'label', teks: 'Kokurikuler: bentuk pelaksanaan * (boleh lebih dari satu)' })].concat(bentuk)),
         baris('Kokurikuler: JP seminggu *', f.jpKok), infoKok])));
 
       /* Mapel/kegiatan di luar Permendikdasmen (mis. Tahfiz, BTQ): tetap difasilitasi, TP diisi guru */
       f.jumlahTambah = el('select', { name: 'jumlahTambah' }, pilihan(Array.from({ length: A.MAKS_TAMBAHAN + 1 }, function (_, i) { return [i, i ? i + ' mapel/kegiatan' : 'Tidak ada']; })));
       wadahTambah = el('div');
-      var pemberitahuan = el('div', { class: 'pemberitahuan', hidden: '' }, [el('strong', { teks: '📝 Perhatian: ' }), A.CATATAN_TAMBAHAN + ' JP-nya tidak dihitung dalam aturan JP mapel resmi.']);
+      var pemberitahuan = el('div', { class: 'pemberitahuan', id: 'infoKhas', hidden: '' }, [el('strong', { teks: '📝 Perhatian: ' }), A.CATATAN_TAMBAHAN + ' JP-nya tidak dihitung dalam aturan JP mapel resmi.']);
       f.jumlahTambah.onchange = function () {
         var lama = Array.prototype.map.call(wadahTambah.querySelectorAll('.tambahBaris'), function (r) { return [r.querySelector('.namaTambah').value, r.querySelector('.jpTambah').value]; });
         wadahTambah.innerHTML = '';
@@ -395,7 +440,7 @@ var Formulir = (function () {
         isiPilihanKotak();
       };
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Mapel/kegiatan lain khas sekolah' }),
-        baris('Ada mulok lain, mapel, atau kegiatan khas sekolah di jadwal kelas ini?', f.jumlahTambah, 'Untuk sekolah yang mulok atau mapelnya lebih banyak, misalnya Tahfiz, BTQ, Bahasa Arab, atau Fikih. Bisa sampai ' + A.MAKS_TAMBAHAN + '. Isi nama dan JP seminggu, lalu taruh di kotak jadwal. Di jurnal, nama mapelnya tercetak dan materinya Kakak tulis sendiri.'),
+        baris('Selain Muatan Lokal di atas, ada mapel atau kegiatan khas sekolah lainnya?', f.jumlahTambah, 'Misalnya Tahfiz, BTQ, Bahasa Arab, atau Fikih. Bisa sampai ' + A.MAKS_TAMBAHAN + '. Isi nama dan JP seminggu, lalu taruh di kotak jadwal. Di jurnal, nama mapelnya tercetak dan materinya Kakak tulis sendiri.'),
         pemberitahuan, wadahTambah]));
       }
 
@@ -428,7 +473,7 @@ var Formulir = (function () {
     function isiMulokJawa() {
       if (!f.jumlahMulok || Number(f.jumlahMulok.value) || !paketDipilih().some(function (k) { return paketCek[k].struktur === 'jawa'; })) return;
       f.jumlahMulok.value = '1'; f.jumlahMulok.onchange();
-      wadahMulok.querySelector('.namaMulok').value = 'Bahasa Jawa';
+      tulisMulok(wadahMulok.querySelector('.mulokBaris'), 'Bahasa Jawa', 2);
       isiPilihanKotak();
     }
     f.hariSekolah.onchange = function () { bangunJadwal(); };
@@ -508,7 +553,7 @@ var Formulir = (function () {
       if (!mapel) {
         pilih(f.seni, jk.seni); pilih(f.kka, jk.kka ? 'ya' : 'tidak');
         pilih(f.jumlahMulok, (jk.mulok || []).length);
-        Array.prototype.forEach.call(wadahMulok.querySelectorAll('.mulokBaris'), function (r, i) { r.querySelector('.namaMulok').value = jk.mulok[i].nama; r.querySelector('.jpMulok').value = String(jk.mulok[i].jp); });
+        Array.prototype.forEach.call(wadahMulok.querySelectorAll('.mulokBaris'), function (r, i) { tulisMulok(r, jk.mulok[i].nama, jk.mulok[i].jp); });
         pilih(f.jumlahTambah, (jk.tambahan || []).length);
         Array.prototype.forEach.call(wadahTambah.querySelectorAll('.tambahBaris'), function (r, i) { r.querySelector('.namaTambah').value = jk.tambahan[i].nama; r.querySelector('.jpTambah').value = String(jk.tambahan[i].jp); });
         var kok = jk.kokurikuler || { bentuk: [] };
@@ -610,7 +655,7 @@ var Formulir = (function () {
       if (!m.length) { if (guruMapel()) { if (sel.length) isiPilihanKotak(); else bangunJadwal(); bangunMurid(); } isiMulokJawa(); ke(2); }
     };
     lanjut1.onclick = function () {
-      var jk = jadwalKelas(), m = A.periksa(jk, Number(f.hariSekolah.value)).filter(function (x) { return !/^Jumlah murid/.test(x); }); // jumlah murid ditanyakan di langkah 3
+      var jk = jadwalKelas(), m = A.periksa(jk, Number(f.hariSekolah.value)).filter(function (x) { return !/^Jumlah murid/.test(x); }).map(namaiMasalah); // jumlah murid ditanyakan di langkah 3
       // Bank RPP hanya punya pertemuan 2 JP dan 3 JP dengan jumlah hari tetap (sama dengan pemeriksaan server).
       paketDipilih().forEach(function (k) {
         A.masalahPola(A.untukKelas(jk, paketCek[k].kelas), paketCek[k].struktur, k).forEach(function (x) { m.push(paketCek[k].judul + ': ' + x); });
