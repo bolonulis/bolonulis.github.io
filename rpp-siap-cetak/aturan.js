@@ -102,10 +102,12 @@ module.exports = function (S) {
   var SENI = ['Seni Musik', 'Seni Rupa', 'Seni Teater', 'Seni Tari'];
   /** Dua seni dalam setahun, satu seni setiap semester (pemilik 23 dan 29 Des 2026). Kunci = awalan kode paketnya; urut = [semester 1, semester 2]. */
   var SENI_GANTIAN = { srm: { nama: 'Semester 1 Seni Rupa, semester 2 Seni Musik', urut: ['Seni Rupa', 'Seni Musik'] },
-    smr: { nama: 'Semester 1 Seni Musik, semester 2 Seni Rupa', urut: ['Seni Musik', 'Seni Rupa'] } };
+    smr: { nama: 'Semester 1 Seni Musik, semester 2 Seni Rupa', urut: ['Seni Musik', 'Seni Rupa'] },
+    // Setiap semester kedua seni diajarkan, tidak bersamaan (pemilik 31 Des 2026).
+    spm: { nama: 'Setiap semester Seni Rupa, lalu Seni Musik', urut: ['Seni Rupa', 'Seni Musik'], paruh: true } };
   function kodeGantian(seni) { return Object.keys(SENI_GANTIAN).filter(function (k) { return SENI_GANTIAN[k].nama === seni; })[0] || ''; }
   /** Nama seni pada semester itu; tanpa smt: "Seni Rupa/Musik" untuk Jadwal yang berlaku setahun. */
-  function seniSemester(seni, smt) { var g = SENI_GANTIAN[kodeGantian(seni)]; return !g ? seni : smt ? g.urut[smt - 1] : g.urut[0] + '/' + g.urut[1].replace('Seni ', ''); }
+  function seniSemester(seni, smt) { var g = SENI_GANTIAN[kodeGantian(seni)]; return !g ? seni : smt && !g.paruh ? g.urut[smt - 1] : g.urut[0] + '/' + g.urut[1].replace('Seni ', ''); }
   var MAKS_MULOK = 2, MAKS_JP_KOK = 10, JAM = 10, MAKS_TAMBAHAN = 10, MAKS_JP_TAMBAHAN = 10;
   // MAKS_TAMBAHAN 10 (pemilik 28 Des 2026): SD swasta dengan 7 mulok atau lebih; mulok selebihnya ditulis sebagai mapel khas sekolah.
   // Keputusan pemilik 20 Des 2026: mapel/kegiatan di luar Permendikdasmen tetap difasilitasi, dengan pemberitahuan bahwa TP-nya diisi manual oleh guru.
@@ -347,7 +349,7 @@ module.exports = function (S) {
     const ada = {}; (kode || []).forEach(function (k) { const x = String(k).split('-'); ada[x[0]] = true; ada['kelas' + x[1]] = true; });
     if (guruMapel(jenisGuru)) return GURU_MAPEL[jenisGuru].kelas.filter(function (k) { return !ada['kelas' + k]; }).map(function (k) { return 'Kelas ' + ROMAWI[k]; });
     const wajib = [['Pendidikan Pancasila', 'pp'], ['Bahasa Indonesia', 'bin'], ['Matematika', 'mtk']]
-      .concat(Number(kelas) >= 3 ? [['IPAS', 'ipas'], ['Bahasa Inggris', 'bing']] : [], [['Seni Rupa atau Seni Musik', 'srupa', 'smusik', 'srm', 'smr']], !jk || slotJawa(jk) ? [['Bahasa Jawa (bila diajarkan di sekolah)', 'jawa']] : []);
+      .concat(Number(kelas) >= 3 ? [['IPAS', 'ipas'], ['Bahasa Inggris', 'bing']] : [], [['Seni Rupa atau Seni Musik', 'srupa', 'smusik', 'srm', 'smr', 'spm']], !jk || slotJawa(jk) ? [['Bahasa Jawa (bila diajarkan di sekolah)', 'jawa']] : []);
     return wajib.filter(function (w) { return !w.slice(1).some(function (a) { return ada[a]; }); }).map(function (w) { return w[0]; });
   }
   function diskonLengkap(jenisGuru, kelas, kode, jumlahSemester, jk, bentuk) { return kurangLengkap(jenisGuru, kelas, kode, jk).length ? 0 : diskonBentuk(bentuk, jumlahSemester); }
