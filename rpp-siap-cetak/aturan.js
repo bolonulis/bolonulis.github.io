@@ -295,8 +295,7 @@ module.exports = function (S) {
       var s = slotJawa(jk), x = s && jk.mulok[Number(s.slice(5)) - 1];
       if (!s) return ['isi Muatan Lokal dengan nama "Bahasa Jawa" (2 JP seminggu), atau batalkan paket ini.'];
       if (Number(x.jp) !== 2) return ['paket ini untuk 2 JP seminggu (sekarang ' + (Number(x.jp) || 0) + ' JP).'];
-      // Semester 2 kelas VI TA 2026/2027 hanya punya 13 hari Sabtu, paketnya 14 pertemuan (25 Des 2026).
-      if (kodePaket === 'jawa-6' && jadwalMapel(jk, kode).some(function (j) { return j.hari === 6; })) return ['hari Sabtu di semester 2 kurang satu pertemuan untuk paket ini. Taruh Bahasa Jawa pada hari Senin sampai Jumat.'];
+      // Kelas VI hari Sabtu (31 Des 2026, izin pemilik): semester 2 hanya 13 pertemuan, TP 6.2 dan 8.1 dipadu oleh mesin (paduBilaKurang).
     }
     var t = jadwalMapel(jk, kode), jp = t.reduce(function (a, p) { return a + p.jp; }, 0), m = [], perlu = Math.floor(jp / 2);
     // Bahasa Indonesia (28 Des 2026): 2, 3, atau 4 hari; setiap hari 2 sampai 4 JP (inti/mesin.js susunPadat membagi isinya).
