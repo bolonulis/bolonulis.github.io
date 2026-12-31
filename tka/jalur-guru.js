@@ -162,9 +162,9 @@ const JG = (() => {
       '<p class="sub" style="margin:0 0 10px">' + 'Ringkasan cara kerja Jalur Belajar Bertahap.' + ' Yang baru:</p>' +
       '<ul class="baru-isi"><li><b>Soal baru berjenjang</b> per indikator: 🌱 V1 Pemahaman → 🧩 V2 Model TKA → 🎯 V3 Prediksi TKA (→ 🚀 V4 Prediksi Lanjutan untuk Kelas Premium).</li>' +
       '<li><b>V1–V4 boleh diulang</b>. Nilai pertama tetap tersimpan sebagai <b>nilai asli</b>, agar pemahaman siswa yang sebenarnya tetap terlihat. Tes akhir sekali kesempatan.</li>' +
-      '<li>Siswa langsung membaca <b>pembahasan</b> setelah menyelesaikan latihan V1–V3.</li>' +
+      '<li>Siswa langsung membaca <b>pembahasan</b> setelah menyelesaikan latihan.</li>' +
       '<li><b>Tabel analisis</b> per indikator menunjukkan materi yang perlu pendalaman.</li>' +
-      '<li><b>Tes akhir</b> Paket 1 dan 2 edisi kelas (soal baru). Nilai lama tetap tersimpan di tab Riwayat, dan nilai paket lama menjadi <b>Nilai Awal</b> untuk melihat perkembangan.</li></ul>' +
+      '<li><b>Tes akhir</b> Paket 1 dan 2 edisi kelas (soal baru). Nilai lama tetap tersimpan di tab Riwayat, dan <b>Nilai Awal</b> (asesmen awal atau paket lama) dipakai untuk melihat perkembangan.</li></ul>' +
       '<div class="panduan-kecil" style="margin-top:12px"><b>🧭 Langkah berikutnya:</b><ol><li>Buka tab <b>📋 Atur Rilis</b>.</li><li>Centang <b>V1</b> untuk 2–4 indikator yang sedang dipelajari.</li><li>Ketuk <b>💾 Simpan</b>.</li><li>Ketuk <b>Bagikan ke WhatsApp</b> agar siswa membuka <b>Peta Belajar</b>.</li></ol></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" type="button" data-ke="rilis">📋 Mulai atur rilis soal</button><button class="btn ghost" type="button" data-ke-panduan>📘 Baca panduan</button></div>';
     el.querySelector('.tutup-k').onclick = () => { try { localStorage.setItem('tka-guru-baru-' + KELAS.kode, '1'); } catch (e) { /* abaikan */ } el.hidden = true; };
@@ -595,18 +595,16 @@ const JG = (() => {
       const A = ambangTKA(), B = bawahTKA(), merah = statusInd.filter(x => x.r !== null && x.r < B), kuning = statusInd.filter(x => x.r !== null && x.r >= B && x.r < A), hijau = statusInd.filter(x => x.r !== null && x.r >= A);
       const belumSama = siswa.filter(s => { const x = km.get(kn(s)); return !x || !kolom.some(id => x.data[id] && x.data[id].j); });
       const perhatian = siswa.map(s => { const x = km.get(kn(s)); if (!x) return null; const n = kolom.map(id => keadaan(id, x.data[id])).filter(k => k.k === 'nilai').map(k => k.n); return n.length ? { s, r: n.reduce((a, b) => a + b, 0) / n.length } : null; }).filter(x => x && x.r < bawahTKA());
-      const habis = []; siswa.forEach(s => { const x = km.get(kn(s)); if (x) kolom.forEach(id => { if (keadaan(id, x.data[id]).k === 'habis') habis.push([s, id]); }); });
       isi += '<div class="ringkas-an">' +
         '<div class="ra merah"><b>🔴 ' + merah.length + ' indikator perlu pendalaman</b>' + (merah.length ? '<ul>' + merah.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(rata-rata ' + angka(Math.round(x.r)) + (nas(m, x.g.no) !== undefined ? ' · nasional ' + pctNas(nas(m, x.g.no)) : '') + ')</small>' + (sulit(m, x.g.no) ? ' 🔥' : '') + '</li>').join('') + '</ul><small>Ajarkan ulang dan minta siswa mengulang V1, lalu ukur lagi dengan V2 (nilai asli baru).</small>' : '<small>Tidak ada. 👍</small>') + '</div>' +
         '<div class="ra kuning"><b>⚠️ ' + kuning.length + ' indikator hampir dikuasai</b>' + (kuning.length ? '<ul>' + kuning.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(' + angka(Math.round(x.r)) + ')</small></li>').join('') + '</ul>' : '<small>–</small>') + '</div>' +
         '<div class="ra hijau"><b>✅ ' + hijau.length + ' indikator sudah dikuasai</b>' + (hijau.length ? '<ul>' + hijau.map(x => '<li><a href="#" role="button" class="ind-klik" data-ind="' + x.g.no + '">' + x.g.no + '. ' + esc(judulInd(m, x.g.no)) + '</a> <small>(' + angka(Math.round(x.r)) + ')</small></li>').join('') + '</ul><small>Siap lanjut ke versi berikutnya.</small>' : '<small>Belum ada.</small>') + '</div></div>' +
         '<p class="catatan cetak-sembunyi" style="margin:2px 0 0">👆 Ketuk <b>judul indikator</b> untuk melihat nilai setiap siswa. Ketuk lagi untuk menyembunyikan.</p><div class="hm-detail ind-rinci" id="an-ind" hidden></div>' +
         (belumSama.length ? '<p class="catatan" style="margin:8px 0 0">⏳ <b>Belum mengerjakan sama sekali:</b> ' + belumSama.map(esc).join(', ') + '</p>' : '') +
-        (perhatian.length ? '<p class="catatan" style="margin:4px 0 0">🧡 <b>Perlu perhatian khusus (rata-rata &lt; ' + bawahTKA() + '):</b> ' + perhatian.map(x => esc(x.s) + ' (' + angka(Math.round(x.r)) + ')').join(', ') + '</p>' : '') +
-        (habis.length ? '<p class="catatan" style="margin:4px 0 0">⚠️ <b>Jawaban tidak terkumpul</b> (waktu habis, mungkin internet putus): ' + habis.map(([s, id]) => esc(s) + ' – ' + J.info(id).no + '·' + V[J.info(id).versi].kode).join(', ') + '. Ketuk selnya untuk <b>Izinkan ulang</b>.</p>' : '');
+        (perhatian.length ? '<p class="catatan" style="margin:4px 0 0">🧡 <b>Perlu perhatian khusus (rata-rata &lt; ' + bawahTKA() + '):</b> ' + perhatian.map(x => esc(x.s) + ' (' + angka(Math.round(x.r)) + ')').join(', ') + '</p>' : '');
       isi += capaianAsli(m, siswa, km, ind, kolom);
       const nilaiSemua = siswa.filter(s => { const x = km.get(kn(s)); return x && kolom.some(id => keadaan(id, x.data[id]).k === 'nilai'); }).length;
-      isi += Lipat.html('an-peta', '🗺️ Peta nilai seluruh siswa', nilaiSemua + ' dari ' + siswa.length + ' siswa bernilai · ' + kolom.length + ' latihan · ketuk sel untuk rinciannya', '<div class="hm-legenda"><span><i class="hm-b"></i>≥ ' + ambangTKA() + ' dikuasai</span><span><i class="hm-c"></i>' + bawahTKA() + '–' + (ambangTKA() - 1) + ' hampir</span><span><i class="hm-k"></i>&lt; ' + bawahTKA() + ' perlu bimbingan</span><span><i class="hm-0"></i>belum</span><span>⏳ sedang · ⚠️ tidak terkumpul · 🔁 diizinkan ulang · <sup>3×</sup> jumlah percobaan V1</span></div><p class="catatan" style="margin:0 0 6px">Angka di setiap kotak = <b>nilai asli</b> (pengerjaan pertama). Ketuk kotak untuk melihat nilai setelah belajar.</p>' +
+      isi += Lipat.html('an-peta', '🗺️ Peta nilai seluruh siswa', nilaiSemua + ' dari ' + siswa.length + ' siswa bernilai · ' + kolom.length + ' latihan · ketuk sel untuk rinciannya', '<div class="hm-legenda"><span><i class="hm-b"></i>≥ ' + ambangTKA() + ' dikuasai</span><span><i class="hm-c"></i>' + bawahTKA() + '–' + (ambangTKA() - 1) + ' hampir</span><span><i class="hm-k"></i>&lt; ' + bawahTKA() + ' perlu bimbingan</span><span><i class="hm-0"></i>belum</span><span>⏳ sudah memulai, belum mengumpulkan · <sup>3×</sup> berapa kali mencoba</span></div><p class="catatan" style="margin:0 0 6px">Angka di setiap kotak = <b>nilai asli</b> (pengerjaan pertama). Ketuk kotak untuk melihat nilai setelah belajar.</p>' +
         '<div class="hm-wadah"><table class="hm"><thead><tr><th class="hm-nama" rowspan="2">Siswa</th>' + ind.map(g => '<th colspan="' + g.ids.length + '" class="hm-ind" title="' + esc(judulInd(m, g.no)) + '">' + g.no + '<small>' + esc(judulInd(m, g.no).slice(0, 14)) + (judulInd(m, g.no).length > 14 ? '…' : '') + '</small></th>').join('') + '<th rowspan="2">Rata-<br>rata</th></tr>' +
         '<tr>' + kolom.map(id => '<th class="hm-v v' + J.info(id).versi + '">' + V[J.info(id).versi].kode + (rilis.has(id) ? '' : '<small title="Sudah ditutup">🔒</small>') + '</th>').join('') + '</tr></thead><tbody>' +
         siswa.map(s => {
@@ -614,9 +612,8 @@ const JG = (() => {
           const sel = kolom.map(id => {
             const k = keadaan(id, x.data[id]), it = J.info(id);
             if (k.k === 'nilai') { nilai.push(k.n); return '<td class="' + warna(k.n) + '" data-s="' + esc(s) + '" data-id="' + id + '" title="' + esc(s + ' · ' + namaItem(id) + ' · nilai asli ' + angka(k.n) + (k.sb !== k.n ? ' → ' + (it.sekali ? 'nilai ulang ' : 'terbaik setelah belajar ') + angka(k.sb) : '') + (!it.sekali && k.d.j > 1 ? ' (' + k.d.j + '× mencoba)' : '')) + '">' + angka(Math.round(k.n)) + (!it.sekali && k.d.j > 1 ? '<sup>' + k.d.j + '×</sup>' : '') + (k.d.iz ? '<sup>🔁</sup>' : '') + '</td>'; }
-            if (k.k === 'habis') return '<td class="hm-x" data-s="' + esc(s) + '" data-id="' + id + '" title="Waktu habis, jawaban tidak terkumpul">⚠️</td>';
             if (k.k === 'izin') return '<td class="hm-0" data-s="' + esc(s) + '" data-id="' + id + '" title="Sudah diizinkan ulang">🔁</td>';
-            if (k.k === 'jalan') return '<td class="hm-0" data-s="' + esc(s) + '" data-id="' + id + '" title="Sedang mengerjakan">⏳</td>';
+            if (k.k === 'jalan') return '<td class="hm-0" data-s="' + esc(s) + '" data-id="' + id + '" title="Sudah memulai, belum mengumpulkan">⏳</td>';
             return '<td class="hm-0"' + (rilis.has(id) ? ' title="Belum mengerjakan"' : '') + '></td>';
           }).join('');
           const r = nilai.length ? nilai.reduce((a, b) => a + b, 0) / nilai.length : null;
@@ -641,7 +638,6 @@ const JG = (() => {
     const ua = $('an-ubah-ambang'); if (ua) ua.onclick = e => { e.preventDefault(); bukaTab('rekap', true); setTimeout(() => { const n = $('rk-ambang-n'); if (n) { n.focus(); n.select(); } }, 400); };
     el.querySelectorAll('td[data-id]').forEach(td => td.onclick = () => detail(td.dataset.s, td.dataset.id));
     el.querySelectorAll('[data-rapor-jg]').forEach(b => b.onclick = e => { e.stopPropagation(); if (typeof raporSiswa === 'function') raporSiswa(b.dataset.raporJg); });
-    el.querySelectorAll('td[data-kls]').forEach(td => td.onclick = () => detail(td.dataset.s, td.dataset.kls));
     el.querySelectorAll('.ind-klik').forEach(b => b.onclick = e => { e.preventDefault(); rinciIndikator(m, +b.dataset.ind, b); });
   }
 
@@ -723,21 +719,10 @@ const JG = (() => {
     const x = petaKemajuan().get(kn(nama)), d = x && x.data[id], k = keadaan(id, d), it = J.info(id);
     let isi = '<b>' + esc(nama) + '</b> · ' + esc(namaItem(id)) + '<br>';
     if (k.k === 'nilai') isi += it.sekali ? 'Nilai asli: <b>' + angka(k.n) + '</b>' + (d.iz ? ' · sudah diizinkan ulang ' + d.iz + '×' + (k.sb !== k.n ? ', nilai ulang ' + angka(k.sb) + ' (laporan tetap memakai nilai asli)' : '') : '') : 'Nilai asli (pertama) <b>' + angka(k.n) + '</b> → terbaik setelah belajar <b>' + angka(d.b) + '</b>, terakhir ' + angka(d.t) + ' · ' + d.j + '× mencoba';
-    else if (k.k === 'habis') isi += '⚠️ Waktu mengerjakan habis dan jawaban tidak terkumpul (mungkin internet putus atau halaman ditutup).';
     else if (k.k === 'izin') isi += '🔁 Sudah diizinkan ulang. Menunggu siswa mengerjakan.';
-    else if (k.k === 'jalan') isi += '⏳ Sedang mengerjakan.';
-    const bisaIzin = it.sekali && d && (k.k === 'nilai' || k.k === 'habis');
-    box.innerHTML = isi + (bisaIzin ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn kecil" type="button" id="hm-izin">🔁 Izinkan ulang</button><span class="catatan">Beri satu kesempatan lagi (mis. HP mati atau internet putus). Bila nilai asli sudah tercatat, nilai ulang dicatat terpisah dan laporan tetap memakai nilai asli.</span></div>' : '');
+    else if (k.k === 'jalan') isi += '⏳ Sudah memulai, belum mengumpulkan. Siswa bisa membuka lagi latihan ini sendiri dari Peta Belajar.';
+    box.innerHTML = isi;
     box.hidden = false;
-    const b = $('hm-izin');
-    if (b) b.onclick = async () => {
-      if (!confirm('Izinkan ' + nama + ' mengerjakan ' + namaItem(id) + ' sekali lagi?')) return;
-      b.disabled = true;
-      const r = await TKA.api({ aksi: 'izinUlang', kode: KELAS.kode, pin: KELAS.pin, item: id, nama });
-      if (!r.ok) { b.disabled = false; alert(r.pesan || 'Gagal.'); return; }
-      DATA.kemajuan = r.kemajuan; gambarAnalisis();
-      const bx = $('hm-detail'); if (bx) { bx.hidden = false; bx.innerHTML = '✅ <b>' + esc(nama) + '</b> sekarang bisa mengerjakan <b>' + esc(namaItem(id)) + '</b> lagi dari Peta Belajarnya.'; }
-    };
   }
 
   /* ---------- 🔁 izinkan ulang tes akhir (tab Hasil Tes) ----------
