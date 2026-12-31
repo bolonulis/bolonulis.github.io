@@ -274,7 +274,7 @@
     <div class="angka" id="psc-angka"></div><div class="msg" id="psc-msg"></div></div>
   <div class="kartu"><h2>☝️ Yang perlu dikerjakan sekarang</h2><div id="psc-kerja"><p class="kecil">Memuat…</p></div></div>
   <div class="kartu sembunyi" id="psc-sampul"><h2>🖼️ Kabarkan sampul mendatar</h2><p class="kecil">Tekan tombol hijau di setiap nama. WA terbuka dengan nomor dan pesannya, Bapak/Ibu tinggal menekan kirim. Tanda ✅ hanya tersimpan di HP ini.</p>
-    <p id="psc-sampul-maju"></p><div id="psc-sampul-daftar"></div></div>
+    <p id="psc-sampul-maju"></p><details><summary>Buka daftar guru</summary><div id="psc-sampul-daftar"></div></details></div>
   <div class="kartu sembunyi" id="psc-kartu-atur"><h2>🏪 Buka dan tutup pemesanan</h2>
     <p id="psc-atur-ringkas"></p>
     <button class="btn" id="psc-saklar"></button>
@@ -1749,9 +1749,9 @@
       var n = waNomor(p.wa) || p.id; if (!grup[n]) { grup[n] = { n: n, wa: waNomor(p.wa), guru: p.guru, sekolah: p.sekolah, id: [] }; urut.push(n); }
       grup[n].id.push(p.id);
     });
-    $('psc-sampul').classList.toggle('sembunyi', !urut.length); if (!urut.length) return;
+    var sisa = urut.filter(function (n) { return !kirim[n]; }).length; $('psc-sampul').classList.toggle('sembunyi', !sisa); if (!sisa) return; // semua sudah dikabari: kartu hilang supaya tidak perlu menggulir (pemilik 31 Des 2026)
     urut.sort(function (a, b) { return (kirim[a] ? 1 : 0) - (kirim[b] ? 1 : 0); });
-    $('psc-sampul-maju').innerHTML = '<b>' + urut.filter(function (n) { return kirim[n]; }).length + ' dari ' + urut.length + '</b> guru sudah dikabari.';
+    $('psc-sampul-maju').innerHTML = '<b>' + (urut.length - sisa) + ' dari ' + urut.length + '</b> guru sudah dikabari.';
     $('psc-sampul-daftar').innerHTML = urut.map(function (n) {
       var g = grup[n];
       return '<div class="t-kls"><div><b>' + (kirim[n] ? '✅ ' : '') + esc(g.guru) + '</b> · ' + esc(g.sekolah) + '</div><div class="kecil">WA ' + esc(g.wa ? '+' + g.wa : 'belum benar') + ' · ' + esc(g.id.join(', ')) + '</div><div class="t-aksi">' +
