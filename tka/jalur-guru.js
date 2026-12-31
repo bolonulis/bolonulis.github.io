@@ -244,7 +244,7 @@ const JG = (() => {
       '<details class="strategi" id="rl-strategi"><summary>💡 Saran cara mengajar dengan V1, V2, dan V3</summary>' +
       '<div class="str-isi"><div><b>1. Bertahap per minggu</b><ol><li>Senin: jelaskan materi, lalu rilis <b>V1</b>. Siswa mengerjakan di rumah dan boleh mengulang.</li><li>Rabu: cek tab <b>📊 Analisis</b>. Bahas soal V1 yang banyak salah.</li><li>Kamis: rilis <b>V2</b> sebagai tugas.</li><li>Akhir pekan: rilis <b>V3</b> bagi kelas yang V2-nya sudah baik.</li></ol></div>' +
       '<div><b>2. Belajar bersama di kelas</b><ol><li>Tampilkan V1 di layar atau proyektor, kerjakan bersama sambil membuka <b>💡 petunjuk</b>.</li><li>Minta siswa mengerjakan V2 sendiri di kelas (15 menit), seperti kuis.</li><li>Bahas pembahasannya bersama setelah semua selesai.</li></ol></div>' +
-      '<div><b>3. Remedial dari analisis</b><ol><li>Lihat indikator bertanda 🔴 di tab Analisis.</li><li>Ajarkan ulang dengan contoh lain, lalu minta siswa mengulang <b>V1</b> sampai nilainya minimal ' + ambangTKA() + '.</li><li>Siswa boleh mengulang V1–V4 sendiri. Untuk tes akhir yang terkendala teknis, gunakan <b>🔁 Izinkan ulang</b>.</li></ol></div>' +
+      '<div><b>3. Remedial dari analisis</b><ol><li>Lihat indikator bertanda 🔴 di tab Analisis.</li><li>Ajarkan ulang dengan contoh lain, lalu minta siswa mengulang <b>V1</b> sampai nilainya minimal ' + ambangTKA() + '.</li><li>Siswa boleh mengulang V1–V4 sendiri. Untuk tes akhir yang terkendala teknis, gunakan <b>🔁 Izinkan ulang</b> di tab 🏁 Hasil Tes.</li></ol></div>' +
       '<div><b>4. Menuju tes akhir</b><ol><li>Setelah satu elemen (mis. Bilangan) selesai sampai V2/V3, lanjutkan elemen berikutnya.</li><li>Setelah semua indikator dilatih, rilis <b>Tes akhir Paket 1</b>.</li><li>Bandingkan <b>Nilai Awal → Tes Akhir</b> di tab Analisis.</li></ol></div></div></details>' +
       '<div class="tab-mini">' + Object.keys(JALUR_TKA.mapel).map(m => '<button type="button" data-m="' + m + '" class="' + (m === MRILIS ? 'aktif' : '') + '">' + esc(JALUR_TKA.mapel[m].nama) + ' <small>(' + jumlahDibuka(m) + ' dibuka)</small></button>').join('') + '</div>' +
       '<div class="rl-alat"><button class="btn ghost kecil" type="button" data-semua="1">Centang semua V1</button><button class="btn ghost kecil" type="button" data-semua="2">Centang semua V2</button><button class="btn ghost kecil" type="button" data-semua="3">Centang semua V3</button>' + (premium ? '<button class="btn ghost kecil" type="button" data-semua="4">Centang semua V4</button>' : '') + '<button class="btn ghost kecil" type="button" data-kosong>Kosongkan ' + esc(d.nama) + '</button></div>' +
@@ -740,6 +740,33 @@ const JG = (() => {
     };
   }
 
+  /* ---------- 🔁 izinkan ulang tes akhir (tab Hasil Tes) ----------
+     Tabel Analisis hanya memuat latihan V1–V4, sehingga tes akhir perlu tempat sendiri. V1–V4 boleh diulang tanpa izin. */
+  function gambarIzin(kabar) {
+    const el = $('k-izin'); if (!el) return;
+    const km = petaKemajuan(), tes = paketKelas().map(p => p.id), jam = w => new Date(w).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const semua = []; namaSiswa().forEach(s => { const x = km.get(kn(s)); if (x) tes.forEach(id => { if (x.data[id]) semua.push({ s, id, k: keadaan(id, x.data[id]) }); }); });
+    el.hidden = !semua.length; if (!semua.length) return;
+    const pilih = k => semua.filter(x => x.k.k === k), habis = pilih('habis'), izin = pilih('izin'), jalan = pilih('jalan'), nilai = pilih('nilai');
+    const baris = (x, ket, tombol) => '<div class="iz-baris"><span><b>' + esc(x.s) + '</b><small>' + esc(namaItem(x.id)) + ' · ' + ket + '</small></span>' + (tombol ? '<button class="btn ' + (tombol === 1 ? 'hijau' : 'ghost') + ' kecil" type="button" data-iz-s="' + esc(x.s) + '" data-iz-id="' + x.id + '">🔁 Izinkan ulang</button>' : '') + '</div>';
+    const buka = el.querySelector('details') && el.querySelector('details').open;
+    el.innerHTML = '<h2 style="margin:0 0 4px">🔁 Siswa terkendala saat tes akhir?</h2>' +
+      (habis.length ? '<p class="sub" style="margin:0 0 8px">Waktu siswa berikut sudah habis dan jawabannya <b>tidak terkumpul</b>. Ketuk <b>Izinkan ulang</b> agar ia bisa mengerjakan sekali lagi.</p>' + habis.map(x => baris(x, '⚠️ jawaban tidak terkumpul', 1)).join('')
+        : '<p class="sub" style="margin:0 0 8px">Tidak ada jawaban yang gagal terkumpul. 👍</p>') +
+      jalan.map(x => baris(x, '⏳ sedang mengerjakan sampai pukul ' + jam(x.k.d.m + J.info(x.id).durasi * 60000) + '. Bila keluar, buka lagi dari HP yang sama.')).join('') +
+      izin.map(x => baris(x, '🔁 sudah diizinkan, menunggu siswa mengerjakan')).join('') +
+      (nilai.length ? '<details' + (buka ? ' open' : '') + '><summary>Siswa yang sudah mengumpulkan (' + nilai.length + ')</summary><p class="catatan" style="margin:6px 0">Bila diizinkan ulang, nilai pertama tetap menjadi nilai asli di laporan. Nilai ulang dicatat terpisah.</p>' + nilai.map(x => baris(x, 'nilai asli ' + angka(x.k.n) + (x.k.sb !== x.k.n ? ', nilai ulang ' + angka(x.k.sb) : ''), 2)).join('') + '</details>' : '') +
+      '<p class="iz-kabar" role="status">' + (kabar || '') + '</p>';
+    el.querySelectorAll('[data-iz-id]').forEach(b => b.onclick = async () => {
+      const nama = b.dataset.izS, id = b.dataset.izId;
+      if (!confirm('Izinkan ' + nama + ' mengerjakan ' + namaItem(id) + ' sekali lagi?')) return;
+      b.disabled = true; b.textContent = 'Menyimpan…';
+      const r = await TKA.api({ aksi: 'izinUlang', kode: KELAS.kode, pin: KELAS.pin, item: id, nama });
+      if (!r.ok) { gambarIzin('⚠️ ' + esc(r.pesan || 'Belum berhasil. Coba lagi.')); return; }
+      DATA.kemajuan = r.kemajuan; gambarAnalisis(); gambarIzin('✅ <b>' + esc(nama) + '</b> sekarang bisa mengerjakan <b>' + esc(namaItem(id)) + '</b> lagi. Minta ia membuka Peta Belajar, lalu memilih tes itu.');
+    });
+  }
+
   /* ---------- impor hasil TKA sekolah (tahun lalu) ---------- */
   const TKA_WEB = 'https://tka.kemendikdasmen.go.id/hasiltka';
   /** Rata-rata kelas per indikator dari latihan tahun ini (versi tertinggi yang sudah ada nilainya). */
@@ -974,7 +1001,7 @@ const JG = (() => {
   function gambarSemua() {
     if (DATA && !DATA._diterima) DATA._diterima = Date.now();
     CENTANG = new Set(DATA.rilis || []);
-    pasangTab(); if (typeof AWAL !== 'undefined') AWAL.gambar(); gambarBaru(); gambarIngat(); gambarSenin(); gambarRilis(); gambarAnalisis(); gambarCetak(); if (typeof KAL_TKA !== 'undefined') KAL_TKA.guru();
+    pasangTab(); if (typeof AWAL !== 'undefined') AWAL.gambar(); gambarBaru(); gambarIngat(); gambarSenin(); gambarRilis(); gambarAnalisis(); gambarIzin(); gambarCetak(); if (typeof KAL_TKA !== 'undefined') KAL_TKA.guru();
     if (TAB === 'analisis') setTimeout(tawarCoba, 700);
     if (TAB === 'rekap' && typeof RK !== 'undefined') RK.gambar();
     if (!PBR_DICEK) { PBR_DICEK = true; mulaiCatat(); setTimeout(() => { if (typeof AWAL !== 'undefined' && (AWAL.terkunci() || AWAL.ingatkan())) return; if (!kabarPaket()) cekPembaruan(false);   /* satu jendela per kunjungan */ }, 600); }

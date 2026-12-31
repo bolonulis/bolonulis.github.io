@@ -164,6 +164,7 @@ details.semua summary{cursor:pointer;font-weight:700;color:var(--aksen);margin-t
 .tab-dasbor button.aktif{background:#ede9fe;border-color:#c4b5fd;color:#4b2fbf;box-shadow:0 2px 0 #c4b5fd}
 .tab-dasbor button small{font-weight:800;color:#7c5cff}
 .k-baru{position:relative;border:2px solid #e9d5ff;background:linear-gradient(135deg,#faf5ff,#f0f9ff)}
+#k-izin{border-color:#c4b5fd;background:#faf8ff}.iz-baris{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 7px}.iz-baris small{display:block;color:#475569;font-size:13px}#k-izin summary{cursor:pointer;font-weight:700;color:var(--aksen);margin:8px 0}.iz-kabar{margin:8px 0 0;color:#14532d}.iz-kabar:empty{display:none}
 .k-awal{border-color:#0d9488;background:#f0fdfa}.k-awal h2{color:#115e59;margin:0 0 6px}.k-awal h3{margin:0 0 6px;font-size:15.5px}.k-awal h3 small{font-weight:600;color:var(--muted)}.aw-ket{margin:0 0 10px}.aw-kunci{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:#fff7ed;color:#7c2d12;font-size:14px}.aw-kunci.lama{background:#fff;color:#334155}
 .aw-mapel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}.aw-mapel.ok{border-color:#86efac;background:#f0fdf4}.aw-judul{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}.aw-judul span{font-size:13.5px;color:#475569}.aw-batang{height:8px;border-radius:9px;background:#e2e8f0;overflow:hidden;margin:7px 0 9px}.aw-batang u{display:block;height:100%;background:#0d9488}.aw-jadwal{margin:0 0 9px;font-size:14.5px}
 .aw-aksi{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.aw-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.aw-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}.aw-form input,#aw-nama{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}#aw-nama{width:100%;box-sizing:border-box}.k-awal .salah{margin:6px 0 0}.k-awal .salah:empty{display:none}
@@ -524,6 +525,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
   <div data-panel="analisis" hidden><div class="kartu" id="k-analisis"><div class="memuat">Memuat…</div></div></div>
   <div data-panel="rekap" hidden><div class="kartu" id="k-rekap"><div class="memuat">Memuat…</div></div></div>
   <div data-panel="tes" hidden><p class="info-riwayat">🏁 Hasil <b>tes akhir edisi kelas</b> (sekali kesempatan) dan <b>ujian serentak</b>. Pilih paket di bawah. Rilis tes akhir di tab 📋 Atur Rilis.</p>
+  <div class="kartu cetak-sembunyi" id="k-izin" hidden></div>
   <div class="pilih-paket" id="d-paket"></div>
   <div id="d-isi"><div class="memuat">Memuat data kelas…</div></div></div>
   <div data-panel="ujian" hidden><div class="kartu cetak-sembunyi" id="k-ujian" hidden></div></div>
@@ -557,7 +559,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Tes akhir</b>: Paket 1/2 edisi kelas (30 soal, 75 menit, soal baru, sekali kesempatan).</li>
       <li><b>⭐ Indikator baru</b>: indikator nomor 31 ke atas (di bawah indikator 1–30). Seluruh latihannya (V1–V4) khusus Kelas Premium.</li>
       <li><b>🔒 Mode Ujian Ketat</b>: pilihan saat menjadwalkan ujian serentak. Siswa yang keluar dari halaman ujian mendapat peringatan; keluar 3 kali, jawabannya dikumpulkan otomatis.</li>
-      <li><b>Izinkan ulang</b> (tes akhir): memberi satu kesempatan lagi kepada siswa tertentu (misalnya HP mati atau internet putus).</li>
+      <li><b>Izinkan ulang</b> (tes akhir, tab 🏁 Hasil Tes): memberi satu kesempatan lagi kepada siswa tertentu (misalnya HP mati atau internet putus).</li>
       <li><b>Nilai Awal</b>: pengerjaan pertama Paket 1/2 lama sebelum pembaruan, untuk dibandingkan dengan tes akhir.</li>
     </ul>
     <h3 id="pg-jalur">A. Membuat kelas (sekali saja)</h3>
@@ -606,7 +608,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Peta warna</b>: setiap baris satu siswa, setiap kolom satu indikator dan versinya. Hijau = sudah mencapai <b>ambang tuntas</b> (bawaan 75, dapat diubah di tab 📋 Rekap Kelas), kuning = sedikit di bawah ambang, merah = perlu bimbingan, abu-abu = belum mengerjakan.</li>
       <li><b>📋 Rekap Kelas</b>: daftar materi dari yang terlemah, berapa dan siapa saja siswa di bawah <b>ambang tuntas</b>, saran tindak lanjut (ajar ulang, kelompok kecil, atau perorangan), tutor sebaya, dan tombol kirim latihan. Nilai digabung dari semua latihan dan tes. <b>Ambang tuntas</b> (bawaan 75) diubah di kotak 🎯 paling atas tab ini. Tampilan bawaan <b>🔢 Angka per indikator</b> menunjukkan nilai setiap siswa berurutan: try out → V1–V4 → tes akhir → ujian. Tersedia juga tampilan per materi, 👤 per siswa, dan peta warna. Dari tab ini juga dibuat <b>laporan untuk orang tua</b> per anak atau sekaligus semua anak (<b>Buat laporan semua anak</b>). Di bawah setiap materi ada <b>📖 Materi</b> (ringkasan, contoh, trik) dan <b>📤 Kirim materi ke siswa</b> untuk membagikan tautannya lewat WhatsApp; tombol yang sama ada di <b>🏁 Hasil Tes</b> dan kartu <b>💡 Jebakan umum</b>.</li>
       <li>Di atas tabel ada ringkasan <b>🔴 indikator perlu pendalaman</b>, <b>⚠️ hampir dikuasai</b>, dan <b>✅ sudah dikuasai</b>, beserta siswa yang belum mengerjakan dan yang perlu perhatian khusus.</li>
-      <li>Ketuk satu kotak untuk melihat rinciannya. Untuk tes akhir, tersedia tombol <b>🔁 Izinkan ulang</b>. Tanda ⚠️ berarti waktu habis dan jawaban tidak terkumpul.</li>
+      <li>Ketuk satu kotak untuk melihat rinciannya. Untuk tes akhir, tombol <b>🔁 Izinkan ulang</b> ada di tab 🏁 Hasil Tes. Tanda ⚠️ berarti waktu habis dan jawaban tidak terkumpul.</li>
       <li>Semua angka memakai <b>nilai asli</b> (pengerjaan pertama), termasuk V1. Angka kecil (mis. <sup>3×</sup>) menunjukkan jumlah percobaan V1. Ketuk kotak untuk melihat nilai asli → terbaik setelah belajar. Ringkasannya ada di bagian <b>🌱 Capaian asli kelas</b>.</li>
       <li><b>💡 Jebakan umum &amp; cara membahas</b> (di bawah tabel): untuk setiap indikator yang belum dikuasai kelas, ada daftar kesalahan yang sering terjadi, contohnya, dan cara membahasnya di kelas. Bahas sebelum siswa mengerjakan V2/V3.</li>
       <li><b>📈 Nilai Awal → Tes Akhir</b> di bagian bawah menunjukkan perkembangan setiap siswa.</li>
@@ -693,7 +695,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Buka dari HP atau laptop lain?</b> Masukkan kode kelas dan PIN pada kotak "Sudah punya kelas?". Kode dan PIN ada di pesan WhatsApp yang Anda simpan.</li>
       <li><b>Lupa PIN?</b> Bila dasbor masih terbuka di HP lama, ketuk <b>🔑 Lihat &amp; simpan PIN</b>. Bila tidak, ketuk <b>📲 Lupa PIN? Hubungi Admin</b> di halaman masuk, lengkapi nama dan sekolah, lalu kirim.</li>
       <li><b>Ada siswa baru atau nama salah ketik?</b> Buka dasbor, lalu ketuk <b>✏️ Ubah daftar</b>.</li>
-      <li><b>Siswa tidak sengaja keluar saat mengerjakan latihan?</b> Minta siswa membuka lagi latihan itu dari HP yang sama. Bila waktunya sudah habis, siswa cukup memulai ulang (V1–V4 boleh diulang). Khusus tes akhir, ketuk kotaknya di tab Analisis lalu <b>🔁 Izinkan ulang</b>.</li>
+      <li><b>Siswa tidak sengaja keluar saat mengerjakan latihan?</b> Minta siswa membuka lagi latihan itu dari HP yang sama. Bila waktunya sudah habis, siswa cukup memulai ulang (V1–V4 boleh diulang). Khusus tes akhir, buka tab <b>🏁 Hasil Tes</b>, lalu ketuk <b>🔁 Izinkan ulang</b> di samping nama siswa.</li>
       <li><b>Mengapa soal lama tidak masuk dasbor lagi?</b> Soal di halaman umum Try Out TKA boleh dikerjakan siapa saja dan berkali-kali, sehingga tidak menggambarkan pemahaman siswa. Di kelas, gunakan latihan dari Peta Belajar.</li>
       <li><b>Berbayar?</b> Kelas Gratis tetap gratis selamanya: semua latihan V1–V3, analisis, tes akhir Paket 1–2, dan cetak lembar soal. Kelas Premium menambah V4, ujian serentak dengan Paket 3 dan Try Out Bersama 1 beserta piagam siswa, kunci &amp; pembahasan setiap soal untuk guru (termasuk cetak kunci), peta kemampuan, rapor orang tua, dan laporan kepala sekolah.</li>
     </ul>
@@ -714,7 +716,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="bank/materi.js?v=8"></script>
 <script src="lipat.js?v=1"></script>
 <script src="kalender.js?v=3"></script>
-<script src="jalur-guru.js?v=35"></script>
+<script src="jalur-guru.js?v=36"></script>
 <script src="asesmen-awal.js?v=1"></script>
 <script src="bank/tingkat.js?v=6"></script>
 <script src="rekap.js?v=12"></script>
