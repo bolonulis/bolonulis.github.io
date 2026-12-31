@@ -415,7 +415,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
           <li><b>Tes akhir</b> Paket 1 dan 2 edisi kelas (soal baru, sekali kesempatan)</li>
           <li><b>Nilai Awal → Tes Akhir</b> untuk melihat perkembangan setiap siswa</li>
           <li>Cetak lembar soal (PDF) untuk kelas tanpa HP</li>
-          <li>Izinkan ulang per siswa, unduh Excel (CSV), dan cetak</li>
+          <li>Izinkan ulang tes akhir per siswa, unduh Excel (CSV), dan cetak</li>
         </ul>
         </details>
       </div>
@@ -428,9 +428,9 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
         <ul>
           <li>Semua fitur Kelas Gratis</li>
           <li><b>🚀 V4 Prediksi Lanjutan</b>: 10 soal per indikator untuk siswa yang ingin juara</li>
-          <li><b>Kunci &amp; pembahasan setiap soal di dasbor guru</b> (latihan V1–V3, tes akhir, tryout), siap dicetak untuk membahas di kelas</li>
+          <li><b>Kunci &amp; pembahasan setiap soal di dasbor guru</b> (latihan V1–V4, tes akhir, tryout), siap dicetak untuk membahas di kelas</li>
           <li><b>Mode ujian serentak</b>: jadwalkan tryout, semua siswa mulai dan selesai bersamaan, satu kali kesempatan, soal dan pilihan diacak, dipantau langsung</li>
-          <li>Siswa hanya melihat nilai, <b>kunci tetap di tangan guru</b>, sehingga siswa tidak sekadar menghafal jawaban</li>
+          <li>Pada tes akhir dan ujian serentak, siswa hanya melihat nilai. <b>Kuncinya tetap di tangan guru</b></li>
           <li>Bantuan prioritas lewat WhatsApp</li>
           <li><b>Paket tryout eksklusif</b> khusus ujian serentak: soalnya belum pernah dilihat siswa (Paket 3, 🏆 Try Out Bersama 1–7, dan 🎯 Try Out Pengayaan, Matematika dan Bahasa Indonesia), lengkap dengan <b>🎖️ piagam beranimasi</b> yang Anda rilis untuk siswa</li>
           <li><b>Peta kemampuan per soal</b> pada tes akhir dan tryout: tabel warna setiap siswa × soal, lengkap dengan daftar siswa yang belum menguasai</li>
@@ -529,18 +529,18 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
   <div class="pilih-paket" id="d-paket"></div>
   <div id="d-isi"><div class="memuat">Memuat data kelas…</div></div></div>
   <div data-panel="ujian" hidden><div class="kartu cetak-sembunyi" id="k-ujian" hidden></div></div>
-  <div data-panel="riwayat" hidden><p class="info-riwayat">🗂️ <b>Nilai sebelum pembaruan</b>: soal umum (Paket 1–2 lama dan latihan lama) yang dulu boleh dikerjakan berkali-kali. Disimpan untuk arsip, dan pengerjaan pertama Paket 1–2 dipakai sebagai <b>Nilai Awal</b> di tab Analisis.</p></div>
+  <div data-panel="riwayat" hidden><p class="info-riwayat">🗂️ <b>Nilai sebelum pembaruan</b>: soal umum (Paket 1–2 lama dan latihan lama) yang dulu boleh dikerjakan berkali-kali. Disimpan untuk arsip. Bila siswa belum mengerjakan asesmen awal, pengerjaan pertama Paket 1–2 dipakai sebagai <b>Nilai Awal</b> di tab Analisis.</p></div>
 </div>
 
   <details class="panduan cetak-sembunyi" id="panduan-guru">
     <summary>📘 Panduan lengkap untuk guru (ketuk untuk membuka)</summary>
-    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=7" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 23 halaman, edisi akhir Desember 2026)</b></a>: bergambar, dari membuat kelas sampai ujian serentak, piagam, dan laporan orang tua. Bisa dicetak.</p>
+    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=8" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 25 halaman, edisi 31 Desember 2026)</b></a>: bergambar, dari membuat kelas sampai ujian serentak, piagam, dan laporan orang tua. Bisa dicetak.</p>
     <h3>✨ Yang baru (Desember 2026)</h3>
     <ul>
       <li><b>🧭 Asesmen awal</b>, gratis untuk semua kelas: 30 soal Matematika dan 30 soal Bahasa Indonesia, dikerjakan seluruh siswa secara serentak. Hasilnya menunjukkan materi yang perlu dilatih lebih dulu. Untuk kelas yang dibuat mulai 1 Januari 2027, ini menjadi langkah pertama: menu lain terbuka setelah 80% siswa selesai di kedua mapel, atau otomatis setelah 7 hari. Kelas yang sudah berjalan tidak dikunci.</li>
       <li><b>🏆 Try Out Bersama 5, 6, dan 7</b> (Matematika dan Bahasa Indonesia, masing-masing 30 soal, 75 menit) untuk ujian serentak Kelas Premium.</li>
       <li><b>↻ Latihan V1–V4 boleh diulang siswa kapan saja</b> (mulai 25 Desember 2026), tanpa menunggu izin guru. <b>Nilai pertama tetap tersimpan sebagai nilai asli</b> dan dipakai di laporan; nilai terbaik setelah mengulang dicatat terpisah. Tes akhir dan ujian serentak tetap sekali.</li>
-      <li><b>Menu kiri</b> di dasbor guru (laptop): Ringkasan, Atur Rilis, Analisis, Rekap Kelas, Hasil Tes, Cetak Soal, Ujian Serentak, Riwayat Lama. Di HP menu ini menjadi baris yang bisa digeser di atas.</li>
+      <li><b>Menu kiri</b> di dasbor guru (laptop): Ringkasan, Program TKA, Atur Rilis, Analisis, Rekap Kelas, Hasil Tes, Cetak Soal, Ujian Serentak, Riwayat Lama. Di HP menu ini menjadi baris yang bisa digeser di atas.</li>
       <li><b>📋 Rekap Kelas</b> dengan <b>🎯 ambang tuntas</b> sendiri dan <b>🔢 angka per indikator</b> (try out → latihan V1–V4 → tes akhir → ujian), ditambah <b>laporan ringkas orang tua</b> satu halaman.</li>
       <li><b>🏆 Try Out Bersama 1</b> (Matematika dan Bahasa Indonesia, lengkap dengan gambar) untuk ujian serentak, <b>🎖️ piagam</b> yang dirilis guru, dan <b>lencana</b> di Peta Belajar siswa.</li>
       <li><b>📝 Unduh Word</b>: soal guru dan pembahasan siswa (dengan kode akses) bisa diunduh sebagai Word.</li>
@@ -560,7 +560,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>⭐ Indikator baru</b>: indikator nomor 31 ke atas (di bawah indikator 1–30). Seluruh latihannya (V1–V4) khusus Kelas Premium.</li>
       <li><b>🔒 Mode Ujian Ketat</b>: pilihan saat menjadwalkan ujian serentak. Siswa yang keluar dari halaman ujian mendapat peringatan; keluar 3 kali, jawabannya dikumpulkan otomatis.</li>
       <li><b>Izinkan ulang</b> (tes akhir, tab 🏁 Hasil Tes): memberi satu kesempatan lagi kepada siswa tertentu (misalnya HP mati atau internet putus).</li>
-      <li><b>Nilai Awal</b>: pengerjaan pertama Paket 1/2 lama sebelum pembaruan, untuk dibandingkan dengan tes akhir.</li>
+      <li><b>Nilai Awal</b>: nilai asesmen awal, untuk dibandingkan dengan tes akhir. Bila belum ada, dipakai pengerjaan pertama Paket 1/2 lama.</li>
     </ul>
     <h3 id="pg-jalur">A. Membuat kelas (sekali saja)</h3>
     <ol>
@@ -574,7 +574,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li>Pilih mata pelajaran, lalu <b>centang kotak V1</b> pada indikator yang sedang dipelajari. Gunakan kotak di baris kelompok untuk mencentang satu elemen sekaligus.</li>
       <li>Ketuk <b>💾 Simpan</b>. Latihan langsung terlihat di Peta Belajar semua siswa.</li>
       <li>Ketuk <b>📲 Kabari siswa lewat WhatsApp</b> pada pesan yang muncul. Daftar latihan baru dan tautannya sudah disiapkan.</li>
-      <li>Setelah V1 baik, centang <b>V2</b>, lalu <b>V3</b>. Setelah semua indikator dilatih, buka <b>Tes akhir</b> di bagian bawah tabel.</li>
+      <li>Setelah V1 baik, centang <b>V2</b>, lalu <b>V3</b>. Setelah semua indikator dilatih, buka <b>Tes akhir</b> di bawah tabel yang sama.</li>
       <li>Menghapus centang menutup latihan bagi siswa yang belum mengerjakan. Nilai yang sudah masuk tetap tersimpan.</li>
       <li><b>⭐ Indikator baru</b> (Matematika 31–33, Bahasa Indonesia 31) ada di baris paling bawah tabel dengan tanda ⭐. Di Kelas Premium, cara merilisnya sama: centang V1, V2, V3, V4, lalu 💾 Simpan. Di kelas gratis, kotaknya bertanda ⭐ dan belum dapat dicentang.</li>
     </ol>
@@ -583,7 +583,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li>Ketuk <b>Bagikan ke WhatsApp</b> di bagian atas dasbor, lalu kirim ke grup kelas/orang tua.</li>
       <li>Siswa membuka tautan, <b>memilih namanya</b>, lalu melihat <b>Peta Belajar</b>: latihan yang siap dikerjakan, yang sudah selesai, dan yang masih terkunci.</li>
       <li>Siswa yang tidak membuka lewat tautan dapat mengetik <b>kode kelas</b> di halaman Peta Belajar.</li>
-      <li>Setelah selesai latihan V1–V3, siswa langsung membaca <b>pembahasan</b>. Untuk tes akhir, siswa hanya melihat nilai.</li>
+      <li>Setelah selesai latihan V1–V4, siswa langsung membaca <b>pembahasan</b>. Untuk tes akhir dan ujian serentak, siswa hanya melihat nilai.</li>
       <li>Di Peta Belajar, latihan yang Anda buka dalam 7 hari terakhir bertanda <b>🆕 Baru</b>, dan siswa melihat <b>target 3 latihan per minggu</b> beserta catatan minggu berturut-turut.</li>
       <li><b>🏅 Lencana berkilau</b> di Peta Belajar: Rajin (3/5/10 hari berlatih), Latihan (5/15/30), Tuntas (3/10/25 latihan di atas ambang), dan Nilai naik. Lencana hanya untuk menyemangati; tidak ada peringkat siswa.</li>
     </ol>
@@ -608,8 +608,8 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Peta warna</b>: setiap baris satu siswa, setiap kolom satu indikator dan versinya. Hijau = sudah mencapai <b>ambang tuntas</b> (bawaan 75, dapat diubah di tab 📋 Rekap Kelas), kuning = sedikit di bawah ambang, merah = perlu bimbingan, abu-abu = belum mengerjakan.</li>
       <li><b>📋 Rekap Kelas</b>: daftar materi dari yang terlemah, berapa dan siapa saja siswa di bawah <b>ambang tuntas</b>, saran tindak lanjut (ajar ulang, kelompok kecil, atau perorangan), tutor sebaya, dan tombol kirim latihan. Nilai digabung dari semua latihan dan tes. <b>Ambang tuntas</b> (bawaan 75) diubah di kotak 🎯 paling atas tab ini. Tampilan bawaan <b>🔢 Angka per indikator</b> menunjukkan nilai setiap siswa berurutan: try out → V1–V4 → tes akhir → ujian. Tersedia juga tampilan per materi, 👤 per siswa, dan peta warna. Dari tab ini juga dibuat <b>laporan untuk orang tua</b> per anak atau sekaligus semua anak (<b>Buat laporan semua anak</b>). Di bawah setiap materi ada <b>📖 Materi</b> (ringkasan, contoh, trik) dan <b>📤 Kirim materi ke siswa</b> untuk membagikan tautannya lewat WhatsApp; tombol yang sama ada di <b>🏁 Hasil Tes</b> dan kartu <b>💡 Jebakan umum</b>.</li>
       <li>Di atas tabel ada ringkasan <b>🔴 indikator perlu pendalaman</b>, <b>⚠️ hampir dikuasai</b>, dan <b>✅ sudah dikuasai</b>, beserta siswa yang belum mengerjakan dan yang perlu perhatian khusus.</li>
-      <li>Ketuk satu kotak untuk melihat rinciannya. Untuk tes akhir, tombol <b>🔁 Izinkan ulang</b> ada di tab 🏁 Hasil Tes. Tanda ⚠️ berarti waktu habis dan jawaban tidak terkumpul.</li>
-      <li>Semua angka memakai <b>nilai asli</b> (pengerjaan pertama), termasuk V1. Angka kecil (mis. <sup>3×</sup>) menunjukkan jumlah percobaan V1. Ketuk kotak untuk melihat nilai asli → terbaik setelah belajar. Ringkasannya ada di bagian <b>🌱 Capaian asli kelas</b>.</li>
+      <li>Ketuk satu kotak untuk melihat rinciannya. Untuk tes akhir, tombol <b>🔁 Izinkan ulang</b> ada di tab 🏁 Hasil Tes. Tanda ⏳ berarti siswa sudah memulai tetapi belum mengumpulkan; ia bisa membuka lagi latihannya sendiri.</li>
+      <li>Semua angka memakai <b>nilai asli</b> (pengerjaan pertama), termasuk V1. Angka kecil (mis. <sup>3×</sup>) menunjukkan berapa kali siswa mencoba. Ketuk kotak untuk melihat nilai asli → terbaik setelah belajar. Ringkasannya ada di bagian <b>🌱 Capaian asli kelas</b>.</li>
       <li><b>💡 Jebakan umum &amp; cara membahas</b> (di bawah tabel): untuk setiap indikator yang belum dikuasai kelas, ada daftar kesalahan yang sering terjadi, contohnya, dan cara membahasnya di kelas. Bahas sebelum siswa mengerjakan V2/V3.</li>
       <li><b>📈 Nilai Awal → Tes Akhir</b> di bagian bawah menunjukkan perkembangan setiap siswa.</li>
       <li>Tab <b>🏁 Hasil Tes</b> berisi rincian tes akhir dan ujian serentak per soal (capaian elemen, indikator terlemah, nilai siswa). Tab <b>🗂️ Riwayat Lama</b> berisi nilai sebelum pembaruan.</li>
@@ -637,14 +637,14 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
     <ul>
       <li><b>Bertahap</b>: rilis 2–4 indikator per minggu, jangan semua sekaligus.</li>
       <li><b>V1 bersama di kelas</b>: kerjakan V1 bersama sambil membuka petunjuk, lalu V2 sebagai kuis atau tugas rumah, dan V3 sebagai tantangan.</li>
-      <li><b>Remedial</b>: indikator 🔴 diajarkan ulang dengan contoh lain, lalu siswa mengulang V1 sampai minimal 80.</li>
+      <li><b>Remedial</b>: indikator 🔴 diajarkan ulang dengan contoh lain, lalu siswa mengulang V1 sampai mencapai <b>ambang tuntas</b> kelas (bawaan 75).</li>
       <li><b>Tes akhir</b> setelah semua indikator dilatih. Bandingkan dengan Nilai Awal untuk melihat perkembangan.</li>
     </ul>
     <h3>E. Kelas Premium</h3>
-    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=7" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 23 halaman)</b></a>: langkah 30 menit pertama, strategi 8 minggu, ritme mingguan, ujian serentak, piagam, rapor orang tua, dan laporan kepala sekolah.</p>
+    <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=8" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 25 halaman)</b></a>: langkah 30 menit pertama, strategi 8 minggu, ritme mingguan, ujian serentak, piagam, rapor orang tua, dan laporan kepala sekolah.</p>
     <ul>
       <li>Ketuk <b>🎁 Coba Premium gratis 14 hari</b> di dasbor. Langsung aktif, tanpa pembayaran, dan berhenti otomatis setelah 14 hari. Coba gratis hanya sekali untuk setiap kelas.</li>
-      <li>Siswa hanya melihat nilai. <b>Kunci dan pembahasan hanya untuk guru</b>, agar siswa belajar memahami, bukan menghafal jawaban.</li>
+      <li>Latihan V1–V4: siswa membaca pembahasannya setelah selesai. Tes akhir dan ujian serentak: siswa hanya melihat nilai, <b>kunci dan pembahasannya hanya untuk guru</b>.</li>
       <li><b>Sudah membeli kode akses Pembahasan?</b> Masukkan kode itu di kartu Kelas Premium pada dasbor. Kelas Anda langsung Premium sampai 31 Juli akhir tahun ajaran (1 kode untuk 1 kelas).</li>
       <li>Di dasbor muncul kolom <b>Kunci</b> dan tombol <b>📖 Kunci &amp; pembahasan</b> untuk dicetak.</li>
       <li>Untuk berlangganan (Rp50.000 per kelas per tahun ajaran), ketuk <b>⭐ Aktifkan Premium</b>, pindai <b>QRIS</b> dan bayar Rp50.000, lalu ketuk <b>💬 Kirim bukti ke Admin</b> dan lampirkan tangkapan layar bukti bayar. Admin mengaktifkan kelas Anda setelah pembayaran diterima. Premium berlaku sampai 31 Juli akhir tahun ajaran.</li>
@@ -664,7 +664,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
           <li><b>Membaca catatannya:</b> ketuk <b>👀 Pantau</b>. Di samping nama siswa tertulis <b>🚪 keluar 1×</b>/<b>2×</b> atau <b>⛔ dikumpulkan otomatis</b>, dan di bawahnya menit ke berapa siswa keluar. Catatan masuk saat siswa mengumpulkan jawaban.</li>
           <li><b>Batasnya:</b> halaman web tidak dapat mengunci HP. Mode ini membuat keluar menjadi ketahuan dan ada akibatnya, tetapi tidak mendeteksi HP kedua atau buku. Tetap awasi siswa di kelas. Di iPhone tidak ada layar penuh; peringatan keluar tetap berjalan.</li>
           <li><b>Mengunci HP sungguhan (Android, bila HP milik sekolah):</b> nyalakan <b>Sematkan aplikasi / Penyematan layar</b> di Setelan (biasanya Setelan → Keamanan → Setelan lainnya → Sematkan aplikasi). Buka tautan ujian, ketuk tombol <b>aplikasi terbaru</b> (□ atau geser dari bawah), ketuk ikon Chrome di atas jendela → <b>Sematkan</b>. Siswa baru bisa keluar dengan PIN/pola HP. Nama menu sedikit berbeda di tiap merek HP.</li>
-          <li><b>Siswa dikumpulkan otomatis karena tidak sengaja</b> (misalnya ada telepon masuk)? Nilainya tetap tercatat dan ujian serentak hanya satu kali. Bila perlu kesempatan lagi, jadwalkan ujian serentak baru khusus untuk siswa itu.</li>
+          <li><b>Siswa dikumpulkan otomatis karena tidak sengaja</b> (misalnya ada telepon masuk)? Nilainya tetap tercatat dan ujian serentak hanya satu kali. Tombol Izinkan ulang tidak berlaku untuk ujian serentak. Bila perlu kesempatan lagi, jadwalkan ujian baru, lalu kirim tautannya hanya kepada siswa itu.</li>
           <li><b>Saran sebelum ujian:</b> minta siswa mengisi baterai, menutup aplikasi lain, dan menyalakan mode <b>Jangan Ganggu</b> agar notifikasi tidak membuat mereka keluar.</li>
         </ol></li>
       <li><b>🎖️ Piagam:</b> setelah ujian selesai, ketuk <b>🎖️ Rilis piagam</b> pada ujian itu. Setiap siswa yang mengumpulkan dapat membuka dan mengunduh piagamnya sendiri dari tautan ujian yang sama: 🥇 Bintang Emas (nilai ≥85), 🥈 Bintang Perak (≥70), 🥉 Bintang Perunggu (≥55), atau 🎖️ Pejuang Tangguh. Piagam dapat ditarik kembali dengan <b>Tarik piagam</b>.</li>
@@ -695,9 +695,11 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
       <li><b>Buka dari HP atau laptop lain?</b> Masukkan kode kelas dan PIN pada kotak "Sudah punya kelas?". Kode dan PIN ada di pesan WhatsApp yang Anda simpan.</li>
       <li><b>Lupa PIN?</b> Bila dasbor masih terbuka di HP lama, ketuk <b>🔑 Lihat &amp; simpan PIN</b>. Bila tidak, ketuk <b>📲 Lupa PIN? Hubungi Admin</b> di halaman masuk, lengkapi nama dan sekolah, lalu kirim.</li>
       <li><b>Ada siswa baru atau nama salah ketik?</b> Buka dasbor, lalu ketuk <b>✏️ Ubah daftar</b>.</li>
-      <li><b>Siswa tidak sengaja keluar saat mengerjakan latihan?</b> Minta siswa membuka lagi latihan itu dari HP yang sama. Bila waktunya sudah habis, siswa cukup memulai ulang (V1–V4 boleh diulang). Khusus tes akhir, buka tab <b>🏁 Hasil Tes</b>, lalu ketuk <b>🔁 Izinkan ulang</b> di samping nama siswa.</li>
+      <li><b>Siswa tidak sengaja keluar saat mengerjakan latihan?</b> Minta siswa membuka lagi latihan itu dari HP yang sama. Bila waktunya sudah habis, siswa cukup memulai ulang (V1–V4 boleh diulang). </li>
+      <li><b>Siswa keluar atau HP-nya mati saat tes akhir?</b> Selama waktunya belum habis, siswa membuka lagi tes itu dari HP yang sama. Bila waktunya sudah habis, buka tab <b>🏁 Hasil Tes</b>, lalu ketuk <b>🔁 Izinkan ulang</b> di samping nama siswa.</li>
+      <li><b>Siswa keluar atau HP-nya mati saat ujian serentak?</b> Selama ujian masih berlangsung, siswa membuka lagi tautan ujian dari HP yang sama. Bila ujian sudah selesai dan jawabannya tidak masuk, jadwalkan ujian baru, lalu kirim tautannya hanya kepada siswa itu.</li>
       <li><b>Mengapa soal lama tidak masuk dasbor lagi?</b> Soal di halaman umum Try Out TKA boleh dikerjakan siapa saja dan berkali-kali, sehingga tidak menggambarkan pemahaman siswa. Di kelas, gunakan latihan dari Peta Belajar.</li>
-      <li><b>Berbayar?</b> Kelas Gratis tetap gratis selamanya: semua latihan V1–V3, analisis, tes akhir Paket 1–2, dan cetak lembar soal. Kelas Premium menambah V4, ujian serentak dengan Paket 3 dan Try Out Bersama 1 beserta piagam siswa, kunci &amp; pembahasan setiap soal untuk guru (termasuk cetak kunci), peta kemampuan, rapor orang tua, dan laporan kepala sekolah.</li>
+      <li><b>Berbayar?</b> Kelas Gratis tetap gratis selamanya: asesmen awal, latihan V1–V3 indikator 1–30, analisis, tes akhir Paket 1–2, dan cetak lembar soal. Kelas Premium menambah V4, ⭐ indikator baru, ujian serentak dengan paket eksklusif (Paket 3, Try Out Bersama 1–7, dan Try Out Pengayaan) beserta piagam siswa, kunci &amp; pembahasan setiap soal untuk guru (termasuk cetak kunci), peta kemampuan, rapor orang tua, dan laporan kepala sekolah.</li>
     </ul>
   </details>
 </div>
@@ -716,7 +718,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="bank/materi.js?v=8"></script>
 <script src="lipat.js?v=1"></script>
 <script src="kalender.js?v=3"></script>
-<script src="jalur-guru.js?v=36"></script>
+<script src="jalur-guru.js?v=37"></script>
 <script src="asesmen-awal.js?v=1"></script>
 <script src="bank/tingkat.js?v=6"></script>
 <script src="rekap.js?v=12"></script>
@@ -820,7 +822,7 @@ function gambarPremium() {
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (p.cobaDipakai ? '' : '<button class="btn hijau" id="p-coba" type="button">🎁 Coba Premium gratis ' + (p.hariCoba || 14) + ' hari</button>') +
       '<button class="btn emas" type="button" data-bayar>⭐ Aktifkan Premium</button></div>' + (p.cobaDipakai ? '<p style="flex-basis:100%;font-size:12.5px">Masa coba gratis kelas ini sudah selesai.</p>' : '');
   el.innerHTML += '<p style="flex-basis:100%;font-size:13.5px;margin:0">📘 ' + (p.aktif ? '<b>Baru memakai Premium?</b> ' : '') +
-    '<a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=7" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF)</b></a>: mulai dari mana, strategi 8 minggu menuju TKA, dan cara memakai setiap fitur.</p>';
+    '<a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=8" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF)</b></a>: mulai dari mana, strategi 8 minggu menuju TKA, dan cara memakai setiap fitur.</p>';
   if (!p.aktif || p.masaCoba) el.innerHTML += '<p style="flex-basis:100%;font-size:13px;margin:0">🏫 Kepala sekolah dapat mengaktifkan <b>beberapa kelas sekaligus</b> dengan harga yang sama, Rp50.000 per kelas per tahun ajaran. <a target="_blank" rel="noopener" href="' + waSekolah + '">Tanya Admin lewat WA</a></p>';
   if (!p.aktif || p.masaCoba) el.innerHTML += '<div style="flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line);padding-top:10px">' +
     '<span style="font-size:13.5px">🔑 Sudah punya <b>kode akses Pembahasan</b>? Pakai untuk Premium kelas ini:</span>' +
@@ -973,10 +975,10 @@ async function gambar() {
   if (!siswa.length && eksklusif) {
     $('d-isi').innerHTML = '<div class="kartu kosong"><b>⭐ ' + esc(bank.mapel + ' · ' + bank.paket) + ' adalah paket eksklusif untuk ujian serentak</b>' +
       'Paket ini tidak dibagikan lewat tautan kelas biasa, sehingga soalnya belum pernah dilihat siswa. Cara memakainya:' +
-      '<ol style="text-align:left;max-width:560px;margin:10px auto 12px;line-height:1.6"><li>Buka kartu <strong>🕘 Ujian serentak</strong>.</li><li>Pilih paket bertanda <strong>⭐ ' + esc(bank.mapel + ' · ' + bank.paket) + '</strong>, lalu atur tanggal, jam mulai, dan durasi.</li><li>Ketuk <strong>＋ Jadwalkan</strong>, lalu <strong>💬 Bagikan WA</strong> ke grup siswa.</li><li>Setelah ujian selesai, hasil siswa muncul di sini.</li></ol>' +
-      '<button class="btn" type="button" id="ke-ujian">🕘 Buka kartu Ujian serentak</button>' +
+      '<ol style="text-align:left;max-width:560px;margin:10px auto 12px;line-height:1.6"><li>Buka tab <strong>🕘 Ujian Serentak</strong>.</li><li>Pilih paket bertanda <strong>⭐ ' + esc(bank.mapel + ' · ' + bank.paket) + '</strong>, lalu atur tanggal, jam mulai, dan durasi.</li><li>Ketuk <strong>＋ Jadwalkan</strong>, lalu <strong>💬 Bagikan WA</strong> ke grup siswa.</li><li>Setelah ujian selesai, hasil siswa muncul di sini.</li></ol>' +
+      '<button class="btn" type="button" id="ke-ujian">🕘 Buka tab Ujian Serentak</button>' +
       '</div>' + tombolBahas;
-    $('ke-ujian').onclick = () => $('k-ujian').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('ke-ujian').onclick = () => JG.bukaTab('ujian', true);
     pasangBahas(bank, rinci);
     return;
   }
@@ -1105,10 +1107,10 @@ function gambarLangkah() {
     ...(DATA && DATA.awal ? [{ ok: DATA.awal.sudah, judul: 'Lakukan asesmen awal seluruh siswa', ket: '30 soal Matematika dan 30 soal Bahasa Indonesia, serentak dan gratis. Hasilnya menunjukkan materi yang perlu dilatih lebih dulu.', tombol: 'Jadwalkan', aksi: () => AWAL.buka() }] : []),
     { ok: rilis.some(id => info(id).jenis === 'jb'), judul: 'Rilis latihan V1 untuk indikator yang sedang dipelajari', ket: 'Di tab 📋 Atur Rilis, centang V1 untuk 2–4 indikator, lalu Simpan.', tombol: 'Atur rilis', aksi: tab('rilis') },
     { ok: km.length > 0, judul: 'Bagikan tautan Peta Belajar ke grup WhatsApp', ket: 'Siswa membuka tautan, memilih namanya, lalu mengerjakan latihan yang dibuka.', tombol: 'Bagikan', aksi: () => $('d-wa').click() },
-    { ok: adaKerja, judul: 'Pantau tab Analisis dan bahas indikator yang merah', ket: 'Ajarkan ulang indikator 🔴, lalu minta siswa mengulang V1 sampai nilainya minimal 80.', tombol: 'Lihat analisis', aksi: tab('analisis') },
+    { ok: adaKerja, judul: 'Pantau tab Analisis dan bahas indikator yang merah', ket: 'Ajarkan ulang indikator 🔴, lalu minta siswa mengulang V1 sampai mencapai ambang tuntas.', tombol: 'Lihat analisis', aksi: tab('analisis') },
     { ok: rilis.some(id => info(id).versi >= 2), judul: 'Lanjutkan ke V2 lalu V3', ket: 'Setelah V1 baik, rilis V2 (bentuk soal TKA) lalu V3 (prediksi TKA). Siswa boleh mengulang; nilai pertama tetap tercatat.', tombol: 'Atur rilis', aksi: tab('rilis') },
     { ok: rilis.some(id => info(id).jenis === 'kls'), judul: 'Rilis tes akhir setelah semua indikator dilatih', ket: 'Bandingkan Nilai Awal → Tes Akhir di tab Analisis untuk melihat perkembangan.', tombol: 'Atur rilis', aksi: tab('rilis') },
-    { ok: ujianAda, premium: true, judul: 'Jadwalkan ujian serentak (simulasi hari H)', ket: 'Semua siswa mulai dan selesai bersamaan dengan Paket 3 eksklusif. Fitur Kelas Premium (bisa coba gratis 14 hari).', tombol: 'Jadwalkan', aksi: () => premiumAktif() ? JG.bukaTab('ujian', true) : $('k-premium').scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+    { ok: ujianAda, premium: true, judul: 'Jadwalkan ujian serentak (simulasi hari H)', ket: 'Semua siswa mulai dan selesai bersamaan dengan paket try out eksklusif. Fitur Kelas Premium (bisa coba gratis 14 hari).', tombol: 'Jadwalkan', aksi: () => premiumAktif() ? JG.bukaTab('ujian', true) : $('k-premium').scrollIntoView({ behavior: 'smooth', block: 'center' }) }
   ];
   const kini = L.findIndex(x => !x.ok);
   $('k-langkah').innerHTML = '<h2 style="margin:0">🧭 Langkah berikutnya</h2><p class="sub" style="margin:2px 0 0">' +
@@ -1507,7 +1509,7 @@ async function pantauUjian(id, kotak) {
   kotak.innerHTML = '<b>' + hit.selesai + ' selesai · ' + hit.jalan + ' sedang mengerjakan · ' + hit.belum + ' belum masuk</b>' + (c === 'jalan' || c === 'akan' ? ' <small>(diperbarui otomatis setiap 30 detik)</small>' : '') +
     '<div class="belum" style="margin-top:8px">' + nama.map(n => { const [s2, l] = st(n); return '<span style="' + (s2 === 'selesai' ? 'background:#e3f4e7;color:#1b7f3e' : s2 === 'jalan' ? 'background:#fff6cc;color:#7a5200' : '') + '">' + esc(n) + ': ' + l + '</span>'; }).join('') + '</div>' +
     (r.ujian.ketat ? (() => { const kl = r.peserta.filter(p => p.keluar); return '<p class="catatan" style="margin:8px 0 0">🔒 <b>Mode Ujian Ketat.</b> ' + (kl.length ? 'Siswa yang keluar halaman: ' + kl.map(p => esc(p.nama) + ' (' + p.keluar + '×, ' + esc(p.catatanKeluar) + ')').join('; ') + '.' : 'Belum ada siswa yang tercatat keluar halaman (catatan masuk saat siswa mengumpulkan).') + '</p>'; })() : '') +
-    (c === 'usai' ? '<p class="catatan" style="margin:8px 0 0">Nilai lengkap dan analisis ada di bagian bawah dasbor (pilih paket ' + esc(namaPaket(r.ujian.paket)) + ', ketuk ↻ Perbarui).</p>' : '');
+    (c === 'usai' ? '<p class="catatan" style="margin:8px 0 0">Nilai lengkap dan analisis ada di tab 🏁 Hasil Tes (ketuk ↻ Perbarui, lalu pilih paket ' + esc(namaPaket(r.ujian.paket)) + ').</p>' : '');
   if ((c === 'jalan' || c === 'akan') && !kotak.hidden) PANTAU = setTimeout(() => { if (document.body.contains(kotak) && !kotak.hidden) pantauUjian(id, kotak); }, 30000);
 }
 
