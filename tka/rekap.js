@@ -96,7 +96,7 @@ const RK = (() => {
   const pkt = t => String(t).replace('Try Out Bersama ', 'TOB').replace('Paket ', 'P');
   const semuaTes = () => (typeof PAKET_TKA === 'undefined' ? [] : PAKET_TKA).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: 'Try Out ' + p.paket, atas: 'Try Out', bawah: pkt(p.paket) }))
     .concat(JALUR_TKA.paket.filter(p => p.ada).map(p => ({ id: p.id, m: p.m, nama: 'Tes akhir ' + p.paket + ' (edisi kelas)', atas: 'Tes akhir', bawah: pkt(p.paket) })))
-    .concat((typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: p.paket + ' ujian serentak', atas: 'Ujian ⭐', bawah: pkt(p.paket) })));
+    .concat((typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => ({ id: p.id, m: /-bi-/.test(p.id) ? 'bi' : 'mat', nama: p.awal ? 'Asesmen awal' : p.paket + ' ujian serentak', atas: p.awal ? 'Asesmen' : 'Ujian ⭐', bawah: p.awal ? 'Awal' : pkt(p.paket) })));
   const tesAda = m => { const ada = new Set(((DATA && DATA.baris) || []).map(b => b.paket)); return semuaTes().filter(p => (!m || p.m === m) && ada.has(p.id)); };
   function noMateri(m, q, i) {
     if (q.ind) return Number(q.ind) || null;

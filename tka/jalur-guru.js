@@ -60,6 +60,7 @@ const JG = (() => {
     nav.onclick = e => { const b = e.target.closest('button[data-tab]'); if (b) bukaTab(b.dataset.tab, true); };
   }
   function bukaTab(t, gulir) {
+    if (typeof AWAL !== 'undefined' && AWAL.tahan(t)) return;   // 🧭 kelas baru: menu terbuka setelah asesmen awal
     TAB = t; TKA.simpan.set('tka-guru-tab', t);
     document.querySelectorAll('#tab-dasbor button').forEach(b => b.classList.toggle('aktif', b.dataset.tab === t));
     document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== t; });
@@ -80,7 +81,7 @@ const JG = (() => {
   /** Paket yang tampil pada tab Tes akhir / Riwayat. */
   function paketTab(t) {
     const ada = new Set(((DATA && DATA.baris) || []).map(b => b.paket));
-    if (t === 'tes') return paketKelas().concat((typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).filter(p => premiumAktif() || ada.has(p.id)));
+    if (t === 'tes') return paketKelas().concat((typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).filter(p => p.awal ? ada.has(p.id) : premiumAktif() || ada.has(p.id)));
     return PAKET_TKA.slice();
   }
 
@@ -145,6 +146,8 @@ const JG = (() => {
   function gambarBaru() {
     const el = $('k-baru'); if (!el) return;
     let tutup = false; try { tutup = !!localStorage.getItem('tka-guru-baru-' + KELAS.kode); } catch (e) { tutup = false; }
+    const utama = typeof AWAL !== 'undefined' && AWAL.utama();   // kartu Asesmen Awal sedang menjadi satu-satunya langkah
+    if (utama) { el.hidden = true; $('k-langkah').hidden = true; return; }
     const n = langkahMulai();
     el.hidden = tutup && !n;
     el.classList.toggle('k-ingat-rilis', !!n);
@@ -664,13 +667,13 @@ const JG = (() => {
       const n = siswa.map(s => keadaan(p.id, (km.get(kn(s)) || { data: {} }).data[p.id])).filter(x => x.k === 'nilai').map(x => x.n);
       if (n.length) tes.push({ nama: 'Tes akhir ' + p.paket + ' (edisi kelas)', r: rataDari(n), j: n.length });
     });
-    const eks = (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).filter(p => p.id.indexOf('-' + m + '-') > 0);
+    const eks = (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).filter(p => p.id.indexOf('-' + m + '-') > 0);   // asesmen awal ikut tampil
     eks.forEach(p => {
       const pertama = new Map();
       ((DATA && DATA.baris) || []).filter(b => b.paket === p.id).sort((a, b) => (Number(a.waktu) || Date.parse(a.waktu) || 0) - (Number(b.waktu) || Date.parse(b.waktu) || 0))
         .forEach(b => { const kk = kn(b.nama); if (!pertama.has(kk)) pertama.set(kk, b.nilai); });
       const n = [...pertama.values()].filter(v => typeof v === 'number');
-      if (n.length) tes.push({ nama: '⭐ ' + p.paket + ' ujian serentak', r: rataDari(n), j: n.length });
+      if (n.length) tes.push({ nama: p.awal ? '🧭 Asesmen awal' : '⭐ ' + p.paket + ' ujian serentak', r: rataDari(n), j: n.length });
     });
     const ra = rataDari(semuaAsli), rb = rataDari(semuaSb);
     const versiAda = [1, 2, 3, 4].filter(v => baris.some(b => b.per[v]));
@@ -845,7 +848,8 @@ const JG = (() => {
   /* ---------- nilai awal → tes akhir ---------- */
   function gambarPerkembangan() {
     const km = petaKemajuan(), siswa = namaSiswa(), baris = (DATA && DATA.baris) || [];
-    const awal = (s, m) => { const b = baris.filter(b => kn(b.nama) === kn(s) && new RegExp('^sd-' + m + '-[12]$').test(b.paket)).sort((a, b) => (+new Date(a.waktu) || a.waktu) - (+new Date(b.waktu) || b.waktu))[0]; return b ? b.nilai : null; };
+    const awal = (s, m) => { const milik = baris.filter(b => kn(b.nama) === kn(s)), as = milik.filter(b => b.paket === 'sd-' + m + '-13' && b.nilai > 0);   // asesmen awal didahulukan
+      const b = (as.length ? as : milik.filter(b => new RegExp('^sd-' + m + '-[12]$').test(b.paket))).sort((a, b) => (+new Date(a.waktu) || a.waktu) - (+new Date(b.waktu) || b.waktu))[0]; return b ? b.nilai : null; };
     const akhir = (s, m) => { const x = km.get(kn(s)); if (!x) return null; const c = ['kls-' + m + '-1', 'kls-' + m + '-2'].map(id => x.data[id]).filter(d => d && d.j).sort((a, b) => (b.w || 0) - (a.w || 0)); return c.length ? (c[0].p !== undefined && c[0].p !== null ? c[0].p : c[0].t) : null; };   // nilai asli tes akhir
     const baris2 = siswa.map(s => ({ s, a: { mat: awal(s, 'mat'), bi: awal(s, 'bi') }, z: { mat: akhir(s, 'mat'), bi: akhir(s, 'bi') } })).filter(x => x.a.mat !== null || x.a.bi !== null || x.z.mat !== null || x.z.bi !== null);
     const sel = (a, z) => {
@@ -854,10 +858,10 @@ const JG = (() => {
       return '<td>' + (a === null ? '–' : angka(a)) + '</td><td>' + (z === null ? '<span class="catatan">belum</span>' : '<b>' + angka(z) + '</b>') + '</td><td>' + (d === null ? '' : '<b class="' + (d >= 0 ? 'naik' : 'turun') + '">' + (d >= 0 ? '▲ +' : '▼ ') + angka(Math.round(d * 10) / 10) + '</b>') + '</td>';
     };
     const naik = baris2.filter(x => ['mat', 'bi'].some(m => x.a[m] !== null && x.z[m] !== null && x.z[m] >= x.a[m])).length;
-    return Lipat.html('an-kembang', '📈 Nilai awal → tes akhir', baris2.length ? baris2.length + ' siswa bernilai' + (naik ? ' · ' + naik + ' naik' : '') : 'Belum ada data', '<p class="sub" style="margin:0 0 8px"><b>Nilai Awal</b> = pengerjaan pertama Paket 1/2 sebelum pembaruan. <b>Tes Akhir</b> = Paket edisi kelas (sekali kesempatan, soal baru). Selisihnya menunjukkan perkembangan setelah berlatih.</p>' +
+    return Lipat.html('an-kembang', '📈 Nilai awal → tes akhir', baris2.length ? baris2.length + ' siswa bernilai' + (naik ? ' · ' + naik + ' naik' : '') : 'Belum ada data', '<p class="sub" style="margin:0 0 8px"><b>Nilai Awal</b> = nilai asesmen awal. Bila belum ada, dipakai pengerjaan pertama Paket 1/2 sebelum pembaruan. <b>Tes Akhir</b> = Paket edisi kelas (sekali kesempatan, soal baru). Selisihnya menunjukkan perkembangan setelah berlatih.</p>' +
       (baris2.length ? '<div style="overflow-x:auto"><table class="pk-tabel"><thead><tr><th rowspan="2">Siswa</th><th colspan="3">Matematika</th><th colspan="3">Bahasa Indonesia</th></tr><tr><th>Awal</th><th>Akhir</th><th>Selisih</th><th>Awal</th><th>Akhir</th><th>Selisih</th></tr></thead><tbody>' +
         baris2.map(x => '<tr><td><b>' + esc(x.s) + '</b></td>' + sel(x.a.mat, x.z.mat) + sel(x.a.bi, x.z.bi) + '</tr>').join('') + '</tbody></table></div>'
-        : '<div class="kosong" style="padding:14px"><b>Belum ada data</b>Nilai Awal muncul dari pengerjaan Paket 1/2 sebelum pembaruan. Tes Akhir muncul setelah Anda merilis dan siswa mengerjakan Paket edisi kelas.</div>'));
+        : '<div class="kosong" style="padding:14px"><b>Belum ada data</b>Nilai Awal muncul setelah siswa mengerjakan asesmen awal. Tes Akhir muncul setelah Anda merilis dan siswa mengerjakan Paket edisi kelas.</div>'));
   }
 
 
@@ -951,7 +955,7 @@ const JG = (() => {
       }).join('') + '</tbody></table></div>' +
       '<h3 style="margin:18px 0 6px">🏁 Paket soal 30 butir</h3><div class="rl-paket">' +
       JALUR_TKA.paket.filter(p => p.ada).map(p => '<div><b>' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Edisi kelas (soal hanya di Kelas Intensif) · 30 soal · 75 menit</small>' + tombol([p.id], false, '📄 Soal + lembar jawaban') + tombol([p.id], true, '🔑 Kunci') + '</div>').join('') +
-      (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).map(p => '<div><b>⭐ ' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Eksklusif ujian serentak · Kelas Premium</small>' + (!premium ? '<span class="rl-segera">⭐ Kelas Premium</span>' : soalTerbuka(p.id) ? tombol([p.id], false, '📄 Soal + lembar jawaban') + tombol([p.id], true, '🔑 Kunci') : '<button type="button" class="btn-mini kunci-tutup" data-kunci-uji>🔒 Terbuka setelah siswa ujian</button>') + '</div>').join('') +
+      (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).filter(p => !p.awal || soalTerbuka(p.id)).map(p => '<div><b>⭐ ' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Eksklusif ujian serentak · Kelas Premium</small>' + (!premium ? '<span class="rl-segera">⭐ Kelas Premium</span>' : soalTerbuka(p.id) ? tombol([p.id], false, '📄 Soal + lembar jawaban') + tombol([p.id], true, '🔑 Kunci') : '<button type="button" class="btn-mini kunci-tutup" data-kunci-uji>🔒 Terbuka setelah siswa ujian</button>') + '</div>').join('') +
       PAKET_TKA.map(p => '<div><b>' + esc(p.mapel + ' · ' + p.paket) + '</b><small>Paket umum (juga terbuka di halaman Try Out TKA)</small><a class="btn-mini" href="pdf/' + p.id + '.pdf?v=3" target="_blank" rel="noopener">📄 Unduh PDF</a></div>').join('') + '</div>' +
       (premium ? '<p class="catatan" style="margin:10px 0 0">⭐ Kelas Premium aktif: kunci &amp; pembahasan latihan dan tes akhir dapat dicetak. Paket ⭐ eksklusif terbuka setelah ada siswa yang mengumpulkan ujiannya.</p>' : '<div class="ajak-premium"><b>🔒 Kunci &amp; pembahasan khusus Kelas Premium.</b> Lembar soal tetap gratis. Ingin mencetak kunci untuk membahas soal di kelas? <button type="button" class="btn emas kecil" id="ct-premium">🎁 Coba gratis 14 hari / ⭐ Aktifkan Premium</button></div>');
     el.querySelector('.tab-mini').onclick = e => { const b = e.target.closest('button'); if (!b) return; MCETAK = b.dataset.m; gambarCetak(); };
@@ -970,10 +974,10 @@ const JG = (() => {
   function gambarSemua() {
     if (DATA && !DATA._diterima) DATA._diterima = Date.now();
     CENTANG = new Set(DATA.rilis || []);
-    pasangTab(); gambarBaru(); gambarIngat(); gambarSenin(); gambarRilis(); gambarAnalisis(); gambarCetak(); if (typeof KAL_TKA !== 'undefined') KAL_TKA.guru();
+    pasangTab(); if (typeof AWAL !== 'undefined') AWAL.gambar(); gambarBaru(); gambarIngat(); gambarSenin(); gambarRilis(); gambarAnalisis(); gambarCetak(); if (typeof KAL_TKA !== 'undefined') KAL_TKA.guru();
     if (TAB === 'analisis') setTimeout(tawarCoba, 700);
     if (TAB === 'rekap' && typeof RK !== 'undefined') RK.gambar();
-    if (!PBR_DICEK) { PBR_DICEK = true; mulaiCatat(); setTimeout(() => { if (!kabarPaket()) cekPembaruan(false);   /* satu jendela per kunjungan */ }, 600); }
+    if (!PBR_DICEK) { PBR_DICEK = true; mulaiCatat(); setTimeout(() => { if (typeof AWAL !== 'undefined' && (AWAL.terkunci() || AWAL.ingatkan())) return; if (!kabarPaket()) cekPembaruan(false);   /* satu jendela per kunjungan */ }, 600); }
     document.querySelectorAll('#tab-dasbor button').forEach(b => b.classList.toggle('aktif', b.dataset.tab === TAB));
     document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== TAB; });
     const jml = (DATA.rilis || []).length, tb = document.querySelector('#tab-dasbor [data-tab="rilis"] small');
@@ -990,5 +994,5 @@ const JG = (() => {
     kabarRilis(baru);
   }
 
-  return { setelahRilis, inti: { keadaan, petaKemajuan, namaSiswa, judulInd, kn }, gambarUlang, raporJalur, laporanImpor, laporanNasional, gambarSemua, bukaTab, paketTab, paketKelas, namaItem, tab: () => TAB, paketPanel: t => { const p = document.querySelector('[data-panel="' + t + '"]'); if (p && $('d-paket').parentElement !== p) { p.appendChild($('d-paket')); p.appendChild($('d-isi')); } } };
+  return { segarMulai: gambarBaru, setelahRilis, inti: { keadaan, petaKemajuan, namaSiswa, judulInd, kn }, gambarUlang, raporJalur, laporanImpor, laporanNasional, gambarSemua, bukaTab, paketTab, paketKelas, namaItem, tab: () => TAB, paketPanel: t => { const p = document.querySelector('[data-panel="' + t + '"]'); if (p && $('d-paket').parentElement !== p) { p.appendChild($('d-paket')); p.appendChild($('d-isi')); } } };
 })();

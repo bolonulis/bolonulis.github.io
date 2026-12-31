@@ -164,6 +164,11 @@ details.semua summary{cursor:pointer;font-weight:700;color:var(--aksen);margin-t
 .tab-dasbor button.aktif{background:#ede9fe;border-color:#c4b5fd;color:#4b2fbf;box-shadow:0 2px 0 #c4b5fd}
 .tab-dasbor button small{font-weight:800;color:#7c5cff}
 .k-baru{position:relative;border:2px solid #e9d5ff;background:linear-gradient(135deg,#faf5ff,#f0f9ff)}
+.k-awal{border-color:#0d9488;background:#f0fdfa}.k-awal h2{color:#115e59;margin:0 0 6px}.k-awal h3{margin:0 0 6px;font-size:15.5px}.k-awal h3 small{font-weight:600;color:var(--muted)}.aw-ket{margin:0 0 10px}.aw-kunci{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:#fff7ed;color:#7c2d12;font-size:14px}.aw-kunci.lama{background:#fff;color:#334155}
+.aw-mapel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}.aw-mapel.ok{border-color:#86efac;background:#f0fdf4}.aw-judul{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}.aw-judul span{font-size:13.5px;color:#475569}.aw-batang{height:8px;border-radius:9px;background:#e2e8f0;overflow:hidden;margin:7px 0 9px}.aw-batang u{display:block;height:100%;background:#0d9488}.aw-jadwal{margin:0 0 9px;font-size:14.5px}
+.aw-aksi{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.aw-form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.aw-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}.aw-form input,#aw-nama{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}#aw-nama{width:100%;box-sizing:border-box}.k-awal .salah{margin:6px 0 0}.k-awal .salah:empty{display:none}
+.aw-dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:0 0 6px}.aw-hasil{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.aw-hasil ol{list-style:none;margin:0;padding:0;font-size:13.5px}.aw-hasil li{display:grid;grid-template-columns:1fr 70px 26px;gap:8px;align-items:center;padding:4px 0}.aw-hasil i{height:7px;border-radius:9px;background:#fee2e2;overflow:hidden}.aw-hasil u{display:block;height:100%;background:#dc2626}.aw-hasil li b{text-align:right}
+#tab-dasbor button.terkunci{opacity:.55}#tab-dasbor button.terkunci::after{content:' 🔒';font-size:.85em}
 .k-baru.k-ingat-rilis{border-color:#f59e0b;background:#fffbeb}.k-baru.k-ingat-rilis h2{color:#92400e;margin:0 0 6px}.mulai-titik{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:0;font-size:13.5px;color:var(--muted)}.mulai-titik li{display:flex;align-items:center;gap:6px}
 .mulai-titik b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:13px}.mulai-titik .ok b{background:var(--hijau);border-color:var(--hijau);color:#fff}.mulai-titik .kini{color:#92400e;font-weight:700}.mulai-titik .kini b{background:var(--kuning);border-color:var(--kuning);color:var(--biru)}
 .k-ingat-rilis p{margin:0 0 10px}#mulai-nama{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}.mulai-aksi{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
@@ -498,6 +503,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
   </nav>
 
   <div data-panel="ringkas">
+  <div class="kartu k-awal cetak-sembunyi" id="k-awal" hidden></div>
   <div class="kartu k-baru cetak-sembunyi" id="k-baru" hidden></div>
   <div class="kartu cetak-sembunyi" id="k-umum-piagam" hidden></div>
   <div class="kartu cetak-sembunyi" id="k-ingat" hidden></div>
@@ -529,6 +535,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
     <p>📘 <a href="pdf/Panduan-Kelas-Intensif-TKA.pdf?v=7" target="_blank" rel="noopener" download="Panduan-Kelas-Intensif-TKA.pdf"><b>Unduh Buku Panduan Lengkap (PDF, 23 halaman, edisi akhir Desember 2026)</b></a>: bergambar, dari membuat kelas sampai ujian serentak, piagam, dan laporan orang tua. Bisa dicetak.</p>
     <h3>✨ Yang baru (Desember 2026)</h3>
     <ul>
+      <li><b>🧭 Asesmen awal</b>, gratis untuk semua kelas: 30 soal Matematika dan 30 soal Bahasa Indonesia, dikerjakan seluruh siswa secara serentak. Hasilnya menunjukkan materi yang perlu dilatih lebih dulu. Untuk kelas yang dibuat mulai 1 Januari 2027, ini menjadi langkah pertama: menu lain terbuka setelah 80% siswa selesai di kedua mapel, atau otomatis setelah 7 hari. Kelas yang sudah berjalan tidak dikunci.</li>
       <li><b>🏆 Try Out Bersama 5, 6, dan 7</b> (Matematika dan Bahasa Indonesia, masing-masing 30 soal, 75 menit) untuk ujian serentak Kelas Premium.</li>
       <li><b>↻ Latihan V1–V4 boleh diulang siswa kapan saja</b> (mulai 25 Desember 2026), tanpa menunggu izin guru. <b>Nilai pertama tetap tersimpan sebagai nilai asli</b> dan dipakai di laporan; nilai terbaik setelah mengulang dicatat terpisah. Tes akhir dan ujian serentak tetap sekali.</li>
       <li><b>Menu kiri</b> di dasbor guru (laptop): Ringkasan, Atur Rilis, Analisis, Rekap Kelas, Hasil Tes, Cetak Soal, Ujian Serentak, Riwayat Lama. Di HP menu ini menjadi baris yang bisa digeser di atas.</li>
@@ -696,7 +703,7 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="konfigurasi.js?v=4"></script>
 <script src="tka.js?v=32"></script>
 <script src="piagam.js?v=1"></script>
-<script src="bank/daftar.js?v=13"></script>
+<script src="bank/daftar.js?v=14"></script>
 <script src="bank/latihan.js?v=3"></script>
 <script src="bank/jalur.js?v=5"></script>
 <script src="bank/nasional.js?v=1"></script>
@@ -707,9 +714,10 @@ dialog.dlg-pbr{max-width:min(560px,94vw);max-height:88vh;overflow:auto}
 <script src="bank/materi.js?v=8"></script>
 <script src="lipat.js?v=1"></script>
 <script src="kalender.js?v=3"></script>
-<script src="jalur-guru.js?v=34"></script>
+<script src="jalur-guru.js?v=35"></script>
+<script src="asesmen-awal.js?v=1"></script>
 <script src="bank/tingkat.js?v=6"></script>
-<script src="rekap.js?v=11"></script>
+<script src="rekap.js?v=12"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = TKA.esc, angka = TKA.angka;
@@ -901,7 +909,8 @@ $('s-simpan').onclick = async () => {
   const r = await TKA.api({ aksi: 'aturSiswa', kode: KELAS.kode, pin: KELAS.pin, siswa: $('s-teks').value });
   $('s-simpan').disabled = false;
   if (!r.ok) { $('s-pesan').textContent = r.pesan || 'Gagal menyimpan.'; return; }
-  DATA.siswa = r.siswa; $('s-pesan').textContent = ''; $('s-edit').hidden = true; JG.gambarSemua(); gambar();
+  DATA.siswa = r.siswa; $('s-pesan').textContent = ''; $('s-edit').hidden = true; if (DATA.awal && !DATA.awal.sudah) return muat();   // batas asesmen awal dihitung ulang server
+  JG.gambarSemua(); gambar();
 };
 $('d-muat').onclick = () => muat();
 $('d-paket').onclick = e => { const b = e.target.closest('button'); if (!b) return; PAKET = b.dataset.id; gambar(); };
@@ -1063,7 +1072,7 @@ function remedialSiswa(bank, s) {
 }
 function namaPaket(id) {
   if (TKA.jalur.info(id)) return JG.namaItem(id);
-  const p = PAKET_TKA.concat(typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).find(x => x.id === id); if (p) return p.mapel + ' ' + p.paket + (p.eksklusif ? ' (eksklusif)' : '');
+  const p = PAKET_TKA.concat(typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).find(x => x.id === id); if (p) return p.mapel + ' ' + p.paket + (p.eksklusif && !p.awal ? ' (eksklusif)' : '');
   const l = (typeof LATIHAN_TKA === 'undefined' ? [] : LATIHAN_TKA).find(x => x.id === id); return l ? 'Latihan: ' + l.judul : id;
 }
 function tampilKembang(nama) {
@@ -1091,6 +1100,7 @@ function gambarLangkah() {
   const tab = t => () => JG.bukaTab(t, true);
   const L = [
     { ok: siswa.length > 0, judul: 'Isi daftar nama siswa', ket: 'Siswa cukup memilih namanya di Peta Belajar, sehingga nilainya tidak tercecer karena salah ketik.', tombol: 'Isi sekarang', aksi: () => { $('s-ubah').click(); $('k-siswa').scrollIntoView({ behavior: 'smooth', block: 'center' }); } },
+    ...(DATA && DATA.awal ? [{ ok: DATA.awal.sudah, judul: 'Lakukan asesmen awal seluruh siswa', ket: '30 soal Matematika dan 30 soal Bahasa Indonesia, serentak dan gratis. Hasilnya menunjukkan materi yang perlu dilatih lebih dulu.', tombol: 'Jadwalkan', aksi: () => AWAL.buka() }] : []),
     { ok: rilis.some(id => info(id).jenis === 'jb'), judul: 'Rilis latihan V1 untuk indikator yang sedang dipelajari', ket: 'Di tab 📋 Atur Rilis, centang V1 untuk 2–4 indikator, lalu Simpan.', tombol: 'Atur rilis', aksi: tab('rilis') },
     { ok: km.length > 0, judul: 'Bagikan tautan Peta Belajar ke grup WhatsApp', ket: 'Siswa membuka tautan, memilih namanya, lalu mengerjakan latihan yang dibuka.', tombol: 'Bagikan', aksi: () => $('d-wa').click() },
     { ok: adaKerja, judul: 'Pantau tab Analisis dan bahas indikator yang merah', ket: 'Ajarkan ulang indikator 🔴, lalu minta siswa mengulang V1 sampai nilainya minimal 80.', tombol: 'Lihat analisis', aksi: tab('analisis') },
@@ -1421,7 +1431,7 @@ function gambarUjian() {
     '<li>Ujian hanya dapat <b>dibatalkan sebelum dimulai</b>.</li>' +
     '<li><b>🔒 Mode Ujian Ketat</b> (bawaan menyala): ujian berlayar penuh, soal tertutup setiap kali siswa keluar dari halaman (pindah aplikasi/tab), dan pada keluar ke-3 jawaban <b>dikumpulkan otomatis</b>. Catatan keluar tampil di 👀 Pantau. Halaman web tidak dapat mengunci HP; untuk benar-benar mengunci, pakai fitur <b>Sematkan aplikasi</b> di Android.</li>' +
     '<li>Saran: bagikan tautan sehari sebelumnya, dan minta siswa membuka tautan 10 menit sebelum mulai dengan baterai penuh.</li></ul></details></div>' +
-    '<div class="uj-form"><label>Paket<select id="uj-paket">' + (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).concat(JG.paketKelas()).map(p => '<option value="' + p.id + '" data-durasi="' + p.durasi + '">' + (p.eksklusif ? '⭐ ' : '🏁 ') + esc(p.mapel + ' · ' + p.paket) + (p.eksklusif ? ' (eksklusif, soal belum pernah dilihat siswa)' : '') + '</option>').join('') + '</select><span class="bantu">⭐ Paket eksklusif (Paket 3, 🏆 Try Out Bersama 1–7, 🎯 Try Out Pengayaan) · 🏁 Paket edisi kelas. Soalnya tidak ada di halaman umum.</span></label>' +
+    '<div class="uj-form"><label>Paket<select id="uj-paket">' + (typeof PAKET_EKSKLUSIF === 'undefined' ? [] : PAKET_EKSKLUSIF).filter(p => !p.awal).concat(JG.paketKelas()).map(p => '<option value="' + p.id + '" data-durasi="' + p.durasi + '">' + (p.eksklusif ? '⭐ ' : '🏁 ') + esc(p.mapel + ' · ' + p.paket) + (p.eksklusif ? ' (eksklusif, soal belum pernah dilihat siswa)' : '') + '</option>').join('') + '</select><span class="bantu">⭐ Paket eksklusif (Paket 3, 🏆 Try Out Bersama 1–7, 🎯 Try Out Pengayaan) · 🏁 Paket edisi kelas. Soalnya tidak ada di halaman umum.</span></label>' +
     '<label>Tanggal<input type="date" id="uj-tgl" value="' + tgl + '"><span class="bantu">Hari pelaksanaan</span></label><label>Jam mulai<input type="time" id="uj-jam" value="08:00"><span class="bantu">Menurut jam di perangkat Anda</span></label>' +
     '<label>Durasi (menit)<input type="number" id="uj-durasi" min="10" max="180" value="' + PAKET_TKA[0].durasi + '"><span class="bantu">TKA asli: 75 menit</span></label>' +
     '<label class="uj-ketat" style="flex-direction:row;align-items:center;gap:8px;flex-basis:100%"><input type="checkbox" id="uj-ketat" checked style="width:auto"> <span><b>🔒 Mode Ujian Ketat</b> <span class="bantu" style="display:inline">layar penuh, peringatan bila keluar, keluar 3 kali = dikumpulkan otomatis</span></span></label>' +
@@ -1517,7 +1527,7 @@ function gambarTombolPaket() {
   const daftar = JG.paketTab(tab);
   const lt = tab === 'riwayat' ? (typeof LATIHAN_TKA === 'undefined' ? [] : LATIHAN_TKA).filter(l => ada.has(l.id)) : [];
   if (!daftar.concat(lt).some(p => p.id === PAKET) && daftar.length) PAKET = daftar[0].id;
-  $('d-paket').innerHTML = daftar.map(p => '<button type="button" data-id="' + p.id + '">' + (p.eksklusif ? '⭐ ' : p.kelas ? '🏁 ' : '') + esc(p.mapel) + ' · ' + esc(p.paket) + '</button>').join('') +
+  $('d-paket').innerHTML = daftar.map(p => '<button type="button" data-id="' + p.id + '">' + (p.awal ? '🧭 ' : p.eksklusif ? '⭐ ' : p.kelas ? '🏁 ' : '') + esc(p.mapel) + ' · ' + esc(p.paket) + '</button>').join('') +
     lt.map(l => '<button type="button" data-id="' + l.id + '">📝 ' + esc(l.judul) + '</button>').join('');
 }
 async function bankUntuk(id) {

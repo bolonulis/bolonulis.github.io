@@ -1085,6 +1085,12 @@
       else if (!k.rilis && now - k.dibuat <= 14 * HARI && now - k.dibuat >= HARI) d.push({ k: k, jenis: '🆕 Kelas baru, belum merilis latihan', urut: 80,
         pesan: sapaT(k) + 'Terima kasih sudah membuat kelas ' + k.kelas + ' di Kelas Intensif TKA. Langkah awalnya:\n1. Buka tab 📋 Atur Rilis\n2. Centang V1 untuk 2–4 indikator\n3. Ketuk Simpan, lalu bagikan tautan ke WA siswa\n\n👉 ' + DASBOR_TKA + '\nBila ada kendala, balas pesan ini.' });
     });
+    // 🧭 pengingat asesmen awal: kelas yang sudah dipakai (atau baru 14 hari) dan belum melakukannya; kelas yang sudah tidak disapa
+    kelas.forEach(function (k) {
+      if (k.awal !== false || !k.guru || !(k.terakhir > now - 45 * HARI || k.dibuat > now - 14 * HARI)) return;
+      d.push({ k: k, jenis: '🧭 Belum asesmen awal' + (k.awalMat || k.awalBi ? ' (Matematika ' + k.awalMat + ', B. Indonesia ' + k.awalBi + ' dari ' + k.terdaftar + ' siswa)' : ''), urut: 100 - Math.min(40, k.aktif7),
+        pesan: sapaT(k) + 'Kelas ' + k.kelas + ' (' + k.sekolah + ') belum melakukan *asesmen awal* di Kelas Intensif TKA. Seluruh siswa mengerjakan 30 soal Matematika dan 30 soal Bahasa Indonesia secara serentak, masing-masing 75 menit. Boleh di hari berbeda.\n\nSesudahnya, Kakak langsung melihat materi mana yang perlu dilatih lebih dulu. Asesmen awal ini gratis.\n\nCaranya:\n1. Buka dasbor guru\n2. Pada kartu *🧭 Asesmen awal*, pilih tanggal dan jam, lalu ketuk Jadwalkan\n3. Bagikan tautannya ke grup WA siswa\n\n👉 ' + DASBOR_TKA });
+    });
     return d.sort(function (a, b) { return a.urut - b.urut; });
   }
   function aksiT(k, pesan) {
