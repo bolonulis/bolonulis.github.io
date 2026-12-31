@@ -161,7 +161,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
             <div class="kg-label"><span class="untuk">Guru kelas dan guru agama</span><span class="harga">Rp25.000 per mapel, satu semester</span></div>
             <h4>Perangkat Ajar Siap Cetak</h4>
             <p class="kg-kalimat">Tidak sempat menyusun? RPP, soal, Prota, Promes, dan jurnal disiapkan sesuai jadwal kelas Anda.</p>
-            
+            <p class="pemakai" id="st-cetak" data-guru="59" style="--aksen:#0e7490">🖨️ Sudah dipesan 59 guru dari 43 SD</p>
             <a class="btn kg-buka" href="rpp-siap-cetak/">Pesan paket</a>
             <details class="kg-lagi"><summary>Selengkapnya</summary><div>
           <p>Jadwal, ATP, Prota &amp; Promes, RPP, soal sumatif, jurnal mengajar, dan program evaluasi, sudah berisi nama sekolah, guru, dan jadwal kelas Anda. Tinggal cetak.</p>
@@ -311,6 +311,7 @@ footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13.5px}
 <script src="bersama.js?v=4"></script>
 <script src="pengunduh.js?v=1"></script>
 <script src="ebook/daftar.js?v=8"></script>
+<script src="rpp-siap-cetak/konfigurasi.js"></script>
 <script src="tka/konfigurasi.js?v=2"></script>
 <script src="tka/tka.js?v=16"></script>
 <script>
@@ -324,6 +325,11 @@ tanyaLayanan('rapor', 'posterPublik').then(h => {
   el.textContent = '⬇️ Sudah diunduh ' + h.unduhan.toLocaleString('id-ID') + ' kali oleh ' + h.guru.toLocaleString('id-ID') + ' guru di ' + h.kabupaten + ' kabupaten/kota';
   el.hidden = false;
 });
+// jumlah pemesan Paket Siap Cetak: angka di halaman = catatan terakhir, diganti bila server mengirim yang lebih baru (tidak pernah turun)
+if (window.SERVER_RSC) fetch(SERVER_RSC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'katalog' }) }).then(r => r.json()).then(k => {
+  const el = document.getElementById('st-cetak'), j = k.pemesan || {};
+  if (Number(j.guru) > Number(el.dataset.guru) && Number(j.sekolah) > 0) el.textContent = '🖨️ Sudah dipesan ' + Number(j.guru).toLocaleString('id-ID') + ' guru dari ' + Number(j.sekolah).toLocaleString('id-ID') + ' SD';
+}).catch(() => {});
 tampilTestimoni(['rapor', 'rpp'], 'daftar-testi', 'testimoni');
 TKA.statistik().then(st => {
   if (!st) return; const el = document.getElementById('st-tka'); el.textContent = '📊 ' + TKA.kalimatStatistik(st); el.hidden = false;
