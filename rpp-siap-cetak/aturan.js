@@ -189,7 +189,8 @@ module.exports = function (S) {
         if (!k) { j++; continue; }
         var a = j;
         while (j + 1 < kol.length && kol[j + 1] === k) j++;
-        if (sudah[k]) terpisah.push({ kode: k, hari: h });
+        // Kokurikuler boleh terpisah dalam sehari (pemilik 1 Jan 2027), mis. sesudah PJOK lalu lagi di jam terakhir.
+        if (sudah[k] && k !== 'kok') terpisah.push({ kode: k, hari: h });
         sudah[k] = true;
         (per[k] = per[k] || []).push({ hari: h, jp: j - a + 1, mulai: a + 1, akhir: j + 1, jamKe: rentang(a + 1, j + 1) });
         j++;

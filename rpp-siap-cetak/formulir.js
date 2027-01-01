@@ -462,7 +462,7 @@ var Formulir = (function () {
       t.appendChild(tJumlahHari);
       tCek = el('table', { class: 'tcek' });
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: mapel ? 'Jadwal mengajar seminggu' : 'Jadwal pelajaran seminggu' }),
-        el('p', { class: 'bantu', teks: mapel ? 'Pilih kelas pada setiap jam mengajar Kakak. Setiap kelas ' + jpMapel() + ' JP seminggu dan jamnya berurutan. Jam tanpa mengajar dibiarkan kosong (—). Di HP, geser tabel ke samping untuk melihat hari lainnya.' : 'Pilih mata pelajaran di setiap jam, dari jam ke-1 sampai jam terakhir. Jam istirahat tidak dihitung. Kosongkan (—) jam yang tidak dipakai. Pelajaran yang sama dalam satu hari harus berurutan. Bahasa Indonesia boleh dibagi 2, 3, atau 4 hari (2 sampai 4 JP sehari). Di HP, geser tabel ke samping untuk melihat hari lainnya.' }),
+        el('p', { class: 'bantu', teks: mapel ? 'Pilih kelas pada setiap jam mengajar Kakak. Setiap kelas ' + jpMapel() + ' JP seminggu dan jamnya berurutan. Jam tanpa mengajar dibiarkan kosong (—). Di HP, geser tabel ke samping untuk melihat hari lainnya.' : 'Pilih mata pelajaran di setiap jam, dari jam ke-1 sampai jam terakhir. Jam istirahat tidak dihitung. Kosongkan (—) jam yang tidak dipakai. Pelajaran yang sama dalam satu hari harus berurutan, kecuali Kokurikuler. Bahasa Indonesia boleh dibagi 2, 3, atau 4 hari (2 sampai 4 JP sehari). Di HP, geser tabel ke samping untuk melihat hari lainnya.' }),
         el('div', { class: 'gulir' }, [t])]));
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Cek JP seminggu' }),
         el('p', { class: 'bantu', teks: 'Jumlah jam setiap mata pelajaran harus sama dengan JP maksimal. Bila belum sama, jadwal tidak bisa dilanjutkan.' }), tCek]));
