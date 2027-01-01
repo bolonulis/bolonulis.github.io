@@ -6,7 +6,7 @@
 <title>Perangkat Ajar Siap Cetak untuk Guru SD</title>
 <meta name="description" content="Jadwal, ATP, Prota, Promes, RPP dan soal sumatif, jurnal, dan program evaluasi. PDF sudah berisi nama guru, sekolah, dan jadwal kelas.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
-<link rel="stylesheet" href="gaya.css?v=14">
+<link rel="stylesheet" href="gaya.css?v=15">
 <link rel="stylesheet" href="pembuka.css?v=2">
 </head>
 <body>
@@ -66,7 +66,7 @@
     <ol class="pb-langkah">
       <li><img src="pembuka/langkah-1.webp" width="800" height="560" loading="lazy" alt="Daftar mata pelajaran dengan kotak centang"><div><b><i>1</i>Pilih paket</b><span>Tentukan kelas, semester, dan mata pelajaran. Jumlah harganya langsung terlihat.</span></div></li>
       <li><img src="pembuka/langkah-2.webp" width="800" height="560" loading="lazy" alt="Tabel jadwal pelajaran seminggu yang sudah diisi"><div><b><i>2</i>Isi jadwal dan data</b><span>Cukup satu kali: jadwal seminggu, data sekolah, nama guru, dan tema sampul.</span></div></li>
-      <li><img src="pembuka/langkah-3.webp" width="800" height="560" loading="lazy" alt="Kode pesanan dan tombol kirim bukti bayar ke WA Admin"><div><b><i>3</i>Bayar lewat QRIS</b><span>Lalu kirim foto bukti bayar ke WA Admin. Pesannya sudah kami siapkan.</span></div></li>
+      <li><img src="pembuka/langkah-3.webp?v=2" width="800" height="560" loading="lazy" alt="Kode pesanan dan tombol kirim kode pesanan ke WA Admin"><div><b><i>3</i>Bayar lewat QRIS</b><span>Kirim dulu kode pesanan ke WA Admin, bayar, lalu kirim foto buktinya di chat yang sama.</span></div></li>
       <li><img src="pembuka/langkah-4.webp" width="800" height="560" loading="lazy" alt="Tombol unduh paket di halaman unduh"><div><b><i>4</i>Unduh dan cetak</b><span>PIN unduh dikirim ke WA Kakak paling lambat 2x24 jam sesudah pembayaran diterima.</span></div></li>
     </ol>
   </section>
@@ -81,6 +81,7 @@
   <section id="pesan">
     <h2>Pilih paket Kakak</h2>
     <p id="harga" class="bantu"></p>
+    <div id="pengingat"></div>
     <div id="wadah"><p class="pb-tunggu">Formulir sedang dibuka. Mohon tunggu sebentar.</p></div>
     <div id="hasil"></div>
     <button id="kirim" type="button" hidden disabled>Kirim Pesanan</button>
@@ -123,22 +124,51 @@ function nota(r, data) {
     b.forEach(function (x, j) { var c = document.createElement(j ? 'td' : 'th'); c.textContent = x; if (j === 2) c.className = 'angka'; tr.appendChild(c); }); t.appendChild(tr); });
   var k = document.createElement('div'); var h = document.createElement('p'); h.innerHTML = '<strong>🧾 Nota</strong>'; k.appendChild(h); k.appendChild(t); return k;
 }
-/** Layar pembayaran: kode pesanan, jumlah, QRIS, dan tombol kirim bukti bayar ke WA Admin (pesan sudah terisi). */
+/** Layar pembayaran (pemilik 1 Jan 2027): kode pesanan dikirim ke WA Admin DULU, baru QRIS tampil, lalu foto bukti dikirim di chat yang sama.
+ *  Sebelumnya banyak guru berhenti sesudah membayar, sehingga Admin tidak tahu. */
 function layarBayar(r, data) {
-  var teksWA = 'Assalamualaikum Admin, saya sudah membayar Paket Perangkat Ajar Siap Cetak.\nKode pesanan: ' + r.id + '\nJumlah: ' + (r.total ? rp(r.total) + (r.diskon ? ' (sudah dipotong diskon paket lengkap ' + rp(r.diskon) + ')' : '') : '-') + '\nNama guru: ' + data.guru + '\nSekolah: ' + data.sekolah + '\n\nFoto bukti bayar saya kirim sesudah pesan ini.';
+  var awal = 'Assalamualaikum Admin, ', isi = 'Kode pesanan: ' + r.id + '\nJumlah: ' + (r.total ? rp(r.total) + (r.diskon ? ' (sudah dipotong diskon paket lengkap ' + rp(r.diskon) + ')' : '') : '-') + (data.guru ? '\nNama guru: ' + data.guru + '\nSekolah: ' + data.sekolah : '');
+  function tombolWA(id, teks, pesan) { var a = document.createElement('a'); a.className = 'tombolWA'; a.id = id; a.target = '_blank'; a.rel = 'noopener'; a.href = 'https://wa.me/' + WA_ADMIN + '?text=' + encodeURIComponent(pesan); a.textContent = teks; return a; }
+  var kode = tombolWA('kirimKode', '📲 Kirim kode pesanan ke WA Admin', awal + 'saya memesan Paket Perangkat Ajar Siap Cetak.\n' + isi + '\n\nSesudah membayar, foto bukti bayar saya kirim di chat ini.');
+  var bukti = tombolWA('kirimBukti', '📷 Kirim foto bukti bayar ke WA Admin', awal + 'saya sudah membayar.\n' + isi + '\n\nFoto bukti bayar saya kirim sesudah pesan ini.');
+  var lanjut = document.createElement('button'); lanjut.type = 'button'; lanjut.className = 'kedua'; lanjut.id = 'lanjutBayar'; lanjut.textContent = 'WA tidak terbuka? Lanjut ke pembayaran';
   var gambar = document.createElement('img'); gambar.src = QRIS; gambar.alt = 'QRIS Bolo Nulis'; gambar.className = 'qris';
-  var wa = document.createElement('a'); wa.className = 'tombolWA'; wa.id = 'kirimBukti'; wa.target = '_blank'; wa.rel = 'noopener';
-  wa.href = 'https://wa.me/' + WA_ADMIN + '?text=' + encodeURIComponent(teksWA); wa.textContent = '📲 Kirim bukti bayar ke WA Admin';
-  tulis('baik', [p('Terima kasih, pesanan sudah kami terima.'), p('Kode pesanan (simpan atau tangkap layar):'), p(r.id, 'kode'),
-    r.total && r.harga ? nota(r, data) : document.createTextNode(''),
-    p(r.total ? 'Bayar tepat: ' + rp(r.total) : 'Admin akan menghubungi Kakak untuk jumlah pembayaran.', 'jumlahBayar'),
+  var bayar = document.createElement('div'); bayar.id = 'bayar'; bayar.hidden = true;
+  [p('Langkah 2 dari 3: bayar lewat QRIS', 'judulBayar'), p(r.total ? 'Bayar tepat: ' + rp(r.total) : 'Admin akan menghubungi Kakak untuk jumlah pembayaran.', 'jumlahBayar'),
     r.tanda ? p('Tiga angka terakhir (' + String(r.total).slice(-3) + ') adalah tanda pesanan Kakak. Mohon jangan dibulatkan, supaya pembayarannya tidak tertukar dengan pesanan lain.', 'tandaBayar') : document.createTextNode(''),
-    p('1. Pindai QRIS di bawah ini dengan aplikasi bank atau dompet digital, lalu ketik jumlah ' + (r.total ? 'tepat ' + rp(r.total) : 'dari Admin') + '.'),
-    gambar,
-    p('2. Tekan tombol hijau di bawah, lalu kirim foto bukti bayar di WA.'), wa,
-    p('3. Sesudah pembayaran diperiksa, paket disiapkan sesuai data dan jadwal Kakak, paling lambat 2x24 jam. Admin mengirim kabar dan PIN unduh ke WA ' + data.wa + '. Buka halaman Unduh Paket, lalu ketik kode pesanan dan PIN.'),
-    p('Pembayaran ini untuk paket perangkat ajar pribadi guru, bukan dari dana BOS.', 'bantu')]);
+    p('Pindai QRIS ini dengan aplikasi bank atau dompet digital, lalu ketik jumlah ' + (r.total ? 'tepat ' + rp(r.total) : 'dari Admin') + '.'), gambar,
+    p('Langkah 3 dari 3: kirim foto bukti bayar', 'judulBayar'),
+    p('Pesanan belum selesai sebelum bukti dikirim. Tanpa foto bukti, Admin tidak tahu bahwa Kakak sudah membayar.', 'belumSelesai'), bukti,
+    p('Sesudah pembayaran diperiksa, paket disiapkan sesuai data dan jadwal Kakak, paling lambat 2x24 jam. Admin mengirim kabar dan PIN unduh ke WA ' + (data.wa || 'Kakak') + '. Buka halaman Unduh Paket, lalu ketik kode pesanan dan PIN.'),
+    p('Pembayaran ini untuk paket perangkat ajar pribadi guru, bukan dari dana BOS.', 'bantu')].forEach(function (x) { bayar.appendChild(x); });
+  function buka(gulung) { bayar.hidden = false; lanjut.hidden = true; if (gulung) bayar.scrollIntoView({ behavior: 'smooth' }); }
+  kode.onclick = function () { setTimeout(function () { buka(true); }, 300); };
+  lanjut.onclick = function () { buka(true); };
+  bukti.onclick = function () { ingatPesanan(r.id, null); };
+  tulis('baik', [p('Pesanan Kakak sudah tercatat. Tinggal tiga langkah lagi.'), p('Kode pesanan (simpan atau tangkap layar):'), p(r.id, 'kode'),
+    r.total && r.harga ? nota(r, data) : document.createTextNode(''),
+    p('Langkah 1 dari 3: kirim kode pesanan ke WA Admin', 'judulBayar'),
+    p('Tekan tombol hijau. WA terbuka dan pesannya sudah terisi, Kakak tinggal menekan kirim. Setelah itu kembali ke halaman ini untuk membayar.'), kode, lanjut, bayar]);
 }
+/** Pengingat di perangkat guru: hanya kode dan jumlah pesanan yang buktinya belum dikirim, paling lama 3 hari. isi = null menghapus. */
+function pesananDiingat() {
+  try { return JSON.parse(localStorage.getItem('rscBelumBukti') || '[]').filter(function (x) { return /^RSC-\d{6}-[A-Z0-9]{4}$/.test(x.id) && Date.now() - x.waktu < 3 * 86400000; }); } catch (e) { return []; }
+}
+function ingatPesanan(id, isi) {
+  try { var l = pesananDiingat().filter(function (x) { return x.id !== id; }); if (isi) l.push(isi); localStorage.setItem('rscBelumBukti', JSON.stringify(l)); } catch (e) {}
+}
+function tampilkanPengingat() {
+  var wadah = document.getElementById('pengingat'); wadah.innerHTML = '';
+  pesananDiingat().forEach(function (x) {
+    var d = document.createElement('div'); d.className = 'pesan'; d.appendChild(p('Bukti bayar pesanan ' + x.id + (x.total ? ' (' + rp(x.total) + ')' : '') + ' belum dikirim ke WA Admin.'));
+    var a = document.createElement('button'); a.type = 'button'; a.className = 'lanjutkan'; a.textContent = 'Lanjutkan pesanan ini';
+    a.onclick = function () { wadah.innerHTML = ''; document.getElementById('wadah').hidden = true; tombol.hidden = true; layarBayar({ id: x.id, total: x.total, tanda: x.tanda }, {}); };
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'kedua'; b.textContent = 'Sudah saya kirim';
+    b.onclick = function () { ingatPesanan(x.id, null); tampilkanPengingat(); };
+    d.appendChild(a); d.appendChild(b); wadah.appendChild(d);
+  });
+}
+tampilkanPengingat();
 /** Membunyikan HP Admin (31 Des 2026). Hanya mengirim kode pesanan; bila gagal, pesanan tetap masuk seperti biasa. */
 function kabariAdmin(id) {
   try {
@@ -155,6 +185,7 @@ tombol.onclick = function () {
       tulis('buruk', [p('Mohon lengkapi dulu:'), ul]); return;
     }
     document.getElementById('wadah').hidden = true; tombol.hidden = true;
+    ingatPesanan(r.id, { id: r.id, total: r.total, tanda: r.tanda, waktu: Date.now() });
     layarBayar(r, data);
     kabariAdmin(r.id);
   }).catch(function () {
