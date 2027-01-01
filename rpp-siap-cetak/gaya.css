@@ -104,3 +104,8 @@ table.nota tr.akhir th, table.nota tr.akhir td { border-top: 2px solid #1e3a8a; 
 .blokNama details { margin-top: 6px; font-size: 16px; }
 .blokNama summary { cursor: pointer; padding: 6px 0; }
 .daftarNama { margin: 4px 0; padding-left: 34px; columns: 2 170px; }
+/* Layar bayar tiga langkah: WA dulu, lalu QRIS, lalu bukti (pemilik 1 Jan 2027). */
+.judulBayar { font-size: 20px; font-weight: 800; color: #1e3a8a; border-top: 1px solid #a7f3d0; padding-top: 14px; margin: 18px 0 6px; }
+.belumSelesai { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-weight: 700; border-radius: 10px; padding: 10px 12px; }
+button.kedua { display: block; width: 100%; background: transparent; color: #1e3a8a; text-decoration: underline; font-size: 16px; }
+button.lanjutkan { display: block; width: 100%; }
