@@ -354,8 +354,15 @@ module.exports = function (S) {
       .concat(Number(kelas) >= 3 ? [['IPAS', 'ipas'], ['Bahasa Inggris', 'bing']] : [], [['Seni Rupa atau Seni Musik', 'srupa', 'smusik', 'srm', 'smr', 'spm']], !jk || slotJawa(jk) ? [['Bahasa Jawa (bila diajarkan di sekolah)', 'jawa']] : []);
     return wajib.filter(function (w) { return !w.slice(1).some(function (a) { return ada[a]; }); }).map(function (w) { return w[0]; });
   }
+  /** Isi paket (pemilik 2 Jan 2027): lengkap Rp25.000, hanya RPP Rp20.000, hanya perangkat tanpa RPP Rp15.000 per semester. Disimpan sebagai bagian dari harga lengkap,
+   *  jadi harga normal dan harga Word ikut dengan perbandingan yang sama. Diskon paket lengkap dan Excel hanya untuk isi lengkap. Kosong (pesanan lama) = lengkap. */
+  const ISI_PAKET = { lengkap: { nama: 'Paket lengkap', bagian: 1 }, rpp: { nama: 'Hanya RPP', bagian: 0.8 }, perangkat: { nama: 'Hanya perangkat, tanpa RPP', bagian: 0.6 } };
+  function isiPaket(x) { return x === 'rpp' || x === 'perangkat' ? x : 'lengkap'; }
+  function hargaIsi(harga, isi) { return Math.round((Number(harga) || 0) * ISI_PAKET[isiPaket(isi)].bagian); }
+  /** Dua isi paket yang memuat dokumen yang sama? Hanya RPP dan hanya perangkat saling melengkapi. */
+  function isiBertindih(a, b) { a = isiPaket(a); b = isiPaket(b); return a === b || a === 'lengkap' || b === 'lengkap'; }
   function diskonLengkap(jenisGuru, kelas, kode, jumlahSemester, jk, bentuk) { return kurangLengkap(jenisGuru, kelas, kode, jk).length ? 0 : diskonBentuk(bentuk, jumlahSemester); }
-  return { diskonBentuk: diskonBentuk, namaAgama: namaAgama, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, SENI_GANTIAN: SENI_GANTIAN, kodeGantian: kodeGantian, seniSemester: seniSemester, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
+  return { ISI_PAKET: ISI_PAKET, isiPaket: isiPaket, hargaIsi: hargaIsi, isiBertindih: isiBertindih, diskonBentuk: diskonBentuk, namaAgama: namaAgama, kurangLengkap: kurangLengkap, diskonLengkap: diskonLengkap, AGAMA: AGAMA, GURU_MAPEL: GURU_MAPEL, guruMapel: guruMapel, banyakKelas: banyakKelas, untukKelas: untukKelas, masalahJenisGuru: masalahJenisGuru, HARI: HARI, SENI: SENI, SENI_GANTIAN: SENI_GANTIAN, kodeGantian: kodeGantian, seniSemester: seniSemester, MAKS_MULOK: MAKS_MULOK, MAKS_TAMBAHAN: MAKS_TAMBAHAN, MAKS_JP_TAMBAHAN: MAKS_JP_TAMBAHAN, CATATAN_TAMBAHAN: CATATAN_TAMBAHAN, MAKS_JP_KOK: MAKS_JP_KOK, JAM: JAM, struktur: S,
     daftarMapel: daftarMapel, isianKisi: isianKisi, pertemuanKisi: pertemuanKisi, periksa: periksa, jadwalMapel: jadwalMapel, masalahPola: masalahPola, slotJawa: slotJawa, rekapHari: rekapHari };
 };
 

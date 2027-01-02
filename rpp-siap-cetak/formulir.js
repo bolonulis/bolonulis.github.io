@@ -51,10 +51,21 @@ var Formulir = (function () {
     f.bentuk = {};
     var kotakBentuk = el('fieldset', {}, [el('legend', { teks: 'Bentuk berkas' })].concat(BENTUK.map(function (b) {
       var r = el('input', { type: 'radio', name: 'bentuk', value: b.kode }); f.bentuk[b.kode] = r;
-      if (b.buka) { if (b.kode === 'pdf') r.checked = true; r.onchange = function () { hitungHarga(); }; } else r.disabled = true;
+      if (b.buka) { if (b.kode === 'pdf') r.checked = true; r.onchange = function () { tulisHargaIsi(); hitungHarga(); }; } else r.disabled = true;
       return el('label', { class: 'pilih' + (b.buka ? '' : ' mati') }, [r, ' ', el('strong', { teks: b.nama + (b.harga ? ' — ' : '') }), b.normal ? el('s', { class: 'coret', teks: rp(b.normal) }) : '', b.normal ? ' ' : '', b.harga ? el('strong', { teks: rp(b.harga) }) : '', b.normal ? el('span', { class: 'promo', teks: 'promo' + sampaiPromo }) : '', b.buka ? '' : el('span', { class: 'segera', teks: 'segera hadir' }), el('span', { class: 'bantu ketBentuk', teks: KET_BENTUK[b.kode] })]);
-    })).concat([el('p', { class: 'bantu', teks: 'Harga untuk satu paket, satu semester. Pembeli PDF bisa beralih ke Word dengan menambah selisih harganya' + (BENTUK.every(function (b) { return b.buka; }) ? '.' : ', sesudah Word dibuka.') })]));
+    })).concat([el('p', { class: 'bantu', teks: 'Harga untuk satu paket lengkap, satu semester. Pembeli PDF bisa beralih ke Word dengan menambah selisih harganya' + (BENTUK.every(function (b) { return b.buka; }) ? '.' : ', sesudah Word dibuka.') })]));
     function bentukDipilih() { return BENTUK.filter(function (b) { return f.bentuk[b.kode].checked; })[0]; }
+    /* Isi paket (pemilik 2 Jan 2027): lengkap, hanya RPP, atau hanya perangkat tanpa RPP. Harganya bagian dari harga bentuk berkas (A.ISI_PAKET). */
+    var KET_ISI = { lengkap: 'RPP dan semua perangkatnya. Paling hemat.', rpp: 'RPP dengan lembar kerja murid, soal sumatif, dan kuncinya.', perangkat: 'Jadwal, ATP, Prota dan Promes, Jurnal Mengajar, dan Program Evaluasi.' }, hargaIsiEl = {};
+    f.isi = {};
+    var kotakIsi = el('fieldset', { id: 'kotakIsi' }, [el('legend', { teks: 'Isi paket' })].concat(Object.keys(A.ISI_PAKET).map(function (i) {
+      var r = el('input', { type: 'radio', name: 'isi', value: i }); f.isi[i] = r; r.checked = i === 'lengkap'; r.onchange = function () { isiPaket(); }; hargaIsiEl[i] = el('span', { class: 'ketBentuk' });
+      return el('label', { class: 'pilih' }, [r, ' ', el('strong', { teks: A.ISI_PAKET[i].nama }), hargaIsiEl[i], el('span', { class: 'bantu ketBentuk', teks: KET_ISI[i] })]);
+    })).concat([el('p', { class: 'bantu', teks: 'Harga per mapel (guru mata pelajaran: per kelas) untuk satu semester.' })]));
+    function isiDipilih() { return Object.keys(f.isi).filter(function (i) { return f.isi[i].checked; })[0]; }
+    function tulisHargaIsi() { var b = bentukDipilih(); Object.keys(hargaIsiEl).forEach(function (i) { hargaIsiEl[i].innerHTML = ''; if (!b.harga) return;
+      [b.normal ? el('s', { class: 'coret', teks: rp(A.hargaIsi(b.normal, i)) }) : '', b.normal ? ' ' : '', el('strong', { teks: rp(A.hargaIsi(b.harga, i)) })].forEach(function (x) { hargaIsiEl[i].appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); }); }
+    tulisHargaIsi();
     /* Excel Pengolah Nilai (pemilik 26 Des 2026): dijual terpisah, ditawarkan sesudah paket dipilih, tidak ada yang tercentang lebih dulu. */
     var EX = katalog.excel && katalog.excel.buka ? katalog.excel : null;
     f.excel = { ya: el('input', { type: 'radio', name: 'excel', value: 'ya' }), tidak: el('input', { type: 'radio', name: 'excel', value: 'tidak' }) };
@@ -69,7 +80,7 @@ var Formulir = (function () {
         el('label', { class: 'pilih' }, [f.excel.ya, ' Ya, tambahkan']), el('label', { class: 'pilih' }, [f.excel.tidak, ' Tidak, cukup perangkatnya'])].forEach(function (x) { kotakExcel.appendChild(x); });
       f.excel.ya.onchange = f.excel.tidak.onchange = function () { hitungHarga(); };
     }
-    function pakaiExcel() { return !!EX && f.excel.ya.checked; }
+    function pakaiExcel() { return !!EX && isiDipilih() === 'lengkap' && f.excel.ya.checked; } // Excel hanya untuk paket lengkap
     var guruKelas = el('input', { type: 'radio', name: 'jenisGuru', value: 'kelas', id: 'guruKelas' });
     var guruAgama = el('input', { type: 'radio', name: 'jenisGuru', value: 'agama', id: 'guruAgama' });
     var guruPjok = el('input', { type: 'radio', name: 'jenisGuru', value: 'pjok', id: 'guruPjok' }); // PJOK dan Bahasa Inggris dibuka 27 Des 2026
@@ -112,14 +123,17 @@ var Formulir = (function () {
       el('fieldset', {}, [el('legend', { teks: 'Kelas dan semester' }), barisAgama, barisKelas,
         el('div', { class: 'isian' }, [el('span', { class: 'label', teks: 'Semester * (boleh keduanya)' }), ketSemester,
           el('label', { class: 'centang' }, [smtCek[1], ' Semester 1 (Juli–Desember)']), el('label', { class: 'centang' }, [smtCek[2], ' Semester 2 (Januari–Juni)'])])]),
-      el('fieldset', {}, [judulPaket, daftarPaket]), kotakBentuk, kotakExcel,
+      el('fieldset', {}, [judulPaket, daftarPaket]), kotakIsi, kotakBentuk, kotakExcel,
       simulasi, masalah0, lanjut0]);
     guruKelas.checked = true;
 
     /** Mapel yang sudah dibayar menurut data lama: { kode: [semester] }. Kosong untuk pembeli baru. */
-    var dimiliki = {}, adaPdf = '', pesanUlang = el('input', { type: 'checkbox', id: 'pesanUlang' }), adaMilik = false;
+    var dimiliki = {}, bagian = null, adaPdf = '', pesanUlang = el('input', { type: 'checkbox', id: 'pesanUlang' }), adaMilik = false;
     pesanUlang.onchange = function () { isiPaket(); };
-    function sudahPunya(kode) { return pesanUlang.checked ? [] : semesterDipilih().filter(function (x) { return (dimiliki[kode] || []).indexOf(x) >= 0; }); }
+    function punyaBagian(kode, i, x) { return ((bagian ? (bagian[kode] || {})[i] : dimiliki[kode]) || []).indexOf(x) >= 0; }
+    function sudahPunya(kode) { return pesanUlang.checked ? [] : semesterDipilih().filter(function (x) { return ['rpp', 'perangkat'].some(function (i) { return A.isiBertindih(isiDipilih(), i) && punyaBagian(kode, i, x); }); }); }
+    /** '' bila yang dimiliki lengkap; selain itu menyebut bagiannya, supaya guru tahu ia bisa memesan bagian yang lain. */
+    function sebutBagian(kode, smt) { var r = smt.some(function (x) { return punyaBagian(kode, 'rpp', x); }), q = smt.some(function (x) { return punyaBagian(kode, 'perangkat', x); }); return r && q ? '' : r ? 'RPP ' : 'perangkat '; }
     function semesterDipilih() { return [1, 2].filter(function (x) { return smtCek[x].checked; }); }
     function paketDipilih() { return Object.keys(paketCek).filter(function (k) { return paketCek[k].cek.checked && !paketCek[k].cek.disabled; }); }
     /** Buka/tutup diatur dari Pusat Kendali (katalog.mapel[].buka, 25 Des 2026). Daftar ini hanya dipakai bila server lama belum mengirimnya. */
@@ -143,7 +157,7 @@ var Formulir = (function () {
       if (jenis === 'agama' && !f.agama.value) { daftarPaket.appendChild(el('p', { class: 'bantu', teks: 'Pilih agama yang diajarkan dulu.' })); hitungHarga(); return; }
       // Guru agama: hanya paket agamanya. Guru PJOK dan Bahasa Inggris: hanya paket mapelnya. Guru kelas: tanpa paket agama, ditambah Bahasa Jawa (Muatan Lokal).
       var ada = {}; (katalog.mapel || []).filter(function (m) { return mapel ? m.struktur === jenis && (jenis !== 'agama' || m.agama === f.agama.value) : Number(m.kelas) === kelas && m.struktur !== 'agama'; }).forEach(function (m) { ada[mapel ? jenis + m.kelas : m.struktur === 'seni' ? m.kode.split('-')[0] : m.struktur] = m; });
-      daftarPaket.appendChild(el('p', { class: 'bantu', teks: mapel ? 'Satu paket = 6 dokumen untuk satu kelas, satu semester. Centang kelas yang Kakak ajar.' : 'Satu paket = 6 dokumen untuk satu mata pelajaran, satu semester.' }));
+      daftarPaket.appendChild(el('p', { class: 'bantu', teks: mapel ? 'Satu paket lengkap = 6 dokumen untuk satu kelas, satu semester. Centang kelas yang Kakak ajar.' : 'Satu paket lengkap = 6 dokumen untuk satu mata pelajaran, satu semester.' }));
       if (mapel) { cekSemua = el('input', { type: 'checkbox', id: 'semuaKelas' }); daftarPaket.appendChild(el('label', { class: 'pilih' }, [cekSemua, ' ', el('strong', { teks: 'Semua kelas' })])); }
       var baris1 = mapel ? kelasMapel().map(function (k) { return { kode: jenis + k, tutup: jenis, nama: 'Kelas ' + ROMAWI[k] }; })
         : A.daftarMapel(kelas, kelas >= 5).filter(function (m) { return m.kode !== 'agama'; }).concat([{ kode: 'jawa', nama: 'Bahasa Jawa (Muatan Lokal Jawa Tengah)' }])
@@ -163,7 +177,7 @@ var Formulir = (function () {
           if (smt.length && (kurang.length || punya.length)) { c.disabled = true; c.checked = false; }
           paketCek[k.kode] = { cek: c, struktur: k.struktur, judul: k.judul, kelas: Number(k.kelas) };
           daftarPaket.appendChild(el('label', { class: 'pilih' + (c.disabled ? ' mati' : '') }, [c, ' ' + m.nama + ket,
-            punya.length ? el('span', { class: 'segera punya', teks: '✓ semester ' + punya.join(' dan ') + ' sudah dipesan' }) : c.disabled ? el('span', { class: 'segera', teks: 'semester ' + kurang.join(' dan ') + ' segera hadir' }) : null]));
+            punya.length ? el('span', { class: 'segera punya', teks: '✓ ' + sebutBagian(k.kode, punya) + 'semester ' + punya.join(' dan ') + ' sudah dipesan' }) : c.disabled ? el('span', { class: 'segera', teks: 'semester ' + kurang.join(' dan ') + ' segera hadir' }) : null]));
         } else daftarPaket.appendChild(el('label', { class: 'pilih mati' }, [el('input', { type: 'checkbox', disabled: '' }), ' ' + m.nama + ' ', el('span', { class: 'segera', teks: 'segera hadir' })]));
       });
       if (mapel) {
@@ -194,20 +208,27 @@ var Formulir = (function () {
       return t + (kurang.length ? ' Yang belum dipilih: ' + kurang.join(', ') + '.' : '');
     }
     function hitungHarga() {
-      var n = paketDipilih().length, s = semesterDipilih().length, harga = bentukDipilih().harga;
+      var n = paketDipilih().length, s = semesterDipilih().length, isi = isiDipilih(), penuh = bentukDipilih().harga, harga = A.hargaIsi(penuh, isi);
       simulasi.innerHTML = ''; masalah0.innerHTML = '';
       if (EX) {
-        kotakExcel.hidden = !(n && s);
+        kotakExcel.hidden = !(n && s && isi === 'lengkap');
         ketExcel.textContent = 'Tersedia file Excel Pengolah Nilai, sesuai soal sumatif di RPP kami. Satu file berisi ' + (guruMapel() ? 'semua kelas yang tersedia' : 'semua mata pelajaran di kelas Kakak') + ' untuk satu semester' + (guruMapel() ? '.' : ', termasuk yang RPP-nya tidak dipesan.');
       }
       if (!harga) { simulasi.appendChild(el('p', { teks: 'Harga: silakan hubungi Admin.' })); return; }
-      simulasi.appendChild(el('p', {}, [el('strong', { teks: 'Simulasi harga (' + bentukDipilih().nama + '): ' }), n + satuan() + s + ' semester × ' + rp(harga) + ' = ', el('strong', { class: 'total', teks: rp(n * s * harga) })]));
+      simulasi.appendChild(el('p', {}, [el('strong', { teks: (isi === 'lengkap' ? 'Simulasi harga (' : A.ISI_PAKET[isi].nama + ' (') + bentukDipilih().nama + '): ' }), n + satuan() + s + ' semester × ' + rp(harga) + ' = ', el('strong', { class: 'total', teks: rp(n * s * harga) })]));
       if (pakaiExcel() && n && s) {
         simulasi.appendChild(el('p', {}, ['Excel Pengolah Nilai: ' + s + ' semester × ' + rp(EX.harga) + ' = ', el('strong', { teks: rp(s * EX.harga) })]));
       }
-      var diskon = n && s ? A.diskonLengkap(jenisGuru(), Number(f.kelas.value), paketDipilih(), s, null, bentukDipilih().kode) : 0, excel = pakaiExcel() && n && s ? s * EX.harga : 0;
+      var diskonPenuh = n && s ? A.diskonLengkap(jenisGuru(), Number(f.kelas.value), paketDipilih(), s, null, bentukDipilih().kode) : 0, diskon = isi === 'lengkap' ? diskonPenuh : 0, excel = pakaiExcel() && n && s ? s * EX.harga : 0;
       if (diskon) simulasi.appendChild(el('p', { class: 'diskon', id: 'diskonLengkap' }, ['🎉 Diskon paket lengkap ' + s + ' semester: ', el('strong', { teks: '−' + rp(diskon) })]));
       if (excel || diskon) simulasi.appendChild(el('p', {}, ['Jumlah semuanya: ', el('strong', { class: 'total', id: 'jumlahSemua', teks: rp(n * s * harga + excel - diskon) })]));
+      // Diskon paket lengkap bisa membuat isi lengkap sama murah atau lebih murah daripada sebagian: guru diberi tahu sebelum memesan.
+      if (isi !== 'lengkap') {
+        var bayarPenuh = n * s * penuh - diskonPenuh;
+        if (n && s && bayarPenuh <= n * s * harga) simulasi.appendChild(el('p', { class: 'diskon', id: 'lengkapHemat', teks: '💡 Paket lengkap untuk pilihan ini ' + (bayarPenuh < n * s * harga ? 'lebih murah' : 'harganya sama') + ': ' + rp(bayarPenuh) + ', sudah dengan diskon. Pilih "Paket lengkap" di atas bila mau.' }));
+        else simulasi.appendChild(el('p', { class: 'bantu', id: 'ajakLengkap', teks: 'Diskon dan file Excel Pengolah Nilai hanya untuk paket lengkap.' }));
+        return;
+      }
       simulasi.appendChild(el('p', { class: 'bantu', id: 'ajakLengkap', teks: ajakLengkap(n, s, diskon) }));
     }
     f.kelas.onchange = function () { isiPaket(); bangunJadwal(); };
@@ -582,7 +603,7 @@ var Formulir = (function () {
     function isiDataLama(d) {
       var jk = d.jadwalKelas || {}, pilih = function (s, v) { if (s) { s.value = v == null ? '' : String(v); if (s.onchange) s.onchange(); } }, semua = d.semester.length > 1;
       var jenis = { kelas: guruKelas, agama: guruAgama, pjok: guruPjok, bing: guruBing }[d.jenisGuru] || guruKelas, mapel = A.guruMapel(d.jenisGuru);
-      dimiliki = d.dimiliki || {}; adaPdf = d.adaPdf ? d.kode : ''; pesanUlang.checked = false;
+      dimiliki = d.dimiliki || {}; bagian = d.bagian || null; if (f.isi[d.isi]) f.isi[d.isi].checked = true; adaPdf = d.adaPdf ? d.kode : ''; pesanUlang.checked = false;
       jenis.checked = true; [1, 2].forEach(function (x) { smtCek[x].checked = !semua && d.semester.indexOf(x) < 0; });
       murid[d.jenisGuru] = mapel ? Object.assign({}, jk.murid) : {}; f.agama.value = d.agama || ''; f.kelas.value = mapel ? '' : String(d.kelas); jenis.onchange();
       d.paket.forEach(function (k) { if (paketCek[k] && !paketCek[k].cek.disabled) paketCek[k].cek.checked = true; });
@@ -644,20 +665,20 @@ var Formulir = (function () {
       masalah3, el('p', { class: 'tombol' }, [el('button', { type: 'button', class: 'abu', id: 'kembali3', teks: '◀ Kembali' })])]);
     function nomorTeks(j, n) { return j === 'tidak' ? 'Tidak ditulis' : j + '. ' + n; }
     function isiRingkasan() {
-      var p = ambil(), n = p.paket.length, s = p.semester.length, harga = bentukDipilih().harga, excel = p.excel ? s * EX.harga : 0,
-        diskon = harga ? A.diskonLengkap(p.jenisGuru, p.kelas, p.paket.map(function (x) { return x.kode; }), s, p.jadwalKelas, p.bentuk) : 0, total = n * s * harga + excel - diskon;
+      var p = ambil(), n = p.paket.length, s = p.semester.length, harga = A.hargaIsi(bentukDipilih().harga, p.isi), excel = p.excel ? s * EX.harga : 0,
+        diskon = harga && p.isi === 'lengkap' ? A.diskonLengkap(p.jenisGuru, p.kelas, p.paket.map(function (x) { return x.kode; }), s, p.jadwalKelas, p.bentuk) : 0, total = n * s * harga + excel - diskon;
       ringkasan.innerHTML = '';
       var t = el('table', { class: 'ringkas' });
       [['Guru', p.guru + (p.jenisGuru === 'agama' ? ' (Guru ' + A.namaAgama(f.agama.value) + ')' : A.guruMapel(p.jenisGuru) ? ' (' + A.GURU_MAPEL[p.jenisGuru].jabatan + ')' : ' (Guru Kelas ' + ROMAWI[p.kelas] + ')')], ['Nomor guru', nomorTeks(p.jenisNomorGuru, p.nipGuru)], ['Kepala sekolah', p.kepala], ['Nomor kepala sekolah', nomorTeks(p.jenisNomorKepala, p.nipKepala)], ['Sekolah', p.sekolah + ' (' + (p.status === 'swasta' ? 'Swasta' : 'Negeri') + ')'], ['Semester', p.semester.join(' dan ')]].concat(jadwalAsal ? [['Jadwal', (jadwalSama.ya.checked ? 'Sama dengan pesanan ' : 'Diubah dari pesanan ') + jadwalAsal.kode]] : [], [
         A.guruMapel(p.jenisGuru) ? ['Kelas yang diajar', p.jadwalKelas.kelas.map(function (k) { return ROMAWI[k] + ' (' + p.jadwalKelas.murid[k] + ' murid)'; }).join(', ')]
           : ['Mata pelajaran', p.paket.map(function (x) { return paketCek[x.kode].judul; }).join(', ')],
         ['Nama murid', p.namaMurid ? Object.keys(p.namaMurid).map(function (k) { return (A.guruMapel(p.jenisGuru) ? 'Kelas ' + ROMAWI[k] + ': ' : '') + p.namaMurid[k].length + ' nama'; }).join(', ') : 'Dilewati, barisnya kosong'],
-        ['Bentuk berkas', bentukDipilih().nama], ['Tema sampul', namaTema(p.temaSampul)], ['Nomor WA', p.wa],
+        ['Isi paket', A.ISI_PAKET[p.isi].nama], ['Bentuk berkas', bentukDipilih().nama], ['Tema sampul', namaTema(p.temaSampul)], ['Nomor WA', p.wa],
         ['Jumlah', harga ? n + satuan() + s + ' semester × ' + rp(harga) + ' = ' + rp(n * s * harga) : 'hubungi Admin']],
-        EX ? [['Excel Pengolah Nilai', p.excel ? 'Ya, ' + s + ' semester × ' + rp(EX.harga) + ' = ' + rp(excel) : 'Tidak']] : [], diskon ? [['Diskon paket lengkap', '−' + rp(diskon) + ' (' + s + ' semester)']] : [], excel || diskon ? [['Jumlah dibayar', rp(total)]] : [])
+        EX && p.isi === 'lengkap' ? [['Excel Pengolah Nilai', p.excel ? 'Ya, ' + s + ' semester × ' + rp(EX.harga) + ' = ' + rp(excel) : 'Tidak']] : [], diskon ? [['Diskon paket lengkap', '−' + rp(diskon) + ' (' + s + ' semester)']] : [], excel || diskon ? [['Jumlah dibayar', rp(total)]] : [])
         .forEach(function (b) { t.appendChild(el('tr', {}, [el('th', { teks: b[0] }), el('td', { teks: b[1] })])); });
       ringkasan.appendChild(t);
-      ringkasan.appendChild(el('p', { class: 'bantu', teks: 'Isi paket: Jadwal Pelajaran, ATP, dan Prota untuk satu tahun; Promes, RPP dan Soal Sumatif, Jurnal Mengajar Harian, dan Program Evaluasi untuk semester yang dipilih. Semua berkas ' + bentukDipilih().nama + (p.excel ? ', ditambah file Excel Pengolah Nilai untuk setiap semester' : '') + '.' }));
+      ringkasan.appendChild(el('p', { class: 'bantu', teks: (p.isi === 'rpp' ? 'Isi paket: RPP dengan lembar kerja murid, soal sumatif, dan kuncinya untuk semester yang dipilih. Jadwal, ATP, Prota, Promes, Jurnal, dan Program Evaluasi tidak termasuk.' : p.isi === 'perangkat' ? 'Isi paket: Jadwal Pelajaran, ATP, dan Prota untuk satu tahun; Promes, Jurnal Mengajar Harian, dan Program Evaluasi untuk semester yang dipilih. RPP dan soal sumatif tidak termasuk.' : 'Isi paket: Jadwal Pelajaran, ATP, dan Prota untuk satu tahun; Promes, RPP dan Soal Sumatif, Jurnal Mengajar Harian, dan Program Evaluasi untuk semester yang dipilih.') + ' Semua berkas ' + bentukDipilih().nama + (p.excel ? ', ditambah file Excel Pengolah Nilai untuk setiap semester' : '') + '.' }));
       ringkasan.appendChild(el('p', { class: 'pemberitahuan', teks: 'Mohon periksa lagi nama, gelar, dan NIP/NIY, karena tercetak persis seperti ini. Bila ternyata ada salah tulis, kami perbaiki gratis satu kali.' }));
       labelSetuju.textContent = harga ? 'Saya setuju membayar ' + rp(total) + ' ditambah tanda pesanan (Rp1 sampai Rp999, supaya pesanan tidak tertukar) lewat QRIS dan mengirim bukti bayar ke WA Admin.' : 'Saya setuju membayar sesuai harga dari Admin.';
       f.setuju.checked = f.setujuPakai.checked = false;
@@ -669,7 +690,7 @@ var Formulir = (function () {
     function ambil() {
       var p = {};
       ['sekolah', 'npsn', 'status', 'kota', 'guru', 'jenisNomorGuru', 'nipGuru', 'kepala', 'jenisNomorKepala', 'nipKepala', 'jumlahMurid', 'hariSekolah', 'kelas', 'wa', 'catatan'].forEach(function (k) { p[k] = String(f[k].value || '').trim(); });
-      p.jenisGuru = jenisGuru(); p.semester = semesterDipilih(); p.temaSampul = temaDipilih(); p.bentuk = bentukDipilih().kode; p.excel = pakaiExcel(); p.setujuPakai = f.setujuPakai.checked;
+      p.jenisGuru = jenisGuru(); p.semester = semesterDipilih(); p.temaSampul = temaDipilih(); p.bentuk = bentukDipilih().kode; p.isi = isiDipilih(); p.excel = pakaiExcel(); p.setujuPakai = f.setujuPakai.checked;
       p.jumlahMurid = Number(p.jumlahMurid); p.hariSekolah = Number(p.hariSekolah); p.kelas = Number(p.kelas);
       p.guru = A.identitas.rapiNama(p.guru); p.kepala = A.identitas.rapiNama(p.kepala);
       p.nipGuru = /^NI[PY]$/.test(p.jenisNomorGuru) ? p.nipGuru.replace(/\s/g, '') : ''; p.nipKepala = /^NI[PY]$/.test(p.jenisNomorKepala) ? p.nipKepala.replace(/\s/g, '') : '';
