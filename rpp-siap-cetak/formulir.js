@@ -462,7 +462,7 @@ var Formulir = (function () {
       t.appendChild(tJumlahHari);
       tCek = el('table', { class: 'tcek' });
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: mapel ? 'Jadwal mengajar seminggu' : 'Jadwal pelajaran seminggu' }),
-        el('p', { class: 'bantu', teks: mapel ? 'Pilih kelas pada setiap jam mengajar Kakak. Setiap kelas ' + jpMapel() + ' JP seminggu dan jamnya berurutan. Jam tanpa mengajar dibiarkan kosong (—). Di HP, geser tabel ke samping untuk melihat hari lainnya.' : 'Pilih mata pelajaran di setiap jam, dari jam ke-1 sampai jam terakhir. Jam istirahat tidak dihitung. Kosongkan (—) jam yang tidak dipakai. Pelajaran yang sama dalam satu hari harus berurutan, kecuali Kokurikuler. Bahasa Indonesia boleh dibagi 2, 3, atau 4 hari (2 sampai 4 JP sehari). Di HP, geser tabel ke samping untuk melihat hari lainnya.' }),
+        el('p', { class: 'bantu', teks: mapel ? 'Pilih kelas pada setiap jam mengajar Kakak. Setiap kelas ' + jpMapel() + ' JP seminggu dan jamnya berurutan' + (jenisGuru() === 'bing' ? ', atau 1 JP di dua hari' : '') + '. Jam tanpa mengajar dibiarkan kosong (—). Di HP, geser tabel ke samping untuk melihat hari lainnya.' : 'Pilih mata pelajaran di setiap jam, dari jam ke-1 sampai jam terakhir. Jam istirahat tidak dihitung. Kosongkan (—) jam yang tidak dipakai. Pelajaran yang sama dalam satu hari harus berurutan, kecuali Kokurikuler. Bahasa Indonesia boleh dibagi 2, 3, atau 4 hari (2 sampai 4 JP sehari). Seni boleh 2 JP dan 1 JP di dua hari. Bahasa Inggris boleh 1 JP di dua hari. Di HP, geser tabel ke samping untuk melihat hari lainnya.' }),
         el('div', { class: 'gulir' }, [t])]));
       isiJadwal.appendChild(el('fieldset', {}, [el('legend', { teks: 'Cek JP seminggu' }),
         el('p', { class: 'bantu', teks: 'Jumlah jam setiap mata pelajaran harus sama dengan JP maksimal. Bila belum sama, jadwal tidak bisa dilanjutkan.' }), tCek]));
@@ -701,7 +701,7 @@ var Formulir = (function () {
     };
     lanjut1.onclick = function () {
       var jk = jadwalKelas(), m = A.periksa(jk, Number(f.hariSekolah.value)).filter(function (x) { return !/^Jumlah murid/.test(x); }).map(namaiMasalah); // jumlah murid ditanyakan di langkah 3
-      // Bank RPP hanya punya pertemuan 2 JP dan 3 JP dengan jumlah hari tetap (sama dengan pemeriksaan server).
+      // Pembagian hari yang bisa dibuat paketnya: A.masalahPola (sama dengan pemeriksaan server).
       paketDipilih().forEach(function (k) {
         A.masalahPola(A.untukKelas(jk, paketCek[k].kelas), paketCek[k].struktur, k).forEach(function (x) { m.push(paketCek[k].judul + ': ' + x); });
       });
