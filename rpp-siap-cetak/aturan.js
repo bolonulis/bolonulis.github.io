@@ -306,8 +306,9 @@ module.exports = function (S) {
       t.forEach(function (j) { if (j.jp < 2 || j.jp > 4) m.push('untuk paket ini setiap hari harus 2, 3, atau 4 JP (hari ' + HARI[j.hari] + ' ' + j.jp + ' JP).'); });
       return m;
     }
-    // Seni 2 JP + 1 JP di dua hari: tidak dibuka di formulir, hanya bila Admin menandai jk.bagiTiga (SD N Bugangin, 28 Des 2026).
-    if (jk.bagiTiga === true && kode === 'seni' && t.length === 2 && jp === 3) return [];
+    // Satu pertemuan di dua hari (pemilik 2 Jan 2027: "semua guru terfasilitasi"): Seni 2 JP + 1 JP, Bahasa Inggris 1 JP + 1 JP (inti/mesin.js susunBagi).
+    if (t.length === 2 && ((kode === 'seni' && jp === 3) || (kode === 'bing' && jp === 2))) return [];
+    if (kode === 'seni' && t.length > 2) return ['Seni 3 JP seminggu dapat diisi 3 JP dalam satu hari, atau 2 JP dan 1 JP di dua hari (sekarang ' + t.length + ' hari).'];
     t.forEach(function (j) { if (j.jp !== 2 && j.jp !== 3) m.push('untuk paket ini setiap pertemuan harus 2 atau 3 JP (hari ' + HARI[j.hari] + ' ' + j.jp + ' JP).'); });
     if (!m.length && t.length && t.length !== perlu) m.push('untuk paket ini ' + jp + ' JP seminggu harus dibagi dalam ' + perlu + ' hari (sekarang ' + t.length + ' hari).');
     return m;
