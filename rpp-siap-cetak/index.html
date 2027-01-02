@@ -88,8 +88,8 @@
 </main>
 <footer>Pertanyaan: Admin, WA <a href="https://wa.me/6281196939694">0811-9693-9694</a> · <a href="unduh.html">Sudah punya PIN? Unduh paket</a></footer>
 <script src="konfigurasi.js?v=1"></script>
-<script src="aturan.js?v=17"></script>
-<script src="formulir.js?v=33"></script>
+<script src="aturan.js?v=18"></script>
+<script src="formulir.js?v=34"></script>
 <script src="pembuka.js?v=2"></script>
 <script>
 var WA_ADMIN = '6281196939694', QRIS = 'https://bolonulis.github.io/dukung/qris-bolonulis-kode.png?v=3';
@@ -104,7 +104,7 @@ panggilServer({ aksi: 'katalog' }).then(function (k) {
     saatLangkah: function (n) { tombol.hidden = n !== 4; hasil.innerHTML = ''; },
     saatSetuju: function (ya) { tombol.disabled = !ya; } });
   delete wd.scrollIntoView;
-  document.getElementById('harga').textContent = (k.harga ? 'Harga per mapel per semester: ' + (k.bentuk || [{ nama: 'PDF', harga: k.harga, buka: true }]).map(function (b) { return b.nama + ' ' + rp(b.harga) + (b.normal ? ' (promo, harga normal ' + rp(b.normal) + ')' : '') + (b.buka ? '' : ' (segera hadir)'); }).join(', ') + '.' : 'Harga: silakan hubungi Admin.') + ' Tanggal pada Program Semester dan Jurnal mengikuti ' + k.kalender + '.';
+  document.getElementById('harga').textContent = (k.harga ? 'Harga per mapel per semester: ' + (k.bentuk || [{ nama: 'PDF', harga: k.harga, buka: true }]).map(function (b) { return b.nama + ' ' + rp(b.harga) + (b.normal ? ' (promo, harga normal ' + rp(b.normal) + ')' : '') + (b.buka ? '' : ' (segera hadir)'); }).join(', ') + '.' : 'Harga: silakan hubungi Admin.') + (k.harga ? ' Bisa juga memesan hanya RPP (' + rp(AturanJP.hargaIsi(k.harga, 'rpp')) + ') atau hanya perangkat tanpa RPP (' + rp(AturanJP.hargaIsi(k.harga, 'perangkat')) + ') bentuk PDF.' : '') + ' Tanggal pada Program Semester dan Jurnal mengikuti ' + k.kalender + '.';
   if (window.Pembuka) { Pembuka.harga(k); Pembuka.pemesan(k.pemesan); }
 }).catch(function () {
   document.getElementById('wadah').innerHTML = '';
@@ -114,7 +114,7 @@ panggilServer({ aksi: 'katalog' }).then(function (k) {
 /** Nota: hitungan akhir belanja, semua angka dari server (pemilik 26 Des 2026). */
 function nota(r, data) {
   var t = document.createElement('table'); t.className = 'ringkas nota'; t.id = 'nota';
-  var n = r.jumlahPaket, s = r.semester.length, baris = [['Perangkat ajar', n + (data.jenisGuru === 'kelas' ? ' mapel' : ' kelas') + ' × ' + s + ' semester × ' + rp(r.harga), rp(n * s * r.harga)]];
+  var n = r.jumlahPaket, s = r.semester.length, baris = [[{ rpp: 'Hanya RPP', perangkat: 'Perangkat tanpa RPP' }[r.isi] || 'Perangkat ajar', n + (data.jenisGuru === 'kelas' ? ' mapel' : ' kelas') + ' × ' + s + ' semester × ' + rp(r.harga), rp(n * s * r.harga)]];
   if (r.excel) baris.push(['Excel Pengolah Nilai', s + ' semester × ' + rp(r.excel / s), rp(r.excel)]);
   if (r.diskon) baris.push(['Diskon paket lengkap', s + ' semester', '−' + rp(r.diskon)]);
   if (r.tanda) baris.push(['Tanda pesanan', 'supaya tidak tertukar', rp(r.tanda)]);
@@ -125,7 +125,7 @@ function nota(r, data) {
 }
 /** Layar pembayaran: kode pesanan, jumlah, QRIS, dan tombol kirim bukti bayar ke WA Admin (pesan sudah terisi). */
 function layarBayar(r, data) {
-  var teksWA = 'Assalamualaikum Admin, saya sudah membayar Paket Perangkat Ajar Siap Cetak.\nKode pesanan: ' + r.id + '\nJumlah: ' + (r.total ? rp(r.total) + (r.diskon ? ' (sudah dipotong diskon paket lengkap ' + rp(r.diskon) + ')' : '') : '-') + '\nNama guru: ' + data.guru + '\nSekolah: ' + data.sekolah + '\n\nFoto bukti bayar saya kirim sesudah pesan ini.';
+  var teksWA = 'Assalamualaikum Admin, saya sudah membayar Paket Perangkat Ajar Siap Cetak.\nKode pesanan: ' + r.id + '\nJumlah: ' + (r.total ? rp(r.total) + (r.diskon ? ' (sudah dipotong diskon paket lengkap ' + rp(r.diskon) + ')' : '') : '-') + (r.isi === 'rpp' ? '\nIsi: hanya RPP' : r.isi === 'perangkat' ? '\nIsi: hanya perangkat, tanpa RPP' : '') + '\nNama guru: ' + data.guru + '\nSekolah: ' + data.sekolah + '\n\nFoto bukti bayar saya kirim sesudah pesan ini.';
   var gambar = document.createElement('img'); gambar.src = QRIS; gambar.alt = 'QRIS Bolo Nulis'; gambar.className = 'qris';
   var wa = document.createElement('a'); wa.className = 'tombolWA'; wa.id = 'kirimBukti'; wa.target = '_blank'; wa.rel = 'noopener';
   wa.href = 'https://wa.me/' + WA_ADMIN + '?text=' + encodeURIComponent(teksWA); wa.textContent = '📲 Kirim bukti bayar ke WA Admin';
